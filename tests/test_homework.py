@@ -81,21 +81,29 @@ def client(monkeypatch):
 
 
 def test_websocket_end_to_end(client):
-    """Frames in -> page corners every frame -> overlay once the page is steady."""
+    """Small frames -> corners every frame -> server asks for a keyframe once
+    the page is steady -> full-resolution keyframe is read -> overlay."""
     frame = make_scene(WRONG[:2], seed=9).frame
-    ok, jpg = cv2.imencode(".jpg", frame)
+    small = cv2.resize(frame, (640, 360))
+    tracking = b"\x00" + cv2.imencode(".jpg", small)[1].tobytes()
+    key = b"\x01" + cv2.imencode(".jpg", frame)[1].tobytes()
     with client.websocket_connect("/ws") as ws:
         hello = json.loads(ws.receive_text())
         assert hello["recognizer"] == "oracle"
         ws.send_text(json.dumps({"hint": SHOW}))
-        overlay = None
+        overlay, asked = None, False
         deadline = time.time() + 10
         while overlay is None and time.time() < deadline:
-            ws.send_bytes(jpg.tobytes())
+            ws.send_bytes(tracking)
             reply = json.loads(ws.receive_text())
             assert reply["page"] is not None and len(reply["page"]["corners"]) == 4
             overlay = reply.get("overlay")
+            if reply.get("want_keyframe"):
+                asked = True
+                ws.send_bytes(key)
+                overlay = json.loads(ws.receive_text()).get("overlay") or overlay
             time.sleep(0.03)
+        assert asked, "server never asked for a keyframe"
         assert overlay is not None, "no guidance within 10 s"
         assert overlay["state"] == "error"
         assert [i["type"] for i in overlay["items"]] == ["circle", "note", "ghost_ink"]

@@ -25,7 +25,19 @@ MAX_FRAME_BYTES = 2_000_000
 
 
 def make_recognizer() -> Recognizer:
-    kind = os.environ.get("SHOWME_RECOGNIZER", "gemini" if os.environ.get("GEMINI_API_KEY") else "oracle")
+    """local (default when the model file exists): our model, with Gemini as a
+    fallback for unsure reads if GEMINI_API_KEY is set. gemini: Gemini only.
+    oracle: fixed script, for tests."""
+    from .recognize.local import DEFAULT_MODEL
+    default = "local" if DEFAULT_MODEL.exists() else ("gemini" if os.environ.get("GEMINI_API_KEY") else "oracle")
+    kind = os.environ.get("SHOWME_RECOGNIZER", default)
+    if kind == "local":
+        from .recognize.local import LocalRecognizer, RoutedRecognizer
+        teacher = None
+        if os.environ.get("GEMINI_API_KEY"):
+            from .recognize.gemini import GeminiRecognizer
+            teacher = GeminiRecognizer()
+        return RoutedRecognizer(LocalRecognizer(), teacher)
     if kind == "gemini":
         from .recognize.gemini import GeminiRecognizer
         return GeminiRecognizer()
@@ -62,10 +74,12 @@ async def ws(sock: WebSocket) -> None:
             data = msg.get("bytes")
             if not data or len(data) > MAX_FRAME_BYTES:
                 continue
-            frame = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+            # First byte: 0 = small tracking frame, 1 = full-resolution keyframe.
+            keyframe = data[0] == 1
+            frame = cv2.imdecode(np.frombuffer(data[1:], np.uint8), cv2.IMREAD_COLOR)
             if frame is None:
                 continue
-            reply = await asyncio.to_thread(session.on_frame, frame)
+            reply = await asyncio.to_thread(session.on_frame, frame, keyframe)
             if session.version != sent_version and session.overlay is not None:
                 reply["overlay"] = session.overlay
                 sent_version = session.version

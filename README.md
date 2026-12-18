@@ -42,10 +42,25 @@ anchor to tracked objects.
 | Handwriting lines, new-ink detection | `server/showme/vision/lines.py` | Ruling removal, projection profiles, max-pooled ink fingerprint |
 | Safe maths parsing | `server/showme/reasoning/mathparse.py` | Character whitelist, explicit implicit multiplication, no `eval` of arbitrary text |
 | Step checking and next step | `server/showme/reasoning/steps.py` | Linear (expand, collect, isolate, divide), quadratics (rearrange, factor, roots), expressions |
-| Recognisers | `server/showme/recognize/` | Gemini vision (teacher), an oracle test stand-in. Our own distilled model is planned. |
+| **Our handwriting reader** | `server/showme/ocr/`, `models/ocr.onnx` | 1.2M-parameter CRNN + CTC trained on CPU, about 1.5 ms per line. See the [model card](docs/MODEL_CARD.md). |
+| Recognisers | `server/showme/recognize/` | Local model first. Gemini only when a line is unsure or doesn't parse (routing). An oracle stand-in for tests. |
 | Guidance planner | `server/showme/homework.py` | Hint levels, placement that never covers the student's later lines |
 | Web client | `web/` | Camera, frame streaming with backpressure, perspective pinning, write-on animation, optional voice |
 | Synthetic scenes | `server/showme/synth.py`, `tools/make_demo_video.py` | Handwriting-style pages photographed on a desk, with ground truth |
+
+## Results
+
+Full details are in [docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
+
+| | |
+|---|---|
+| Homework pages through the full camera pipeline: **correct verdict** | **98.5%** (200 pages) |
+| Homework lines read exactly | 98.4% |
+| MathWriting test lines, writers never seen: CER / exact | 0.222 / 25.2% |
+| Read time per page (CPU, local model) | ~30 ms |
+| Overlay error while the page moves, with motion prediction | 14 px median (26 px without) |
+
+The pages are synthetic photographs written with real handwritten glyphs. Real phone footage hasn't been measured yet.
 
 ## Run it
 
@@ -53,7 +68,9 @@ anchor to tracked objects.
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 
-export GEMINI_API_KEY=...            # real handwriting reading
+# Reads handwriting with the bundled local model (models/ocr.onnx).
+export GEMINI_API_KEY=...            # optional: fallback for lines the local model is unsure about
+# export SHOWME_RECOGNIZER=gemini    # optional: Gemini only
 # export SHOWME_GEMINI_MODEL=...     # optional; defaults to the gemini-flash-latest alias
 cd server && uvicorn showme.app:app --port 8000
 ```
@@ -61,8 +78,8 @@ cd server && uvicorn showme.app:app --port 8000
 Open http://localhost:8000, allow the camera, and hold a page of working under it.
 On a phone the camera needs HTTPS: run uvicorn with `--ssl-keyfile/--ssl-certfile`, or use a tunnel.
 
-Without an API key the server uses the **oracle** reader, which returns a fixed script (`SHOWME_ORACLE="2x + 3 = 11|2x = 14|x = 7"`).
-It only exists to test the pipeline. It never reads the pixels.
+`SHOWME_RECOGNIZER=oracle` switches to a test stand-in that returns a fixed script (`SHOWME_ORACLE="2x + 3 = 11|2x = 14|x = 7"`).
+It never reads the pixels.
 
 ### Demo without a camera
 
@@ -71,10 +88,19 @@ python tools/make_demo_video.py demo.mjpeg
 chromium --use-fake-device-for-media-stream --use-file-for-fake-video-capture=demo.mjpeg http://localhost:8000
 ```
 
+## Train and benchmark the reader
+
+```bash
+curl -O https://storage.googleapis.com/mathwriting_data/mathwriting-2024.tgz && tar xzf mathwriting-2024.tgz
+python tools/build_ocr_cache.py mathwriting-2024 data/ocr_cache.pkl     # about 1 minute, 4 cores
+python tools/train_ocr.py data/ocr_cache.pkl models/ --minutes 90       # CPU is enough
+python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes docs/BENCHMARK.md
+```
+
 ## Tests
 
 ```bash
-pytest -q        # 46 tests: parsing safety, step logic, page tracking accuracy, ink detection, guidance, WebSocket end to end
+pytest -q        # 73 tests: parsing safety, step logic, page tracking, ink detection, guidance, data and routing, WebSocket end to end
 ```
 
 ## Status
@@ -82,9 +108,10 @@ pytest -q        # 46 tests: parsing safety, step logic, page tracking accuracy,
 Built and verified:
 - Page tracking within 8 px on synthetic scenes at several angles. The overlay stays pinned while the page slides and rotates, checked in Chromium with a fake camera.
 - About 3–5 ms tracking per frame and about 50 ms round trip, measured on CPU in a local browser.
+- Our own handwriting reader and the benchmark numbers above.
+- Small frames for tracking, plus full-resolution keyframes for reading.
 - Step checking and hints for linear equations, quadratics and expressions.
 
 Not yet verified:
-- **Real handwriting reading with Gemini.** The code and response parsing are tested, but it has not been run against the live API yet.
-- Real phone footage with shadows, curled pages and hands in the way. So far only synthetic scenes are tested.
-- During fast motion the overlay lags by about one round trip. Predictive tracking is on the roadmap.
+- **Gemini.** The code and response parsing are tested, but it hasn't been run against the live API. The benchmark's Gemini and routed rows need a key.
+- **Real phone footage** with shadows, curled pages and hands in the way. So far only synthetic scenes are tested.

@@ -1,0 +1,102 @@
+{
+ "lines_mathwriting_test": {
+  "lines": 618,
+  "cer": 0.222,
+  "exact": 0.252,
+  "ms_per_line": 1.71,
+  "examples": [
+   {
+    "truth": "(x-y)/sqrt(2)",
+    "read": "x*y(xp^t(x)"
+   },
+   {
+    "truth": "P=P(C(Z))",
+    "read": "P=P(C(Z))"
+   },
+   {
+    "truth": "B=ln(-b)",
+    "read": "B=ln(-1)"
+   },
+   {
+    "truth": "2sin(x/2)",
+    "read": "2sn(x/z)"
+   },
+   {
+    "truth": "u=1+l^2+m^2",
+    "read": "u=1+1^2+b^2"
+   },
+   {
+    "truth": "(++++)",
+    "read": "(+++t)"
+   },
+   {
+    "truth": "T+ATT=1+E",
+    "read": "T+ATT=1+E"
+   },
+   {
+    "truth": "f(y)=2+2y+y^2",
+    "read": "f(+24+n)^2"
+   }
+  ]
+ },
+ "pages_truth": {
+  "pages": 200,
+  "page_found": 1.0,
+  "line_count_correct": 1.0,
+  "line_exact": 1.0,
+  "verdict_correct": 1.0,
+  "teacher_call_rate": 0.0,
+  "read_ms_median": 14.1
+ },
+ "pages_local": {
+  "pages": 200,
+  "page_found": 1.0,
+  "line_count_correct": 1.0,
+  "line_exact": 0.984,
+  "verdict_correct": 0.985,
+  "teacher_call_rate": 0.0,
+  "read_ms_median": 32.0
+ },
+ "local_failures": [
+  {
+   "truth": [
+    "-2a - 1 = -27",
+    "-2a = -26",
+    "a = 13"
+   ],
+   "read": [
+    "-2a-1=27",
+    "-2a=-26",
+    "a=13"
+   ]
+  },
+  {
+   "truth": [
+    "x^2 + 14x + 49 = 0",
+    "(x + 7)^2 = 0",
+    "x = -3"
+   ],
+   "read": [
+    "x^2+14x+41=0",
+    "(x+7)^2=0",
+    "x=-3"
+   ]
+  },
+  {
+   "truth": [
+    "5(x + 4) = 2x + 29",
+    "5x + 20 = 2x + 29",
+    "3x + 20 = 29",
+    "3x = 9",
+    "x = 3"
+   ],
+   "read": [
+    "5(x+4)=2x+29",
+    "5x+20=2x+24",
+    "3x+20=29",
+    "3x=9",
+    "x=3"
+   ]
+  }
+ ]
+}

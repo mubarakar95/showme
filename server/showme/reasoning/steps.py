@@ -102,13 +102,12 @@ def next_step(line: Line) -> Step | None:
         return Step("Solved. Substitute back to check.", fmt_solutions(line.var, line.values), done=True)
 
     if line.kind == "expression":
+        # Goal for an expression: brackets multiplied out and like terms collected.
         simp = sp.expand(line.expr)
-        if simp != line.expr and fmt(simp) != fmt(line.expr):
+        terms = len(sp.Add.make_args(line.expr))
+        if needs_expanding(line.expr) or len(sp.Add.make_args(simp)) < terms:
             return Step("Expand and collect like terms", fmt(simp))
-        fact = sp.factor(line.expr)
-        if fact != line.expr and fmt(fact) != fmt(line.expr):
-            return Step("Factor it", fmt(fact))
-        return Step("Fully simplified.", fmt(line.expr), done=True)
+        return Step("Fully simplified.", fmt(simp), done=True)
 
     variables = _free(line)
     if len(variables) != 1:

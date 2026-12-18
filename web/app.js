@@ -10,7 +10,11 @@ const PAGE = [1000, 1414];
 
 let ws, hint = 1, overlay = null, lastVersion = -1;
 let target = null, shown = null;  // page corners (normalised): target from server, shown = smoothed
+let prev = null, prevAt = 0, vel = null, targetAt = 0;  // for motion prediction
 let lostAt = 0, inFlight = false, sentAt = 0, rtt = 0, lastSay = "";
+let wantKeyframe = false, lastKeyframe = 0;
+const KEYFRAME_EVERY_MS = 1000;
+const PREDICT = new URLSearchParams(location.search).get("predict") !== "0";   // full-resolution frame for reading, while the page is steady
 const canvas = document.createElement("canvas");
 const ctx = canvas.getContext("2d");
 
@@ -57,34 +61,58 @@ function setHint(level) {
 
 function sendFrame() {
   if (!ws || ws.readyState !== 1 || inFlight || !video.videoWidth) return;
-  const s = SEND_WIDTH / video.videoWidth;
-  canvas.width = SEND_WIDTH;
+  // Small frames for tracking; a full-resolution keyframe when the server is
+  // ready to read, because handwriting needs pixels.
+  const now = performance.now();
+  const key = wantKeyframe && now - lastKeyframe > KEYFRAME_EVERY_MS;
+  const width = key ? video.videoWidth : SEND_WIDTH;
+  const s = width / video.videoWidth;
+  canvas.width = width;
   canvas.height = Math.round(video.videoHeight * s);
   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
   inFlight = true;
-  sentAt = performance.now();
+  sentAt = now;
+  if (key) { lastKeyframe = now; wantKeyframe = false; }
   canvas.toBlob((blob) => {
     if (!blob || ws.readyState !== 1) { inFlight = false; return; }
-    blob.arrayBuffer().then((buf) => ws.send(buf));
-  }, "image/jpeg", 0.72);
+    blob.arrayBuffer().then((buf) => {
+      const msg = new Uint8Array(buf.byteLength + 1);
+      msg[0] = key ? 1 : 0;
+      msg.set(new Uint8Array(buf), 1);
+      ws.send(msg);
+    });
+  }, "image/jpeg", key ? 0.9 : 0.72);
 }
 
 function onReply(r) {
   if (r.hello) return;
   inFlight = false;
   rtt = 0.8 * rtt + 0.2 * (performance.now() - sentAt);
-  if (r.page) { target = r.page.corners; lostAt = 0; }
-  else if (!lostAt) lostAt = performance.now();
+  if ("want_keyframe" in r) wantKeyframe = r.want_keyframe;
+  const isKeyReply = !("want_keyframe" in r);
+  if (r.page) {
+    // Corners describe the frame we sent half a round trip ago; estimate each
+    // corner's velocity so tick() can project the overlay to "now".
+    const now = performance.now();
+    if (prev && now - prevAt < 400) {
+      const dt = Math.max(1, now - prevAt);
+      const v = r.page.corners.map((p, i) => [(p[0] - prev[i][0]) / dt, (p[1] - prev[i][1]) / dt]);
+      vel = vel ? vel.map((o, i) => [0.5 * o[0] + 0.5 * v[i][0], 0.5 * o[1] + 0.5 * v[i][1]]) : v;
+    } else vel = null;
+    prev = r.page.corners; prevAt = now;
+    target = r.page.corners; targetAt = now; lostAt = 0;
+  }
+  else if (!isKeyReply && !lostAt) lostAt = performance.now();
   if (r.overlay && r.version !== lastVersion) { lastVersion = r.version; overlay = r.overlay; render(overlay); }
 
   if (r.error) status("Reader error: " + r.error, "err");
-  else if (!r.page) status("Looking for your page…", "wait");
+  else if (!r.page && !isKeyReply) status("Looking for your page…", "wait");
   else if (r.busy) status("Reading your working…", "busy");
   else if (!r.stable && !overlay) status("Hold still a moment…", "wait");
   else if (overlay) status(stateLabel(overlay.state), overlay.state);
 
   const t = r.timings || {};
-  $("#hud").textContent = `track ${t.track_ms ?? "–"}ms · read ${t.read_ms ?? "–"}ms · rtt ${Math.round(rtt)}ms`;
+  $("#hud").textContent = `track ${t.track_ms ?? "–"}ms · read ${t.read_ms ?? "–"}ms (${t.reader ?? "–"}) · rtt ${Math.round(rtt)}ms`;
 }
 
 function stateLabel(s) {
@@ -103,8 +131,12 @@ function tick() {
   sendFrame();
   if (lostAt && performance.now() - lostAt > 700) { target = null; shown = null; }
   if (target) {
-    shown = shown ? shown.map((p, i) => [p[0] + 0.6 * (target[i][0] - p[0]), p[1] + 0.6 * (target[i][1] - p[1])])
-                  : target.map((p) => [...p]);
+    // Predict where the page is now: latency of the measurement (half the
+    // round trip) plus time since it arrived, capped so a wrong guess can't fling it.
+    const ahead = Math.min(150, rtt / 2 + (performance.now() - targetAt));
+    const goal = vel && PREDICT ? target.map((p, i) => [p[0] + vel[i][0] * ahead, p[1] + vel[i][1] * ahead]) : target;
+    shown = shown ? shown.map((p, i) => [p[0] + 0.6 * (goal[i][0] - p[0]), p[1] + 0.6 * (goal[i][1] - p[1])])
+                  : goal.map((p) => [...p]);
     place(shown);
     host.style.opacity = 1;
   } else {

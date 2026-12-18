@@ -11,6 +11,7 @@ import numpy as np
 class ReadLine:
     text: str
     box: list[int] | None = None  # [x0, y0, x1, y1] in page coordinates, if known
+    confidence: float | None = None  # 0-1, if the recogniser gives one
 
 
 class Recognizer(Protocol):

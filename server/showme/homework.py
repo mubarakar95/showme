@@ -16,7 +16,7 @@ from . import instructions as ins
 from .reasoning.steps import Review, review
 from .recognize.base import ReadLine, Recognizer
 from .vision.lines import find_lines, ink_changed, ink_fingerprint
-from .vision.page import PAGE_H, PAGE_W, PageTracker, rectify
+from .vision.page import PAGE_H, PAGE_W, PageTracker, detect_page, rectify
 
 # Hint levels: how much the coach gives away.
 MARKS, NUDGE, SHOW = 0, 1, 2
@@ -137,21 +137,32 @@ class HomeworkSession:
                 self.overlay, _ = plan_overlay(self.reading.texts, self.reading.boxes, self.hint)
                 self.version += 1
 
-    def on_frame(self, frame_bgr: np.ndarray) -> dict:
+    def on_frame(self, frame_bgr: np.ndarray, keyframe: bool = False) -> dict:
+        """Fast loop. Small frames keep the page tracked; full-resolution
+        keyframes (sent by the client about once a second while the page is
+        steady) are the only ones read, because handwriting in a small frame
+        is too few pixels tall to recognise."""
         t0 = time.perf_counter()
+        h, w = frame_bgr.shape[:2]
+        if keyframe:
+            corners = detect_page(frame_bgr)
+            reply: dict = {"page": None, "stable": True, "busy": self.busy, "version": self.version}
+            if corners is not None and not self.busy:
+                flat = rectify(frame_bgr, corners)
+                fp = ink_fingerprint(flat)
+                if ink_changed(self._fingerprint, fp):
+                    self._fingerprint = fp
+                    self.busy = True
+                    reply["busy"] = True
+                    threading.Thread(target=self._read, args=(flat,), daemon=True).start()
+            self.timings["keyframe_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+            return reply
         st = self.tracker.update(frame_bgr)
         self.timings["track_ms"] = round((time.perf_counter() - t0) * 1000, 1)
-        h, w = frame_bgr.shape[:2]
-        reply: dict = {"page": None, "stable": st.stable, "busy": self.busy, "version": self.version}
+        reply = {"page": None, "stable": st.stable, "busy": self.busy, "version": self.version,
+                 "want_keyframe": bool(st.stable and not self.busy)}
         if st.corners is not None:
             reply["page"] = {"corners": (st.corners / [w, h]).round(5).tolist(), "size": [PAGE_W, PAGE_H]}
-        if st.stable and not self.busy:
-            flat = rectify(frame_bgr, st.corners)
-            fp = ink_fingerprint(flat)
-            if ink_changed(self._fingerprint, fp):
-                self._fingerprint = fp
-                self.busy = True
-                threading.Thread(target=self._read, args=(flat,), daemon=True).start()
         return reply
 
     def _read(self, flat: np.ndarray) -> None:
@@ -166,7 +177,8 @@ class HomeworkSession:
                 self.overlay, _ = plan_overlay(texts, boxes, self.hint)
                 self.version += 1
                 self.error = ""
-            self.timings.update(read_ms=round((t1 - t0) * 1000), plan_ms=round((time.perf_counter() - t1) * 1000, 1))
+            self.timings.update(read_ms=round((t1 - t0) * 1000), plan_ms=round((time.perf_counter() - t1) * 1000, 1),
+                                reader=getattr(self.recognizer, "last_route", self.recognizer.name))
         except Exception as exc:  # network, quota, bad response
             self.error = f"{type(exc).__name__}: {exc}"[:300]
             self._fingerprint = None  # try again on the next steady frame
