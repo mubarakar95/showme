@@ -54,9 +54,9 @@ Full details are in [docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/MODEL_CARD.
 
 | | |
 |---|---|
-| Homework pages through the full camera pipeline: **correct verdict** | **98.5%** (200 pages) |
-| Homework lines read exactly | 98.4% |
-| MathWriting test lines, writers never seen: CER / exact | 0.222 / 25.2% |
+| Homework pages through the full camera pipeline: **correct verdict** | **99.5%** (200 pages) |
+| Homework lines read exactly | 99.7% |
+| MathWriting test lines, writers never seen: CER / exact | 0.200 / 28.0% |
 | Read time per page (CPU, local model) | ~30 ms |
 | Overlay error while the page moves, with motion prediction | 14 px median (26 px without) |
 
@@ -100,7 +100,7 @@ python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes
 ## Tests
 
 ```bash
-pytest -q        # 73 tests: parsing safety, step logic, page tracking, ink detection, guidance, data and routing, WebSocket end to end
+pytest -q        # 75 tests: parsing safety, step logic, page tracking, ink detection, guidance, data and routing, WebSocket end to end
 ```
 
 ## Status

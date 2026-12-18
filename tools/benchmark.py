@@ -26,11 +26,12 @@ def main():
     ap.add_argument("--pages", type=int, default=200)
     ap.add_argument("--seed", type=int, default=900_000)  # far from training seeds
     ap.add_argument("--out", default=str(ROOT / "docs" / "BENCHMARK.md"))
+    ap.add_argument("--model", help="ONNX model to evaluate (default: models/ocr.onnx)")
     args = ap.parse_args()
 
     with open(args.cache, "rb") as f:
         cache = pickle.load(f)
-    local = LocalRecognizer()
+    local = LocalRecognizer(args.model) if args.model else LocalRecognizer()
 
     results = {"lines_mathwriting_test": run_lines(local, cache["test"])}
     print("lines:", json.dumps({k: v for k, v in results["lines_mathwriting_test"].items() if k != "examples"}))
@@ -77,7 +78,7 @@ def main():
     for k, v in results.items():
         if k.startswith("pages"):
             print(k, json.dumps(v))
-    (ROOT / "docs" / "benchmark.json").write_text(json.dumps(results, indent=1))
+    Path(args.out).with_name("benchmark.json").write_text(json.dumps(results, indent=1))
     write_md(results, Path(args.out), args)
 
 

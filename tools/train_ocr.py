@@ -65,6 +65,7 @@ class Mixture:
         self.synth = [r for r in cache["synthetic"] if len(r[1]) <= MAX_LABEL]
         self.glyphs = cache["glyphs"]
         self.texts = texts
+        self.p_human = 0.45
 
     def composed(self):
         while True:
@@ -81,10 +82,10 @@ class Mixture:
 
     def sample(self):
         r = self.rng.random()
-        if r < 0.45:
+        if r < self.p_human:
             row = self.rng.choice(self.human)
             return strokes_of(row), row[1]
-        if r < 0.60:
+        if r < self.p_human + 0.15:
             row = self.rng.choice(self.synth)
             return strokes_of(row), row[1]
         return self.composed()
@@ -104,14 +105,15 @@ class Mixture:
 class Batches(torch.utils.data.IterableDataset):
     """Endless batches, built in worker processes so rendering overlaps training."""
 
-    def __init__(self, cache, texts, batch, seed):
-        self.cache, self.texts, self.batch, self.seed = cache, texts, batch, seed
+    def __init__(self, cache, texts, batch, seed, p_human=0.45):
+        self.cache, self.texts, self.batch, self.seed, self.p_human = cache, texts, batch, seed, p_human
 
     def __iter__(self):
         info = torch.utils.data.get_worker_info()
         wid = info.id if info else 0
         torch.set_num_threads(1)
         mix = Mixture(self.cache, self.seed * 100 + wid + 1, self.texts)
+        mix.p_human = self.p_human
         while True:
             yield mix.batch(self.batch)
 
@@ -178,6 +180,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--init", help="start from this checkpoint (fine-tuning)")
     ap.add_argument("--warmup", type=int, default=300)
+    ap.add_argument("--p-human", type=float, default=0.45, help="share of MathWriting human inks per batch")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -193,7 +196,7 @@ def main():
     val_comp = fixed_set(cache, None, 400, 2, composed=True)
     print(f"train human={len(mix.human)} synth={len(mix.synth)} homework lines={len(texts)} "
           f"glyph classes={len(mix.glyphs)}; val human={len(val_human)} composed={len(val_comp)}", flush=True)
-    loader = iter(torch.utils.data.DataLoader(Batches(cache, texts, args.batch, args.seed), batch_size=None,
+    loader = iter(torch.utils.data.DataLoader(Batches(cache, texts, args.batch, args.seed, args.p_human), batch_size=None,
                                               num_workers=2, prefetch_factor=4, persistent_workers=True))
 
     model = CRNN()

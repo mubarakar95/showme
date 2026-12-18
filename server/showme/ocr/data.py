@@ -112,6 +112,8 @@ def render_strokes(strokes: list[np.ndarray], rng: np.random.Generator | None = 
                    height: int = HEIGHT) -> np.ndarray:
     """Draw strokes as white ink on black, scaled to ``height`` with a margin.
     With ``rng``, applies writing-style and camera-style augmentation."""
+    if rng is not None:
+        strokes = jitter_strokes(strokes, rng)
     pts = np.concatenate(strokes)
     x0, y0 = pts.min(0)
     x1, y1 = pts.max(0)
@@ -138,8 +140,40 @@ def render_strokes(strokes: list[np.ndarray], rng: np.random.Generator | None = 
     return img
 
 
+def jitter_strokes(strokes: list[np.ndarray], rng: np.random.Generator) -> list[np.ndarray]:
+    """Writer-style variation: each stroke shifted, rescaled and given a
+    smooth wobble, so one human ink stands in for many writers."""
+    pts = np.concatenate(strokes)
+    h = max(float(np.ptp(pts[:, 1])), 1e-3)
+    out = []
+    for s in strokes:
+        s = s.astype(np.float32).copy()
+        c = s.mean(0)
+        k = rng.uniform(0.9, 1.1, 2)                      # per-stroke size
+        s = (s - c) * k + c + rng.normal(0, 0.025 * h, 2)  # per-stroke offset
+        if len(s) > 3 and rng.random() < 0.7:               # smooth wobble along the stroke
+            n = len(s)
+            for axis in (0, 1):
+                noise = rng.normal(0, 0.02 * h, n)
+                kern = np.ones(min(n, 7)) / min(n, 7)
+                s[:, axis] += np.convolve(noise, kern, mode="same")
+        out.append(s)
+    return out
+
+
+def elastic(img: np.ndarray, rng: np.random.Generator, alpha: float = 2.5, sigma: float = 4.0) -> np.ndarray:
+    """Smooth random displacement of the whole image (handwriting wobble)."""
+    h, w = img.shape
+    dx = cv2.GaussianBlur(rng.uniform(-1, 1, (h, w)).astype(np.float32), (0, 0), sigma) * alpha * sigma
+    dy = cv2.GaussianBlur(rng.uniform(-1, 1, (h, w)).astype(np.float32), (0, 0), sigma) * alpha * sigma
+    xs, ys = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    return cv2.remap(img, xs + dx, ys + dy, cv2.INTER_LINEAR, borderValue=0)
+
+
 def augment(img: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     """Make clean strokes look like an ink mask cut from a camera frame."""
+    if rng.random() < 0.4:
+        img = elastic(img, rng)
     if rng.random() < 0.3:
         img = cv2.GaussianBlur(img, (3, 3), rng.uniform(0.3, 1.0))
         img = np.where(img > rng.integers(60, 160), 255, 0).astype(np.uint8)

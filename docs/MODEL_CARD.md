@@ -28,25 +28,29 @@ All of it is rendered fresh, with augmentation, at every step:
 
 ## Training run
 - **v1:** CPU only (4 cores), 90 minutes, 12.6k steps at batch 48, AdamW with cosine decay from 2e-3.
-- **v2 (shipped):** v1 fine-tuned for about 12 minutes at 7e-4, after error analysis (see below). The run was cut short by a container restart. The best checkpoint saved before that point is the one shipped.
+- **v2:** v1 fine-tuned for about 12 minutes at 7e-4, after error analysis (see below). The run was cut short by a container restart.
+- **v3 (shipped):** v2 fine-tuned for 75 minutes at 1e-3 with **writer-style augmentation**: each pen stroke shifted, resized and wobbled, plus elastic warping of the image. The share of human inks went from 45% to 55%. The aim was to narrow the gap on writers the model has never seen.
 
 ## Results
 Full tables are in [BENCHMARK.md](BENCHMARK.md).
 
-| Evaluation | v1 | **v2** |
-|---|---|---|
-| MathWriting **test** lines, writers unseen (618 lines): CER | 0.229 | **0.222** |
-| MathWriting test lines: exact match | 23.8% | **25.2%** |
-| Homework pages through the full camera pipeline (200): lines read exactly | 94.8% | **98.4%** |
-| Homework pages: **verdict correct** (right wrong-line or right "all good") | 94.5% | **98.5%** |
-| Latency, CPU, one thread pool | ~1.5 ms per line · ~30 ms per page | same |
+| Evaluation | v1 | v2 | **v3** |
+|---|---|---|---|
+| MathWriting **test** lines, writers unseen (618 lines): CER | 0.229 | 0.222 | **0.200** |
+| MathWriting test lines: exact match | 23.8% | 25.2% | **28.0%** |
+| Homework pages through the full camera pipeline (standard 200): lines read exactly | 94.8% | 98.4% | **99.7%** |
+| Homework pages (standard 200): **verdict correct** | 94.5% | 98.5% | **99.5%** |
+| Homework pages, a separate fresh set of 300: verdict correct | – | 98.0% | **99.0%** |
+| Latency, CPU | ~1.5 ms per line · ~30 ms per page | same | same |
+
+v3 was chosen over v2 because it was better on every row, including the 300-page set that played no part in checkpoint selection.
 
 ## Error analysis that led to v2
 Almost every v1 page failure was the same: the word **"or"** in solution lines (`x = 6 or x = 7` was read as `x=60 or x=7`). The v1 homework text had dropped the word "or", so the model had never seen it and read the "o" as a zero.
 After fixing the generator and fine-tuning briefly, page verdict accuracy rose from 94.5% to 98.5%. The 3 remaining failures out of 200 are ordinary misreads: a dropped leading minus, 9 read as 1, 9 read as 4.
 
 ## Limitations: read before quoting numbers
-- **The homework pages use glyphs from MathWriting's training writers.** That suite measures the pipeline and the homework domain, not generalisation to new writers. The MathWriting *test* row measures that, and it's much lower (25% exact). Those lines are broader maths (functions, words, capitals), but the gap is real.
+- **The homework pages use glyphs from MathWriting's training writers.** That suite measures the pipeline and the homework domain, not generalisation to new writers. The MathWriting *test* row measures that, and it's much lower (28% exact). Those lines are broader maths (functions, words, capitals), but the gap is real.
 - **The pages are synthetic photographs.** Real phone footage with shadows, curled pages and a hand in the shot hasn't been measured.
 - **No 2D layout.** Fractions written stacked, roots and subscripts are out of scope. That needs an encoder-decoder reader.
 - **The Gemini teacher and routing rows of the benchmark haven't been run yet** (they need an API key). So there's no measured comparison with a frontier model yet.
