@@ -165,3 +165,15 @@ def test_cooking_websocket_end_to_end(monkeypatch):
                 banners += [it["text"] for it in r["overlay"]["items"] if it["type"] == "banner"]
     assert any(b.startswith("Not the milk yet") for b in banners)
     assert {"pan", "water"} <= current
+
+
+def test_tuned_merge_keeps_open_vocabulary():
+    """Objects the kitchen model knows use its branch; the rest keep prompts."""
+    from showme.scene.objects import DEFAULT_DETECTOR, KITCHEN_DETECTOR, ObjectDetector
+    if not (DEFAULT_DETECTOR.exists() and KITCHEN_DETECTOR.exists()):
+        pytest.skip("detector weights not downloaded")
+    d = ObjectDetector(load_recipe("chai"))
+    assert set(d.tuned) == {"stove", "jug", "board", "knife", "cup"}   # pan opts out ("kitchen": null)
+    assert {"tea", "milk", "sugar", "pan"} <= {oid for _, oid in d.pairs}
+    assert len(d.model.model.names) == len(d.pairs)
+    assert d.detect(np.zeros((480, 640, 3), np.uint8)) == []

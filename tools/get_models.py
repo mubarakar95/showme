@@ -1,4 +1,6 @@
 """Download the kitchen perception models into models/ (not kept in git).
+The kitchen-tuned detector (models/kitchen-yoloe-11s.pt, 19 MB) is kept in git;
+it is used together with the base detector downloaded here.
 
   python tools/get_models.py            # detector + hand landmarker (~36 MB)
   python tools/get_models.py --text     # also the YOLOE text encoder (~570 MB),

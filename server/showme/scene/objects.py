@@ -5,12 +5,18 @@ names. Its text encoder is large (~570 MB), so prompts are embedded once
 per recipe (``tools/embed_prompts.py``) and the embeddings are cached in
 ``recipes/cache/``; at run time only the 28 MB detector is loaded.
 
+With ``models/kitchen-yoloe-11s.pt`` present (``tools/train_kitchen.py``),
+objects it was tuned on (knife, board, kettle, pan, cup, ...) are named by
+its tuned class branch instead; the recipe's other objects keep their text
+prompts. Both branches share one backbone pass.
+
 Detection runs about once a second (~150 ms on CPU). In between, the
 ``ObjectTracker`` moves each box with the optical flow of the points inside
 it, so overlays stay on the pan while it moves.
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,6 +28,7 @@ from ..cooking.observe import Obj
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DETECTOR = ROOT / "models" / "yoloe-11s-seg.pt"
+KITCHEN_DETECTOR = ROOT / "models" / "kitchen-yoloe-11s.pt"
 CACHE = ROOT / "recipes" / "cache"
 
 
@@ -50,7 +57,8 @@ def merge_same(dets: list[Detection], thr: float = 0.6) -> list[Detection]:
 
 
 class ObjectDetector:
-    def __init__(self, recipe: Recipe, weights: str | Path = DEFAULT_DETECTOR, conf: float = 0.2, imgsz: int = 640):
+    def __init__(self, recipe: Recipe, weights: str | Path = DEFAULT_DETECTOR, conf: float = 0.2, imgsz: int = 640,
+                 kitchen: str | Path | None = KITCHEN_DETECTOR):
         import torch
         from ultralytics import YOLOE
         self.pairs = recipe.prompts()
@@ -64,12 +72,81 @@ class ObjectDetector:
             torch.save(pe, cache)
         self.model.set_classes([p for p, _ in self.pairs], pe)
         self.conf, self.imgsz = conf, imgsz
+        self.tuned: list[str] = []
+        if kitchen is not None and Path(kitchen).exists():
+            try:
+                self.tuned = merge_tuned(self.model, self.pairs, recipe, kitchen)
+            except ValueError as e:
+                warnings.warn(f"{e}; using text prompts only")
+            self.pairs = [(p, oid) for p, oid in self.pairs if oid not in self.tuned] + [(o, o) for o in self.tuned]
 
     def detect(self, frame_bgr: np.ndarray) -> list[Detection]:
         r = self.model.predict(frame_bgr, conf=self.conf, imgsz=self.imgsz, verbose=False)[0]
         dets = [Detection(self.pairs[int(c)][1], tuple(float(v) for v in b), float(s))
                 for b, c, s in zip(r.boxes.xyxy.tolist(), r.boxes.cls.tolist(), r.boxes.conf.tolist())]
         return merge_same(dets)
+
+
+def _two_branch(base, tuned, keep: list[int], take: list[int]):
+    import torch
+
+    class TwoBranch(torch.nn.Module):
+        """Class branch = rows ``keep`` of the base branch (text prompts) and
+        rows ``take`` of the tuned branch, side by side."""
+
+        def __init__(self):
+            super().__init__()
+            self.base, self.tuned = base, tuned
+            self.register_buffer("keep", torch.tensor(keep, dtype=torch.long), persistent=False)
+            self.register_buffer("take", torch.tensor(take, dtype=torch.long), persistent=False)
+
+        def forward(self, x):
+            return torch.cat([self.base(x).index_select(1, self.keep), self.tuned(x).index_select(1, self.take)], 1)
+
+    return TwoBranch()
+
+
+def merge_tuned(model, pairs: list[tuple[str, str]], recipe: Recipe, kitchen: str | Path) -> list[str]:
+    """Name the recipe objects the kitchen model was tuned on with its class
+    branch, and the rest with the base branch and their text prompts.
+
+    The kitchen model keeps the base detector's backbone, neck and box branch
+    (frozen in training), so only the class branches differ: both run on the
+    same features and their outputs are concatenated, one forward pass in
+    all. Returns the objects now named by tuned rows (class order: remaining
+    prompts, then those)."""
+    import torch
+    from ultralytics import YOLOE
+    tuned = YOLOE(str(kitchen)).model
+    names = {n: i for i, n in tuned.names.items()}
+    take = [(oid, names[o.get("kitchen", oid)]) for oid, o in recipe.objects.items() if o.get("kitchen", oid) in names]
+    if not take:
+        return []
+    net = model.model
+    head, thead = net.model[-1], tuned.model[-1]
+    if not thead.is_fused:
+        raise ValueError(f"{kitchen} has no fixed classes")
+    base_sd, tuned_sd = net.state_dict(), tuned.state_dict()
+    for k, v in base_sd.items():   # everything outside the class branch must be shared
+        if ".cv3." in k or ".cv4." in k or "reprta" in k or "savpe" in k or k not in tuned_sd:
+            continue
+        if v.shape != tuned_sd[k].shape or not torch.allclose(v.float(), tuned_sd[k].float(), atol=1e-5):
+            raise ValueError(f"{kitchen} does not share the base detector's features ({k})")
+    head.fuse(net.pe)
+    taken = {o for o, _ in take}
+    keep = [j for j, (_, oid) in enumerate(pairs) if oid not in taken]
+    idx = [i for _, i in take]
+    for attr in ("cv3", "one2one_cv3"):
+        mine, theirs = getattr(head, attr, None), getattr(thead, attr, None)
+        if mine is None or theirs is None:
+            continue
+        for s in range(len(mine)):
+            mine[s] = _two_branch(mine[s], theirs[s], keep, idx)
+    head.nc = len(keep) + len(take)
+    head.no = head.nc + head.reg_max * 4
+    net.pe = net.pe.new_zeros(1, head.nc, net.pe.shape[-1])   # fused: only its size (the class count) is read
+    net.names = {i: n for i, n in enumerate([pairs[j][0] for j in keep] + [o for o, _ in take])}
+    return [o for o, _ in take]
 
 
 @dataclass

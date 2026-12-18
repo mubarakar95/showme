@@ -32,8 +32,9 @@ measured against baselines, in a real-time product, plus a user study.
 - [x] Hand landmarks (MediaPipe, ~20 ms CPU) → palm, size, grip; sticky holds; stir vs saw from the palm path
 - [x] Object-anchored instructions (`{obj, u, v}` anchors) and **ghost hands** (carry, pour, transfer, saw, stir), timers
 - [x] Simulated cook + benchmark (`docs/COOKING_BENCHMARK.md`); real-photo perception benchmark (`docs/KITCHEN_VISION.md`)
-- [ ] **Kitchen-tuned detector**: off the shelf it locates ~80% of objects but names only 33% right; fine-tune on
-      Open Images kitchen classes (train split) and bind vessels to recipe roles by tracking ("the thing on the stove is the pan")
+- [x] **Kitchen-tuned detector**: class branch retrained on 3.3k Open Images train photos (CPU, backbone frozen):
+      right name 33% → 41%, AP50 0.33 → 0.46; merged with the prompt branch so recipes stay open-vocabulary
+- [ ] Bind vessels to recipe roles by tracking ("the thing on the stove is the pan"); per-class thresholds
 - [ ] Real kitchen footage (with consent): score step tracking and mistakes on video, as done for handwriting
 - [ ] Hand-object contact from the image, not just palm position (grip readings are the weakest signal)
 - [ ] Recipe import: free-text recipe → step graph with a language model, checked against the schema

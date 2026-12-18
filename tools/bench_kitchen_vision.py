@@ -64,12 +64,15 @@ def bench_objects(data: Path, weights: Path, pe_cache: Path):
     from ultralytics import YOLOE
     pairs = [(p, oid) for oid, ps in PROMPTS.items() for p in ps]
     model = YOLOE(str(weights))
-    if pe_cache.exists():
-        pe = torch.load(pe_cache)
+    if model.model.model[-1].is_fused:   # fine-tuned: fixed classes, named by ShowMe object
+        pairs = [(n, n) for n in model.names.values()]
     else:
-        pe = model.get_text_pe([p for p, _ in pairs])
-        torch.save(pe, pe_cache)
-    model.set_classes([p for p, _ in pairs], pe)
+        if pe_cache.exists():
+            pe = torch.load(pe_cache)
+        else:
+            pe = model.get_text_pe([p for p, _ in pairs])
+            torch.save(pe, pe_cache)
+        model.set_classes([p for p, _ in pairs], pe)
     items = json.loads((data / "kitchen_eval.json").read_text())
     per = defaultdict(list)
     n_true = defaultdict(int)
