@@ -107,3 +107,15 @@ def test_websocket_end_to_end(client):
         assert overlay is not None, "no guidance within 10 s"
         assert overlay["state"] == "error"
         assert [i["type"] for i in overlay["items"]] == ["circle", "note", "ghost_ink"]
+
+
+def test_low_confidence_lines_are_asked_to_be_rewritten_not_judged():
+    from showme.homework import checkable_texts
+    from showme.recognize.base import ReadLine
+    read = [ReadLine("2x + 3 = 11", None, 0.97), ReadLine("(n)ma^z", None, 0.15)]
+    texts = checkable_texts(read)
+    _, boxes = render_page(["2x + 3 = 11", "2x = 8"])
+    ov, _ = plan_overlay(texts, boxes, SHOW)
+    assert ov["state"] == "unclear"
+    assert "line 2" in ov["say"]
+    assert types(ov) == ["highlight"]  # no guidance built on an unreadable line

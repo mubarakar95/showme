@@ -117,7 +117,7 @@ function onReply(r) {
 
 function stateLabel(s) {
   return { waiting: "Waiting for working", error: "Found a slip", next: "Looking good", solved: "Solved!",
-           unsupported: "Can't help with this one yet" }[s] || "Ready";
+           unsupported: "Can't help with this one yet", unclear: "Can't read a line" }[s] || "Ready";
 }
 
 function status(text, kind) {

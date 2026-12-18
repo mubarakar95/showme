@@ -21,6 +21,17 @@ from .vision.page import PAGE_H, PAGE_W, PageTracker, detect_page, rectify
 # Hint levels: how much the coach gives away.
 MARKS, NUDGE, SHOW = 0, 1, 2
 
+# Lines read with less confidence than this are treated as unclear: ShowMe
+# asks for them to be rewritten instead of judging them. Chosen on held-out
+# pages: it flags 0.1% of correct reads and catches garbage from
+# out-of-domain images (docs/MODEL_CARD.md).
+UNCLEAR = 0.5
+UNCLEAR_TEXT = "?"  # never parses, so the checker marks the line unreadable
+
+
+def checkable_texts(lines: list[ReadLine]) -> list[str]:
+    return [UNCLEAR_TEXT if (l.confidence is not None and l.confidence < UNCLEAR) else l.text for l in lines]
+
 
 def _attach_boxes(lines: list[ReadLine], page_bgr: np.ndarray) -> list[list[int]]:
     """Use the recogniser's boxes; fill gaps from our own line finder."""
@@ -55,9 +66,9 @@ def plan_overlay(texts: list[str], boxes: list[list[int]], hint: int = NUDGE) ->
     ink_size = max(40, int(line_h * 1.6))
     margin_x = PAGE_W - 40
 
-    for r in rv.lines:
-        if r.status == "unreadable" and r.index < len(boxes):
-            items.append(ins.highlight(boxes[r.index], "hint"))
+    unclear = [r.index for r in rv.lines if r.status == "unreadable" and r.index < len(boxes)]
+    for i in unclear:
+        items.append(ins.highlight(boxes[i], "hint"))
 
     if rv.first_error is not None:
         i = rv.first_error
@@ -102,6 +113,13 @@ def plan_overlay(texts: list[str], boxes: list[list[int]], hint: int = NUDGE) ->
     else:
         say = "I can read your working but I don't know this kind of problem yet."
         state = "unsupported"
+
+    if unclear and state != "error":
+        # Don't build guidance on top of a line we couldn't read.
+        items = [i for i in items if i["type"] == "highlight"]
+        n = unclear[0] + 1
+        say = f"I can't read line {n} clearly. Could you rewrite it a bit bigger?"
+        state = "unclear"
 
     return ins.overlay(items, "page", say, state=state, lines=[vars(l) for l in rv.lines]), rv
 
@@ -171,7 +189,7 @@ class HomeworkSession:
             lines = self.recognizer.read(flat)
             t1 = time.perf_counter()
             boxes = _attach_boxes(lines, flat)
-            texts = [l.text for l in lines]
+            texts = checkable_texts(lines)
             with self._lock:
                 self.reading = Reading(texts, boxes, time.time())
                 self.overlay, _ = plan_overlay(texts, boxes, self.hint)

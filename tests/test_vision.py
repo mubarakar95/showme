@@ -59,3 +59,17 @@ def test_tracker_holds_page_through_a_short_dropout():
     blank = np.zeros_like(sc.frame)
     assert tracker.update(blank, now=0.3).corners is not None
     assert tracker.update(blank, now=0.9).corners is None
+
+
+def test_close_up_is_recognised_as_whole_frame_and_kept_undistorted():
+    from showme.vision.page import PAGE_H, PAGE_W, fit_page, is_whole_frame
+    h, w = 900, 1600
+    assert is_whole_frame(np.array([[2, 3], [w - 4, 1], [w - 2, h - 3], [1, h - 1]], np.float32), (h, w))
+    sc = make_scene(LINES, seed=1)
+    assert not is_whole_frame(sc.corners, sc.frame.shape)
+    img = np.zeros((h, w, 3), np.uint8)
+    page = fit_page(img)
+    assert page.shape == (PAGE_H, PAGE_W, 3)
+    content = np.where(page.sum(axis=2) < 765)  # the original (black) area
+    ch, cw = content[0].max() + 1, content[1].max() + 1
+    assert abs(cw / ch - w / h) < 0.02  # aspect ratio preserved

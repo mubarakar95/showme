@@ -81,6 +81,25 @@ def detect_page(frame_bgr: np.ndarray) -> np.ndarray | None:
     return best / scale
 
 
+def is_whole_frame(corners: np.ndarray, shape, tol: float = 0.03) -> bool:
+    """True when the 'page' found is just the photo's own border, i.e. a
+    close-up where the paper fills the frame and its edges are not visible."""
+    h, w = shape[:2]
+    frame = np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float32)
+    return bool(np.all(np.abs(corners - frame) <= tol * np.array([w, h])))
+
+
+def fit_page(frame_bgr: np.ndarray) -> np.ndarray:
+    """Use the whole image as the page, scaled into page coordinates without
+    distortion and padded with white."""
+    h, w = frame_bgr.shape[:2]
+    s = min(PAGE_W / w, PAGE_H / h)
+    small = cv2.resize(frame_bgr, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
+    out = np.full((PAGE_H, PAGE_W, 3), 255, np.uint8)
+    out[: small.shape[0], : small.shape[1]] = small
+    return out
+
+
 def page_homography(corners: np.ndarray) -> np.ndarray:
     """Homography mapping page coordinates -> frame pixels."""
     dst = np.asarray(corners, dtype=np.float32)

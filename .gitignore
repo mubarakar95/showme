@@ -5,3 +5,5 @@ __pycache__/
 *.mjpeg
 *.y4m
 .env
+reports/
+data/
