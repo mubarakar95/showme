@@ -1,0 +1,101 @@
+import json
+import time
+
+import cv2
+import pytest
+from fastapi.testclient import TestClient
+
+from showme.homework import MARKS, NUDGE, SHOW, plan_overlay
+from showme.recognize.gemini import parse_response
+from showme.synth import make_scene, render_page
+
+WRONG = ["2x + 3 = 11", "2x = 14", "x = 7"]
+
+
+def types(ov):
+    return [i["type"] for i in ov["items"]]
+
+
+def test_hint_levels_give_away_progressively_more():
+    _, boxes = render_page(WRONG)
+    marks, _ = plan_overlay(WRONG, boxes, MARKS)
+    nudge, _ = plan_overlay(WRONG, boxes, NUDGE)
+    show, _ = plan_overlay(WRONG, boxes, SHOW)
+    assert types(marks) == ["circle"]
+    assert types(nudge) == ["circle", "note"]
+    assert types(show) == ["circle", "note", "ghost_ink"]
+    assert show["items"][2]["text"] == "2x = 8"
+    assert all(o["state"] == "error" for o in (marks, nudge, show))
+
+
+def test_error_circle_surrounds_the_wrong_line_and_ghost_ink_avoids_later_lines():
+    _, boxes = render_page(WRONG)
+    ov, _ = plan_overlay(WRONG, boxes, SHOW)
+    circle = ov["items"][0]["box"]
+    bad = boxes[1]
+    assert circle[0] <= bad[0] and circle[1] <= bad[1] and circle[2] >= bad[2] and circle[3] >= bad[3]
+    ghost = ov["items"][2]
+    later = boxes[2]
+    assert not (later[1] <= ghost["at"][1] <= later[3] and ghost["at"][0] <= later[2])
+
+
+def test_next_step_is_written_below_the_last_line():
+    lines = ["2x + 3 = 11"]
+    _, boxes = render_page(lines)
+    ov, _ = plan_overlay(lines, boxes, SHOW)
+    ghost = next(i for i in ov["items"] if i["type"] == "ghost_ink")
+    assert ghost["text"] == "2x = 8"
+    assert ghost["at"][1] > boxes[0][3]
+    assert ov["state"] == "next"
+
+
+def test_solved_gets_a_tick():
+    lines = ["2x + 3 = 11", "2x = 8", "x = 4"]
+    _, boxes = render_page(lines)
+    ov, _ = plan_overlay(lines, boxes, NUDGE)
+    assert ov["state"] == "solved" and types(ov) == ["check"]
+
+
+def test_gemini_response_parsing():
+    payload = {"candidates": [{"content": {"parts": [{"text": json.dumps([
+        {"text": "2x = 14", "box_2d": [240, 150, 280, 330]},
+        {"text": "2x + 3 = 11", "box_2d": [140, 150, 180, 420]},
+        {"text": "  "},
+    ])}]}}]}
+    lines = parse_response(payload)
+    assert [l.text for l in lines] == ["2x + 3 = 11", "2x = 14"]  # sorted top to bottom, blanks dropped
+    assert lines[0].box == [150, 197, 420, 254]
+
+
+def test_gemini_bad_response_is_empty_not_a_crash():
+    assert parse_response({}) == []
+    assert parse_response({"candidates": [{"content": {"parts": [{"text": "not json"}]}}]}) == []
+
+
+@pytest.fixture()
+def client(monkeypatch):
+    monkeypatch.setenv("SHOWME_RECOGNIZER", "oracle")
+    monkeypatch.setenv("SHOWME_ORACLE", "|".join(WRONG))
+    from showme.app import app
+    return TestClient(app)
+
+
+def test_websocket_end_to_end(client):
+    """Frames in -> page corners every frame -> overlay once the page is steady."""
+    frame = make_scene(WRONG[:2], seed=9).frame
+    ok, jpg = cv2.imencode(".jpg", frame)
+    with client.websocket_connect("/ws") as ws:
+        hello = json.loads(ws.receive_text())
+        assert hello["recognizer"] == "oracle"
+        ws.send_text(json.dumps({"hint": SHOW}))
+        overlay = None
+        deadline = time.time() + 10
+        while overlay is None and time.time() < deadline:
+            ws.send_bytes(jpg.tobytes())
+            reply = json.loads(ws.receive_text())
+            assert reply["page"] is not None and len(reply["page"]["corners"]) == 4
+            overlay = reply.get("overlay")
+            time.sleep(0.03)
+        assert overlay is not None, "no guidance within 10 s"
+        assert overlay["state"] == "error"
+        assert [i["type"] for i in overlay["items"]] == ["circle", "note", "ghost_ink"]

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ShowMe: homework</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <div id="overlay-host">
+      <svg id="overlay" xmlns="http://www.w3.org/2000/svg" width="1000" height="1414" viewBox="0 0 1000 1414">
+        <defs>
+          <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" class="tone-fill-hint" />
+          </marker>
+        </defs>
+        <g id="items"></g>
+      </svg>
+    </div>
+    <div id="start" class="panel">
+      <h1>Show<span>Me</span></h1>
+      <p>Put your maths homework under the camera. I'll draw the next step on your page.</p>
+      <button id="start-btn">Start camera</button>
+      <p class="small" id="start-err"></p>
+    </div>
+  </main>
+
+  <footer id="bar" hidden>
+    <div id="status"><span class="dot"></span><span id="status-text">Starting…</span></div>
+    <div id="say"></div>
+    <div class="controls">
+      <div class="seg" role="radiogroup" aria-label="How much help">
+        <button data-hint="0" role="radio">Marks</button>
+        <button data-hint="1" role="radio">Nudge</button>
+        <button data-hint="2" role="radio">Show me</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="speak" /> Voice</label>
+      <code id="hud"></code>
+    </div>
+  </footer>
+  <script src="/static/homography.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
