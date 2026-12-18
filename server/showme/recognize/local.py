@@ -12,7 +12,7 @@ import numpy as np
 from ..ocr.data import HEIGHT, decode_ids, prepare_crop
 from ..ocr.model import greedy_decode
 from ..reasoning.mathparse import ParseError, parse_line
-from ..vision.lines import find_lines, ink_mask
+from ..vision.lines import line_ink
 from .base import ReadLine, Recognizer
 
 DEFAULT_MODEL = Path(__file__).resolve().parents[3] / "models" / "ocr.onnx"
@@ -20,8 +20,8 @@ DEFAULT_MODEL = Path(__file__).resolve().parents[3] / "models" / "ocr.onnx"
 
 def to_maths(raw: str) -> str:
     """Model output -> maths line. Rebuilds 'x=2 or x=3' from 'x=2orx=3' or
-    'x=2x=3' (solution lists), and spaces nothing else."""
-    s = raw
+    'x=2x=3' (solution lists), drops a trailing full stop, and spaces nothing else."""
+    s = re.sub(r"\.+$", "", raw)  # a full stop after a line is punctuation, not maths
     starts = [m.start() for m in re.finditer(r"[a-zA-Z]=", s)]
     if len(starts) >= 2 and len({s[i].lower() for i in starts}) == 1:
         parts = [s[a:b] for a, b in zip(starts, starts[1:] + [len(s)])]
@@ -58,13 +58,9 @@ class LocalRecognizer:
 
     def read(self, page_bgr: np.ndarray) -> list[ReadLine]:
         t0 = time.perf_counter()
-        ink = ink_mask(page_bgr)
-        boxes = find_lines(page_bgr)
-        crops = []
-        for b in boxes:
-            pad = max(4, b.h // 4)
-            crop = ink[max(0, b.y0 - pad): b.y1 + pad, max(0, b.x0 - pad): b.x1 + pad]
-            crops.append(prepare_crop(crop))
+        found = line_ink(page_bgr)
+        boxes = [b for b, _ in found]
+        crops = [prepare_crop(m[b.y0:b.y1, b.x0:b.x1]) for b, m in found]
         lines = []
         for b, (raw, conf) in zip(boxes, self.read_crops(crops)):
             lines.append(ReadLine(to_maths(raw), b.as_list(), conf))

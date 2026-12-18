@@ -73,3 +73,38 @@ def test_close_up_is_recognised_as_whole_frame_and_kept_undistorted():
     content = np.where(page.sum(axis=2) < 765)  # the original (black) area
     ch, cw = content[0].max() + 1, content[1].max() + 1
     assert abs(cw / ch - w / h) < 0.02  # aspect ratio preserved
+
+
+def _page_with(lines_y, tails=(), strike=False):
+    import cv2
+    page = np.full((1414, 1000, 3), 255, np.uint8)
+    for y in lines_y:
+        cv2.putText(page, "y + 7 = 10", (100, y), cv2.FONT_HERSHEY_SIMPLEX, 2.4, (20, 20, 20), 5)
+    for x, y0, y1 in tails:       # long descender reaching the next line
+        cv2.line(page, (x, y0), (x - 10, y1), (20, 20, 20), 5)
+    if strike:
+        cv2.line(page, (90, lines_y[0] - 70), (600, lines_y[-1] + 30), (20, 20, 20), 5)
+    return page
+
+
+def test_lines_joined_by_descenders_are_split():
+    from showme.vision.lines import line_ink
+    page = _page_with([300, 420, 540], tails=[(130, 300, 360), (130, 420, 480)])
+    found = line_ink(page)
+    assert len(found) == 3
+    # The tail stays with its own line: each mask holds ink only near its line.
+    for (box, mask), y in zip(found, [300, 420, 540]):
+        assert box.y0 > y - 90 and box.y1 < y + 120
+
+
+def test_crossed_out_lines_are_still_separate_lines():
+    assert len(find_lines(_page_with([300, 420, 540], strike=True))) == 3
+
+
+def test_exponent_and_descender_stay_one_line():
+    import cv2
+    page = np.full((1414, 1000, 3), 255, np.uint8)
+    cv2.putText(page, "y + 7y = 0", (100, 300), cv2.FONT_HERSHEY_SIMPLEX, 2.4, (20, 20, 20), 5)
+    cv2.putText(page, "2", (140, 248), cv2.FONT_HERSHEY_SIMPLEX, 1.4, (20, 20, 20), 4)
+    cv2.line(page, (130, 300), (120, 380), (20, 20, 20), 5)
+    assert len(find_lines(page)) == 1

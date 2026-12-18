@@ -46,36 +46,105 @@ def ink_mask(page_bgr: np.ndarray) -> np.ndarray:
     return cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
 
 
-def find_lines(page_bgr: np.ndarray, min_height: int = 18) -> list[Box]:
+def _runs(on: np.ndarray) -> list[list[int]]:
+    """[start, end) of each run of True."""
+    d = np.diff(np.concatenate([[0], on.astype(np.int8), [0]]))
+    return [[int(a), int(b)] for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0])]
+
+
+def _char_height(ink: np.ndarray) -> float:
+    """Typical handwritten character height: median height of the
+    character-sized connected components."""
+    n, _, stats, _ = cv2.connectedComponentsWithStats(ink, connectivity=8)
+    hs = stats[1:, cv2.CC_STAT_HEIGHT]
+    hs = hs[(hs >= 10) & (stats[1:, cv2.CC_STAT_AREA] >= 30)]
+    return float(np.percentile(hs, 75)) if len(hs) else 30.0
+
+
+def _split_band(prof: np.ndarray, y0: int, y1: int, ch: float) -> list[list[int]]:
+    """Split a band that holds several lines (joined by descenders such as a
+    long 'y' tail) at its deepest valleys, while it is too tall for one line."""
+    h = y1 - y0
+    if h < 1.8 * ch:
+        return [[y0, y1]]
+    seg = prof[y0:y1]
+    margin = int(0.6 * ch)
+    if h - 2 * margin < 3:
+        return [[y0, y1]]
+    inner = seg[margin:h - margin]
+    p90 = np.percentile(seg, 90)
+    # A real gap is a deep valley with a full line of ink on both sides,
+    # not the dip under an exponent or above a descender. Cut in the middle
+    # of the valley, trying the deepest valleys first.
+    low = inner <= inner.min() + 0.05 * p90
+    cands = sorted(_runs(low), key=lambda r: inner[r[0]:r[1]].mean())
+    k = None
+    for a, b in cands:
+        c = margin + (a + b) // 2
+        if seg[c] <= 0.25 * p90 and seg[:c].max() >= 0.6 * p90 and seg[c:].max() >= 0.6 * p90:
+            k = c
+            break
+    if k is None:
+        return [[y0, y1]]
+    cut = y0 + k
+    return _split_band(prof, y0, cut, ch) + _split_band(prof, cut, y1, ch)
+
+
+def line_ink(page_bgr: np.ndarray, min_height: int = 18) -> list[tuple[Box, np.ndarray]]:
+    """Lines of handwriting, top to bottom: each line's box and an ink mask
+    (page sized) holding only that line's strokes.
+
+    Rows with ink form bands; bands too tall for one line are split at their
+    valleys. Each stroke (connected component) then goes to the band holding
+    its centre, so a descender that dips into the next line stays with its
+    own line, and a stroke much taller than a line (a crossing-out) is cut to
+    the band."""
     ink = ink_mask(page_bgr)
-    rows = (ink > 0).sum(axis=1)
+    rows = (ink > 0).sum(axis=1).astype(np.float32)
     on = rows > max(3, 0.004 * ink.shape[1])
-    bands, start = [], None
-    for y, v in enumerate(on):
-        if v and start is None:
-            start = y
-        elif not v and start is not None:
-            bands.append([start, y]); start = None
-    if start is not None:
-        bands.append([start, len(on)])
-
-    # Merge bands separated by small gaps (exponents, dots, descenders).
-    merged: list[list[int]] = []
-    for b in bands:
-        if merged and b[0] - merged[-1][1] < 14:
-            merged[-1][1] = b[1]
+    bands: list[list[int]] = []
+    for b in _runs(on):  # merge bands separated by small gaps (exponents, dots)
+        if bands and b[0] - bands[-1][1] < 14:
+            bands[-1][1] = b[1]
         else:
-            merged.append(b)
+            bands.append(b)
+    ch = _char_height(ink)
+    prof = np.convolve(rows, np.ones(max(3, int(ch * 0.15)) | 1) / (max(3, int(ch * 0.15)) | 1), "same")
+    split = [s for y0, y1 in bands for s in _split_band(prof, y0, y1, ch)]
+    split = [b for b in split if b[1] - b[0] >= min_height]
+    if not split:
+        return []
 
-    boxes = []
-    for y0, y1 in merged:
-        if y1 - y0 < min_height:
+    centres = np.array([(a + b) / 2 for a, b in split])
+    masks = [np.zeros_like(ink) for _ in split]
+    n, lab, stats, cents = cv2.connectedComponentsWithStats(ink, connectivity=8)
+    for i in range(1, n):
+        x, y, w, h = stats[i, :4]
+        cy = cents[i][1]
+        k = next((j for j, (a, b) in enumerate(split) if a <= cy < b), None)
+        if k is None:
+            k = int(np.argmin(np.abs(centres - cy)))
+            a, b = split[k]
+            if min(abs(cy - a), abs(cy - b)) > ch:   # stray mark far from any line
+                continue
+        sub = lab[y:y + h, x:x + w] == i
+        a, b = split[k]
+        if h > 1.6 * (b - a):                       # crossing-out etc.: keep only this band's part
+            rows_idx = np.arange(y, y + h)[:, None]
+            sub &= (rows_idx >= a) & (rows_idx < b)
+        masks[k][y:y + h, x:x + w][sub] = 255
+
+    out = []
+    for m in masks:
+        ys, xs = np.where(m > 0)
+        if len(xs) < 10 or ys.max() - ys.min() + 1 < min_height // 2:
             continue
-        cols = np.where((ink[y0:y1] > 0).sum(axis=0) > 0)[0]
-        if len(cols) < 10:
-            continue
-        boxes.append(Box(int(cols[0]), y0, int(cols[-1]) + 1, y1))
-    return boxes
+        out.append((Box(int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1), m))
+    return out
+
+
+def find_lines(page_bgr: np.ndarray, min_height: int = 18) -> list[Box]:
+    return [b for b, _ in line_ink(page_bgr, min_height)]
 
 
 def ink_fingerprint(page_bgr: np.ndarray) -> np.ndarray:

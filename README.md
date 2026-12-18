@@ -60,7 +60,9 @@ Full details are in [docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/MODEL_CARD.
 | Read time per page (CPU, local model) | ~30 ms |
 | Overlay error while the page moves, with motion prediction | 14 px median (26 px without) |
 
-The pages are synthetic photographs written with real handwritten glyphs. Real phone footage hasn't been measured yet.
+The pages are synthetic photographs written with real handwritten glyphs.
+
+**Real handwriting:** on a student's own photos, the reader went from 9.5% to 57% of lines read exactly on problems it never trained on, after adapting it to their style from 10 labelled photos (characters cut out automatically and recomposed into new lines). Details in [docs/REAL_HANDWRITING.md](docs/REAL_HANDWRITING.md).
 
 ## Run it
 
@@ -114,4 +116,4 @@ Built and verified:
 
 Not yet verified:
 - **Gemini.** The code and response parsing are tested, but it hasn't been run against the live API. The benchmark's Gemini and routed rows need a key.
-- **Real phone footage** with shadows, curled pages and hands in the way. So far only synthetic scenes are tested.
+- **Live phone footage** with shadows, curled pages and hands in the way. Still photos from one student are tested so far.

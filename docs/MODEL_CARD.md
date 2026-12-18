@@ -29,19 +29,30 @@ All of it is rendered fresh, with augmentation, at every step:
 ## Training run
 - **v1:** CPU only (4 cores), 90 minutes, 12.6k steps at batch 48, AdamW with cosine decay from 2e-3.
 - **v2:** v1 fine-tuned for about 12 minutes at 7e-4, after error analysis (see below). The run was cut short by a container restart.
-- **v3 (shipped):** v2 fine-tuned for 75 minutes at 1e-3 with **writer-style augmentation**: each pen stroke shifted, resized and wobbled, plus elastic warping of the image. The share of human inks went from 45% to 55%. The aim was to narrow the gap on writers the model has never seen.
+- **v3:** v2 fine-tuned for 75 minutes at 1e-3 with **writer-style augmentation**: each pen stroke shifted, resized and wobbled, plus elastic warping of the image. The share of human inks went from 45% to 55%. The aim was to narrow the gap on writers the model has never seen.
+- **v4 (shipped): adapted to a real writer.** The first real phone photos (16 problems, one student) read badly under v3, so v4 adds a **writer-style** source to training (35% of samples):
+  - the student's own line crops (10% of those), augmented;
+  - new homework lines **composed from the student's own characters**, cut automatically from their labelled lines (a cut is kept only if its strokes split into exactly as many characters as the label has, and every piece passes a shape check);
+  - procedural variants of two school styles public data barely covers: an `x` written as two back-to-back arcs, and a `2` with a loop.
+
+  First a 35-minute run trained on 10 photos with 6 **held out** to measure honestly; then 18 more minutes on all 16 photos for the shipped model.
 
 ## Results
 Full tables are in [BENCHMARK.md](BENCHMARK.md).
 
-| Evaluation | v1 | v2 | **v3** |
-|---|---|---|---|
-| MathWriting **test** lines, writers unseen (618 lines): CER | 0.229 | 0.222 | **0.200** |
-| MathWriting test lines: exact match | 23.8% | 25.2% | **28.0%** |
-| Homework pages through the full camera pipeline (standard 200): lines read exactly | 94.8% | 98.4% | **99.7%** |
-| Homework pages (standard 200): **verdict correct** | 94.5% | 98.5% | **99.5%** |
-| Homework pages, a separate fresh set of 300: verdict correct | – | 98.0% | **99.0%** |
-| Latency, CPU | ~1.5 ms per line · ~30 ms per page | same | same |
+| Evaluation | v1 | v2 | v3 | **v4** |
+|---|---|---|---|---|
+| **Real photos, held-out problems** (6 photos, 21 lines, never trained on): lines exact | – | – | 9.5% | **57.1%** |
+| Real photos, held-out: character error rate | – | – | 0.308 | **0.084** |
+| Real photos, held-out: verdict correct | – | – | 2/6 | **4/6** |
+| MathWriting **test** lines, writers unseen (618 lines): CER | 0.229 | 0.222 | **0.200** | 0.206 |
+| MathWriting test lines: exact match | 23.8% | 25.2% | **28.0%** | 26.9% |
+| Homework pages through the full camera pipeline (standard 200): lines read exactly | 94.8% | 98.4% | 99.7% | 99.7% |
+| Homework pages (standard 200): **verdict correct** | 94.5% | 98.5% | 99.5% | **100%** |
+| Homework pages, a separate fresh set of 300: verdict correct | – | 98.0% | 99.0% | not run |
+| Latency, CPU | ~1.5 ms per line · ~30 ms per page | same | same | same |
+
+The held-out rows come from the 10-photo model (`docs/train_log_v4_heldout.json`, `docs/real_heldout_results.json`); the shipped model has since also trained on those 6 photos, so it can't be scored on them. The v3 real-photo numbers include the new line splitter, so the gain shown is the reader's alone. See [REAL_HANDWRITING.md](REAL_HANDWRITING.md).
 
 v3 was chosen over v2 because it was better on every row, including the 300-page set that played no part in checkpoint selection.
 
@@ -51,7 +62,8 @@ After fixing the generator and fine-tuning briefly, page verdict accuracy rose f
 
 ## Limitations: read before quoting numbers
 - **The homework pages use glyphs from MathWriting's training writers.** That suite measures the pipeline and the homework domain, not generalisation to new writers. The MathWriting *test* row measures that, and it's much lower (28% exact). Those lines are broader maths (functions, words, capitals), but the gap is real.
-- **The pages are synthetic photographs.** Real phone footage with shadows, curled pages and a hand in the shot hasn't been measured.
+- **Real handwriting is measured on one student, 16 problems.** v4 is adapted to that student. Another writer's style will start nearer v3's numbers (or MathWriting test's) until they add photos. The held-out set is 21 lines, so treat its percentages as rough.
+- **Live video** with shadows, curled pages and a hand in the shot hasn't been measured; the real test used still photos.
 - **No 2D layout.** Fractions written stacked, roots and subscripts are out of scope. That needs an encoder-decoder reader.
 - **The Gemini teacher and routing rows of the benchmark haven't been run yet** (they need an API key). So there's no measured comparison with a frontier model yet.
 

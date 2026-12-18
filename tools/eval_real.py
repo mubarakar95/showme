@@ -102,13 +102,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("photos")
     ap.add_argument("--out", default=str(ROOT / "reports" / "real"))
+    ap.add_argument("--model", help="ONNX reader to test (default: models/ocr.onnx)")
+    ap.add_argument("--only", help="comma-separated photo names, e.g. the held-out ones")
     args = ap.parse_args()
     src, out = Path(args.photos), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     labels_path = src / "labels.json"
     labels = json.loads(labels_path.read_text()) if labels_path.exists() else {}
 
-    readers = {"local": LocalRecognizer()}
+    readers = {"local": LocalRecognizer(args.model) if args.model else LocalRecognizer()}
     if os.environ.get("GEMINI_API_KEY"):
         from showme.recognize.gemini import GeminiRecognizer
         gem = GeminiRecognizer()
@@ -116,6 +118,9 @@ def main():
         readers["routed"] = RoutedRecognizer(readers["local"], gem)
 
     photos = sorted(p for p in src.iterdir() if p.suffix.lower() in IMAGE_EXT)
+    if args.only:
+        keep = set(args.only.split(","))
+        photos = [p for p in photos if p.name in keep]
     rows, template = [], {}
     totals = {k: {"lines": 0, "exact": 0, "cer": [], "verdict": 0, "pages": 0, "ms": []} for k in readers}
     for p in photos:

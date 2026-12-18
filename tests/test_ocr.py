@@ -28,7 +28,7 @@ def test_encode_decode_round_trip():
 
 @pytest.mark.parametrize("raw, maths", [
     ("x=2orx=3", "x=2 or x=3"), ("x=2x=3", "x=2 or x=3"), ("y=-4ory=5", "y=-4 or y=5"),
-    ("2x+3=11", "2x+3=11"), ("x=4", "x=4"),
+    ("2x+3=11", "2x+3=11"), ("x=4", "x=4"), ("x=3.", "x=3"), ("x=2.5", "x=2.5"),
 ])
 def test_model_output_becomes_maths(raw, maths):
     assert to_maths(raw) == maths

@@ -1,21 +1,21 @@
 {
  "lines_mathwriting_test": {
   "lines": 618,
-  "cer": 0.1998,
-  "exact": 0.28,
-  "ms_per_line": 1.65,
+  "cer": 0.206,
+  "exact": 0.269,
+  "ms_per_line": 1.7,
   "examples": [
    {
     "truth": "(x-y)/sqrt(2)",
-    "read": "x=y/sp+(x)"
+    "read": "x-y/sp^+(x)"
    },
    {
     "truth": "P=P(C(Z))",
-    "read": "P=P(C(Z))"
+    "read": "P=P(C(Z)"
    },
    {
     "truth": "B=ln(-b)",
-    "read": "B=ln(-1)"
+    "read": "B=ln(-b)"
    },
    {
     "truth": "2sin(x/2)",
@@ -23,7 +23,7 @@
    },
    {
     "truth": "u=1+l^2+m^2",
-    "read": "u=1+1^2+k^2"
+    "read": "u=1+1^2+h^2"
    },
    {
     "truth": "(++++)",
@@ -35,7 +35,7 @@
    },
    {
     "truth": "f(y)=2+2y+y^2",
-    "read": "f()=2+n)^2"
+    "read": "f()2(+n)^2"
    }
   ]
  },
@@ -46,33 +46,16 @@
   "line_exact": 1.0,
   "verdict_correct": 1.0,
   "teacher_call_rate": 0.0,
-  "read_ms_median": 14.0
+  "read_ms_median": 24.1
  },
  "pages_local": {
   "pages": 200,
   "page_found": 1.0,
   "line_count_correct": 1.0,
   "line_exact": 0.997,
-  "verdict_correct": 0.995,
+  "verdict_correct": 1.0,
   "teacher_call_rate": 0.0,
-  "read_ms_median": 32.8
+  "read_ms_median": 29.6
  },
- "local_failures": [
-  {
-   "truth": [
-    "5(x + 4) = 2x + 29",
-    "5x + 20 = 2x + 29",
-    "3x + 20 = 29",
-    "3x = 9",
-    "x = 3"
-   ],
-   "read": [
-    "5(x+4)=2x+29",
-    "5x+20=2x+24",
-    "3x+20=29",
-    "3x=9",
-    "x=3"
-   ]
-  }
- ]
+ "local_failures": []
 }

@@ -21,16 +21,18 @@ import sys
 import time
 from pathlib import Path
 
+import cv2
 import numpy as np
 import torch
 from torch import nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "server"))
 from showme.ocr.compose import compose  # noqa: E402
-from showme.ocr.data import CHAR_TO_ID, HEIGHT, decode_ids, encode, render_strokes  # noqa: E402
+from showme.ocr.data import CHAR_TO_ID, HEIGHT, augment, decode_ids, encode, prepare_crop, render_strokes  # noqa: E402
 from showme.ocr.metrics import cer  # noqa: E402
 from showme.ocr.model import CRNN, greedy_decode  # noqa: E402
 from showme.ocr.problems import to_plain, worked  # noqa: E402
+from showme.ocr.style import compose_bitmap, cut_glyphs, extract_lines, style_strokes  # noqa: E402
 
 MAX_LABEL = 30
 
@@ -58,7 +60,7 @@ def homework_texts(n_seeds: int, base: int) -> list[str]:
 
 
 class Mixture:
-    def __init__(self, cache: dict, seed: int, texts: list[str] | None = None):
+    def __init__(self, cache: dict, seed: int, texts: list[str] | None = None, style: dict | None = None):
         self.rng = random.Random(seed)
         self.nrng = np.random.default_rng(seed)
         self.human = [r for r in cache["train"] if len(r[1]) <= MAX_LABEL]
@@ -66,6 +68,35 @@ class Mixture:
         self.glyphs = cache["glyphs"]
         self.texts = texts
         self.p_human = 0.45
+        self.style = style   # {"glyphs": writer's glyph bitmaps, "lines": [(mask, text)]}
+        if style:
+            self.glyphs = {k: list(v) for k, v in self.glyphs.items()}
+            for k, v in style_strokes(150, seed).items():
+                self.glyphs[k] = self.glyphs.get(k, []) + v
+
+    def text(self) -> str:
+        while True:
+            if self.texts:
+                text = self.rng.choice(self.texts)
+            else:
+                w = worked(self.rng, p_mistake=0.4)
+                text = to_plain(self.rng.choice(w.lines)).replace(";", "or")
+            if 0 < len(text) <= MAX_LABEL:
+                return text
+
+    def writer(self):
+        """A sample in the writer's own style, as the reader sees it at run time."""
+        if self.rng.random() < 0.3:
+            mask, text = self.rng.choice(self.style["lines"])
+        else:
+            while True:
+                text = self.text()
+                mask = compose_bitmap(text, self.style["glyphs"], self.glyphs, self.rng, self.nrng)
+                if mask is not None:
+                    break
+        if self.rng.random() < 0.5:   # writing width varies
+            mask = cv2.resize(mask, None, fx=self.rng.uniform(0.8, 1.25), fy=1.0, interpolation=cv2.INTER_NEAREST)
+        return augment(prepare_crop(mask), self.nrng), text
 
     def composed(self):
         while True:
@@ -81,6 +112,9 @@ class Mixture:
                 return strokes, text
 
     def sample(self):
+        """(strokes, text) or (image, text) when the image is already rendered."""
+        if self.style and self.rng.random() < 0.35:
+            return self.writer()
         r = self.rng.random()
         if r < self.p_human:
             row = self.rng.choice(self.human)
@@ -93,8 +127,8 @@ class Mixture:
     def batch(self, n: int):
         imgs, labels = [], []
         for _ in range(n):
-            strokes, text = self.sample()
-            img = render_strokes(strokes, self.nrng)
+            item, text = self.sample()
+            img = item if isinstance(item, np.ndarray) else render_strokes(item, self.nrng)
             if img.shape[1] // 4 < 2 * len(text) + 1:  # too narrow for CTC
                 continue
             imgs.append(img)
@@ -105,14 +139,15 @@ class Mixture:
 class Batches(torch.utils.data.IterableDataset):
     """Endless batches, built in worker processes so rendering overlaps training."""
 
-    def __init__(self, cache, texts, batch, seed, p_human=0.45):
+    def __init__(self, cache, texts, batch, seed, p_human=0.45, style=None):
         self.cache, self.texts, self.batch, self.seed, self.p_human = cache, texts, batch, seed, p_human
+        self.style = style
 
     def __iter__(self):
         info = torch.utils.data.get_worker_info()
         wid = info.id if info else 0
         torch.set_num_threads(1)
-        mix = Mixture(self.cache, self.seed * 100 + wid + 1, self.texts)
+        mix = Mixture(self.cache, self.seed * 100 + wid + 1, self.texts, self.style)
         mix.p_human = self.p_human
         while True:
             yield mix.batch(self.batch)
@@ -181,6 +216,9 @@ def main():
     ap.add_argument("--init", help="start from this checkpoint (fine-tuning)")
     ap.add_argument("--warmup", type=int, default=300)
     ap.add_argument("--p-human", type=float, default=0.45, help="share of MathWriting human inks per batch")
+    ap.add_argument("--style", help="folder of a writer's labelled photos to adapt to (labels.json)")
+    ap.add_argument("--style-train", help="comma-separated photo names to train on (default: all)")
+    ap.add_argument("--style-test", help="comma-separated held-out photo names, reported only")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -196,7 +234,17 @@ def main():
     val_comp = fixed_set(cache, None, 400, 2, composed=True)
     print(f"train human={len(mix.human)} synth={len(mix.synth)} homework lines={len(texts)} "
           f"glyph classes={len(mix.glyphs)}; val human={len(val_human)} composed={len(val_comp)}", flush=True)
-    loader = iter(torch.utils.data.DataLoader(Batches(cache, texts, args.batch, args.seed, args.p_human), batch_size=None,
+    style, val_style = None, []
+    if args.style:
+        photos = Path(args.style)
+        names = args.style_train.split(",") if args.style_train else sorted(json.loads((photos / "labels.json").read_text()))
+        lines = extract_lines(photos, names)
+        style = {"glyphs": cut_glyphs(lines), "lines": lines}
+        print(f"style: {len(lines)} lines, {sum(map(len, style['glyphs'].values()))} glyphs from {len(names)} photos", flush=True)
+        if args.style_test:
+            val_style = [(prepare_crop(m), t) for m, t in extract_lines(photos, args.style_test.split(","))]
+            print(f"held-out writer lines: {len(val_style)}", flush=True)
+    loader = iter(torch.utils.data.DataLoader(Batches(cache, texts, args.batch, args.seed, args.p_human, style), batch_size=None,
                                               num_workers=2, prefetch_factor=4, persistent_workers=True))
 
     model = CRNN()
@@ -231,6 +279,10 @@ def main():
             h, c = evaluate(model, val_human), evaluate(model, val_comp)
             score = h["cer"] + c["cer"]
             rec = {"step": step, "seconds": round(time.time() - t0), "val_human": h, "val_composed": c}
+            if val_style:  # held-out photos: reported, never used to pick the checkpoint
+                w = evaluate(model, val_style)
+                rec["held_out_writer"] = w
+                print(json.dumps({"held_out_writer_cer": round(w["cer"], 4), "exact": round(w["exact"], 3)}), flush=True)
             log.append({k: v for k, v in rec.items()})
             print(json.dumps({"step": step, "human_cer": round(h["cer"], 4), "human_exact": round(h["exact"], 3),
                               "composed_cer": round(c["cer"], 4), "composed_exact": round(c["exact"], 3)}), flush=True)
