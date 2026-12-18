@@ -17,7 +17,7 @@ it, so overlays stay on the pan while it moves.
 from __future__ import annotations
 
 import warnings
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import cv2
@@ -157,19 +157,45 @@ class Track:
     score: float
     hits: int = 1
     last_seen: float = 0.0
+    votes: dict[str, float] = field(default_factory=dict)   # name -> decayed sum of detection scores
+
+    def vote(self, name: str, weight: float, decay: float = 1.0) -> None:
+        for k in self.votes:
+            self.votes[k] *= decay
+        self.votes[name] = self.votes.get(name, 0.0) + weight
+        self.name = max(self.votes, key=self.votes.get)
+
+    def share(self, name: str) -> float:
+        total = sum(self.votes.values())
+        return self.votes.get(name, 0.0) / total if total > 0 else 0.0
 
 
 class ObjectTracker:
     """Keeps object identities across detections; moves boxes with optical
-    flow between them; forgets an object not re-detected for ``forget`` s."""
+    flow between them; forgets an object not re-detected for ``forget`` s.
 
-    def __init__(self, forget: float = 3.0, confirm_hits: int = 2):
+    The detector's name for one object can change from one detection to the
+    next (a kettle read as "jug", then "kettle"). With ``vote=True`` a
+    detection that lands squarely on a track (IoU >= ``cross_iou``) under
+    another name still updates that track, and the track's name is the one
+    with the most (decayed, score-weighted) votes. A track left unmatched while
+    a box of its name turns up elsewhere is re-identified there (the object
+    moved faster than optical flow follows). With ``vote=False`` each name is
+    tracked separately, as before."""
+
+    def __init__(self, forget: float = 3.0, confirm_hits: int = 2, vote: bool = True,
+                 cross_iou: float = 0.5, decay: float = 0.95, reid_score: float = 0.35):
         self.tracks: list[Track] = []
         self.forget, self.confirm = forget, confirm_hits
+        self.vote, self.cross_iou, self.decay, self.reid_score = vote, cross_iou, decay, reid_score
         self._next = 1
         self._prev: np.ndarray | None = None
 
-    def flow(self, gray: np.ndarray) -> None:
+    def flow(self, gray: np.ndarray, hands: list | None = None, held: set[int] = frozenset()) -> None:
+        """Move boxes by the optical flow of the points inside them. Points on
+        a hand (``hands``: last known, with ``palm`` and ``size``) are left out
+        unless the object is held: a hand reaching past or into a jar would
+        drag the jar's box with it."""
         prev, self._prev = self._prev, gray
         if prev is None or prev.shape != gray.shape:
             return
@@ -183,6 +209,13 @@ class ObjectTracker:
             if pts is None or len(pts) < 4:
                 continue
             pts = pts.reshape(-1, 2) + [x0, y0]
+            if hands and t.id not in held:
+                keep = np.ones(len(pts), bool)
+                for h in hands:
+                    keep &= np.hypot(pts[:, 0] - h.palm[0], pts[:, 1] - h.palm[1]) > 1.2 * h.size
+                pts = pts[keep]
+                if len(pts) < 4:
+                    continue
             nxt, st, _ = cv2.calcOpticalFlowPyrLK(prev, gray, pts.astype(np.float32).reshape(-1, 1, 2), None,
                                                   winSize=(15, 15), maxLevel=2)
             ok = st.reshape(-1) == 1
@@ -201,21 +234,42 @@ class ObjectTracker:
         snap = snapshot or {}
         then = {tr.id: snap.get(tr.id, tr.box) for tr in self.tracks}
         unmatched = list(range(len(dets)))
-        pairs = sorted(((iou(then[tr.id], d.box), i, j) for i, tr in enumerate(self.tracks)
-                        for j, d in enumerate(dets) if tr.name == d.name), reverse=True)
+        # same-name matches first (a pan on the stove overlaps the stove's box),
+        # then a different name only where the boxes nearly coincide
+        pairs = sorted(((tr.name == d.name, iou(then[tr.id], d.box), i, j) for i, tr in enumerate(self.tracks)
+                        for j, d in enumerate(dets) if self.vote or tr.name == d.name), reverse=True)
         used_t: set[int] = set()
-        for v, i, j in pairs:
-            if v < 0.2 or i in used_t or j not in unmatched:
+        for same, v, i, j in pairs:
+            if v < (0.2 if same else self.cross_iou) or i in used_t or j not in unmatched:
                 continue
             tr, d = self.tracks[i], dets[j]
             moved = [a - b for a, b in zip(tr.box, then[tr.id])]
             tr.box = tuple(a + m for a, m in zip(d.box, moved))
             tr.score, tr.hits, tr.last_seen = d.score, tr.hits + 1, t
+            tr.vote(d.name, d.score, self.decay)
             used_t.add(i)
             unmatched.remove(j)
+        # re-identify: a track no box matched and a box of its name elsewhere are
+        # one object that moved faster than optical flow could follow (a jug
+        # lifted to pour); the track jumps there and keeps its votes
+        if self.vote:
+            for j in sorted(unmatched, key=lambda j: -dets[j].score):
+                d = dets[j]
+                if d.score < self.reid_score:
+                    continue
+                lost = [i for i, tr in enumerate(self.tracks) if i not in used_t and tr.name == d.name]
+                if not lost:
+                    continue
+                dc = ((d.box[0] + d.box[2]) / 2, (d.box[1] + d.box[3]) / 2)
+                i = min(lost, key=lambda i: (lambda b: ((b[0] + b[2]) / 2 - dc[0]) ** 2 + ((b[1] + b[3]) / 2 - dc[1]) ** 2)(self.tracks[i].box))
+                tr = self.tracks[i]
+                tr.box, tr.score, tr.hits, tr.last_seen = d.box, d.score, tr.hits + 1, t
+                tr.vote(d.name, d.score, self.decay)
+                used_t.add(i)
+                unmatched.remove(j)
         for j in unmatched:
             d = dets[j]
-            self.tracks.append(Track(self._next, d.name, d.box, d.score, 1, t))
+            self.tracks.append(Track(self._next, d.name, d.box, d.score, 1, t, {d.name: d.score}))
             self._next += 1
         self.tracks = [tr for tr in self.tracks if t - tr.last_seen <= self.forget]
 

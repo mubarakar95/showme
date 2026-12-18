@@ -27,7 +27,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .observe import History, Scene, hand_near, is_on, is_over, saw_strokes, stir_turns
+from .observe import History, Obj, Scene, hand_near, is_on, is_over, saw_strokes, stir_turns
 
 RECIPES = Path(__file__).resolve().parents[3] / "recipes"
 
@@ -56,6 +56,10 @@ class Recipe:
 
     def say(self, obj: str) -> str:
         return self.objects.get(obj, {}).get("say", f"the {obj}")
+
+    def fixed(self) -> set[str]:
+        """Objects that are never picked up (``"fixed": true``: the stove)."""
+        return {oid for oid, o in self.objects.items() if o.get("fixed")}
 
     def prompts(self) -> list[tuple[str, str]]:
         """(detector prompt, object id) pairs."""
@@ -145,7 +149,8 @@ def satisfied(cond: dict, hist: History, ready_since: float | None) -> bool:
 def _transfer(hist: History, a: str, b: str, window: float = 8.0, dwell: float = 0.6) -> bool:
     """A hand was at a, then dwelt over b (the last frames), without picking
     up anything else on the way: holding the cheese over the plate after
-    using the board is not moving the tomato from the board."""
+    using the board is not moving the tomato from the board. Holding what
+    lay on a (the tomato on the board) is the transfer itself."""
     scenes = hist.window(window)
     # The last time a hand stayed at a (passing over it on the way is not taking from it).
     left, run_start = None, None
@@ -161,7 +166,11 @@ def _transfer(hist: History, a: str, b: str, window: float = 8.0, dwell: float =
     if left is None:
         return False
     after = scenes[left + 1:]
-    if any(o.held and o.name not in (a, b) for s in after for o in s.objects):
+    # what lay on a is what is being moved (slices taken off the board): holding it is fine
+    src = scenes[left]
+    allowed = {a, b} | {o.name for o in src.objects for x in src.named(a)
+                         if o.track != x.track and is_on(Obj(o.track, o.name, o.box), x)}
+    if any(o.held and o.name not in allowed for s in after for o in s.objects):
         return False
     over = [s for s in after if any(_hand_over(h, o) for h in s.hands for o in s.named(b))]
     return len(over) >= 3 and over[-1] is scenes[-1] and over[-1].t - over[0].t >= dwell

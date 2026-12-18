@@ -1,0 +1,58 @@
+{
+ "chai": {
+  "clean": {
+   "runs": 3,
+   "steps": 33,
+   "found": 33,
+   "alarms": 0
+  },
+  "mistakes": {
+   "order": {
+    "runs": 3,
+    "caught": 3
+   },
+   "skip": {
+    "runs": 3,
+    "caught": 3
+   },
+   "early": {
+    "runs": 3,
+    "caught": 3
+   },
+   "missing": {
+    "runs": 3,
+    "caught": 3
+   },
+   "overdue": {
+    "runs": 3,
+    "caught": 3
+   }
+  }
+ },
+ "sandwich": {
+  "clean": {
+   "runs": 3,
+   "steps": 18,
+   "found": 18,
+   "alarms": 0
+  },
+  "mistakes": {
+   "order": {
+    "runs": 3,
+    "caught": 3
+   },
+   "skip": {
+    "runs": 3,
+    "caught": 3
+   },
+   "early": {
+    "runs": 3,
+    "caught": 3
+   },
+   "missing": {
+    "runs": 3,
+    "caught": 3
+   }
+  }
+ }
+}

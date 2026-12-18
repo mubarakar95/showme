@@ -2,8 +2,8 @@
   "id": "chai",
   "name": "Masala chai (2 cups)",
   "objects": {
-    "pan":      {"say": "the saucepan", "prompts": ["saucepan", "cooking pot"], "kitchen": null},
-    "stove":    {"say": "the stove", "prompts": ["gas stove", "stove"]},
+    "pan":      {"say": "the saucepan", "prompts": ["saucepan", "cooking pot"], "kitchen": null, "found_on": "stove"},
+    "stove":    {"say": "the stove", "prompts": ["gas stove", "stove"], "fixed": true},
     "jug":      {"say": "the water jug", "prompts": ["jug", "measuring cup"]},
     "board":    {"say": "the board", "prompts": ["cutting board"]},
     "knife":    {"say": "the knife", "prompts": ["kitchen knife"]},

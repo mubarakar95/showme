@@ -78,13 +78,17 @@ The pages are synthetic photographs written with real handwritten glyphs.
 | Simulated cooks, standard perception noise (100 cooks, 2 recipes) | **every step recognised, 0 false alarms; 100% of planted mistakes caught** |
 | Same, high noise (detections missed 25%, hand missed 20%) | 92% of steps, 0.3–1 false alarm per cook |
 | Detector on 350 real kitchen photos, off the shelf → kitchen-tuned | right name 33% → **41%**, AP50 0.33 → **0.46**, kettles 0% → 22% |
+| Whole live path on rendered video of simulated cooks (flow, detection, tracking, roles, holds) | steps 73–89% → **100%**, false alarms 2–4 → **0** per cook, mistakes 20/27 → **27/27** |
+| Detector naming look-alikes wrong 35% of the time (pan/jug/cup, ...) | names right 66–67% → **97.5–99%** with role binding; steps 98–99% |
 | Fast loop (hands + object tracking + step tracking), CPU | ~23 ms per frame; detection in the background ~100 ms |
 
 The simulator results test the reasoning layer, not perception; real kitchen footage is the next test.
 Off the shelf, the detector found kitchen things but confused similar vessels (kettle → jug / cup / teapot). So its class
 branch was retrained on 3,276 Open Images kitchen photos (train split, so none are in the benchmark), with the backbone
 frozen, on a 4-core CPU. Recipe objects outside the tuned set (tea tin, milk carton) keep open-vocabulary text prompts, in the
-same forward pass. Details: [docs/COOKING.md](docs/COOKING.md).
+same forward pass. Detections then become recipe *roles*: names voted over time, one object per role, and context
+("whatever rests on the stove is the pan"). Running the whole live path on rendered video also showed hands "holding"
+everything under the palm, which is now one object per hand. Details: [docs/COOKING.md](docs/COOKING.md).
 
 ## Run it
 

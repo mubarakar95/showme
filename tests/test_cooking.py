@@ -177,3 +177,62 @@ def test_tuned_merge_keeps_open_vocabulary():
     assert {"tea", "milk", "sugar", "pan"} <= {oid for _, oid in d.pairs}
     assert len(d.model.model.names) == len(d.pairs)
     assert d.detect(np.zeros((480, 640, 3), np.uint8)) == []
+
+
+# ---- role binding and holds ------------------------------------------------
+
+def _det(name, box, score=0.8):
+    return Detection(name, box, score)
+
+
+def test_track_survives_a_name_flip_and_is_named_by_votes():
+    tr = ObjectTracker()
+    box = (100, 100, 200, 200)
+    for i, name in enumerate(["kettle", "jug", "kettle", "kettle", "jug"]):
+        tr.update([_det(name, box)], i * 0.8)
+    assert len(tr.tracks) == 1 and tr.tracks[0].name == "kettle"
+    old = ObjectTracker(vote=False)
+    for i, name in enumerate(["kettle", "jug", "kettle"]):
+        old.update([_det(name, box)], i * 0.8)
+    assert len(old.tracks) == 2   # before: a misreading made a second object
+
+
+def test_roles_are_exclusive_and_the_loser_falls_back():
+    from showme.scene.roles import RoleBinder
+    r = load_recipe("chai")
+    tr = ObjectTracker()
+    pan, jug = (100, 300, 300, 400), (600, 300, 680, 440)
+    for i in range(6):   # the jug is called "pan" 2 times in 6
+        tr.update([_det("pan", pan), _det("pan" if i in (1, 4) else "jug", jug)], i * 0.8)
+    rb = RoleBinder(r, tr)
+    objs = rb.apply(tr.objects())
+    assert sorted(o.name for o in objs) == ["jug", "pan"]
+
+
+def test_whatever_rests_on_the_stove_is_the_pan():
+    from showme.scene.roles import RoleBinder
+    r = load_recipe("chai")
+    tr = ObjectTracker()
+    rb = RoleBinder(r, tr)
+    stove, pan, jug = (50, 300, 450, 520), (150, 260, 350, 380), (600, 300, 680, 440)
+    for i in range(12):   # the pan is read as "jug" 2 times in 3; the real jug is always "jug"
+        tr.update([_det("stove", stove), _det("jug" if i % 3 else "pan", pan), _det("jug", jug)], i * 0.8)
+        rb.observe()
+        objs = rb.apply(tr.objects())
+    named = {o.name: o.box for o in objs}
+    assert named["pan"] == pan and named["jug"] == jug
+
+
+def test_one_object_per_gripping_hand():
+    from showme.cooking.observe import Holds
+    stove, pan, milk = Obj(1, "stove", (50, 300, 450, 520)), Obj(2, "pan", (150, 260, 350, 380)), Obj(3, "milk", (600, 300, 680, 460))
+    holds = Holds(fixed={"stove"})
+    hand = Hand((250, 330), 90, grip=True)
+    assert holds.update([stove, pan, milk], [hand], 0.0) == {2}      # the pan, not the stove under it
+    assert not stove.held and pan.held
+    # a gripping hand sweeping fast across the milk does not pick it up
+    holds = Holds(fixed={"stove"})
+    holds.update([stove, pan, milk], [Hand((500, 600), 90, grip=True)], 0.0)
+    assert holds.update([stove, pan, milk], [Hand((640, 380), 90, grip=True)], 0.1) == set()
+    # stopping there and gripping does
+    assert holds.update([stove, pan, milk], [Hand((642, 382), 90, grip=True)], 0.2) == {3}

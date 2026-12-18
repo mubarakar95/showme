@@ -1,8 +1,8 @@
 """One cooking session: frames in, tracks + overlay out.
 
-Fast loop (every frame): hands, optical-flow update of object boxes, step
-tracking and planning. Slow loop (about once a second, in a thread):
-open-vocabulary object detection.
+Fast loop (every frame): hands, optical-flow update of object boxes, role
+binding (scene/roles.py), holds, step tracking and planning. Slow loop
+(about once a second, in a thread): open-vocabulary object detection.
 """
 from __future__ import annotations
 
@@ -15,8 +15,9 @@ import cv2
 import numpy as np
 
 from ..scene.objects import Detection, ObjectTracker
+from ..scene.roles import RoleBinder
 from .engine import Recipe, StepTracker
-from .observe import Hand, History, Scene, held_by
+from .observe import Hand, History, Scene, Holds
 from .plan import plan
 
 DETECT_EVERY = 0.8   # seconds between detections
@@ -38,6 +39,7 @@ class CookingSession:
         self.clock = clock
         self.background = background
         self.objects = ObjectTracker()
+        self.roles = RoleBinder(recipe, self.objects)
         self.tracker = StepTracker(recipe)
         self.history = History()
         self.overlay: dict | None = None
@@ -49,6 +51,9 @@ class CookingSession:
         self._last_plan = ""
         self._lock = threading.Lock()
         self._hand_pts: list[np.ndarray] = []
+        self.holds = Holds(fixed=recipe.fixed())
+        self._held: set[int] = set()
+        self._last_hands: list[Hand] = []
 
     def _detect(self, frame: np.ndarray, t: float, snap: dict) -> None:
         try:
@@ -57,6 +62,7 @@ class CookingSession:
             self.timings["detect"] = round((time.perf_counter() - t0) * 1000, 1)
             with self._lock:
                 self.objects.update(dets, t, snap)
+                self.roles.observe(self._held)
         except Exception as e:  # keep the session alive; report it
             self.error = f"detector: {e}"
         finally:
@@ -68,7 +74,7 @@ class CookingSession:
         h, w = frame_bgr.shape[:2]
         gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
         with self._lock:
-            self.objects.flow(gray)
+            self.objects.flow(gray, self._last_hands, self._held)
         if not self._busy and t - self._last_detect >= DETECT_EVERY:
             self._busy, self._last_detect = True, t
             with self._lock:
@@ -83,9 +89,10 @@ class CookingSession:
             hands, self._hand_pts = self.hands.detect(frame_bgr, t)
             self.timings["hands"] = round((time.perf_counter() - th) * 1000, 1)
         with self._lock:
-            objs = self.objects.objects()
-        for o in objs:
-            o.held = held_by(o, hands)
+            objs = self.roles.apply(self.objects.objects())   # named by recipe role, one object per role
+        self._held = self.holds.update(objs, hands, t)
+        if hands:
+            self._last_hands = hands
         scene = Scene(t, objs, hands)
         self.history.add(scene)
         self.tracker.update(self.history)

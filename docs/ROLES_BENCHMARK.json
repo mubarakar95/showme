@@ -1,0 +1,242 @@
+{
+ "chai/0.0/per-detection": {
+  "naming": 0.9999549965122297,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "chai/0.0/votes": {
+  "naming": 0.9999549965122297,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "chai/0.0/votes+roles": {
+  "naming": 0.9999549965122297,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "chai/0.0/full": {
+  "naming": 0.9999549965122297,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "chai/0.2/per-detection": {
+  "naming": 0.7282267046157653,
+  "dup_per_frame": 3.306409219571371,
+  "steps": 0.9545454545454546,
+  "alarms": 1.2
+ },
+ "chai/0.2/votes": {
+  "naming": 0.9907145105445389,
+  "dup_per_frame": 0.07763849575414476,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "chai/0.2/votes+roles": {
+  "naming": 0.9967973296044026,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "chai/0.2/full": {
+  "naming": 0.9966159815909399,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "chai/0.35/per-detection": {
+  "naming": 0.65923707296307,
+  "dup_per_frame": 4.392943792964012,
+  "steps": 0.9090909090909091,
+  "alarms": 1.1
+ },
+ "chai/0.35/votes": {
+  "naming": 0.9658761705854612,
+  "dup_per_frame": 0.28457339264051756,
+  "steps": 0.9454545454545454,
+  "alarms": 1.1
+ },
+ "chai/0.35/votes+roles": {
+  "naming": 0.9899051490514905,
+  "dup_per_frame": 0.0,
+  "steps": 0.990909090909091,
+  "alarms": 0.7
+ },
+ "chai/0.35/full": {
+  "naming": 0.9899051490514905,
+  "dup_per_frame": 0.0,
+  "steps": 0.990909090909091,
+  "alarms": 0.7
+ },
+ "chai/0.5/per-detection": {
+  "naming": 0.6094666725484141,
+  "dup_per_frame": 4.958249090173878,
+  "steps": 0.8,
+  "alarms": 5.9
+ },
+ "chai/0.5/votes": {
+  "naming": 0.6604662088096463,
+  "dup_per_frame": 1.7422159320663162,
+  "steps": 0.4636363636363636,
+  "alarms": 8.0
+ },
+ "chai/0.5/votes+roles": {
+  "naming": 0.6837025928792569,
+  "dup_per_frame": 0.0,
+  "steps": 0.35454545454545455,
+  "alarms": 5.1
+ },
+ "chai/0.5/full": {
+  "naming": 0.8039168884486401,
+  "dup_per_frame": 0.0,
+  "steps": 0.6727272727272727,
+  "alarms": 5.4
+ },
+ "chai/0.65/per-detection": {
+  "naming": 0.5682187371904841,
+  "dup_per_frame": 4.6914678528103515,
+  "steps": 0.6818181818181818,
+  "alarms": 6.0
+ },
+ "chai/0.65/votes": {
+  "naming": 0.382138449455851,
+  "dup_per_frame": 1.4358067124949454,
+  "steps": 0.24545454545454545,
+  "alarms": 5.2
+ },
+ "chai/0.65/votes+roles": {
+  "naming": 0.46260564311561536,
+  "dup_per_frame": 0.0,
+  "steps": 0.22727272727272727,
+  "alarms": 5.9
+ },
+ "chai/0.65/full": {
+  "naming": 0.5065414825724104,
+  "dup_per_frame": 0.0,
+  "steps": 0.43636363636363634,
+  "alarms": 6.4
+ },
+ "sandwich/0.0/per-detection": {
+  "naming": 1.0,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "sandwich/0.0/votes": {
+  "naming": 1.0,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "sandwich/0.0/votes+roles": {
+  "naming": 1.0,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "sandwich/0.0/full": {
+  "naming": 1.0,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "sandwich/0.2/per-detection": {
+  "naming": 0.7413642260234712,
+  "dup_per_frame": 2.066666666666667,
+  "steps": 0.9666666666666667,
+  "alarms": 2.4
+ },
+ "sandwich/0.2/votes": {
+  "naming": 0.978270438993157,
+  "dup_per_frame": 0.12775757575757576,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "sandwich/0.2/votes+roles": {
+  "naming": 1.0,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "sandwich/0.2/full": {
+  "naming": 1.0,
+  "dup_per_frame": 0.0,
+  "steps": 1.0,
+  "alarms": 0.0
+ },
+ "sandwich/0.35/per-detection": {
+  "naming": 0.6705437141744115,
+  "dup_per_frame": 2.760727272727273,
+  "steps": 0.95,
+  "alarms": 4.2
+ },
+ "sandwich/0.35/votes": {
+  "naming": 0.9467505409087267,
+  "dup_per_frame": 0.2853333333333333,
+  "steps": 0.9666666666666667,
+  "alarms": 1.2
+ },
+ "sandwich/0.35/votes+roles": {
+  "naming": 0.9749083503054989,
+  "dup_per_frame": 0.0,
+  "steps": 0.9833333333333333,
+  "alarms": 0.7
+ },
+ "sandwich/0.35/full": {
+  "naming": 0.9749083503054989,
+  "dup_per_frame": 0.0,
+  "steps": 0.9833333333333333,
+  "alarms": 0.7
+ },
+ "sandwich/0.5/per-detection": {
+  "naming": 0.6105877315062627,
+  "dup_per_frame": 3.118060606060606,
+  "steps": 0.9333333333333333,
+  "alarms": 3.7
+ },
+ "sandwich/0.5/votes": {
+  "naming": 0.6544337690974956,
+  "dup_per_frame": 1.0378181818181818,
+  "steps": 0.7666666666666667,
+  "alarms": 3.8
+ },
+ "sandwich/0.5/votes+roles": {
+  "naming": 0.6351976621479016,
+  "dup_per_frame": 0.0,
+  "steps": 0.6,
+  "alarms": 4.2
+ },
+ "sandwich/0.5/full": {
+  "naming": 0.6351976621479016,
+  "dup_per_frame": 0.0,
+  "steps": 0.6,
+  "alarms": 4.2
+ },
+ "sandwich/0.65/per-detection": {
+  "naming": 0.5600811832740213,
+  "dup_per_frame": 2.7815757575757574,
+  "steps": 0.8666666666666667,
+  "alarms": 4.9
+ },
+ "sandwich/0.65/votes": {
+  "naming": 0.40846022343259253,
+  "dup_per_frame": 0.42472727272727273,
+  "steps": 0.4166666666666667,
+  "alarms": 6.0
+ },
+ "sandwich/0.65/votes+roles": {
+  "naming": 0.37682221679289846,
+  "dup_per_frame": 0.0,
+  "steps": 0.36666666666666664,
+  "alarms": 5.5
+ },
+ "sandwich/0.65/full": {
+  "naming": 0.37682221679289846,
+  "dup_per_frame": 0.0,
+  "steps": 0.36666666666666664,
+  "alarms": 5.5
+ }
+}

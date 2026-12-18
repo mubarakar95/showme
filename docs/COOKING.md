@@ -28,12 +28,33 @@ animation frame in the browser, so they stay on the pan when the pan or the phon
 ```
 frame ─► FAST LOOP (every frame, ~23 ms on CPU)
          hands (MediaPipe landmarks → palm, size, grip)
-         object boxes moved by optical flow
+         object boxes moved by optical flow (points on a hand left out)
+         tracks → recipe roles (one pan, one jug) → holds (one object per hand)
          scene → history (last 12 s) → step tracker → planner → instructions
-         SLOW LOOP (every ~0.8 s, background thread, ~120 ms)
+         SLOW LOOP (every ~0.8 s, background thread, ~100 ms)
          open-vocabulary detection (YOLOE) with the recipe's prompts
-         → tracker (ids kept; late results shifted by the motion since their frame)
+         → tracker (ids kept; names voted over time; late results shifted by
+           the motion since their frame) → context votes for roles
 ```
+
+### From detections to roles
+
+The step tracker reasons about *roles*: "the pan", "the jug". The detector gives boxes with names that change from
+one detection to the next. Between them sit four pieces (`scene/objects.py`, `scene/roles.py`, `cooking/observe.py`):
+
+| Piece | What it does | Why |
+|---|---|---|
+| Name votes | a track keeps a decayed, score-weighted vote per name; a box under another name on the same spot updates it | one misreading no longer creates a second object |
+| Re-identification | a track no box matched + a box of its name elsewhere = the same object, moved | a jug lifted to pour moves faster than optical flow follows |
+| Exclusive roles | one object per role (recipe `"count"`, default 1), best evidence first, a bonus for keeping a role, half weight for a track the detector stopped confirming | a jug sometimes called "pan" loses "pan" to the pan and falls back to "jug"; ghosts don't keep roles |
+| Context | `"found_on": "stove"`: a thing resting on the stove, not held, collects votes for "pan" | whatever sits on the stove is the pan, even if the detector says jug |
+| Holds | one object per hand: keep it until the hand opens (not on a one-frame flicker); take a new one only while nearly still, the smallest box under the palm; never a fixture (`"fixed": true`) | a palm above the pan is also inside the stove's box; a hand carrying a pinch of sugar passes over the milk; a knife's box lags a sawing hand |
+| Hand-free flow | optical flow ignores points near a hand unless that object is held | a hand reaching into a jar dragged the jar's box away |
+
+These were found by running the *whole* live path on rendered video of simulated cooks
+([LIVE_SIM_BENCHMARK.md](LIVE_SIM_BENCHMARK.md), `tools/bench_live_sim.py`): every frame drawn, optical flow on the
+pixels, detection every 0.8 s, then tracker, roles, holds and steps. The scene-level benchmark above hands the step
+tracker perfect object identities, so it could not see them.
 
 **Recipes** (`recipes/*.json`) are step graphs. A step has an action (place, pour, transfer, saw, stir,
 wait), the objects it uses, the steps it requires (so steps can run in parallel, e.g. chop the ginger while the
@@ -113,7 +134,35 @@ boxed, as jug (38), cup (25) or teapot (25). Naming among similar vessels, not l
   every non-class weight really is shared and refuses otherwise. A recipe object can opt out with `"kitchen": null`
   (chai's saucepan: the tuned "pan" learnt frying pans and woks). On chai, 103 ms per detection vs 116 ms prompts-only.
 
-Next: bind vessels to recipe *roles* by tracking (whatever was put on the stove is the pan), and per-class thresholds.
+Next: per-class thresholds for the tuned classes.
+
+### The live path end to end (rendered video) — [LIVE_SIM_BENCHMARK.md](LIVE_SIM_BENCHMARK.md)
+Each simulated cook rendered frame by frame and run through the live session. 3 cooks per recipe and plan:
+
+| | Steps recognised (clean) | False alarms per clean cook | Planted mistakes caught |
+|---|---|---|---|
+| Before (detector names taken as they come, every object under a gripping palm "held") | chai 73%, sandwich 89% | chai 4.0, sandwich 2.3 | 20/27 |
+| **After (roles, holds, re-identification, hand-free flow)** | **100%, 100%** | **0, 0** | **27/27** |
+
+Before, a clean chai cook already raised "Not the milk yet" and never credited "add the ginger". Small sample (3 cooks
+per cell, 33 cooks in all); the scene-level benchmark (225 cooks per level) is unchanged by this work.
+
+### A detector that mixes up look-alikes — [ROLES_BENCHMARK.md](ROLES_BENCHMARK.md)
+Simulated cooks through the real tracker, with each detection given its object's look-alike name (pan/jug/cup,
+tea/milk/sugar, bread/cheese, plate/board) with probability p. 10 cooks per recipe and level (`tools/bench_roles.py`):
+
+| p (wrong name) | Named right: per detection → roles | Steps recognised: per detection → roles | False alarms per cook |
+|---|---|---|---|
+| 20% | chai 73% → **99.7%**, sandwich 74% → **100%** | 96–97% → **100%** | 1.2–2.4 → **0** |
+| 35% | 66–67% → **97.5–99%** | 91–95% → **98–99%** | 1.1–4.2 → **0.7** |
+| 50% | 61% → 64–80% | 80–93% → 60–67% | 3.7–5.9 → 4.2–5.4 |
+| 65% | 56% → 38–51% | 68–87% → 37–44% | ~5–6 either way |
+
+**Where it stops working:** voting assumes the detector is right more often than wrong for each object. Past about
+50% wrong, it settles on the wrong name, and taking each detection as it comes does better (it is right some of the
+time). Context helps where a recipe has it: at 50%, chai's pan context lifts steps from 36% to 67%, still short of
+per-detection. This is why the detector was tuned first: tuning moves objects below that line, and binding cleans up
+what is left.
 
 Hands (MediaPipe): 37% of hands found in general web photos (small, gloved, far), 27 ms per frame. A cook's own hands
 are big and close, the case the model is built for; still to be measured on footage.
@@ -134,12 +183,14 @@ chromium --use-fake-device-for-media-stream --use-file-for-fake-video-capture=co
 The video carries its frame number in a strip of cells (top left); the stand-in perception reads it back and answers
 with the simulator's detections for that exact frame.
 
-Benchmarks: `python tools/bench_cooking.py` and `python tools/bench_kitchen_vision.py <openimages folder> --weights ...`
+Benchmarks: `python tools/bench_cooking.py`, `python tools/bench_live_sim.py`, `python tools/bench_roles.py` and `python tools/bench_kitchen_vision.py <openimages folder> --weights ...`
 (a fine-tuned model with fixed classes is detected and scored by its own class names)
 (the folder layout is described in the script; images come from the public Open Images bucket).
 
 ## Limits
 - Not yet scored on real cooking video; the live path runs, but step accuracy on footage is unmeasured.
+- Role binding needs the detector right more often than wrong for each object (see above); below that, it locks in
+  the error. Context (`found_on`) covers only objects with a usual place.
 - Detector naming is better but still the weak link (41% right at the operating threshold); small things (spices, chopped ginger) are not detected at all, which is why "add the
   ginger" is a hand transfer, not an object fact.
 - One phone view, worktop seen from the front and above; the spatial facts assume that.

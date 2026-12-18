@@ -97,6 +97,62 @@ def held_by(o: Obj, hands: list[Hand]) -> bool:
     return any(h.grip and _inside(h.palm, _expand(o.box, 0.2)) for h in hands)
 
 
+class Holds:
+    """Decides which object each hand holds: at most one per hand.
+
+    Several boxes can lie under one palm (the pan, and the stove under it),
+    and a gripping hand moving across the worktop passes over things it does
+    not take (carrying a pinch of sugar over the milk). So:
+      - a hand keeps what it holds until it opens: a box that lags behind a
+        fast-moving hand (the knife while sawing) is still in the hand, and an
+        open reading on a single frame is not a release (``release`` s);
+      - it takes something new only while nearly still (a grab is reach,
+        stop, close; a grip that flickers mid-carry is not a grab), or when it
+        first comes into view gripping, and then the smallest box under the
+        palm: the thing in a hand is in front of what it is over.
+    Fixtures (``fixed``: the stove) are never held.
+    """
+
+    def __init__(self, still: float = 1.5, release: float = 0.25, fixed: set[str] = frozenset()):
+        self.still, self.release = still, release   # hand sizes per second; seconds open
+        self.fixed = set(fixed)
+        self._prev: list[tuple[Hand, int | None, float | None]] = []   # hand, held track, open since
+        self._t: float | None = None
+
+    def update(self, objs: list[Obj], hands: list[Hand], t: float) -> set[int]:
+        dt = (t - self._t) if self._t is not None else 0.0
+        if hands or self._t is None:
+            self._t = t
+        if dt > 0.5:            # out of sight too long: any hand now is a fresh one
+            self._prev = []
+        for o in objs:
+            o.held = False
+        by_id = {o.track: o for o in objs}
+        held: set[int] = set()
+        now: list[tuple[Hand, int | None, float | None]] = []
+        for h in hands:
+            prev = min(self._prev, key=lambda ph: math.dist(ph[0].palm, h.palm), default=None)
+            had = prev[1] if prev is not None and prev[1] in by_id and prev[1] not in held else None
+            open_since = None if h.grip else (prev[2] if prev is not None and prev[2] is not None else t)
+            took = None
+            if had is not None and (h.grip or t - open_since < self.release):
+                took = by_id[had]
+            elif h.grip:
+                under = [o for o in objs if _inside(h.palm, _expand(o.box, 0.2)) and o.track not in held
+                         and o.name not in self.fixed]
+                fresh = prev is None
+                slow = prev is not None and dt > 0 and math.dist(prev[0].palm, h.palm) / dt < self.still * h.size
+                if under and (fresh or slow):
+                    took = min(under, key=lambda o: o.w * o.h)
+            if took is not None:
+                took.held = True
+                held.add(took.track)
+            now.append((h, took.track if took is not None else None, open_since))
+        if hands:               # a hand missed for a frame or two keeps its state
+            self._prev = now
+        return held
+
+
 # ---- motion ---------------------------------------------------------------
 
 FLAT = 0.25  # path width / length below which a motion is a line (saw), above a loop (stir)
@@ -147,13 +203,18 @@ def saw_strokes(points: np.ndarray, size: float) -> int:
     return int((np.diff(signs) != 0).sum()) if len(signs) else 0
 
 
-def _stick_holds(prev: Scene, cur: Scene) -> None:
-    """Holding persists: grip readings flicker, hands drop out for a frame.
-    An object held a moment ago stays held while a hand is still on it (even
-    if the grip reads open), or while no hand is seen at all."""
+def _stick_holds(prev: Scene, cur: Scene, seen: dict[str, float], bridge: float = 0.6) -> None:
+    """Holding persists over short gaps: grip readings flicker, hands drop out
+    for a frame. An object held a moment ago (a real reading within
+    ``bridge`` s) stays held while a hand is still on it, even if the grip
+    reads open, or while no hand is seen at all. Longer than that, an open
+    hand resting on something is not holding it."""
+    for o in cur.objects:
+        if o.held:
+            seen[o.name] = cur.t
     was = {o.name for o in prev.objects if o.held}
     for o in cur.objects:
-        if o.held or o.name not in was or cur.t - prev.t > 0.6:
+        if o.held or o.name not in was or cur.t - prev.t > 0.6 or cur.t - seen.get(o.name, -1e9) > bridge:
             continue
         if not cur.hands or any(_inside(h.palm, _expand(o.box, 0.2)) for h in cur.hands):
             o.held = True
@@ -165,10 +226,13 @@ class History:
     def __init__(self, keep: float = 12.0):
         self.keep = keep
         self.scenes: deque[Scene] = deque()
+        self._held_seen: dict[str, float] = {}
 
     def add(self, s: Scene) -> None:
         if self.scenes:
-            _stick_holds(self.scenes[-1], s)
+            _stick_holds(self.scenes[-1], s, self._held_seen)
+        else:
+            self._held_seen.update({o.name: s.t for o in s.objects if o.held})
         self.scenes.append(s)
         while self.scenes and s.t - self.scenes[0].t > self.keep:
             self.scenes.popleft()
