@@ -1,0 +1,26 @@
+{
+  "id": "sandwich",
+  "name": "Cheese and tomato sandwich",
+  "objects": {
+    "bread":  {"say": "the bread", "prompts": ["bread", "slice of bread"]},
+    "plate":  {"say": "the plate", "prompts": ["plate"]},
+    "board":  {"say": "the board", "prompts": ["cutting board"]},
+    "knife":  {"say": "the knife", "prompts": ["kitchen knife", "knife"]},
+    "tomato": {"say": "the tomato", "prompts": ["tomato"]},
+    "cheese": {"say": "the cheese", "prompts": ["cheese", "cheese slice"]}
+  },
+  "steps": [
+    {"id": "bread", "say": "Put two slices of bread on the plate.", "action": "place", "uses": ["bread"], "target": "plate",
+     "done_when": {"on": ["bread", "plate"], "for": 1.0}},
+    {"id": "tomato_board", "say": "Put the tomato on the board.", "action": "place", "uses": ["tomato"], "target": "board",
+     "done_when": {"on": ["tomato", "board"], "for": 1.0}},
+    {"id": "slice", "say": "Slice the tomato thinly.", "action": "saw", "uses": ["knife"], "target": "board",
+     "requires": ["tomato_board"], "done_when": {"motion": "saw", "near": "board", "holding": "knife", "for": 2.5}},
+    {"id": "add_tomato", "say": "Lay the tomato slices on the bread.", "action": "transfer", "uses": ["board"], "target": "plate",
+     "requires": ["slice", "bread"], "done_when": {"transfer": ["board", "plate"]}},
+    {"id": "cheese", "say": "Add the cheese on top.", "action": "pour", "uses": ["cheese"], "target": "plate",
+     "requires": ["add_tomato"], "done_when": {"over": ["cheese", "plate"], "for": 1.0}},
+    {"id": "cut", "say": "Close it and cut it in half.", "action": "saw", "uses": ["knife"], "target": "plate",
+     "requires": ["cheese"], "done_when": {"motion": "saw", "near": "plate", "holding": "knife", "for": 1.5}}
+  ]
+}

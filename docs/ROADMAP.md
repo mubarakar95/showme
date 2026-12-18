@@ -25,12 +25,20 @@ measured against baselines, in a real-time product, plus a user study.
 - [ ] Hand occlusion: mask the writing hand, so reads wait for it
 - [ ] More maths: fractions (needs a 2D reader), simultaneous equations, inequalities
 
-## Phase 3: physical tasks (cooking, repair)
-- [ ] Object-anchored instructions: SAM 2 masks and tracking; space `object:<id>`
-- [ ] Hand pose (MediaPipe) and **ghost hands** showing grip and motion
-- [ ] Task graphs from recipes and iFixit guides (open API); step tracking
+## Phase 3: physical tasks: cooking ✅ (first slice), then repair
+- [x] Recipes as step graphs (parallel steps, timers) with conditions written as spatial and motion facts
+- [x] Step tracker with mistake detection: out of order, skipped, picked up too early, missing, left too long
+- [x] Open-vocabulary detection (YOLOE, prompts embedded once per recipe) + optical-flow tracking between detections
+- [x] Hand landmarks (MediaPipe, ~20 ms CPU) → palm, size, grip; sticky holds; stir vs saw from the palm path
+- [x] Object-anchored instructions (`{obj, u, v}` anchors) and **ghost hands** (carry, pour, transfer, saw, stir), timers
+- [x] Simulated cook + benchmark (`docs/COOKING_BENCHMARK.md`); real-photo perception benchmark (`docs/KITCHEN_VISION.md`)
+- [ ] **Kitchen-tuned detector**: off the shelf it locates ~80% of objects but names only 33% right; fine-tune on
+      Open Images kitchen classes (train split) and bind vessels to recipe roles by tracking ("the thing on the stove is the pan")
+- [ ] Real kitchen footage (with consent): score step tracking and mistakes on video, as done for handwriting
+- [ ] Hand-object contact from the image, not just palm position (grip readings are the weakest signal)
+- [ ] Recipe import: free-text recipe → step graph with a language model, checked against the schema
+- [ ] Repair: task graphs from iFixit guides (open API)
 - [ ] Mistake detection fine-tuned on EgoPER, CaptainCook4D, HoloAssist, Assembly101
-- [ ] Next-active-object and action anticipation (Ego4D short-term anticipation benchmark)
 - [ ] Goal-state preview: an image edit of the current frame showing "after this step"
 
 ## Phase 4: evidence

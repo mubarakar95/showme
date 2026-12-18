@@ -13,7 +13,12 @@ The first track is **homework**. Point a phone or webcam at a page of maths work
 - **writes the correct or next line onto your page in "ghost ink"**, lined up with your handwriting.
 
 You choose how much help to get: **Marks** (only where), **Nudge** (what to do) or **Show me** (the line itself).
-Cooking and repair tracks come next, on the same engine (see [docs/ROADMAP.md](docs/ROADMAP.md)).
+
+The second track is **cooking** ([docs/COOKING.md](docs/COOKING.md)). Prop the phone up over the worktop and ShowMe
+tracks your hands and the ingredients and tools, follows the recipe as a step graph, and draws each step onto the
+real objects: a glow on what to pick up, an arrow to where it goes, a **ghost hand** acting out pour / chop / stir,
+a countdown ring on the pan. It calls out mistakes as they happen (milk before the boil, a skipped step,
+the wrong thing picked up). Repair comes next (see [docs/ROADMAP.md](docs/ROADMAP.md)).
 
 ![Ghost ink correcting a wrong step](docs/img/homework-show-me.png)
 
@@ -64,6 +69,21 @@ The pages are synthetic photographs written with real handwritten glyphs.
 
 **Real handwriting:** on a student's own photos, the reader went from 9.5% to 57% of lines read exactly on problems it never trained on, after adapting it to their style from 10 labelled photos (characters cut out automatically and recomposed into new lines). Details in [docs/REAL_HANDWRITING.md](docs/REAL_HANDWRITING.md).
 
+## Cooking track
+
+![Picking up the milk too early: ShowMe says not yet, and shows the current step instead](docs/img/cooking-not-yet.png)
+
+| Result | |
+|---|---|
+| Simulated cooks, standard perception noise (100 cooks, 2 recipes) | **every step recognised, 0 false alarms; 100% of planted mistakes caught** |
+| Same, high noise (detections missed 25%, hand missed 20%) | 92% of steps, 0.3–1 false alarm per cook |
+| Open-vocabulary detector, 350 real kitchen photos | right name 33%, **object located (any name) ~80%** |
+| Fast loop (hands + object tracking + step tracking), CPU | ~23 ms per frame; detection in the background ~120 ms |
+
+The simulator results test the reasoning layer, not perception; real kitchen footage is the next test.
+The vision benchmark shows the detector finds kitchen things but confuses similar vessels (kettle → jug / cup / teapot),
+which sets the next step: a kitchen-tuned detector. Details: [docs/COOKING.md](docs/COOKING.md).
+
 ## Run it
 
 ```bash
@@ -82,6 +102,17 @@ On a phone the camera needs HTTPS: run uvicorn with `--ssl-keyfile/--ssl-certfil
 
 `SHOWME_RECOGNIZER=oracle` switches to a test stand-in that returns a fixed script (`SHOWME_ORACLE="2x + 3 = 11|2x = 14|x = 7"`).
 It never reads the pixels.
+
+### Cooking
+
+```bash
+pip install -e ".[kitchen]" && python tools/get_models.py     # detector + hand model (~36 MB)
+cd server && uvicorn showme.app:app --port 8000                # then open http://localhost:8000/cook
+```
+
+Without a kitchen: `SHOWME_COOK=sim SHOWME_SIM_PLAN=early:milk` runs a simulated cook; make its video with
+`python tools/make_cooking_video.py chai cook.mjpeg --plan early:milk` and feed it to Chromium's fake camera.
+Recipes are JSON in `recipes/`; after adding one, `python tools/get_models.py --text && python tools/embed_prompts.py`.
 
 ### Demo without a camera
 
@@ -102,7 +133,7 @@ python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes
 ## Tests
 
 ```bash
-pytest -q        # 75 tests: parsing safety, step logic, page tracking, ink detection, guidance, data and routing, WebSocket end to end
+pytest -q        # 96 tests: homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, planner, WebSocket)
 ```
 
 ## Status
@@ -117,3 +148,4 @@ Built and verified:
 Not yet verified:
 - **Gemini.** The code and response parsing are tested, but it hasn't been run against the live API. The benchmark's Gemini and routed rows need a key.
 - **Live phone footage** with shadows, curled pages and hands in the way. Still photos from one student are tested so far.
+- **Cooking on real footage.** The live path (detector, hands, tracking, overlay) runs, but the step tracker has only been scored on simulated cooks, and the detector only on still web photos.

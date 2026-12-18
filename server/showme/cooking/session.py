@@ -1,0 +1,109 @@
+"""One cooking session: frames in, tracks + overlay out.
+
+Fast loop (every frame): hands, optical-flow update of object boxes, step
+tracking and planning. Slow loop (about once a second, in a thread):
+open-vocabulary object detection.
+"""
+from __future__ import annotations
+
+import json
+import threading
+import time
+from typing import Protocol
+
+import cv2
+import numpy as np
+
+from ..scene.objects import Detection, ObjectTracker
+from .engine import Recipe, StepTracker
+from .observe import Hand, History, Scene, held_by
+from .plan import plan
+
+DETECT_EVERY = 0.8   # seconds between detections
+
+
+class Detector(Protocol):
+    def detect(self, frame_bgr: np.ndarray) -> list[Detection]: ...
+
+
+class Hands(Protocol):
+    def detect(self, frame_bgr: np.ndarray, t: float) -> tuple[list[Hand], list[np.ndarray]]: ...
+
+
+class CookingSession:
+    def __init__(self, recipe: Recipe, detector: Detector, hands: Hands | None, clock=time.monotonic,
+                 background: bool = True):
+        self.recipe = recipe
+        self.detector, self.hands = detector, hands
+        self.clock = clock
+        self.background = background
+        self.objects = ObjectTracker()
+        self.tracker = StepTracker(recipe)
+        self.history = History()
+        self.overlay: dict | None = None
+        self.version = 0
+        self.timings: dict[str, float] = {}
+        self.error: str | None = None
+        self._busy = False
+        self._last_detect = -1e9
+        self._last_plan = ""
+        self._lock = threading.Lock()
+        self._hand_pts: list[np.ndarray] = []
+
+    def _detect(self, frame: np.ndarray, t: float, snap: dict) -> None:
+        try:
+            t0 = time.perf_counter()
+            dets = self.detector.detect(frame)
+            self.timings["detect"] = round((time.perf_counter() - t0) * 1000, 1)
+            with self._lock:
+                self.objects.update(dets, t, snap)
+        except Exception as e:  # keep the session alive; report it
+            self.error = f"detector: {e}"
+        finally:
+            self._busy = False
+
+    def on_frame(self, frame_bgr: np.ndarray, keyframe: bool = False) -> dict:
+        t = self.clock()
+        t0 = time.perf_counter()
+        h, w = frame_bgr.shape[:2]
+        gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
+        with self._lock:
+            self.objects.flow(gray)
+        if not self._busy and t - self._last_detect >= DETECT_EVERY:
+            self._busy, self._last_detect = True, t
+            with self._lock:
+                snap = self.objects.snapshot()
+            if self.background:
+                threading.Thread(target=self._detect, args=(frame_bgr.copy(), t, snap), daemon=True).start()
+            else:
+                self._detect(frame_bgr, t, snap)
+        hands: list[Hand] = []
+        if self.hands is not None:
+            th = time.perf_counter()
+            hands, self._hand_pts = self.hands.detect(frame_bgr, t)
+            self.timings["hands"] = round((time.perf_counter() - th) * 1000, 1)
+        with self._lock:
+            objs = self.objects.objects()
+        for o in objs:
+            o.held = held_by(o, hands)
+        scene = Scene(t, objs, hands)
+        self.history.add(scene)
+        self.tracker.update(self.history)
+        ov = plan(self.tracker, scene, self.tracker.events)
+        key = json.dumps(ov, sort_keys=True)
+        if key != self._last_plan:
+            self._last_plan = key
+            self.overlay = ov
+            self.version += 1
+        self.timings["fast"] = round((time.perf_counter() - t0) * 1000, 1)
+        return {
+            "w": w, "h": h,
+            "tracks": [{"id": o.track, "name": o.name, "box": [round(o.box[0] / w, 4), round(o.box[1] / h, 4),
+                                                               round(o.box[2] / w, 4), round(o.box[3] / h, 4)],
+                        "held": o.held} for o in objs],
+            "hands": [dict({"palm": [round(hd.palm[0] / w, 4), round(hd.palm[1] / h, 4)], "grip": hd.grip},
+                           **({"points": [[round(float(x) / w, 4), round(float(y) / h, 4)] for x, y in self._hand_pts[i]]}
+                              if i < len(self._hand_pts) else {}))
+                      for i, hd in enumerate(hands)],
+            "events": [e.as_dict() for e in self.tracker.events[-5:]],
+        }

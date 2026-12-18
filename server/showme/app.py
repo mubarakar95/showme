@@ -96,4 +96,82 @@ def index() -> FileResponse:
     return FileResponse(WEB / "index.html")
 
 
+# ---------------------------------------------------------------- cooking
+
+@app.get("/cook")
+def cook_page() -> FileResponse:
+    return FileResponse(WEB / "cook.html")
+
+
+@app.get("/api/recipes")
+def recipes() -> JSONResponse:
+    from .cooking.engine import RECIPES, load_recipe
+    out = []
+    for p in sorted(RECIPES.glob("*.json")):
+        r = load_recipe(p)
+        out.append({"id": r.id, "name": r.name, "steps": len(r.steps), "objects": list(r.objects)})
+    return JSONResponse(out)
+
+
+def make_cooking(recipe_id: str):
+    """live (default): YOLOE + MediaPipe on the frames. sim: a simulated cook
+    (frames from tools/make_cooking_video.py), for tests and demos.
+    Returns (session, before_frame hook)."""
+    from .cooking.engine import load_recipe
+    from .cooking.session import CookingSession
+    recipe = load_recipe(recipe_id)
+    kind = os.environ.get("SHOWME_COOK", "live")
+    if kind == "sim":
+        from .cooking.sim import Plan, perform
+        from .cooking.simview import SimHands, SimPerception
+        kind_, _, arg = os.environ.get("SHOWME_SIM_PLAN", "none").partition(":")
+        plan = Plan(kind_, arg or None, arg or None)
+        sim = SimPerception(perform(recipe, plan, seed=int(os.environ.get("SHOWME_SIM_SEED", "3"))))
+        return CookingSession(recipe, sim, SimHands(sim), clock=sim.clock, background=False), sim.see
+    from .scene.hands import HandTracker
+    from .scene.objects import ObjectDetector
+    return CookingSession(recipe, ObjectDetector(recipe), HandTracker()), None
+
+
+@app.websocket("/ws/cook")
+async def ws_cook(sock: WebSocket) -> None:
+    await sock.accept()
+    recipe_id = sock.query_params.get("recipe", "chai")
+    try:
+        session, before = await asyncio.to_thread(make_cooking, recipe_id)
+    except Exception as e:
+        await sock.send_text(json.dumps({"error": f"cannot start: {e}"}))
+        await sock.close()
+        return
+    await sock.send_text(json.dumps({"hello": True, "recipe": session.recipe.name, "mode": "cook"}))
+    sent_version = -1
+
+    def step(frame):
+        if before:
+            before(frame)
+        return session.on_frame(frame)
+
+    try:
+        while True:
+            msg = await sock.receive()
+            if msg.get("type") == "websocket.disconnect":
+                break
+            data = msg.get("bytes")
+            if not data or len(data) > MAX_FRAME_BYTES:
+                continue
+            frame = cv2.imdecode(np.frombuffer(data[1:], np.uint8), cv2.IMREAD_COLOR)
+            if frame is None:
+                continue
+            reply = await asyncio.to_thread(step, frame)
+            if session.version != sent_version and session.overlay is not None:
+                reply["overlay"] = session.overlay
+                sent_version = session.version
+            reply["timings"] = session.timings
+            if session.error:
+                reply["error"] = session.error
+            await sock.send_text(json.dumps(reply))
+    except WebSocketDisconnect:
+        pass
+
+
 app.mount("/static", StaticFiles(directory=WEB), name="static")

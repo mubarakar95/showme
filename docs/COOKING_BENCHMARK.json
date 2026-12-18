@@ -1,0 +1,188 @@
+{
+ "chai/low": {
+  "clean": {
+   "runs": 25,
+   "finished": 25,
+   "steps": 275,
+   "found": 275,
+   "timely": 275,
+   "alarms": 0,
+   "median_delay": 2.80000000000004
+  },
+  "mistakes": {
+   "order": {
+    "runs": 25,
+    "caught": 25
+   },
+   "skip": {
+    "runs": 25,
+    "caught": 25
+   },
+   "early": {
+    "runs": 25,
+    "caught": 25
+   },
+   "missing": {
+    "runs": 25,
+    "caught": 25
+   },
+   "overdue": {
+    "runs": 25,
+    "caught": 25
+   }
+  }
+ },
+ "chai/standard": {
+  "clean": {
+   "runs": 25,
+   "finished": 25,
+   "steps": 275,
+   "found": 275,
+   "timely": 275,
+   "alarms": 0,
+   "median_delay": 2.80000000000004
+  },
+  "mistakes": {
+   "order": {
+    "runs": 25,
+    "caught": 25
+   },
+   "skip": {
+    "runs": 25,
+    "caught": 25
+   },
+   "early": {
+    "runs": 25,
+    "caught": 25
+   },
+   "missing": {
+    "runs": 25,
+    "caught": 25
+   },
+   "overdue": {
+    "runs": 25,
+    "caught": 25
+   }
+  }
+ },
+ "chai/high": {
+  "clean": {
+   "runs": 25,
+   "finished": 13,
+   "steps": 275,
+   "found": 254,
+   "timely": 254,
+   "alarms": 24,
+   "median_delay": 3.000000000000022
+  },
+  "mistakes": {
+   "order": {
+    "runs": 25,
+    "caught": 22
+   },
+   "skip": {
+    "runs": 25,
+    "caught": 15
+   },
+   "early": {
+    "runs": 25,
+    "caught": 25
+   },
+   "missing": {
+    "runs": 25,
+    "caught": 21
+   },
+   "overdue": {
+    "runs": 25,
+    "caught": 25
+   }
+  }
+ },
+ "sandwich/low": {
+  "clean": {
+   "runs": 25,
+   "finished": 25,
+   "steps": 150,
+   "found": 150,
+   "timely": 150,
+   "alarms": 0,
+   "median_delay": 2.899999999999996
+  },
+  "mistakes": {
+   "order": {
+    "runs": 25,
+    "caught": 25
+   },
+   "skip": {
+    "runs": 25,
+    "caught": 25
+   },
+   "early": {
+    "runs": 25,
+    "caught": 25
+   },
+   "missing": {
+    "runs": 25,
+    "caught": 25
+   }
+  }
+ },
+ "sandwich/standard": {
+  "clean": {
+   "runs": 25,
+   "finished": 25,
+   "steps": 150,
+   "found": 150,
+   "timely": 150,
+   "alarms": 0,
+   "median_delay": 2.80000000000004
+  },
+  "mistakes": {
+   "order": {
+    "runs": 25,
+    "caught": 25
+   },
+   "skip": {
+    "runs": 25,
+    "caught": 25
+   },
+   "early": {
+    "runs": 25,
+    "caught": 25
+   },
+   "missing": {
+    "runs": 25,
+    "caught": 25
+   }
+  }
+ },
+ "sandwich/high": {
+  "clean": {
+   "runs": 25,
+   "finished": 13,
+   "steps": 150,
+   "found": 136,
+   "timely": 136,
+   "alarms": 8,
+   "median_delay": 2.9500000000000153
+  },
+  "mistakes": {
+   "order": {
+    "runs": 25,
+    "caught": 24
+   },
+   "skip": {
+    "runs": 25,
+    "caught": 17
+   },
+   "early": {
+    "runs": 25,
+    "caught": 25
+   },
+   "missing": {
+    "runs": 25,
+    "caught": 25
+   }
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "chai",
+  "name": "Masala chai (2 cups)",
+  "objects": {
+    "pan":      {"say": "the saucepan", "prompts": ["saucepan", "cooking pot"]},
+    "stove":    {"say": "the stove", "prompts": ["gas stove", "stove"]},
+    "jug":      {"say": "the water jug", "prompts": ["jug", "measuring cup"]},
+    "board":    {"say": "the board", "prompts": ["cutting board"]},
+    "knife":    {"say": "the knife", "prompts": ["kitchen knife"]},
+    "tea":      {"say": "the tea", "prompts": ["tea tin", "tea box"]},
+    "milk":     {"say": "the milk", "prompts": ["milk carton", "milk bottle"]},
+    "sugar":    {"say": "the sugar", "prompts": ["sugar jar"]},
+    "cup":      {"say": "the cups", "prompts": ["cup", "mug"]}
+  },
+  "steps": [
+    {"id": "pan", "say": "Put the saucepan on the stove.", "action": "place", "uses": ["pan"], "target": "stove",
+     "done_when": {"on": ["pan", "stove"], "for": 1.0}},
+    {"id": "water", "say": "Pour in a cup and a half of water.", "action": "pour", "uses": ["jug"], "target": "pan",
+     "requires": ["pan"], "done_when": {"over": ["jug", "pan"], "for": 1.5}},
+    {"id": "ginger", "say": "Chop a thumb of ginger on the board.", "action": "saw", "uses": ["knife"], "target": "board",
+     "done_when": {"motion": "saw", "near": "board", "holding": "knife", "for": 2.0}},
+    {"id": "add_ginger", "say": "Add the ginger to the pan.", "action": "transfer", "uses": ["board"], "target": "pan",
+     "requires": ["water", "ginger"], "done_when": {"transfer": ["board", "pan"]}},
+    {"id": "tea", "say": "Add two spoons of tea.", "action": "pour", "uses": ["tea"], "target": "pan",
+     "requires": ["water"], "done_when": {"over": ["tea", "pan"], "for": 1.0}},
+    {"id": "boil", "say": "Let it boil for 2 minutes.", "action": "wait", "uses": [], "target": "pan",
+     "requires": ["add_ginger", "tea"], "done_when": {"timer": 120}, "max_s": 240},
+    {"id": "milk", "say": "Add a cup of milk.", "action": "pour", "uses": ["milk"], "target": "pan",
+     "requires": ["boil"], "done_when": {"over": ["milk", "pan"], "for": 1.5}},
+    {"id": "sugar", "say": "Add two spoons of sugar.", "action": "transfer", "uses": ["sugar"], "target": "pan",
+     "requires": ["water"], "done_when": {"transfer": ["sugar", "pan"]}},
+    {"id": "stir", "say": "Stir and let it simmer.", "action": "stir", "uses": [], "target": "pan",
+     "requires": ["milk", "sugar"], "done_when": {"motion": "stir", "near": "pan", "for": 3.0}},
+    {"id": "simmer", "say": "Simmer for 1 minute.", "action": "wait", "uses": [], "target": "pan",
+     "requires": ["stir"], "done_when": {"timer": 60}, "max_s": 180},
+    {"id": "strain", "say": "Strain it into the cups.", "action": "pour", "uses": ["pan"], "target": "cup",
+     "requires": ["simmer"], "done_when": {"over": ["pan", "cup"], "for": 1.5}}
+  ]
+}

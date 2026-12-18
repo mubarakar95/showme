@@ -1,0 +1,167 @@
+import math
+import random
+
+import cv2
+import numpy as np
+import pytest
+
+from showme.cooking.engine import load_recipe, StepTracker
+from showme.cooking.observe import History, Hand, Obj, Scene, is_on, is_over, saw_strokes, stir_turns
+from showme.cooking.plan import plan
+from showme.cooking.sim import Plan, perform, plans_for
+from showme.scene.objects import Detection, ObjectTracker, merge_same
+
+RECIPES = ["chai", "sandwich"]
+
+
+def run_tracker(recipe, run):
+    tr, h = StepTracker(recipe), History()
+    for sc in run.scenes:
+        h.add(sc)
+        tr.update(h)
+    return tr
+
+
+def caught(tr, expect):
+    kinds, key = expect
+    for e in tr.events:
+        if e.kind in kinds.split("|") and (key == e.step or key in e.objects):
+            return True
+    return False
+
+
+@pytest.mark.parametrize("rid", RECIPES)
+def test_recipes_load_and_are_acyclic(rid):
+    r = load_recipe(rid)
+    done = set()
+    for _ in r.steps:   # recipe order must respect requirements
+        nxt = [s for s in r.steps if s.id not in done and all(q in done for q in s.requires)]
+        assert nxt
+        done.add(nxt[0].id)
+    assert r.prompts()
+
+
+@pytest.mark.parametrize("rid", RECIPES)
+@pytest.mark.parametrize("seed", [3, 11])
+def test_clean_cook_completes_every_step_without_alarms(rid, seed):
+    r = load_recipe(rid)
+    tr = run_tracker(r, perform(r, Plan("none"), seed=seed))
+    assert tr.finished
+    assert [e for e in tr.events if e.kind != "done"] == []
+
+
+@pytest.mark.parametrize("rid", RECIPES)
+def test_every_planted_mistake_is_caught(rid):
+    r = load_recipe(rid)
+    for p in plans_for(r, random.Random(1)):
+        if p.kind == "none":
+            continue
+        run = perform(r, p, seed=5)
+        tr = run_tracker(r, run)
+        for exp in run.expect:
+            assert caught(tr, exp), (p, exp, [(e.kind, e.step, e.objects) for e in tr.events])
+
+
+def test_stir_and_saw_are_told_apart():
+    size = 90.0
+    t = np.arange(40) / 10
+    circle = np.stack([45 * np.cos(2 * math.pi * 0.9 * t), 25 * np.sin(2 * math.pi * 0.9 * t)], 1) + 300
+    saw = np.stack([55 * np.sin(2 * math.pi * 1.5 * t), np.random.default_rng(0).normal(0, 3, len(t))], 1) + 300
+    still = np.random.default_rng(1).normal(300, 4, (40, 2))
+    assert abs(stir_turns(circle, size)) >= 1.5 and saw_strokes(circle, size) < 3
+    assert saw_strokes(saw, size) >= 4 and abs(stir_turns(saw, size)) < 1.5
+    assert saw_strokes(still, size) < 3 and abs(stir_turns(still, size)) < 1.5
+
+
+def test_spatial_facts():
+    stove = Obj(1, "stove", (0, 300, 400, 470))
+    pan = Obj(2, "pan", (100, 310, 300, 420))
+    milk = Obj(3, "milk", (170, 120, 250, 280), held=True)
+    assert is_on(pan, stove) and not is_on(stove, pan)
+    assert is_over(milk, pan)
+    milk.held = False
+    assert not is_over(milk, pan)
+
+
+def test_unseen_frames_do_not_count_against_a_fact():
+    r = load_recipe("chai")
+    h, tr = History(), StepTracker(r)
+    stove = Obj(1, "stove", (0, 300, 400, 470))
+    pan = Obj(2, "pan", (100, 310, 300, 420))
+    for i in range(25):   # pan on stove, but the pan is missed in every other frame
+        h.add(Scene(i * 0.1, [stove, pan] if i % 2 else [stove], []))
+        tr.update(h)
+    assert "pan" in tr.done
+
+
+def test_tracker_keeps_ids_and_corrects_for_detection_delay():
+    tr = ObjectTracker(confirm_hits=1)
+    tr.update([Detection("pan", (100, 100, 200, 180), 0.9)], 0.0)
+    tid = tr.tracks[0].id
+    snap = tr.snapshot()
+    # The pan moves 30 px while detection runs (flow already moved the track) ...
+    tr.tracks[0].box = (130, 100, 230, 180)
+    # ... and the detection, of the earlier frame, arrives late.
+    tr.update([Detection("pan", (102, 101, 202, 181), 0.9)], 0.8, snap)
+    assert tr.tracks[0].id == tid and abs(tr.tracks[0].box[0] - 132) < 1e-6
+    tr.update([], 5.0)
+    assert tr.tracks == []
+
+
+def test_optical_flow_moves_boxes():
+    rng = np.random.default_rng(0)
+    a = (rng.random((240, 320)) * 255).astype(np.uint8)
+    a = cv2.GaussianBlur(a, (5, 5), 0)
+    b = np.roll(a, 7, axis=1)
+    tr = ObjectTracker(confirm_hits=1)
+    tr.update([Detection("pan", (100, 80, 180, 160), 0.9)], 0.0)
+    tr.flow(a)
+    tr.flow(b)
+    assert abs(tr.tracks[0].box[0] - 107) < 1.5
+
+
+def test_duplicate_prompts_merge():
+    d = merge_same([Detection("cup", (0, 0, 10, 10), 0.9), Detection("cup", (1, 0, 11, 10), 0.8),
+                    Detection("milk", (1, 0, 11, 10), 0.7)])
+    assert [x.name for x in d] == ["cup", "milk"]
+
+
+def test_plan_points_at_the_right_objects():
+    r = load_recipe("chai")
+    tr = StepTracker(r)
+    stove, pan = Obj(1, "stove", (0, 300, 400, 470)), Obj(2, "pan", (500, 560, 700, 680))
+    sc = Scene(0.0, [stove, pan], [Hand((640, 700), 90)])
+    h = History()
+    h.add(sc)
+    tr.update(h)
+    ov = plan(tr, sc, tr.events)
+    kinds = {i["type"] for i in ov["items"]}
+    assert ov["current"] == "pan" and {"outline", "arrow", "ghost_hand", "label"} <= kinds
+    arrow = next(i for i in ov["items"] if i["type"] == "arrow")
+    assert arrow["from"]["obj"] == 2 and arrow["to"]["obj"] == 1
+
+
+def test_cooking_websocket_end_to_end(monkeypatch):
+    """Rendered frames of a simulated cook through the real WebSocket: steps get
+    done, and an early pick-up is called out."""
+    from fastapi.testclient import TestClient
+    from showme import app as appmod
+    from showme.cooking.simview import render
+    monkeypatch.setenv("SHOWME_COOK", "sim")
+    monkeypatch.setenv("SHOWME_SIM_PLAN", "early:milk")
+    monkeypatch.setenv("SHOWME_SIM_SEED", "3")
+    run = perform(load_recipe("chai"), Plan("early", None, "milk"), seed=3)
+    client = TestClient(appmod.app)
+    banners, current = [], set()
+    with client.websocket_connect("/ws/cook?recipe=chai") as ws:
+        assert ws.receive_json()["hello"]
+        for i in range(0, 320, 2):
+            img = cv2.resize(render(run.world[i], i), (640, 360))
+            ws.send_bytes(b"\x00" + cv2.imencode(".jpg", img)[1].tobytes())
+            r = ws.receive_json()
+            assert "tracks" in r
+            if "overlay" in r:
+                current.add(r["overlay"]["current"])
+                banners += [it["text"] for it in r["overlay"]["items"] if it["type"] == "banner"]
+    assert any(b.startswith("Not the milk yet") for b in banners)
+    assert {"pan", "water"} <= current
