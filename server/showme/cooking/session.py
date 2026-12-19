@@ -55,6 +55,7 @@ class CookingSession:
         self.holds = Holds(fixed=recipe.fixed(), fingers=contact is not None)
         self._held: set[int] = set()
         self._last_hands: list[Hand] = []
+        self.record: list | None = None   # set to [] to keep every scene as perception gave it (tools/replay_scenes.py)
 
     def _detect(self, frame: np.ndarray, t: float, snap: dict, hands: list[Hand] = ()) -> None:
         try:
@@ -103,6 +104,8 @@ class CookingSession:
         if hands:
             self._last_hands = hands
         scene = Scene(t, objs, hands)
+        if self.record is not None:
+            self.record.append(scene_record(scene))
         self.history.add(scene)
         self.tracker.update(self.history)
         ov = plan(self.tracker, scene, self.tracker.events)
@@ -123,3 +126,19 @@ class CookingSession:
                       for i, hd in enumerate(hands)],
             "events": [e.as_dict() for e in self.tracker.events[-5:]],
         }
+
+
+def scene_record(s: Scene) -> list:
+    """A scene as plain numbers (before History adds remembered holds), for replaying the step tracker.
+    Full precision: the facts have hard edges, and a box rounded to 0.1 px can tip one."""
+    return [float(s.t),
+            [[o.track, o.name, [float(v) for v in o.box], float(o.score), int(o.held)] for o in s.objects],
+            [[float(h.palm[0]), float(h.palm[1]), float(h.size), int(h.grip), h.side] for h in s.hands]]
+
+
+def scene_from_record(r: list) -> Scene:
+    from .observe import Obj
+    t, objs, hands = r
+    return Scene(t, [Obj(i, n, tuple(b), s, bool(held)) for i, n, b, s, held in objs],
+                 [Hand((x, y), size, bool(g), side) for x, y, size, g, side in hands])
+

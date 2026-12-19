@@ -99,7 +99,8 @@ Per-recording numbers are in [CONTACT_BENCHMARK.json](CONTACT_BENCHMARK.json) (`
 ## What this does not fix
 
 - Objects the detector never finds (the seasoning containers here) cannot be held, whoever decides holding.
-- "Over" still means *above in the image* (see REAL_VIDEO.md); a head camera looks straight down.
+- "Over" meant *above in the image*, wrong for a head camera looking straight down. Fixed since, in
+  [VIEW_GEOMETRY.md](VIEW_GEOMETRY.md).
 - The recipe expects the salt container to move to the platter; cooks use measuring spoons.
 - A hand that took the platter keeps it while it stays "holding" (here, a spoon). Releasing a hold when the hand
   moves away was tried on the dev video and made sawing worse (the knife's box lags the hand), so it is not in.

@@ -83,6 +83,29 @@ def test_spatial_facts():
     assert not is_over(milk, pan)
 
 
+def test_over_seen_from_above():
+    """A head camera looks straight down: a thing held over the platter is in front of it, not above it."""
+    plate = Obj(1, "plate", (100, 100, 300, 260))
+    oil = Obj(2, "oil", (150, 170, 200, 250), held=True)        # lower half of the platter, overlapping it
+    beside = Obj(3, "salt", (330, 150, 370, 220), held=True)    # held next to the platter
+    assert is_over(oil, plate) and not is_over(beside, plate)
+    sink = Obj(4, "sink", (0, 0, 400, 300))
+    tomato = Obj(5, "tomato", (180, 200, 220, 240), held=True)   # under the tap, inside the sink
+    assert is_over(tomato, sink)
+    tomato.held = False
+    assert not is_over(tomato, sink)
+
+
+def test_scene_record_round_trip():
+    """Saved scenes replay exactly: nothing is rounded, holds are saved as perception gave them."""
+    from showme.cooking.session import scene_from_record, scene_record
+    s = Scene(12.345678, [Obj(3, "oil", (10.123456, 20.5, 30.25, 40.0), 0.8123, held=True)],
+              [Hand((15.987654, 25.5), 42.25, True, "Right")])
+    r = scene_from_record(scene_record(s))
+    assert r.t == s.t and r.objects == s.objects
+    assert (r.hands[0].palm, r.hands[0].size, r.hands[0].grip, r.hands[0].side) == ((15.987654, 25.5), 42.25, True, "Right")
+
+
 def test_unseen_frames_do_not_count_against_a_fact():
     r = load_recipe("chai")
     h, tr = History(), StepTracker(r)

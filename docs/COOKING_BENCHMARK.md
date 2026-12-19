@@ -12,7 +12,7 @@ Noise levels (per frame at 10 Hz): object missed 5% / 12% / 25%, box jitter 3 / 
 |---|---|---|---|---|---|---|
 | chai | low | 100% | 100.0% | 100.0% | 2.8 s | 0.00 |
 | chai | standard | 100% | 100.0% | 100.0% | 2.8 s | 0.00 |
-| chai | high | 52% | 92.4% | 100.0% | 3.0 s | 0.96 |
+| chai | high | 52% | 92.7% | 100.0% | 3.0 s | 0.84 |
 | sandwich | low | 100% | 100.0% | 100.0% | 2.9 s | 0.00 |
 | sandwich | standard | 100% | 100.0% | 100.0% | 2.8 s | 0.00 |
 | sandwich | high | 52% | 90.7% | 100.0% | 3.0 s | 0.32 |

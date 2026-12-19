@@ -6,8 +6,11 @@ ids) and hands, in pixels. ``History`` keeps the last few seconds, so a
 condition can require a fact to hold for a while ("the pan stays on the
 stove for 1 s"), or a hand to move in a pattern ("stirring over the pan").
 
-All geometry is image-space and deliberately simple: it is meant for a
-phone propped up or held over a worktop, looking down at about 30-70 deg.
+All geometry is image-space and deliberately simple. It works for a phone
+propped up in front of the worktop (looking down at about 30-70 deg, where
+"over" means above in the image) and for a camera looking straight down (a
+head camera, a phone held over the worktop), where a thing held over another
+is in front of it: its box overlaps the other's. Both readings are accepted.
 """
 from __future__ import annotations
 
@@ -81,13 +84,26 @@ def is_on(a: Obj, b: Obj) -> bool:
     return _inside(foot, _expand(b.box, 0.1, 0.15)) and a.centre[1] < b.box[3]
 
 
+def overlap(a: Box, b: Box) -> float:
+    """Intersection over the smaller box's area."""
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    small = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+    return ix * iy / small if small > 0 else 0.0
+
+
+OVERLAP = 0.3   # seen from above, a held thing over a target covers at least this much of the smaller box
+
+
 def is_over(a: Obj, b: Obj) -> bool:
-    """a is held above b, as when pouring or tipping something in."""
+    """a is held over b, as when pouring or tipping something in: above b in
+    the image (camera in front), or in front of it (camera looking down)."""
     if not a.held:
         return False
     ax = a.centre[0]
     lo, hi = b.box[0] - 0.2 * b.w, b.box[2] + 0.2 * b.w
-    return lo <= ax <= hi and a.centre[1] < b.centre[1] and a.box[3] <= b.box[1] + 0.6 * b.h
+    above = lo <= ax <= hi and a.centre[1] < b.centre[1] and a.box[3] <= b.box[1] + 0.6 * b.h
+    return above or overlap(a.box, b.box) >= OVERLAP
 
 
 def hand_near(hand: Hand, b: Obj, margin: float = 0.3) -> bool:

@@ -7,7 +7,7 @@
    "found": 275,
    "timely": 275,
    "alarms": 0,
-   "median_delay": 2.80000000000004
+   "median_delay": 2.799999999999992
   },
   "mistakes": {
    "order": {
@@ -40,7 +40,7 @@
    "found": 275,
    "timely": 275,
    "alarms": 0,
-   "median_delay": 2.80000000000004
+   "median_delay": 2.799999999999841
   },
   "mistakes": {
    "order": {
@@ -70,10 +70,10 @@
    "runs": 25,
    "finished": 13,
    "steps": 275,
-   "found": 254,
-   "timely": 254,
-   "alarms": 24,
-   "median_delay": 3.000000000000022
+   "found": 255,
+   "timely": 255,
+   "alarms": 21,
+   "median_delay": 3.0000000000000018
   },
   "mistakes": {
    "order": {

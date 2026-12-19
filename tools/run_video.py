@@ -116,6 +116,8 @@ def main() -> None:
                     help="hand-object contact: finger contact picks the held object; with a path, the hand-state "
                          "classifier (models/hand-state.pt) decides holding instead of finger curl")
     ap.add_argument("--zoom", type=int, default=0, help="also detect in a crop of this size around each hand")
+    ap.add_argument("--scenes", action="store_true",
+                    help="also save every scene as perception gave it (<out>.scenes.json.gz) for tools/replay_scenes.py")
     a = ap.parse_args()
 
     from showme.scene.contact import Contact
@@ -131,6 +133,8 @@ def main() -> None:
                                                     **({"weights": a.weights} if a.weights else {})),
                              HandTracker(), clock=lambda: clock["t"], background=False,
                              contact=None if a.contact is None and not a.zoom else Contact(a.contact or None, a.zoom))
+    if a.scenes:
+        session.record = []
     out = Path(a.out) if a.out else Path(a.video).with_suffix("")
     out.parent.mkdir(parents=True, exist_ok=True)
     writer = None
@@ -188,6 +192,10 @@ def main() -> None:
     if a.truth:
         res["score"] = score(json.loads(Path(a.truth).read_text()), session.tracker.done, events)
     out.with_suffix(".json").write_text(json.dumps(res, indent=1))
+    if a.scenes:
+        import gzip
+        with gzip.open(str(out) + ".scenes.json.gz", "wt") as f:
+            json.dump({"recipe": a.recipe, "start": a.start, "scenes": session.record}, f)
     print(json.dumps({k: v for k, v in res.items() if k != "events"} | {"alerts": [x for x in alerts]}, indent=1))
     print("wrote", out.with_suffix(".mp4"), "and", out.with_suffix(".json"))
 

@@ -63,7 +63,7 @@ water heats) and a completion condition written in a small fact language:
 | Condition | Meaning |
 |---|---|
 | `{"on": [a, b], "for": s}` | a rests on b (not held) for s seconds |
-| `{"over": [a, b], "for": s}` | a is held above b: pouring, tipping in |
+| `{"over": [a, b], "for": s}` | a is held over b: pouring, tipping in. Above it in the image (camera in front), or covering at least 30% of the smaller box (camera looking down) |
 | `{"transfer": [a, b]}` | a hand stays at a, then dwells over b, holding nothing else on the way |
 | `{"motion": "stir" \| "saw", "near": b, "holding": a}` | the palm path near b is a loop (≥ 1.5 turns) or a line (≥ 3 strokes) |
 | `{"timer": s}` | s seconds after the step became possible |
@@ -95,7 +95,7 @@ recipe, noise level and planted mistake.
 | Noise | Steps recognised | False alarms per cook | Planted mistakes caught |
 |---|---|---|---|
 | low / standard | **100%** (all during the action) | **0** | **100%** (225/225 per level) |
-| high | 91–92% | 0.3–1.0 | 86–91% overall; skips hardest (60–68%) |
+| high | 91–93% | 0.3–0.8 | 86–91% overall; skips hardest (60–68%) |
 
 This measures the **reasoning layer** under noise; it is not a measure of perception, and simulated cooks are
 tidier than real ones.
@@ -178,14 +178,14 @@ tea/milk/sugar, bread/cheese, plate/board) with probability p. 10 cooks per reci
 
 | p (wrong name) | Named right: per detection → roles | Steps recognised: per detection → roles | False alarms per cook |
 |---|---|---|---|
-| 20% | chai 73% → **99.7%**, sandwich 74% → **100%** | 96–97% → **100%** | 1.2–2.4 → **0** |
-| 35% | 66–67% → **97.5–99%** | 91–95% → **98–99%** | 1.1–4.2 → **0.7** |
-| 50% | 61% → 64–80% | 80–93% → 60–67% | 3.7–5.9 → 4.2–5.4 |
-| 65% | 56% → 38–51% | 68–87% → 37–44% | ~5–6 either way |
+| 20% | chai 73% → **99.7%**, sandwich 74% → **100%** | 96–98% → **100%** | 2.2–3.8 → **0** |
+| 35% | 66–67% → **97.5–99%** | 93–95% → **98–99%** | 1.7–3.8 → **0.7–0.9** |
+| 50% | 61% → 64–80% | 84–95% → 63–68% | 3.5–5.4 → 4.2–5.0 |
+| 65% | 56% → 38–51% | 72–90% → 37–44% | 4.5–7.0 → 5.5–6.4 |
 
 **Where it stops working:** voting assumes the detector is right more often than wrong for each object. Past about
 50% wrong, it settles on the wrong name, and taking each detection as it comes does better (it is right some of the
-time). Context helps where a recipe has it: at 50%, chai's pan context lifts steps from 36% to 67%, still short of
+time). Context helps where a recipe has it: at 50%, chai's pan context lifts steps from 36% to 68%, still short of
 per-detection. This is why the detector was tuned first: tuning moves objects below that line, and binding cleans up
 what is left.
 
@@ -224,6 +224,7 @@ the same pipeline and writes an annotated video and a scored report. What to fil
   the error. Context (`found_on`) covers only objects with a usual place.
 - Detector naming is better but still the weak link (41% right at the operating threshold); small things (spices, chopped ginger) are not detected at all, which is why "add the
   ginger" is a hand transfer, not an object fact.
-- One phone view, worktop seen from the front and above; the spatial facts assume that.
+- "Over" works seen from the front or from above ([VIEW_GEOMETRY.md](VIEW_GEOMETRY.md)); "on" and transfers still assume
+  a phone in front of the worktop.
 - Grip is judged from finger curl by default; the hand-state classifier (`--contact`) is better on head-camera video
   (balanced accuracy 0.33 → 0.52) but trained on 1.1k crops from one dataset.
