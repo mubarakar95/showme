@@ -251,3 +251,21 @@ def test_video_scoring():
     assert s["steps_recognised"] == 1                       # tomato_board marked far too late
     assert s["mistakes_caught"] == {"early:cheese": True}
     assert [e["kind"] for e in s["false_alarms"]] == ["missing"]
+
+
+def test_salad_recipe_mirrors_the_captaincook4d_graph():
+    r = load_recipe("salad")
+    assert [s.id for s in r.steps][:4] == ["rinse", "dry", "slice", "place"]
+    assert set(r.step("oil").requires) == {"salt", "cheese", "pepper", "garnish"}
+    assert r.fixed() == {"sink"}
+
+
+def test_cc4d_step_names():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("cc4d", Path(__file__).parents[1] / "tools" / "cc4d_truth.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.step_id("Season-Season the tomato slices with salt") == "salt"
+    assert m.step_id("Season-Season platter with 1/4 teaspoon black pepper") == "pepper"
+    assert m.step_id("Add-Add a drizzle of extra-virgin olive oil, about 1 tablespoon, over the entire platter") == "oil"

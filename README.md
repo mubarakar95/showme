@@ -80,9 +80,13 @@ The pages are synthetic photographs written with real handwritten glyphs.
 | Detector on 350 real kitchen photos, off the shelf → kitchen-tuned | right name 33% → **41%**, AP50 0.33 → **0.46**, kettles 0% → 22% |
 | Whole live path on rendered video of simulated cooks (flow, detection, tracking, roles, holds) | steps 73–89% → **100%**, false alarms 2–4 → **0** per cook, mistakes 20/27 → **27/27** |
 | Detector naming look-alikes wrong 35% of the time (pan/jug/cup, ...) | names right 66–67% → **97.5–99%** with role binding; steps 98–99% |
+| **Real cooking video** (CaptainCook4D, head-mounted camera, 5 held-out cooks, 40 steps) | steps **1/40** (app default) → **4/40** (larger detector); mistakes 0–1 of 9; 19–24 false alarms. **Not working yet** |
 | Fast loop (hands + object tracking + step tracking), CPU | ~23 ms per frame; detection in the background ~100 ms |
 
-The simulator results test the reasoning layer, not perception; real kitchen footage is the next test.
+The simulator results test the reasoning layer, not perception. On real footage perception is the problem: the detector,
+tuned on web photos, rarely finds the knife or bottle in a 360p head-camera view, holding is guessed from what is under
+the palm, and "over" assumes a fixed camera. What fails and what would fix it: [docs/REAL_VIDEO.md](docs/REAL_VIDEO.md).
+
 Off the shelf, the detector found kitchen things but confused similar vessels (kettle → jug / cup / teapot). So its class
 branch was retrained on 3,276 Open Images kitchen photos (train split, so none are in the benchmark), with the backbone
 frozen, on a 4-core CPU. Recipe objects outside the tuned set (tea tin, milk carton) keep open-vocabulary text prompts, in the
@@ -154,4 +158,4 @@ Built and verified:
 Not yet verified:
 - **Gemini.** The code and response parsing are tested, but it hasn't been run against the live API. The benchmark's Gemini and routed rows need a key.
 - **Live phone footage** with shadows, curled pages and hands in the way. Still photos from one student are tested so far.
-- **Cooking on real footage.** The live path (detector, hands, tracking, overlay) runs, but the step tracker has only been scored on simulated cooks, and the detector only on still web photos.
+- **Cooking on real footage.** Scored on CaptainCook4D head-camera videos: 4 of 40 steps recognised at best ([docs/REAL_VIDEO.md](docs/REAL_VIDEO.md)). Not yet tried with a fixed phone in a real kitchen, the setup the app is designed for.

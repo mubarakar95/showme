@@ -63,11 +63,18 @@ class ObjectDetector:
         from ultralytics import YOLOE
         self.pairs = recipe.prompts()
         self.model = YOLOE(str(weights))
-        cache = CACHE / f"{recipe.id}.pt"
+        stem = Path(weights).stem   # embeddings depend on the detector (its text projection)
+        cache = CACHE / (f"{recipe.id}.pt" if Path(weights) == DEFAULT_DETECTOR else f"{recipe.id}-{stem}.pt")
         if cache.exists():
             pe = torch.load(cache)
         else:
-            pe = self.model.get_text_pe([p for p, _ in self.pairs])   # needs the text encoder
+            import os
+            here = os.getcwd()
+            os.chdir(Path(weights).resolve().parent)   # the text encoder is looked up next to the weights
+            try:
+                pe = self.model.get_text_pe([p for p, _ in self.pairs])
+            finally:
+                os.chdir(here)
             CACHE.mkdir(parents=True, exist_ok=True)
             torch.save(pe, cache)
         self.model.set_classes([p for p, _ in self.pairs], pe)

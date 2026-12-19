@@ -37,9 +37,13 @@ measured against baselines, in a real-time product, plus a user study.
 - [x] Role binding: names voted per track, re-identification after fast moves, exclusive roles, "found_on" context;
       one object per hand. Live path on rendered video: steps 73–89% → 100%, false alarms → 0, mistakes 20/27 → 27/27
 - [ ] Per-class thresholds for tuned classes; role evidence from completed steps (what was poured from is the jug)
-- [ ] Real kitchen footage (with consent): score step tracking and mistakes on video, as done for handwriting
-      (scorer `tools/run_video.py` and filming guide `samples/real-cooking/README.md` ready; footage pending)
-- [ ] Hand-object contact from the image, not just palm position (grip readings are the weakest signal)
+- [x] Real footage scored: CaptainCook4D salad, 5 held-out head-camera cooks: steps 1/40 → 4/40, mistakes 1/9
+      (`docs/REAL_VIDEO.md`). Perception is the bottleneck
+- [ ] Hand-object contact from the image, not just palm position, plus "unknown thing in hand" (spoons made the platter look held)
+- [ ] Egocentric detector head (EPIC-KITCHENS boxes) next to the photo-tuned one, picked by camera type
+- [ ] View-independent facts ("over" by overlap and tilt, not image position); unseen prerequisites marked "not seen"
+      instead of raising order alarms for every later step
+- [ ] Fixed-phone footage of a real kitchen (filming guide `samples/real-cooking/README.md`)
 - [ ] Recipe import: free-text recipe → step graph with a language model, checked against the schema
 - [ ] Repair: task graphs from iFixit guides (open API)
 - [ ] Mistake detection fine-tuned on EgoPER, CaptainCook4D, HoloAssist, Assembly101

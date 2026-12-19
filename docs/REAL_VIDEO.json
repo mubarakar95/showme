@@ -1,0 +1,1238 @@
+{
+ "yoloe-11s + kitchen head (app default)": {
+  "12_17": {
+   "dev": true,
+   "steps_recognised": 1,
+   "steps": 9,
+   "per_step": {
+    "rinse": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      16.07,
+      20.08
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      23.03,
+      36.95
+     ]
+    },
+    "slice": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      44.98,
+      62.12
+     ]
+    },
+    "place": {
+     "recognised": true,
+     "done_at": 85.3853,
+     "action": [
+      77.12,
+      89.09
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      120.49,
+      142.18
+     ]
+    },
+    "salt": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      149.48,
+      155.84
+     ]
+    },
+    "garnish": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      162.0,
+      171.64
+     ]
+    },
+    "cheese": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      197.07,
+      222.51
+     ]
+    },
+    "oil": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      234.03,
+      242.06
+     ]
+    }
+   },
+   "mistakes_caught": {},
+   "false_alarms": [
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     37.24,
+     "early",
+     "place"
+    ],
+    [
+     85.39,
+     "order",
+     "place"
+    ]
+   ],
+   "detect_ms": 119.4,
+   "fast_ms": 23.0
+  },
+  "12_2": {
+   "dev": false,
+   "steps_recognised": 1,
+   "steps": 9,
+   "per_step": {
+    "rinse": {
+     "recognised": true,
+     "done_at": 34.90153333333333,
+     "action": [
+      27.87,
+      37.15
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      52.02,
+      75.7
+     ]
+    },
+    "slice": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      86.85,
+      137.93
+     ]
+    },
+    "place": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      143.51,
+      161.15
+     ]
+    },
+    "cheese": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      188.56,
+      221.99
+     ]
+    },
+    "salt": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      246.61,
+      262.79
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      287.94,
+      312.09
+     ]
+    },
+    "garnish": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      325.1,
+      355.28
+     ]
+    },
+    "oil": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      372.93,
+      405.44
+     ]
+    }
+   },
+   "mistakes_caught": {},
+   "false_alarms": [
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     39.91,
+     "missing",
+     "dry"
+    ],
+    [
+     41.84,
+     "early",
+     "place"
+    ],
+    [
+     49.82,
+     "missing",
+     "dry"
+    ],
+    [
+     186.59,
+     "early",
+     "cheese"
+    ],
+    [
+     235.1,
+     "early",
+     "garnish"
+    ],
+    [
+     379.18,
+     "early",
+     "salt"
+    ]
+   ],
+   "detect_ms": 122.2,
+   "fast_ms": 24.5
+  },
+  "12_16": {
+   "dev": false,
+   "steps_recognised": 0,
+   "steps": 9,
+   "per_step": {
+    "rinse": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      2.52,
+      17.64
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      18.06,
+      27.84
+     ]
+    },
+    "slice": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      28.23,
+      74.58
+     ]
+    },
+    "place": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      79.61,
+      95.62
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      101.24,
+      141.51
+     ]
+    },
+    "garnish": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      149.84,
+      182.43
+     ]
+    },
+    "salt": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      198.24,
+      221.56
+     ]
+    },
+    "cheese": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      229.17,
+      259.58
+     ]
+    },
+    "oil": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      267.16,
+      328.29
+     ]
+    }
+   },
+   "mistakes_caught": {},
+   "false_alarms": [
+    [
+     1.0,
+     "early",
+     "place"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     25.06,
+     "early",
+     "dry"
+    ],
+    [
+     94.73,
+     "early",
+     "cheese"
+    ]
+   ],
+   "detect_ms": 123.3,
+   "fast_ms": 24.5
+  },
+  "12_26": {
+   "dev": false,
+   "steps_recognised": 0,
+   "steps": 8,
+   "per_step": {
+    "rinse": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      19.11,
+      28.88
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      37.82,
+      46.18
+     ]
+    },
+    "slice": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      50.16,
+      120.93
+     ]
+    },
+    "place": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      140.12,
+      151.67
+     ]
+    },
+    "cheese": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      179.13,
+      190.9
+     ]
+    },
+    "salt": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      216.94,
+      224.91
+     ]
+    },
+    "garnish": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      229.28,
+      235.44
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      252.37,
+      265.35
+     ]
+    }
+   },
+   "mistakes_caught": {
+    "skip:oil": false
+   },
+   "false_alarms": [
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     8.98,
+     "missing",
+     "rinse"
+    ]
+   ],
+   "detect_ms": 121.0,
+   "fast_ms": 21.7
+  },
+  "12_41": {
+   "dev": false,
+   "steps_recognised": 0,
+   "steps": 9,
+   "per_step": {
+    "rinse": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      46.39,
+      49.5
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      70.57,
+      80.54
+     ]
+    },
+    "slice": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      95.04,
+      125.86
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      196.35,
+      241.75
+     ]
+    },
+    "cheese": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      255.54,
+      270.04
+     ]
+    },
+    "salt": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      298.22,
+      308.74
+     ]
+    },
+    "garnish": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      354.57,
+      362.54
+     ]
+    },
+    "place": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      380.18,
+      395.01
+     ]
+    },
+    "oil": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      427.99,
+      454.09
+     ]
+    }
+   },
+   "mistakes_caught": {
+    "order:pepper": false,
+    "order:cheese": false,
+    "order:salt": false,
+    "order:garnish": false
+   },
+   "false_alarms": [
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ]
+   ],
+   "detect_ms": 114.9,
+   "fast_ms": 23.5
+  },
+  "12_43": {
+   "dev": false,
+   "steps_recognised": 0,
+   "steps": 5,
+   "per_step": {
+    "rinse": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      29.56,
+      43.43
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      53.54,
+      61.12
+     ]
+    },
+    "slice": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      78.5,
+      97.62
+     ]
+    },
+    "place": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      143.67,
+      148.79
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      183.68,
+      190.56
+     ]
+    }
+   },
+   "mistakes_caught": {
+    "skip:garnish": false,
+    "skip:salt": false,
+    "skip:cheese": false,
+    "skip:oil": false
+   },
+   "false_alarms": [
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ]
+   ],
+   "detect_ms": 108.1,
+   "fast_ms": 22.8
+  }
+ },
+ "yoloe-11m, prompts only": {
+  "12_17": {
+   "dev": true,
+   "steps_recognised": 3,
+   "steps": 9,
+   "per_step": {
+    "rinse": {
+     "recognised": true,
+     "done_at": 19.986633333333334,
+     "action": [
+      16.07,
+      20.08
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      23.03,
+      36.95
+     ]
+    },
+    "slice": {
+     "recognised": true,
+     "done_at": 48.548500000000004,
+     "action": [
+      44.98,
+      62.12
+     ]
+    },
+    "place": {
+     "recognised": true,
+     "done_at": 83.91716666666667,
+     "action": [
+      77.12,
+      89.09
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      120.49,
+      142.18
+     ]
+    },
+    "salt": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      149.48,
+      155.84
+     ]
+    },
+    "garnish": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      162.0,
+      171.64
+     ]
+    },
+    "cheese": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      197.07,
+      222.51
+     ]
+    },
+    "oil": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      234.03,
+      242.06
+     ]
+    }
+   },
+   "mistakes_caught": {},
+   "false_alarms": [
+    [
+     3.97,
+     "early",
+     "garnish"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     18.39,
+     "early",
+     "cheese"
+    ],
+    [
+     29.8,
+     "missing",
+     "dry"
+    ],
+    [
+     35.4,
+     "missing",
+     "dry"
+    ],
+    [
+     45.85,
+     "early",
+     "place"
+    ],
+    [
+     48.31,
+     "early",
+     "slice"
+    ],
+    [
+     48.55,
+     "order",
+     "slice"
+    ]
+   ],
+   "detect_ms": 237.9,
+   "fast_ms": 27.5
+  },
+  "12_2": {
+   "dev": false,
+   "steps_recognised": 3,
+   "steps": 9,
+   "per_step": {
+    "rinse": {
+     "recognised": true,
+     "done_at": 29.562866666666668,
+     "action": [
+      27.87,
+      37.15
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      52.02,
+      75.7
+     ]
+    },
+    "slice": {
+     "recognised": true,
+     "done_at": 135.16836666666666,
+     "action": [
+      86.85,
+      137.93
+     ]
+    },
+    "place": {
+     "recognised": true,
+     "done_at": 151.9518,
+     "action": [
+      143.51,
+      161.15
+     ]
+    },
+    "cheese": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      188.56,
+      221.99
+     ]
+    },
+    "salt": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      246.61,
+      262.79
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": 340.9406,
+     "action": [
+      287.94,
+      312.09
+     ]
+    },
+    "garnish": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      325.1,
+      355.28
+     ]
+    },
+    "oil": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      372.93,
+      405.44
+     ]
+    }
+   },
+   "mistakes_caught": {},
+   "false_alarms": [
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     16.25,
+     "early",
+     "cheese"
+    ],
+    [
+     34.57,
+     "missing",
+     "dry"
+    ],
+    [
+     38.0,
+     "early",
+     "slice"
+    ],
+    [
+     40.67,
+     "early",
+     "place"
+    ],
+    [
+     50.62,
+     "missing",
+     "dry"
+    ],
+    [
+     135.17,
+     "order",
+     "slice"
+    ],
+    [
+     206.01,
+     "early",
+     "oil"
+    ],
+    [
+     358.96,
+     "early",
+     "oil"
+    ]
+   ],
+   "detect_ms": 302.2,
+   "fast_ms": 27.9
+  },
+  "12_16": {
+   "dev": false,
+   "steps_recognised": 1,
+   "steps": 9,
+   "per_step": {
+    "rinse": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      2.52,
+      17.64
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      18.06,
+      27.84
+     ]
+    },
+    "slice": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      28.23,
+      74.58
+     ]
+    },
+    "place": {
+     "recognised": true,
+     "done_at": 90.5905,
+     "action": [
+      79.61,
+      95.62
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      101.24,
+      141.51
+     ]
+    },
+    "garnish": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      149.84,
+      182.43
+     ]
+    },
+    "salt": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      198.24,
+      221.56
+     ]
+    },
+    "cheese": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      229.17,
+      259.58
+     ]
+    },
+    "oil": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      267.16,
+      328.29
+     ]
+    }
+   },
+   "mistakes_caught": {},
+   "false_alarms": [
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     20.75,
+     "early",
+     "slice"
+    ],
+    [
+     32.23,
+     "early",
+     "place"
+    ],
+    [
+     90.59,
+     "order",
+     "place"
+    ],
+    [
+     182.68,
+     "early",
+     "dry"
+    ],
+    [
+     283.28,
+     "early",
+     "slice"
+    ],
+    [
+     311.71,
+     "early",
+     "oil"
+    ]
+   ],
+   "detect_ms": 315.9,
+   "fast_ms": 27.2
+  },
+  "12_26": {
+   "dev": false,
+   "steps_recognised": 0,
+   "steps": 8,
+   "per_step": {
+    "rinse": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      19.11,
+      28.88
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      37.82,
+      46.18
+     ]
+    },
+    "slice": {
+     "recognised": false,
+     "done_at": 141.37456666666668,
+     "action": [
+      50.16,
+      120.93
+     ]
+    },
+    "place": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      140.12,
+      151.67
+     ]
+    },
+    "cheese": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      179.13,
+      190.9
+     ]
+    },
+    "salt": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      216.94,
+      224.91
+     ]
+    },
+    "garnish": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      229.28,
+      235.44
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      252.37,
+      265.35
+     ]
+    }
+   },
+   "mistakes_caught": {
+    "skip:oil": false
+   },
+   "false_alarms": [
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ]
+   ],
+   "detect_ms": 303.2,
+   "fast_ms": 22.8
+  },
+  "12_41": {
+   "dev": false,
+   "steps_recognised": 0,
+   "steps": 9,
+   "per_step": {
+    "rinse": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      46.39,
+      49.5
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      70.57,
+      80.54
+     ]
+    },
+    "slice": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      95.04,
+      125.86
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": 293.9937,
+     "action": [
+      196.35,
+      241.75
+     ]
+    },
+    "cheese": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      255.54,
+      270.04
+     ]
+    },
+    "salt": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      298.22,
+      308.74
+     ]
+    },
+    "garnish": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      354.57,
+      362.54
+     ]
+    },
+    "place": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      380.18,
+      395.01
+     ]
+    },
+    "oil": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      427.99,
+      454.09
+     ]
+    }
+   },
+   "mistakes_caught": {
+    "order:pepper": true,
+    "order:cheese": false,
+    "order:salt": false,
+    "order:garnish": false
+   },
+   "false_alarms": [
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ]
+   ],
+   "detect_ms": 290.1,
+   "fast_ms": 27.6
+  },
+  "12_43": {
+   "dev": false,
+   "steps_recognised": 0,
+   "steps": 5,
+   "per_step": {
+    "rinse": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      29.56,
+      43.43
+     ]
+    },
+    "dry": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      53.54,
+      61.12
+     ]
+    },
+    "slice": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      78.5,
+      97.62
+     ]
+    },
+    "place": {
+     "recognised": false,
+     "done_at": 154.4543,
+     "action": [
+      143.67,
+      148.79
+     ]
+    },
+    "pepper": {
+     "recognised": false,
+     "done_at": null,
+     "action": [
+      183.68,
+      190.56
+     ]
+    }
+   },
+   "mistakes_caught": {
+    "skip:garnish": false,
+    "skip:salt": false,
+    "skip:cheese": false,
+    "skip:oil": false
+   },
+   "false_alarms": [
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ],
+    [
+     5.0,
+     "missing",
+     "rinse"
+    ]
+   ],
+   "detect_ms": 234.5,
+   "fast_ms": 24.2
+  }
+ }
+}

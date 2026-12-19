@@ -1,8 +1,11 @@
 # Real cooking footage
 
-ShowMe's cooking track has so far been scored only on simulated cooks. These videos are the first real test:
+ShowMe's cooking track was built and tuned on simulated cooks. These videos are a real test of its intended setup:
 the same pipeline the app runs (detector, hands, tracking, roles, holds, step tracker), on a phone video of a
 real kitchen.
+
+Public head-camera footage (CaptainCook4D) has already been run: 4 of 40 steps recognised, see
+[docs/REAL_VIDEO.md](../../docs/REAL_VIDEO.md). A fixed phone, the setup the app is built for, is still untested.
 
 ## What to film: the sandwich (no stove needed)
 

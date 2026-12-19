@@ -108,6 +108,10 @@ def main() -> None:
     ap.add_argument("--width", type=int, default=960, help="frames are resized to this width, as a phone stream would be")
     ap.add_argument("--start", type=float, default=0.0)
     ap.add_argument("--end", type=float, default=None)
+    ap.add_argument("--prompts-only", action="store_true", help="text prompts only, no kitchen-tuned class head")
+    ap.add_argument("--conf", type=float, default=0.2, help="detector score threshold")
+    ap.add_argument("--weights", default=None, help="detector weights (default: the app's, models/yoloe-11s-seg.pt)")
+    ap.add_argument("--trace", action="store_true", help="also save, per frame, the roles seen and held")
     a = ap.parse_args()
 
     from showme.scene.hands import HandTracker
@@ -118,11 +122,14 @@ def main() -> None:
         sys.exit(f"cannot open {a.video}")
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     clock = {"t": 0.0}
-    session = CookingSession(recipe, ObjectDetector(recipe), HandTracker(), clock=lambda: clock["t"], background=False)
+    session = CookingSession(recipe, ObjectDetector(recipe, conf=a.conf, **({"kitchen": None} if a.prompts_only else {}),
+                                                    **({"weights": a.weights} if a.weights else {})),
+                             HandTracker(), clock=lambda: clock["t"], background=False)
     out = Path(a.out) if a.out else Path(a.video).with_suffix("")
     out.parent.mkdir(parents=True, exist_ok=True)
     writer = None
     alerts: list[tuple[float, str]] = []
+    trace: list = []
     seen = 0
     fast, detect = [], []
     t0 = time.perf_counter()
@@ -142,6 +149,10 @@ def main() -> None:
             frame = cv2.resize(frame, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
         clock["t"] = t - a.start
         reply = session.on_frame(frame)
+        if a.trace:
+            sc = session.history.scenes[-1]
+            trace.append([round(clock["t"], 2), len(sc.hands), sum(h.grip for h in sc.hands),
+                          sorted({o.name for o in sc.objects}), sorted({o.name for o in sc.objects if o.held})])
         fast.append(session.timings.get("fast", 0.0) - (session.timings.get("detect", 0.0) if session._last_detect == clock["t"] else 0.0))
         if session._last_detect == clock["t"]:
             detect.append(session.timings.get("detect", 0.0))
@@ -166,6 +177,8 @@ def main() -> None:
            "ms": {"fast_median": round(float(np.median(fast)), 1) if fast else None,
                   "detect_median": round(float(np.median(detect)), 1) if detect else None},
            "wall_seconds": round(time.perf_counter() - t0, 1)}
+    if a.trace:
+        res["trace"] = trace
     if a.truth:
         res["score"] = score(json.loads(Path(a.truth).read_text()), session.tracker.done, events)
     out.with_suffix(".json").write_text(json.dumps(res, indent=1))

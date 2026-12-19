@@ -1,0 +1,38 @@
+{
+  "id": "salad",
+  "name": "Tomato mozzarella salad",
+  "source": "CaptainCook4D task graph 'tomatomozzarellasalad' (MIT); steps and order as in the dataset",
+  "objects": {
+    "sink":      {"say": "the sink", "prompts": ["kitchen sink", "faucet"], "fixed": true},
+    "tomato":    {"say": "the tomato", "prompts": ["tomato", "tomato slice"]},
+    "towel":     {"say": "the paper towel", "prompts": ["paper towel", "tea towel"]},
+    "board":     {"say": "the board", "prompts": ["cutting board"]},
+    "knife":     {"say": "the knife", "prompts": ["kitchen knife", "knife"]},
+    "plate":     {"say": "the platter", "prompts": ["plate", "platter"]},
+    "oil":       {"say": "the olive oil", "prompts": ["olive oil bottle", "oil bottle"], "kitchen": "bottle"},
+    "salt":      {"say": "the salt", "prompts": ["salt shaker", "salt container"]},
+    "pepper":    {"say": "the pepper", "prompts": ["pepper grinder", "black pepper shaker"]},
+    "cheese":    {"say": "the mozzarella", "prompts": ["shredded cheese bag", "mozzarella cheese"], "kitchen": null},
+    "seasoning": {"say": "the Italian seasoning", "prompts": ["spice jar", "seasoning bottle"]}
+  },
+  "steps": [
+    {"id": "rinse", "say": "Rinse the tomato.", "action": "pour", "uses": ["tomato"], "target": "sink",
+     "done_when": {"over": ["tomato", "sink"], "for": 1.0}},
+    {"id": "dry", "say": "Gently dry it with a paper towel.", "action": "pour", "uses": ["towel"], "target": "tomato",
+     "requires": ["rinse"], "done_when": {"over": ["towel", "tomato"], "for": 1.0}},
+    {"id": "slice", "say": "Slice the tomato about 1/2 inch thick.", "action": "saw", "uses": ["knife"], "target": "board",
+     "requires": ["dry"], "done_when": {"motion": "saw", "near": "board", "holding": "knife", "for": 2.5}},
+    {"id": "place", "say": "Lay the slices on the platter in one layer.", "action": "transfer", "uses": ["board"], "target": "plate",
+     "requires": ["slice"], "done_when": {"transfer": ["board", "plate"]}},
+    {"id": "salt", "say": "Season the slices with salt.", "action": "transfer", "uses": ["salt"], "target": "plate",
+     "requires": ["place"], "done_when": {"transfer": ["salt", "plate"]}},
+    {"id": "cheese", "say": "Sprinkle mozzarella over the tomato.", "action": "pour", "uses": ["cheese"], "target": "plate",
+     "requires": ["place"], "done_when": {"over": ["cheese", "plate"], "for": 1.0}},
+    {"id": "pepper", "say": "Season with 1/4 teaspoon black pepper.", "action": "transfer", "uses": ["pepper"], "target": "plate",
+     "requires": ["place"], "done_when": {"transfer": ["pepper", "plate"]}},
+    {"id": "garnish", "say": "Garnish with Italian seasoning.", "action": "transfer", "uses": ["seasoning"], "target": "plate",
+     "requires": ["place"], "done_when": {"transfer": ["seasoning", "plate"]}},
+    {"id": "oil", "say": "Drizzle about a tablespoon of olive oil over it all.", "action": "pour", "uses": ["oil"], "target": "plate",
+     "requires": ["salt", "cheese", "pepper", "garnish"], "done_when": {"over": ["oil", "plate"], "for": 1.0}}
+  ]
+}

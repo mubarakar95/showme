@@ -98,7 +98,23 @@ recipe, noise level and planted mistake.
 | high | 91–92% | 0.3–1.0 | 86–91% overall; skips hardest (60–68%) |
 
 This measures the **reasoning layer** under noise; it is not a measure of perception, and simulated cooks are
-tidier than real ones. Real footage is the next test.
+tidier than real ones.
+
+### Real video — [REAL_VIDEO.md](REAL_VIDEO.md)
+
+Five held-out CaptainCook4D recordings (tomato mozzarella salad, head-mounted GoPro, 40 labelled steps, 9 planted
+mistakes), run through `tools/run_video.py` with the recipe `recipes/salad.json`:
+
+| | App default (11s + kitchen head) | YOLOE-11m, prompts only |
+|---|---|---|
+| Steps recognised | 1/40 | 4/40 |
+| Mistakes caught | 0/9 | 1/9 |
+| False alarms | 19 | 24 |
+| Detection, CPU | 118 ms | 289 ms |
+
+The reasoning layer credits what it sees correctly; perception fails. The photo-tuned head is worse than none on
+egocentric frames, held tools and bottles are covered by the hand, a spoon in the hand makes the platter look held,
+and one missed step makes every later one look out of order.
 
 ### Perception on real photos — [KITCHEN_VISION.md](KITCHEN_VISION.md)
 350 Open Images kitchen photos, ShowMe's kitchen vocabulary (16 object types):
@@ -192,7 +208,8 @@ the same pipeline and writes an annotated video and a scored report. What to fil
 [samples/real-cooking/README.md](../samples/real-cooking/README.md).
 
 ## Limits
-- Not yet scored on real cooking video (filming guide and scorer ready: `samples/real-cooking/`).
+- **On real head-camera video it recognises 4 of 40 steps** ([REAL_VIDEO.md](REAL_VIDEO.md)); a fixed phone in a real
+  kitchen is untested (filming guide: `samples/real-cooking/`).
 - Role binding needs the detector right more often than wrong for each object (see above); below that, it locks in
   the error. Context (`found_on`) covers only objects with a usual place.
 - Detector naming is better but still the weak link (41% right at the operating threshold); small things (spices, chopped ginger) are not detected at all, which is why "add the
