@@ -187,8 +187,12 @@ Benchmarks: `python tools/bench_cooking.py`, `python tools/bench_live_sim.py`, `
 (a fine-tuned model with fixed classes is detected and scored by its own class names)
 (the folder layout is described in the script; images come from the public Open Images bucket).
 
+Your own video: `python tools/run_video.py <video> --recipe sandwich [--truth labels.json]` runs a recording through
+the same pipeline and writes an annotated video and a scored report. What to film and how:
+[samples/real-cooking/README.md](../samples/real-cooking/README.md).
+
 ## Limits
-- Not yet scored on real cooking video; the live path runs, but step accuracy on footage is unmeasured.
+- Not yet scored on real cooking video (filming guide and scorer ready: `samples/real-cooking/`).
 - Role binding needs the detector right more often than wrong for each object (see above); below that, it locks in
   the error. Context (`found_on`) covers only objects with a usual place.
 - Detector naming is better but still the weak link (41% right at the operating threshold); small things (spices, chopped ginger) are not detected at all, which is why "add the

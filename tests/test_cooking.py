@@ -236,3 +236,18 @@ def test_one_object_per_gripping_hand():
     assert holds.update([stove, pan, milk], [Hand((640, 380), 90, grip=True)], 0.1) == set()
     # stopping there and gripping does
     assert holds.update([stove, pan, milk], [Hand((642, 382), 90, grip=True)], 0.2) == {3}
+
+
+def test_video_scoring():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("run_video", Path(__file__).parents[1] / "tools" / "run_video.py")
+    rv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rv)
+    truth = {"steps": {"bread": [2.0, 6.0], "tomato_board": [8.0, 11.0]}, "mistakes": [["early", "cheese"]]}
+    events = [{"t": 1.0, "kind": "early", "step": "cheese", "text": "", "objects": ["cheese"]},
+              {"t": 9.0, "kind": "missing", "step": "slice", "text": "", "objects": ["knife"]}]
+    s = rv.score(truth, {"bread": 5.0, "tomato_board": 30.0}, events)
+    assert s["steps_recognised"] == 1                       # tomato_board marked far too late
+    assert s["mistakes_caught"] == {"early:cheese": True}
+    assert [e["kind"] for e in s["false_alarms"]] == ["missing"]

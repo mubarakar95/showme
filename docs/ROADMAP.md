@@ -38,6 +38,7 @@ measured against baselines, in a real-time product, plus a user study.
       one object per hand. Live path on rendered video: steps 73–89% → 100%, false alarms → 0, mistakes 20/27 → 27/27
 - [ ] Per-class thresholds for tuned classes; role evidence from completed steps (what was poured from is the jug)
 - [ ] Real kitchen footage (with consent): score step tracking and mistakes on video, as done for handwriting
+      (scorer `tools/run_video.py` and filming guide `samples/real-cooking/README.md` ready; footage pending)
 - [ ] Hand-object contact from the image, not just palm position (grip readings are the weakest signal)
 - [ ] Recipe import: free-text recipe → step graph with a language model, checked against the schema
 - [ ] Repair: task graphs from iFixit guides (open API)
