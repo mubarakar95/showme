@@ -80,12 +80,14 @@ The pages are synthetic photographs written with real handwritten glyphs.
 | Detector on 350 real kitchen photos, off the shelf → kitchen-tuned | right name 33% → **41%**, AP50 0.33 → **0.46**, kettles 0% → 22% |
 | Whole live path on rendered video of simulated cooks (flow, detection, tracking, roles, holds) | steps 73–89% → **100%**, false alarms 2–4 → **0** per cook, mistakes 20/27 → **27/27** |
 | Detector naming look-alikes wrong 35% of the time (pan/jug/cup, ...) | names right 66–67% → **97.5–99%** with role binding; steps 98–99% |
-| **Real cooking video** (CaptainCook4D, head-mounted camera, 5 held-out cooks, 40 steps) | steps **1/40** (app default) → **4/40** (larger detector); mistakes 0–1 of 9; 19–24 false alarms. **Not working yet** |
+| **Real cooking video** (CaptainCook4D, head-mounted camera, 5 held-out cooks, 40 steps) | steps **1/40** (app default) → **4/40** (larger detector) → **7/40** (+ hand–object contact); mistakes 0–2 of 9; 19–35 false alarms. **Not working yet** |
+| Hand–object contact on 514 hand crops from those videos, labelled by eye | right held object 8% → **28%**; free or touching hands caught 7% → **47%** (hand-state classifier, 6 ms per hand) |
 | Fast loop (hands + object tracking + step tracking), CPU | ~23 ms per frame; detection in the background ~100 ms |
 
 The simulator results test the reasoning layer, not perception. On real footage perception is the problem: the detector,
 tuned on web photos, rarely finds the knife or bottle in a 360p head-camera view, holding is guessed from what is under
-the palm, and "over" assumes a fixed camera. What fails and what would fix it: [docs/REAL_VIDEO.md](docs/REAL_VIDEO.md).
+the palm, and "over" assumes a fixed camera. What fails and what would fix it: [docs/REAL_VIDEO.md](docs/REAL_VIDEO.md). The first fix, hand–object contact
+from the image, is in [docs/CONTACT.md](docs/CONTACT.md).
 
 Off the shelf, the detector found kitchen things but confused similar vessels (kettle → jug / cup / teapot). So its class
 branch was retrained on 3,276 Open Images kitchen photos (train split, so none are in the benchmark), with the backbone

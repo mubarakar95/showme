@@ -116,6 +116,15 @@ The reasoning layer credits what it sees correctly; perception fails. The photo-
 egocentric frames, held tools and bottles are covered by the hand, a spoon in the hand makes the platter look held,
 and one missed step makes every later one look out of order.
 
+### Hand–object contact — [CONTACT.md](CONTACT.md)
+
+What a hand holds now comes from the image (`scene/contact.py`): a hand-state classifier on a crop around each hand
+(free / holding / touching), the box the fingers touch rather than the box under the palm, and detection on a zoomed
+crop around each hand. On 514 test hand crops labelled by eye, the right held object goes from 8% to 28%. The ceiling
+is the detector, which finds the held object near the hand in only 53% of them. On the five videos it gives
+4/40 → 7/40 steps and 1/9 → 2/9 mistakes, with false alarms 24 → 35. It is opt-in
+(`run_video.py --contact models/hand-state.pt --zoom 320`).
+
 ### Perception on real photos — [KITCHEN_VISION.md](KITCHEN_VISION.md)
 350 Open Images kitchen photos, ShowMe's kitchen vocabulary (16 object types):
 
@@ -208,11 +217,13 @@ the same pipeline and writes an annotated video and a scored report. What to fil
 [samples/real-cooking/README.md](../samples/real-cooking/README.md).
 
 ## Limits
-- **On real head-camera video it recognises 4 of 40 steps** ([REAL_VIDEO.md](REAL_VIDEO.md)); a fixed phone in a real
+- **On real head-camera video it recognises 4 of 40 steps, 7 with hand–object contact** ([REAL_VIDEO.md](REAL_VIDEO.md),
+  [CONTACT.md](CONTACT.md)); a fixed phone in a real
   kitchen is untested (filming guide: `samples/real-cooking/`).
 - Role binding needs the detector right more often than wrong for each object (see above); below that, it locks in
   the error. Context (`found_on`) covers only objects with a usual place.
 - Detector naming is better but still the weak link (41% right at the operating threshold); small things (spices, chopped ginger) are not detected at all, which is why "add the
   ginger" is a hand transfer, not an object fact.
 - One phone view, worktop seen from the front and above; the spatial facts assume that.
-- Grip is judged from finger curl only.
+- Grip is judged from finger curl by default; the hand-state classifier (`--contact`) is better on head-camera video
+  (balanced accuracy 0.33 → 0.52) but trained on 1.1k crops from one dataset.

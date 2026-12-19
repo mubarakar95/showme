@@ -112,8 +112,13 @@ def main() -> None:
     ap.add_argument("--conf", type=float, default=0.2, help="detector score threshold")
     ap.add_argument("--weights", default=None, help="detector weights (default: the app's, models/yoloe-11s-seg.pt)")
     ap.add_argument("--trace", action="store_true", help="also save, per frame, the roles seen and held")
+    ap.add_argument("--contact", nargs="?", const="", default=None,
+                    help="hand-object contact: finger contact picks the held object; with a path, the hand-state "
+                         "classifier (models/hand-state.pt) decides holding instead of finger curl")
+    ap.add_argument("--zoom", type=int, default=0, help="also detect in a crop of this size around each hand")
     a = ap.parse_args()
 
+    from showme.scene.contact import Contact
     from showme.scene.hands import HandTracker
     from showme.scene.objects import ObjectDetector
     recipe = load_recipe(a.recipe)
@@ -124,7 +129,8 @@ def main() -> None:
     clock = {"t": 0.0}
     session = CookingSession(recipe, ObjectDetector(recipe, conf=a.conf, **({"kitchen": None} if a.prompts_only else {}),
                                                     **({"weights": a.weights} if a.weights else {})),
-                             HandTracker(), clock=lambda: clock["t"], background=False)
+                             HandTracker(), clock=lambda: clock["t"], background=False,
+                             contact=None if a.contact is None and not a.zoom else Contact(a.contact or None, a.zoom))
     out = Path(a.out) if a.out else Path(a.video).with_suffix("")
     out.parent.mkdir(parents=True, exist_ok=True)
     writer = None

@@ -39,7 +39,11 @@ measured against baselines, in a real-time product, plus a user study.
 - [ ] Per-class thresholds for tuned classes; role evidence from completed steps (what was poured from is the jug)
 - [x] Real footage scored: CaptainCook4D salad, 5 held-out head-camera cooks: steps 1/40 → 4/40, mistakes 1/9
       (`docs/REAL_VIDEO.md`). Perception is the bottleneck
-- [ ] Hand-object contact from the image, not just palm position, plus "unknown thing in hand" (spoons made the platter look held)
+- [x] Hand-object contact from the image (`docs/CONTACT.md`): hand-state classifier trained on 1.1k crops labelled
+      by eye, finger contact, zoomed detection. Right held object 8% → 28% on 514 test crops; real video 4/40 → 7/40
+      steps, but false alarms 24 → 35
+- [ ] Contact: release a hold when the object stops moving with the hand; more free/touching examples; a
+      held-object box from the crop itself, for objects the detector misses
 - [ ] Egocentric detector head (EPIC-KITCHENS boxes) next to the photo-tuned one, picked by camera type
 - [ ] View-independent facts ("over" by overlap and tilt, not image position); unseen prerequisites marked "not seen"
       instead of raising order alarms for every later step

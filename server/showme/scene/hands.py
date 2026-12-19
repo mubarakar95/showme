@@ -22,7 +22,7 @@ def hand_from_points(pts: np.ndarray, side: str = "") -> Hand:
     palm = pts[PALM].mean(0)
     size = float(np.linalg.norm(pts[9] - pts[0])) or 1.0
     curl = float(np.mean(np.linalg.norm(pts[TIPS] - palm, axis=1))) / size
-    return Hand((float(palm[0]), float(palm[1])), size, curl < GRIP_RATIO, side)
+    return Hand((float(palm[0]), float(palm[1])), size, curl < GRIP_RATIO, side, points=pts)
 
 
 class HandTracker:

@@ -1,0 +1,594 @@
+{
+ "n": 514,
+ "methods": {
+  "palm": {
+   "all": 0.315,
+   "object": 0.077,
+   "none": 0.833,
+   "per_object": {
+    "board": 0.25,
+    "cheese": 0.054,
+    "knife": 0.061,
+    "oil": 0.16,
+    "pepper": 0.0,
+    "plate": 0.5,
+    "salt": 0.071,
+    "seasoning": 0.033,
+    "tomato": 0.018,
+    "towel": 0.158
+   },
+   "per_none": {
+    "x": 0.798,
+    "f": 0.778,
+    "t": 1.0
+   }
+  },
+  "fingers": {
+   "all": 0.381,
+   "object": 0.23,
+   "none": 0.71,
+   "per_object": {
+    "board": 0.25,
+    "cheese": 0.081,
+    "knife": 0.212,
+    "oil": 0.56,
+    "pepper": 0.0,
+    "plate": 0.75,
+    "salt": 0.071,
+    "seasoning": 0.2,
+    "tomato": 0.234,
+    "towel": 0.211
+   },
+   "per_none": {
+    "x": 0.587,
+    "f": 0.852,
+    "t": 1.0
+   }
+  },
+  "palm+state": {
+   "all": 0.307,
+   "object": 0.071,
+   "none": 0.821,
+   "per_object": {
+    "board": 0.25,
+    "cheese": 0.054,
+    "knife": 0.061,
+    "oil": 0.16,
+    "pepper": 0.0,
+    "plate": 0.417,
+    "salt": 0.071,
+    "seasoning": 0.033,
+    "tomato": 0.018,
+    "towel": 0.105
+   },
+   "per_none": {
+    "x": 0.779,
+    "f": 0.778,
+    "t": 1.0
+   }
+  },
+  "fingers+state": {
+   "all": 0.36,
+   "object": 0.205,
+   "none": 0.698,
+   "per_object": {
+    "board": 0.25,
+    "cheese": 0.081,
+    "knife": 0.152,
+    "oil": 0.52,
+    "pepper": 0.0,
+    "plate": 0.583,
+    "salt": 0.071,
+    "seasoning": 0.167,
+    "tomato": 0.243,
+    "towel": 0.105
+   },
+   "per_none": {
+    "x": 0.577,
+    "f": 0.815,
+    "t": 1.0
+   }
+  },
+  "palm (no gate)": {
+   "all": 0.304,
+   "object": 0.08,
+   "none": 0.79,
+   "per_object": {
+    "board": 0.25,
+    "cheese": 0.081,
+    "knife": 0.061,
+    "oil": 0.16,
+    "pepper": 0.0,
+    "plate": 0.5,
+    "salt": 0.071,
+    "seasoning": 0.033,
+    "tomato": 0.018,
+    "towel": 0.158
+   },
+   "per_none": {
+    "x": 0.76,
+    "f": 0.704,
+    "t": 0.968
+   }
+  },
+  "fingers (no gate)": {
+   "all": 0.374,
+   "object": 0.241,
+   "none": 0.66,
+   "per_object": {
+    "board": 0.25,
+    "cheese": 0.108,
+    "knife": 0.212,
+    "oil": 0.56,
+    "pepper": 0.0,
+    "plate": 0.75,
+    "salt": 0.071,
+    "seasoning": 0.2,
+    "tomato": 0.261,
+    "towel": 0.211
+   },
+   "per_none": {
+    "x": 0.538,
+    "f": 0.778,
+    "t": 0.968
+   }
+  },
+  "palm+crop": {
+   "all": 0.288,
+   "object": 0.108,
+   "none": 0.679,
+   "per_object": {
+    "board": 0.125,
+    "cheese": 0.054,
+    "knife": 0.212,
+    "oil": 0.12,
+    "pepper": 0.0,
+    "plate": 0.75,
+    "salt": 0.071,
+    "seasoning": 0.067,
+    "tomato": 0.018,
+    "towel": 0.158
+   },
+   "per_none": {
+    "x": 0.615,
+    "f": 0.667,
+    "t": 0.903
+   }
+  },
+  "fingers+crop": {
+   "all": 0.368,
+   "object": 0.284,
+   "none": 0.549,
+   "per_object": {
+    "board": 0.125,
+    "cheese": 0.081,
+    "knife": 0.394,
+    "oil": 0.72,
+    "pepper": 0.0,
+    "plate": 0.75,
+    "salt": 0.143,
+    "seasoning": 0.133,
+    "tomato": 0.288,
+    "towel": 0.211
+   },
+   "per_none": {
+    "x": 0.423,
+    "f": 0.704,
+    "t": 0.839
+   }
+  },
+  "palm+crop+state": {
+   "all": 0.29,
+   "object": 0.099,
+   "none": 0.704,
+   "per_object": {
+    "board": 0.125,
+    "cheese": 0.054,
+    "knife": 0.197,
+    "oil": 0.12,
+    "pepper": 0.0,
+    "plate": 0.583,
+    "salt": 0.071,
+    "seasoning": 0.067,
+    "tomato": 0.018,
+    "towel": 0.158
+   },
+   "per_none": {
+    "x": 0.635,
+    "f": 0.704,
+    "t": 0.935
+   }
+  },
+  "fingers+crop+state": {
+   "all": 0.36,
+   "object": 0.259,
+   "none": 0.58,
+   "per_object": {
+    "board": 0.125,
+    "cheese": 0.081,
+    "knife": 0.303,
+    "oil": 0.68,
+    "pepper": 0.045,
+    "plate": 0.667,
+    "salt": 0.071,
+    "seasoning": 0.133,
+    "tomato": 0.288,
+    "towel": 0.158
+   },
+   "per_none": {
+    "x": 0.442,
+    "f": 0.741,
+    "t": 0.903
+   }
+  },
+  "palm+crop (no gate)": {
+   "all": 0.278,
+   "object": 0.114,
+   "none": 0.636,
+   "per_object": {
+    "board": 0.125,
+    "cheese": 0.081,
+    "knife": 0.212,
+    "oil": 0.12,
+    "pepper": 0.0,
+    "plate": 0.75,
+    "salt": 0.071,
+    "seasoning": 0.067,
+    "tomato": 0.018,
+    "towel": 0.211
+   },
+   "per_none": {
+    "x": 0.577,
+    "f": 0.593,
+    "t": 0.871
+   }
+  },
+  "fingers+crop (no gate)": {
+   "all": 0.366,
+   "object": 0.307,
+   "none": 0.494,
+   "per_object": {
+    "board": 0.125,
+    "cheese": 0.108,
+    "knife": 0.409,
+    "oil": 0.72,
+    "pepper": 0.045,
+    "plate": 0.833,
+    "salt": 0.143,
+    "seasoning": 0.133,
+    "tomato": 0.315,
+    "towel": 0.263
+   },
+   "per_none": {
+    "x": 0.365,
+    "f": 0.63,
+    "t": 0.806
+   }
+  }
+ },
+ "state": {
+  "finger curl (old)": {
+   "recall": {
+    "free": 0.074,
+    "hold": 0.908,
+    "touch": 0.0
+   },
+   "balanced_accuracy": 0.327,
+   "hold_vs_not": {
+    "hold": 0.908,
+    "not_hold": 0.069
+   }
+  },
+  "hand-state classifier": {
+   "recall": {
+    "free": 0.37,
+    "hold": 0.873,
+    "touch": 0.323
+   },
+   "balanced_accuracy": 0.522,
+   "hold_vs_not": {
+    "hold": 0.873,
+    "not_hold": 0.466
+   }
+  }
+ },
+ "state_counts": {
+  "free": 27,
+  "hold": 456,
+  "touch": 31
+ },
+ "state_ms_per_crop": 6.16,
+ "end_to_end": {
+  "recordings": [
+   "12_2",
+   "12_16",
+   "12_26",
+   "12_41",
+   "12_43"
+  ],
+  "before": {
+   "config": "yoloe-11m-seg, prompts only, conf 0.15 (best of REAL_VIDEO.md)",
+   "steps": 40,
+   "rec": 4,
+   "caught": 1,
+   "planted": 9,
+   "fa": 24,
+   "per_step": {
+    "rinse": "1/5",
+    "dry": "0/5",
+    "slice": "1/5",
+    "place": "2/5",
+    "cheese": "0/4",
+    "salt": "0/4",
+    "pepper": "0/5",
+    "garnish": "0/4",
+    "oil": "0/3"
+   },
+   "seen": {
+    "rinse": 0.68,
+    "dry": 0.58,
+    "slice": 0.3,
+    "place": 0.47,
+    "cheese": 0.26,
+    "salt": 0.12,
+    "pepper": 0.39,
+    "garnish": 0.61,
+    "oil": 0.71
+   },
+   "held": {
+    "rinse": 0.26,
+    "dry": 0.1,
+    "slice": 0.05,
+    "place": 0.0,
+    "cheese": 0.13,
+    "salt": 0.06,
+    "pepper": 0.01,
+    "garnish": 0.09,
+    "oil": 0.1
+   },
+   "per_recording": {
+    "12_2": {
+     "steps_recognised": 3,
+     "steps": 9,
+     "mistakes_caught": {},
+     "false_alarms": 10,
+     "per_step": {
+      "rinse": true,
+      "dry": false,
+      "slice": true,
+      "place": true,
+      "cheese": false,
+      "salt": false,
+      "pepper": false,
+      "garnish": false,
+      "oil": false
+     }
+    },
+    "12_16": {
+     "steps_recognised": 1,
+     "steps": 9,
+     "mistakes_caught": {},
+     "false_alarms": 8,
+     "per_step": {
+      "rinse": false,
+      "dry": false,
+      "slice": false,
+      "place": true,
+      "pepper": false,
+      "garnish": false,
+      "salt": false,
+      "cheese": false,
+      "oil": false
+     }
+    },
+    "12_26": {
+     "steps_recognised": 0,
+     "steps": 8,
+     "mistakes_caught": {
+      "skip:oil": false
+     },
+     "false_alarms": 2,
+     "per_step": {
+      "rinse": false,
+      "dry": false,
+      "slice": false,
+      "place": false,
+      "cheese": false,
+      "salt": false,
+      "garnish": false,
+      "pepper": false
+     }
+    },
+    "12_41": {
+     "steps_recognised": 0,
+     "steps": 9,
+     "mistakes_caught": {
+      "order:pepper": true,
+      "order:cheese": false,
+      "order:salt": false,
+      "order:garnish": false
+     },
+     "false_alarms": 2,
+     "per_step": {
+      "rinse": false,
+      "dry": false,
+      "slice": false,
+      "pepper": false,
+      "cheese": false,
+      "salt": false,
+      "garnish": false,
+      "place": false,
+      "oil": false
+     }
+    },
+    "12_43": {
+     "steps_recognised": 0,
+     "steps": 5,
+     "mistakes_caught": {
+      "skip:garnish": false,
+      "skip:salt": false,
+      "skip:cheese": false,
+      "skip:oil": false
+     },
+     "false_alarms": 2,
+     "per_step": {
+      "rinse": false,
+      "dry": false,
+      "slice": false,
+      "place": false,
+      "pepper": false
+     }
+    }
+   }
+  },
+  "contact": {
+   "config": "same + --contact models/hand-state.pt --zoom 320",
+   "steps": 40,
+   "rec": 7,
+   "caught": 2,
+   "planted": 9,
+   "fa": 35,
+   "per_step": {
+    "rinse": "2/5",
+    "dry": "0/5",
+    "slice": "3/5",
+    "place": "1/5",
+    "cheese": "1/4",
+    "salt": "0/4",
+    "pepper": "0/5",
+    "garnish": "0/4",
+    "oil": "0/3"
+   },
+   "seen": {
+    "rinse": 0.7,
+    "dry": 0.77,
+    "slice": 0.64,
+    "place": 0.47,
+    "cheese": 0.23,
+    "salt": 0.24,
+    "pepper": 0.41,
+    "garnish": 0.61,
+    "oil": 0.78
+   },
+   "held": {
+    "rinse": 0.44,
+    "dry": 0.24,
+    "slice": 0.22,
+    "place": 0.03,
+    "cheese": 0.13,
+    "salt": 0.12,
+    "pepper": 0.0,
+    "garnish": 0.1,
+    "oil": 0.11
+   },
+   "per_recording": {
+    "12_2": {
+     "steps_recognised": 4,
+     "steps": 9,
+     "mistakes_caught": {},
+     "false_alarms": 12,
+     "per_step": {
+      "rinse": true,
+      "dry": false,
+      "slice": true,
+      "place": true,
+      "cheese": true,
+      "salt": false,
+      "pepper": false,
+      "garnish": false,
+      "oil": false
+     }
+    },
+    "12_16": {
+     "steps_recognised": 1,
+     "steps": 9,
+     "mistakes_caught": {},
+     "false_alarms": 15,
+     "per_step": {
+      "rinse": false,
+      "dry": false,
+      "slice": true,
+      "place": false,
+      "pepper": false,
+      "garnish": false,
+      "salt": false,
+      "cheese": false,
+      "oil": false
+     }
+    },
+    "12_26": {
+     "steps_recognised": 2,
+     "steps": 8,
+     "mistakes_caught": {
+      "skip:oil": true
+     },
+     "false_alarms": 4,
+     "per_step": {
+      "rinse": true,
+      "dry": false,
+      "slice": true,
+      "place": false,
+      "cheese": false,
+      "salt": false,
+      "garnish": false,
+      "pepper": false
+     }
+    },
+    "12_41": {
+     "steps_recognised": 0,
+     "steps": 9,
+     "mistakes_caught": {
+      "order:pepper": true,
+      "order:cheese": false,
+      "order:salt": false,
+      "order:garnish": false
+     },
+     "false_alarms": 2,
+     "per_step": {
+      "rinse": false,
+      "dry": false,
+      "slice": false,
+      "pepper": false,
+      "cheese": false,
+      "salt": false,
+      "garnish": false,
+      "place": false,
+      "oil": false
+     }
+    },
+    "12_43": {
+     "steps_recognised": 0,
+     "steps": 5,
+     "mistakes_caught": {
+      "skip:garnish": false,
+      "skip:salt": false,
+      "skip:cheese": false,
+      "skip:oil": false
+     },
+     "false_alarms": 2,
+     "per_step": {
+      "rinse": false,
+      "dry": false,
+      "slice": false,
+      "place": false,
+      "pepper": false
+     }
+    }
+   }
+  },
+  "timing_ms_clean_cpu": {
+   "before": {
+    "fast": 26.9,
+    "detect": 221.5
+   },
+   "contact": {
+    "fast": 42.1,
+    "detect": 865.4
+   },
+   "contact_without_zoom": {
+    "fast": 40.1,
+    "detect": 220.0
+   }
+  }
+ }
+}

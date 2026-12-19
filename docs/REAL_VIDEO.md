@@ -87,6 +87,8 @@ and the steps it recognised were credited at the right moment. Failures 1–3 ar
 1. **Hand–object contact from the image**, not box geometry: a detector trained for "this hand holds this object"
    (for example the 100 Days of Hands hand-object detector) and, for objects ShowMe was not told about, an
    "unknown thing in hand" so that a spoon does not make the platter count as held.
+   *Done:* [CONTACT.md](CONTACT.md). A hand-state classifier plus finger contact plus zoomed detection: 4/40 → 7/40
+   steps, 1/9 → 2/9 mistakes, but 24 → 35 false alarms.
 2. **A detector adapted to egocentric frames**, trained on egocentric kitchen data (EPIC-KITCHENS has object boxes),
    kept as a separate head next to the photo-tuned one, chosen by camera type.
 3. **View-independent facts**: "over" as the held object overlapping the target while tilting, not as "above it in

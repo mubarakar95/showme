@@ -33,7 +33,7 @@ class Hands(Protocol):
 
 class CookingSession:
     def __init__(self, recipe: Recipe, detector: Detector, hands: Hands | None, clock=time.monotonic,
-                 background: bool = True):
+                 background: bool = True, contact=None):
         self.recipe = recipe
         self.detector, self.hands = detector, hands
         self.clock = clock
@@ -51,14 +51,18 @@ class CookingSession:
         self._last_plan = ""
         self._lock = threading.Lock()
         self._hand_pts: list[np.ndarray] = []
-        self.holds = Holds(fixed=recipe.fixed())
+        self.contact = contact   # scene.contact.Contact: hand-state classifier, finger contact, zoomed detection
+        self.holds = Holds(fixed=recipe.fixed(), fingers=contact is not None)
         self._held: set[int] = set()
         self._last_hands: list[Hand] = []
 
-    def _detect(self, frame: np.ndarray, t: float, snap: dict) -> None:
+    def _detect(self, frame: np.ndarray, t: float, snap: dict, hands: list[Hand] = ()) -> None:
         try:
             t0 = time.perf_counter()
             dets = self.detector.detect(frame)
+            if self.contact is not None and hands:
+                from ..scene.objects import merge_same
+                dets = merge_same(dets + self.contact.zoomed(self.detector, frame, hands))
             self.timings["detect"] = round((time.perf_counter() - t0) * 1000, 1)
             with self._lock:
                 self.objects.update(dets, t, snap)
@@ -80,14 +84,19 @@ class CookingSession:
             with self._lock:
                 snap = self.objects.snapshot()
             if self.background:
-                threading.Thread(target=self._detect, args=(frame_bgr.copy(), t, snap), daemon=True).start()
+                threading.Thread(target=self._detect, args=(frame_bgr.copy(), t, snap, list(self._last_hands)),
+                                 daemon=True).start()
             else:
-                self._detect(frame_bgr, t, snap)
+                self._detect(frame_bgr, t, snap, list(self._last_hands))
         hands: list[Hand] = []
         if self.hands is not None:
             th = time.perf_counter()
             hands, self._hand_pts = self.hands.detect(frame_bgr, t)
             self.timings["hands"] = round((time.perf_counter() - th) * 1000, 1)
+            if self.contact is not None:
+                tc = time.perf_counter()
+                self.contact.classify(frame_bgr, hands)
+                self.timings["contact"] = round((time.perf_counter() - tc) * 1000, 1)
         with self._lock:
             objs = self.roles.apply(self.objects.objects())   # named by recipe role, one object per role
         self._held = self.holds.update(objs, hands, t)

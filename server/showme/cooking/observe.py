@@ -47,6 +47,8 @@ class Hand:
     size: float              # wrist to middle-finger base, px
     grip: bool = False       # fingers curled round something
     side: str = ""
+    points: np.ndarray | None = None   # 21 landmarks, px (when the hand tracker gives them)
+    state: str = ""          # free / hold / touch, from the hand-state classifier (scene/contact.py)
 
 
 @dataclass
@@ -111,11 +113,18 @@ class Holds:
         first comes into view gripping, and then the smallest box under the
         palm: the thing in a hand is in front of what it is over.
     Fixtures (``fixed``: the stove) are never held.
+
+    With ``fingers`` (and hands that carry landmarks), a grab takes the box
+    the fingers are in instead (``scene.contact.finger_choice``): a platter
+    under a hand holding a spoon is not taken, and a hand holding something
+    that is not a recipe object holds nothing.
     """
 
-    def __init__(self, still: float = 1.5, release: float = 0.25, fixed: set[str] = frozenset()):
+    def __init__(self, still: float = 1.5, release: float = 0.25, fixed: set[str] = frozenset(),
+                 fingers: bool = False):
         self.still, self.release = still, release   # hand sizes per second; seconds open
         self.fixed = set(fixed)
+        self.fingers = fingers
         self._prev: list[tuple[Hand, int | None, float | None]] = []   # hand, held track, open since
         self._t: float | None = None
 
@@ -142,6 +151,11 @@ class Holds:
                          and o.name not in self.fixed]
                 fresh = prev is None
                 slow = prev is not None and dt > 0 and math.dist(prev[0].palm, h.palm) / dt < self.still * h.size
+                if self.fingers and h.points is not None:
+                    from ..scene.contact import finger_choice
+                    free = [o for o in objs if o.track not in held and o.name not in self.fixed]
+                    pick = finger_choice([(o.track, o.box, o.score) for o in free], h.points)
+                    under = [o for o in free if o.track == pick]
                 if under and (fresh or slow):
                     took = min(under, key=lambda o: o.w * o.h)
             if took is not None:
