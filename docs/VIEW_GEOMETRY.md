@@ -151,7 +151,7 @@ it can be judged in only 6–21% of these steps' frames, because the held bottle
 not counted as held. And when it is judged wrongly, the object in the hand usually has the wrong name. Next:
 
 - A detector adapted to egocentric frames (REAL_VIDEO.md, fix 2): names right for what is in the hand, and held
-  objects found at all. Perception is the bottleneck.
+  objects found at all. Perception is the bottleneck. *Done:* [EGO_DETECTOR.md](EGO_DETECTOR.md), 12/40 steps with contact.
 - A policy for missing evidence, so that a step not seen does not raise alarms for every later one (fix 4).
 
 ## Reproduce

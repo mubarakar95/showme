@@ -115,9 +115,40 @@ The knife is the exception, as in the frame test: 19 knife boxes in training wer
 
 ## Result 3: end to end
 
-*Running.* The five test videos through the live pipeline with the ego head (`run_video.py --ego`, with and
-without contact) take about half an hour each on this CPU; the steps, mistakes and false alarms will be added here.
+The five test videos through the live pipeline (`run_video.py --ego`, scenes recorded once, then replayed through
+the step tracker with `tools/replay_scenes.py`), next to the two settings of [VIEW_GEOMETRY.md](VIEW_GEOMETRY.md)
+replayed with the same code. 40 labelled steps, 9 planted mistakes:
 
+| | Text prompts | **Ego head** | Prompts + contact | **Ego head + contact** |
+|---|---|---|---|---|
+| Steps recognised | 9/40 | 10/40 | 10/40 | **12/40** |
+| Steps credited at the wrong time | 5 | 6 | 11 | 9 |
+| False alarms | 26 | 29 | 39 | 37 |
+| Mistakes caught | 1/9 | 3/9 | 3/9 | 2/9 |
+| of which at the right moment | 0 | 1 | 1 | 0 |
+
+Frames and hands improved a lot; whole runs improved a little. With contact, the ego head recognises two more
+steps with two fewer wrong-time completions and two fewer false alarms; without contact it trades steps about
+evenly. What moved, step by step:
+
+- **Gained where the frame test improved.** Without contact, "dry" (the towel) in 12_2, 12_26 and 12_41 (lost in
+  12_43). Garnish and salt recognised for the first time in any setting: garnish in 12_41 without contact, garnish
+  and salt in 12_16 with it.
+- **Lost where it got worse.** "Slice" in 12_2 and "place" in 12_16 without contact: the knife and plate, the two
+  objects the head names less often than the prompts. With contact the zoomed hand crop finds the knife again:
+  "slice" in 12_2 and 12_26 (prompts + contact also had 12_16).
+- **Oil is still misnamed.** All four wrong-time completions of "oil" with contact (12_2, 12_16, 12_26, 12_41)
+  happen during the pepper or garnish step: the shaker held over the plate is called oil. The decoy class
+  "container" was meant to catch this and does not, in the zoomed hand crop. The other wrong-time completions are
+  "place" 2 to 18 s outside its labelled span (3) and "cheese", once during the salt step and once 3 s early.
+- **Catches are mostly accidental.** Four of the five mistakes caught with the ego head come from a step credited at
+  the wrong time that happens to be the one the cook did out of order. Only "garnish out of order" in 12_41
+  (ego head, no contact) is raised at the moment it happened.
+
+So the head fixes the error it was built for, on frames and in the hand, and end to end it recognises the most
+steps so far (12/40), though with contact's cost in false alarms (37, against 26 for prompts alone). But a step
+needs every one of its objects named right, in the hand, for its whole duration, and the two objects that got worse
+(knife, plate) and the one that did not get better (oil against shakers) are each in several steps. The next gains are in those three, and in a policy for steps that were not seen.
 
 ## Limits
 

@@ -125,6 +125,13 @@ is the detector, which finds the held object near the hand in only 53% of them. 
 4/40 → 7/40 steps and 1/9 → 2/9 mistakes, with false alarms 24 → 35. It is opt-in
 (`run_video.py --contact models/hand-state.pt --zoom 320`).
 
+### A class head for head-camera frames — [EGO_DETECTOR.md](EGO_DETECTOR.md)
+
+YOLOE-11m's class branch retrained on 1.4k boxes from nine other CaptainCook4D cooks, labelled by eye on contact
+sheets, with spoon, bowl and container as decoy classes no role binds to (`run_video.py --ego`). On test frames,
+recipe objects misnamed 6.4% → 1.5% and decoys given a recipe name 31% → 4%; held object named right 28% → 42%.
+Knife and plate get worse. End to end, with contact: 10/40 → 12/40 steps, false alarms 39 → 37.
+
 ### Perception on real photos — [KITCHEN_VISION.md](KITCHEN_VISION.md)
 350 Open Images kitchen photos, ShowMe's kitchen vocabulary (16 object types):
 
@@ -217,8 +224,8 @@ the same pipeline and writes an annotated video and a scored report. What to fil
 [samples/real-cooking/README.md](../samples/real-cooking/README.md).
 
 ## Limits
-- **On real head-camera video it recognises 4 of 40 steps, 7 with hand–object contact** ([REAL_VIDEO.md](REAL_VIDEO.md),
-  [CONTACT.md](CONTACT.md)); a fixed phone in a real
+- **On real head-camera video it recognises at most 12 of 40 steps**, with 37 false alarms ([REAL_VIDEO.md](REAL_VIDEO.md),
+  [EGO_DETECTOR.md](EGO_DETECTOR.md)); a fixed phone in a real
   kitchen is untested (filming guide: `samples/real-cooking/`).
 - Role binding needs the detector right more often than wrong for each object (see above); below that, it locks in
   the error. Context (`found_on`) covers only objects with a usual place.

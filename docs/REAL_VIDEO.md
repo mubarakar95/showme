@@ -91,6 +91,10 @@ and the steps it recognised were credited at the right moment. Failures 1–3 ar
    steps, 1/9 → 2/9 mistakes, but 24 → 35 false alarms.
 2. **A detector adapted to egocentric frames**, trained on egocentric kitchen data (EPIC-KITCHENS has object boxes),
    kept as a separate head next to the photo-tuned one, chosen by camera type.
+   *Done:* [EGO_DETECTOR.md](EGO_DETECTOR.md). A class head trained on other CaptainCook4D cooks' frames labelled by
+   eye (EPIC-KITCHENS was not reachable), with decoy classes for spoons and jars. Misnamed objects on test frames
+   6.4% → 1.5%, held object right 28% → 42%; with contact 10/40 → 12/40 steps, false alarms 39 → 37. Knife and
+   plate are found less often, and shakers are still called oil.
 3. **View-independent facts**: "over" as the held object overlapping the target while tilting, not as "above it in
    the image".
    *Done for "over":* [VIEW_GEOMETRY.md](VIEW_GEOMETRY.md). Overlap counts as over while a hand is at the held

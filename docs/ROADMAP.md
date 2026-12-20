@@ -44,7 +44,11 @@ measured against baselines, in a real-time product, plus a user study.
       steps, but false alarms 24 → 35
 - [ ] Contact: release a hold when the object stops moving with the hand; more free/touching examples; a
       held-object box from the crop itself, for objects the detector misses
-- [ ] Egocentric detector head (EPIC-KITCHENS boxes) next to the photo-tuned one, picked by camera type
+- [x] Egocentric class head (`docs/EGO_DETECTOR.md`): trained on CaptainCook4D frames labelled by eye from a third
+      model's proposals, decoy classes (spoon, bowl, container). Misnamed 6.4% → 1.5%, decoys named 31% → 4%,
+      held object 28% → 42%; real video with contact 10/40 → 12/40 steps, false alarms 39 → 37
+- [ ] Ego head: more knife, plate and shaker examples (they got worse or stayed wrong); new kitchens in the test set;
+      picked by camera type in the app
 - [x] "Over" seen from above (`docs/VIEW_GEOMETRY.md`): overlap counts as over while a hand is at the object;
       scenes recorded once and replayed through the step tracker in seconds. Real video 4/40 → 9/40 steps
       (7/40 → 10/40 with contact); false alarms 24 → 26 (35 → 39)
