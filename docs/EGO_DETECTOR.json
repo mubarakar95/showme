@@ -1,0 +1,1336 @@
+{
+ "note": "Egocentric class head for YOLOE-11m (models/ego-yoloe-11m.pt), trained on CaptainCook4D salad frames labelled by eye. Detectors compared at conf 0.15: \"prompts (11m)\" = text prompts only; \"ego head (11m)\" = the trained class head with decoys (spoon, bowl, container) and roles by id; \"union (11m)\" = both sets of rows.",
+ "splits": {
+  "train": [
+   "12_9",
+   "12_10",
+   "12_12",
+   "12_13",
+   "12_15",
+   "12_19",
+   "12_38",
+   "12_48",
+   "12_119"
+  ],
+  "val": [
+   "12_5",
+   "12_17",
+   "12_51"
+  ],
+  "test": [
+   "12_2",
+   "12_16",
+   "12_26",
+   "12_41",
+   "12_43"
+  ]
+ },
+ "labels": {
+  "train": {
+   "frames": 256,
+   "boxes": 1206,
+   "per_label": {
+    "tomato": 387,
+    "container": 273,
+    "bowl": 115,
+    "sink": 87,
+    "plate": 79,
+    "spoon": 49,
+    "oil": 44,
+    "towel": 41,
+    "board": 33,
+    "salt": 32,
+    "knife": 19,
+    "seasoning": 17,
+    "cheese": 16,
+    "pepper": 14
+   }
+  },
+  "held": {
+   "frames": 176,
+   "boxes": 192,
+   "per_label": {
+    "tomato": 48,
+    "spoon": 38,
+    "oil": 24,
+    "salt": 18,
+    "cheese": 16,
+    "seasoning": 15,
+    "pepper": 13,
+    "plate": 8,
+    "towel": 8,
+    "container": 4
+   }
+  },
+  "val": {
+   "frames": 32,
+   "boxes": 140,
+   "per_label": {
+    "tomato": 43,
+    "plate": 19,
+    "knife": 18,
+    "container": 13,
+    "sink": 10,
+    "bowl": 9,
+    "board": 7,
+    "towel": 6,
+    "oil": 5,
+    "salt": 4,
+    "spoon": 3,
+    "pepper": 1,
+    "cheese": 1,
+    "seasoning": 1
+   }
+  },
+  "test": {
+   "frames": 88,
+   "boxes": 384,
+   "per_label": {
+    "container": 83,
+    "plate": 75,
+    "tomato": 74,
+    "board": 27,
+    "sink": 27,
+    "spoon": 23,
+    "knife": 16,
+    "towel": 12,
+    "cheese": 11,
+    "bowl": 11,
+    "salt": 8,
+    "seasoning": 7,
+    "pepper": 6,
+    "oil": 4
+   }
+  }
+ },
+ "training": {
+  "base": "yoloe-11m-seg.pt",
+  "trained": "cv3 (class branch) only",
+  "epochs": 25,
+  "optimizer": "AdamW lr0 1e-3",
+  "batch": 16,
+  "device": "CPU",
+  "val_mAP50": 0.547,
+  "val_mAP50_95": 0.498,
+  "val_mAP50_epoch1": 0.283
+ },
+ "frames_val": {
+  "frames": 32,
+  "conf": 0.15,
+  "detectors": {
+   "prompts (11m)": {
+    "objects": {
+     "n": 115,
+     "found": 0.435,
+     "misnamed": 0.078
+    },
+    "decoys": {
+     "n": 25,
+     "misnamed": 0.56
+    },
+    "per_label": {
+     "board": {
+      "n": 7,
+      "found": 2,
+      "misnamed": 3,
+      "found_rate": 0.286,
+      "misnamed_rate": 0.429
+     },
+     "bowl": {
+      "n": 9,
+      "found": 0,
+      "misnamed": 4,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.444
+     },
+     "cheese": {
+      "n": 1,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "container": {
+      "n": 13,
+      "found": 0,
+      "misnamed": 10,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.769
+     },
+     "knife": {
+      "n": 18,
+      "found": 13,
+      "misnamed": 1,
+      "found_rate": 0.722,
+      "misnamed_rate": 0.056
+     },
+     "oil": {
+      "n": 5,
+      "found": 1,
+      "misnamed": 1,
+      "found_rate": 0.2,
+      "misnamed_rate": 0.2
+     },
+     "pepper": {
+      "n": 1,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "plate": {
+      "n": 19,
+      "found": 8,
+      "misnamed": 0,
+      "found_rate": 0.421,
+      "misnamed_rate": 0.0
+     },
+     "salt": {
+      "n": 4,
+      "found": 0,
+      "misnamed": 1,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.25
+     },
+     "seasoning": {
+      "n": 1,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "sink": {
+      "n": 10,
+      "found": 7,
+      "misnamed": 0,
+      "found_rate": 0.7,
+      "misnamed_rate": 0.0
+     },
+     "spoon": {
+      "n": 3,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "tomato": {
+      "n": 43,
+      "found": 16,
+      "misnamed": 2,
+      "found_rate": 0.372,
+      "misnamed_rate": 0.047
+     },
+     "towel": {
+      "n": 6,
+      "found": 3,
+      "misnamed": 1,
+      "found_rate": 0.5,
+      "misnamed_rate": 0.167
+     }
+    },
+    "unlabelled_detections": 50
+   },
+   "ego head (11m)": {
+    "objects": {
+     "n": 115,
+     "found": 0.591,
+     "misnamed": 0.026
+    },
+    "decoys": {
+     "n": 25,
+     "misnamed": 0.04
+    },
+    "per_label": {
+     "board": {
+      "n": 7,
+      "found": 5,
+      "misnamed": 0,
+      "found_rate": 0.714,
+      "misnamed_rate": 0.0
+     },
+     "bowl": {
+      "n": 9,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "cheese": {
+      "n": 1,
+      "found": 1,
+      "misnamed": 0,
+      "found_rate": 1.0,
+      "misnamed_rate": 0.0
+     },
+     "container": {
+      "n": 13,
+      "found": 0,
+      "misnamed": 1,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.077
+     },
+     "knife": {
+      "n": 18,
+      "found": 6,
+      "misnamed": 1,
+      "found_rate": 0.333,
+      "misnamed_rate": 0.056
+     },
+     "oil": {
+      "n": 5,
+      "found": 2,
+      "misnamed": 1,
+      "found_rate": 0.4,
+      "misnamed_rate": 0.2
+     },
+     "pepper": {
+      "n": 1,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "plate": {
+      "n": 19,
+      "found": 5,
+      "misnamed": 0,
+      "found_rate": 0.263,
+      "misnamed_rate": 0.0
+     },
+     "salt": {
+      "n": 4,
+      "found": 1,
+      "misnamed": 0,
+      "found_rate": 0.25,
+      "misnamed_rate": 0.0
+     },
+     "seasoning": {
+      "n": 1,
+      "found": 1,
+      "misnamed": 0,
+      "found_rate": 1.0,
+      "misnamed_rate": 0.0
+     },
+     "sink": {
+      "n": 10,
+      "found": 8,
+      "misnamed": 0,
+      "found_rate": 0.8,
+      "misnamed_rate": 0.0
+     },
+     "spoon": {
+      "n": 3,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "tomato": {
+      "n": 43,
+      "found": 35,
+      "misnamed": 1,
+      "found_rate": 0.814,
+      "misnamed_rate": 0.023
+     },
+     "towel": {
+      "n": 6,
+      "found": 4,
+      "misnamed": 0,
+      "found_rate": 0.667,
+      "misnamed_rate": 0.0
+     }
+    },
+    "unlabelled_detections": 52
+   },
+   "union (11m)": {
+    "objects": {
+     "n": 115,
+     "found": 0.696,
+     "misnamed": 0.07
+    },
+    "decoys": {
+     "n": 25,
+     "misnamed": 0.28
+    },
+    "per_label": {
+     "board": {
+      "n": 7,
+      "found": 5,
+      "misnamed": 2,
+      "found_rate": 0.714,
+      "misnamed_rate": 0.286
+     },
+     "bowl": {
+      "n": 9,
+      "found": 0,
+      "misnamed": 2,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.222
+     },
+     "cheese": {
+      "n": 1,
+      "found": 1,
+      "misnamed": 0,
+      "found_rate": 1.0,
+      "misnamed_rate": 0.0
+     },
+     "container": {
+      "n": 13,
+      "found": 0,
+      "misnamed": 5,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.385
+     },
+     "knife": {
+      "n": 18,
+      "found": 13,
+      "misnamed": 1,
+      "found_rate": 0.722,
+      "misnamed_rate": 0.056
+     },
+     "oil": {
+      "n": 5,
+      "found": 2,
+      "misnamed": 2,
+      "found_rate": 0.4,
+      "misnamed_rate": 0.4
+     },
+     "pepper": {
+      "n": 1,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "plate": {
+      "n": 19,
+      "found": 9,
+      "misnamed": 0,
+      "found_rate": 0.474,
+      "misnamed_rate": 0.0
+     },
+     "salt": {
+      "n": 4,
+      "found": 1,
+      "misnamed": 1,
+      "found_rate": 0.25,
+      "misnamed_rate": 0.25
+     },
+     "seasoning": {
+      "n": 1,
+      "found": 1,
+      "misnamed": 0,
+      "found_rate": 1.0,
+      "misnamed_rate": 0.0
+     },
+     "sink": {
+      "n": 10,
+      "found": 9,
+      "misnamed": 0,
+      "found_rate": 0.9,
+      "misnamed_rate": 0.0
+     },
+     "spoon": {
+      "n": 3,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "tomato": {
+      "n": 43,
+      "found": 35,
+      "misnamed": 2,
+      "found_rate": 0.814,
+      "misnamed_rate": 0.047
+     },
+     "towel": {
+      "n": 6,
+      "found": 4,
+      "misnamed": 0,
+      "found_rate": 0.667,
+      "misnamed_rate": 0.0
+     }
+    },
+    "unlabelled_detections": 77
+   }
+  }
+ },
+ "frames_test": {
+  "frames": 88,
+  "conf": 0.15,
+  "detectors": {
+   "prompts (11m)": {
+    "objects": {
+     "n": 267,
+     "found": 0.479,
+     "misnamed": 0.064
+    },
+    "decoys": {
+     "n": 117,
+     "misnamed": 0.308
+    },
+    "per_label": {
+     "board": {
+      "n": 27,
+      "found": 7,
+      "misnamed": 9,
+      "found_rate": 0.259,
+      "misnamed_rate": 0.333
+     },
+     "bowl": {
+      "n": 11,
+      "found": 0,
+      "misnamed": 4,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.364
+     },
+     "cheese": {
+      "n": 11,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "container": {
+      "n": 83,
+      "found": 0,
+      "misnamed": 20,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.241
+     },
+     "knife": {
+      "n": 16,
+      "found": 12,
+      "misnamed": 0,
+      "found_rate": 0.75,
+      "misnamed_rate": 0.0
+     },
+     "oil": {
+      "n": 4,
+      "found": 3,
+      "misnamed": 0,
+      "found_rate": 0.75,
+      "misnamed_rate": 0.0
+     },
+     "pepper": {
+      "n": 6,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "plate": {
+      "n": 75,
+      "found": 51,
+      "misnamed": 7,
+      "found_rate": 0.68,
+      "misnamed_rate": 0.093
+     },
+     "salt": {
+      "n": 8,
+      "found": 3,
+      "misnamed": 0,
+      "found_rate": 0.375,
+      "misnamed_rate": 0.0
+     },
+     "seasoning": {
+      "n": 7,
+      "found": 3,
+      "misnamed": 0,
+      "found_rate": 0.429,
+      "misnamed_rate": 0.0
+     },
+     "sink": {
+      "n": 27,
+      "found": 15,
+      "misnamed": 0,
+      "found_rate": 0.556,
+      "misnamed_rate": 0.0
+     },
+     "spoon": {
+      "n": 23,
+      "found": 0,
+      "misnamed": 12,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.522
+     },
+     "tomato": {
+      "n": 74,
+      "found": 28,
+      "misnamed": 0,
+      "found_rate": 0.378,
+      "misnamed_rate": 0.0
+     },
+     "towel": {
+      "n": 12,
+      "found": 6,
+      "misnamed": 1,
+      "found_rate": 0.5,
+      "misnamed_rate": 0.083
+     }
+    },
+    "unlabelled_detections": 324
+   },
+   "ego head (11m)": {
+    "objects": {
+     "n": 267,
+     "found": 0.547,
+     "misnamed": 0.015
+    },
+    "decoys": {
+     "n": 117,
+     "misnamed": 0.043
+    },
+    "per_label": {
+     "board": {
+      "n": 27,
+      "found": 19,
+      "misnamed": 2,
+      "found_rate": 0.704,
+      "misnamed_rate": 0.074
+     },
+     "bowl": {
+      "n": 11,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "cheese": {
+      "n": 11,
+      "found": 7,
+      "misnamed": 0,
+      "found_rate": 0.636,
+      "misnamed_rate": 0.0
+     },
+     "container": {
+      "n": 83,
+      "found": 0,
+      "misnamed": 3,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.036
+     },
+     "knife": {
+      "n": 16,
+      "found": 4,
+      "misnamed": 0,
+      "found_rate": 0.25,
+      "misnamed_rate": 0.0
+     },
+     "oil": {
+      "n": 4,
+      "found": 3,
+      "misnamed": 0,
+      "found_rate": 0.75,
+      "misnamed_rate": 0.0
+     },
+     "pepper": {
+      "n": 6,
+      "found": 1,
+      "misnamed": 0,
+      "found_rate": 0.167,
+      "misnamed_rate": 0.0
+     },
+     "plate": {
+      "n": 75,
+      "found": 20,
+      "misnamed": 0,
+      "found_rate": 0.267,
+      "misnamed_rate": 0.0
+     },
+     "salt": {
+      "n": 8,
+      "found": 1,
+      "misnamed": 0,
+      "found_rate": 0.125,
+      "misnamed_rate": 0.0
+     },
+     "seasoning": {
+      "n": 7,
+      "found": 1,
+      "misnamed": 1,
+      "found_rate": 0.143,
+      "misnamed_rate": 0.143
+     },
+     "sink": {
+      "n": 27,
+      "found": 13,
+      "misnamed": 0,
+      "found_rate": 0.481,
+      "misnamed_rate": 0.0
+     },
+     "spoon": {
+      "n": 23,
+      "found": 0,
+      "misnamed": 2,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.087
+     },
+     "tomato": {
+      "n": 74,
+      "found": 70,
+      "misnamed": 0,
+      "found_rate": 0.946,
+      "misnamed_rate": 0.0
+     },
+     "towel": {
+      "n": 12,
+      "found": 7,
+      "misnamed": 1,
+      "found_rate": 0.583,
+      "misnamed_rate": 0.083
+     }
+    },
+    "unlabelled_detections": 140
+   },
+   "union (11m)": {
+    "objects": {
+     "n": 267,
+     "found": 0.67,
+     "misnamed": 0.06
+    },
+    "decoys": {
+     "n": 117,
+     "misnamed": 0.171
+    },
+    "per_label": {
+     "board": {
+      "n": 27,
+      "found": 15,
+      "misnamed": 7,
+      "found_rate": 0.556,
+      "misnamed_rate": 0.259
+     },
+     "bowl": {
+      "n": 11,
+      "found": 0,
+      "misnamed": 0,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.0
+     },
+     "cheese": {
+      "n": 11,
+      "found": 7,
+      "misnamed": 0,
+      "found_rate": 0.636,
+      "misnamed_rate": 0.0
+     },
+     "container": {
+      "n": 83,
+      "found": 0,
+      "misnamed": 12,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.145
+     },
+     "knife": {
+      "n": 16,
+      "found": 7,
+      "misnamed": 0,
+      "found_rate": 0.438,
+      "misnamed_rate": 0.0
+     },
+     "oil": {
+      "n": 4,
+      "found": 3,
+      "misnamed": 0,
+      "found_rate": 0.75,
+      "misnamed_rate": 0.0
+     },
+     "pepper": {
+      "n": 6,
+      "found": 1,
+      "misnamed": 0,
+      "found_rate": 0.167,
+      "misnamed_rate": 0.0
+     },
+     "plate": {
+      "n": 75,
+      "found": 47,
+      "misnamed": 7,
+      "found_rate": 0.627,
+      "misnamed_rate": 0.093
+     },
+     "salt": {
+      "n": 8,
+      "found": 1,
+      "misnamed": 0,
+      "found_rate": 0.125,
+      "misnamed_rate": 0.0
+     },
+     "seasoning": {
+      "n": 7,
+      "found": 1,
+      "misnamed": 1,
+      "found_rate": 0.143,
+      "misnamed_rate": 0.143
+     },
+     "sink": {
+      "n": 27,
+      "found": 18,
+      "misnamed": 0,
+      "found_rate": 0.667,
+      "misnamed_rate": 0.0
+     },
+     "spoon": {
+      "n": 23,
+      "found": 0,
+      "misnamed": 8,
+      "found_rate": 0.0,
+      "misnamed_rate": 0.348
+     },
+     "tomato": {
+      "n": 74,
+      "found": 70,
+      "misnamed": 0,
+      "found_rate": 0.946,
+      "misnamed_rate": 0.0
+     },
+     "towel": {
+      "n": 12,
+      "found": 9,
+      "misnamed": 1,
+      "found_rate": 0.75,
+      "misnamed_rate": 0.083
+     }
+    },
+    "unlabelled_detections": 339
+   }
+  }
+ },
+ "held_objects": {
+  "note": "514 hand crops from the test videos (docs/CONTACT.md). before = text prompts (docs/CONTACT_BENCHMARK.json); after = ego head with decoys.",
+  "before": {
+   "palm": {
+    "all": 0.315,
+    "object": 0.077,
+    "none": 0.833,
+    "per_object": {
+     "board": 0.25,
+     "cheese": 0.054,
+     "knife": 0.061,
+     "oil": 0.16,
+     "pepper": 0.0,
+     "plate": 0.5,
+     "salt": 0.071,
+     "seasoning": 0.033,
+     "tomato": 0.018,
+     "towel": 0.158
+    },
+    "per_none": {
+     "x": 0.798,
+     "f": 0.778,
+     "t": 1.0
+    }
+   },
+   "fingers": {
+    "all": 0.381,
+    "object": 0.23,
+    "none": 0.71,
+    "per_object": {
+     "board": 0.25,
+     "cheese": 0.081,
+     "knife": 0.212,
+     "oil": 0.56,
+     "pepper": 0.0,
+     "plate": 0.75,
+     "salt": 0.071,
+     "seasoning": 0.2,
+     "tomato": 0.234,
+     "towel": 0.211
+    },
+    "per_none": {
+     "x": 0.587,
+     "f": 0.852,
+     "t": 1.0
+    }
+   },
+   "palm+state": {
+    "all": 0.307,
+    "object": 0.071,
+    "none": 0.821,
+    "per_object": {
+     "board": 0.25,
+     "cheese": 0.054,
+     "knife": 0.061,
+     "oil": 0.16,
+     "pepper": 0.0,
+     "plate": 0.417,
+     "salt": 0.071,
+     "seasoning": 0.033,
+     "tomato": 0.018,
+     "towel": 0.105
+    },
+    "per_none": {
+     "x": 0.779,
+     "f": 0.778,
+     "t": 1.0
+    }
+   },
+   "fingers+state": {
+    "all": 0.36,
+    "object": 0.205,
+    "none": 0.698,
+    "per_object": {
+     "board": 0.25,
+     "cheese": 0.081,
+     "knife": 0.152,
+     "oil": 0.52,
+     "pepper": 0.0,
+     "plate": 0.583,
+     "salt": 0.071,
+     "seasoning": 0.167,
+     "tomato": 0.243,
+     "towel": 0.105
+    },
+    "per_none": {
+     "x": 0.577,
+     "f": 0.815,
+     "t": 1.0
+    }
+   },
+   "palm (no gate)": {
+    "all": 0.304,
+    "object": 0.08,
+    "none": 0.79,
+    "per_object": {
+     "board": 0.25,
+     "cheese": 0.081,
+     "knife": 0.061,
+     "oil": 0.16,
+     "pepper": 0.0,
+     "plate": 0.5,
+     "salt": 0.071,
+     "seasoning": 0.033,
+     "tomato": 0.018,
+     "towel": 0.158
+    },
+    "per_none": {
+     "x": 0.76,
+     "f": 0.704,
+     "t": 0.968
+    }
+   },
+   "fingers (no gate)": {
+    "all": 0.374,
+    "object": 0.241,
+    "none": 0.66,
+    "per_object": {
+     "board": 0.25,
+     "cheese": 0.108,
+     "knife": 0.212,
+     "oil": 0.56,
+     "pepper": 0.0,
+     "plate": 0.75,
+     "salt": 0.071,
+     "seasoning": 0.2,
+     "tomato": 0.261,
+     "towel": 0.211
+    },
+    "per_none": {
+     "x": 0.538,
+     "f": 0.778,
+     "t": 0.968
+    }
+   },
+   "palm+crop": {
+    "all": 0.288,
+    "object": 0.108,
+    "none": 0.679,
+    "per_object": {
+     "board": 0.125,
+     "cheese": 0.054,
+     "knife": 0.212,
+     "oil": 0.12,
+     "pepper": 0.0,
+     "plate": 0.75,
+     "salt": 0.071,
+     "seasoning": 0.067,
+     "tomato": 0.018,
+     "towel": 0.158
+    },
+    "per_none": {
+     "x": 0.615,
+     "f": 0.667,
+     "t": 0.903
+    }
+   },
+   "fingers+crop": {
+    "all": 0.368,
+    "object": 0.284,
+    "none": 0.549,
+    "per_object": {
+     "board": 0.125,
+     "cheese": 0.081,
+     "knife": 0.394,
+     "oil": 0.72,
+     "pepper": 0.0,
+     "plate": 0.75,
+     "salt": 0.143,
+     "seasoning": 0.133,
+     "tomato": 0.288,
+     "towel": 0.211
+    },
+    "per_none": {
+     "x": 0.423,
+     "f": 0.704,
+     "t": 0.839
+    }
+   },
+   "palm+crop+state": {
+    "all": 0.29,
+    "object": 0.099,
+    "none": 0.704,
+    "per_object": {
+     "board": 0.125,
+     "cheese": 0.054,
+     "knife": 0.197,
+     "oil": 0.12,
+     "pepper": 0.0,
+     "plate": 0.583,
+     "salt": 0.071,
+     "seasoning": 0.067,
+     "tomato": 0.018,
+     "towel": 0.158
+    },
+    "per_none": {
+     "x": 0.635,
+     "f": 0.704,
+     "t": 0.935
+    }
+   },
+   "fingers+crop+state": {
+    "all": 0.36,
+    "object": 0.259,
+    "none": 0.58,
+    "per_object": {
+     "board": 0.125,
+     "cheese": 0.081,
+     "knife": 0.303,
+     "oil": 0.68,
+     "pepper": 0.045,
+     "plate": 0.667,
+     "salt": 0.071,
+     "seasoning": 0.133,
+     "tomato": 0.288,
+     "towel": 0.158
+    },
+    "per_none": {
+     "x": 0.442,
+     "f": 0.741,
+     "t": 0.903
+    }
+   },
+   "palm+crop (no gate)": {
+    "all": 0.278,
+    "object": 0.114,
+    "none": 0.636,
+    "per_object": {
+     "board": 0.125,
+     "cheese": 0.081,
+     "knife": 0.212,
+     "oil": 0.12,
+     "pepper": 0.0,
+     "plate": 0.75,
+     "salt": 0.071,
+     "seasoning": 0.067,
+     "tomato": 0.018,
+     "towel": 0.211
+    },
+    "per_none": {
+     "x": 0.577,
+     "f": 0.593,
+     "t": 0.871
+    }
+   },
+   "fingers+crop (no gate)": {
+    "all": 0.366,
+    "object": 0.307,
+    "none": 0.494,
+    "per_object": {
+     "board": 0.125,
+     "cheese": 0.108,
+     "knife": 0.409,
+     "oil": 0.72,
+     "pepper": 0.045,
+     "plate": 0.833,
+     "salt": 0.143,
+     "seasoning": 0.133,
+     "tomato": 0.315,
+     "towel": 0.263
+    },
+    "per_none": {
+     "x": 0.365,
+     "f": 0.63,
+     "t": 0.806
+    }
+   }
+  },
+  "after": {
+   "palm": {
+    "all": 0.358,
+    "object": 0.142,
+    "none": 0.827,
+    "per_object": {
+     "board": 0.625,
+     "cheese": 0.405,
+     "knife": 0.0,
+     "oil": 0.2,
+     "pepper": 0.045,
+     "plate": 0.583,
+     "salt": 0.143,
+     "seasoning": 0.1,
+     "tomato": 0.018,
+     "towel": 0.263
+    },
+    "per_none": {
+     "x": 0.788,
+     "f": 0.778,
+     "t": 1.0
+    }
+   },
+   "fingers": {
+    "all": 0.535,
+    "object": 0.429,
+    "none": 0.765,
+    "per_object": {
+     "board": 0.688,
+     "cheese": 0.595,
+     "knife": 0.091,
+     "oil": 0.88,
+     "pepper": 0.227,
+     "plate": 0.833,
+     "salt": 0.214,
+     "seasoning": 0.367,
+     "tomato": 0.486,
+     "towel": 0.368
+    },
+    "per_none": {
+     "x": 0.692,
+     "f": 0.778,
+     "t": 1.0
+    }
+   },
+   "palm+state": {
+    "all": 0.354,
+    "object": 0.134,
+    "none": 0.833,
+    "per_object": {
+     "board": 0.562,
+     "cheese": 0.432,
+     "knife": 0.0,
+     "oil": 0.2,
+     "pepper": 0.0,
+     "plate": 0.5,
+     "salt": 0.143,
+     "seasoning": 0.067,
+     "tomato": 0.018,
+     "towel": 0.263
+    },
+    "per_none": {
+     "x": 0.788,
+     "f": 0.815,
+     "t": 1.0
+    }
+   },
+   "fingers+state": {
+    "all": 0.533,
+    "object": 0.429,
+    "none": 0.759,
+    "per_object": {
+     "board": 0.625,
+     "cheese": 0.568,
+     "knife": 0.061,
+     "oil": 0.88,
+     "pepper": 0.545,
+     "plate": 0.75,
+     "salt": 0.286,
+     "seasoning": 0.4,
+     "tomato": 0.459,
+     "towel": 0.316
+    },
+    "per_none": {
+     "x": 0.683,
+     "f": 0.778,
+     "t": 1.0
+    }
+   },
+   "palm (no gate)": {
+    "all": 0.352,
+    "object": 0.151,
+    "none": 0.79,
+    "per_object": {
+     "board": 0.625,
+     "cheese": 0.459,
+     "knife": 0.0,
+     "oil": 0.2,
+     "pepper": 0.045,
+     "plate": 0.583,
+     "salt": 0.143,
+     "seasoning": 0.1,
+     "tomato": 0.018,
+     "towel": 0.316
+    },
+    "per_none": {
+     "x": 0.75,
+     "f": 0.704,
+     "t": 1.0
+    }
+   },
+   "fingers (no gate)": {
+    "all": 0.564,
+    "object": 0.489,
+    "none": 0.728,
+    "per_object": {
+     "board": 0.688,
+     "cheese": 0.649,
+     "knife": 0.091,
+     "oil": 0.92,
+     "pepper": 0.636,
+     "plate": 0.917,
+     "salt": 0.286,
+     "seasoning": 0.433,
+     "tomato": 0.523,
+     "towel": 0.421
+    },
+    "per_none": {
+     "x": 0.654,
+     "f": 0.704,
+     "t": 1.0
+    }
+   },
+   "palm+crop": {
+    "all": 0.339,
+    "object": 0.131,
+    "none": 0.79,
+    "per_object": {
+     "board": 0.562,
+     "cheese": 0.378,
+     "knife": 0.0,
+     "oil": 0.16,
+     "pepper": 0.045,
+     "plate": 0.5,
+     "salt": 0.214,
+     "seasoning": 0.1,
+     "tomato": 0.018,
+     "towel": 0.211
+    },
+    "per_none": {
+     "x": 0.731,
+     "f": 0.778,
+     "t": 1.0
+    }
+   },
+   "fingers+crop": {
+    "all": 0.518,
+    "object": 0.423,
+    "none": 0.722,
+    "per_object": {
+     "board": 0.688,
+     "cheese": 0.568,
+     "knife": 0.091,
+     "oil": 0.88,
+     "pepper": 0.227,
+     "plate": 0.75,
+     "salt": 0.286,
+     "seasoning": 0.367,
+     "tomato": 0.505,
+     "towel": 0.211
+    },
+    "per_none": {
+     "x": 0.635,
+     "f": 0.778,
+     "t": 0.968
+    }
+   },
+   "palm+crop+state": {
+    "all": 0.335,
+    "object": 0.119,
+    "none": 0.802,
+    "per_object": {
+     "board": 0.5,
+     "cheese": 0.378,
+     "knife": 0.0,
+     "oil": 0.16,
+     "pepper": 0.0,
+     "plate": 0.417,
+     "salt": 0.143,
+     "seasoning": 0.067,
+     "tomato": 0.018,
+     "towel": 0.263
+    },
+    "per_none": {
+     "x": 0.74,
+     "f": 0.815,
+     "t": 1.0
+    }
+   },
+   "fingers+crop+state": {
+    "all": 0.518,
+    "object": 0.42,
+    "none": 0.728,
+    "per_object": {
+     "board": 0.625,
+     "cheese": 0.541,
+     "knife": 0.061,
+     "oil": 0.88,
+     "pepper": 0.5,
+     "plate": 0.667,
+     "salt": 0.286,
+     "seasoning": 0.4,
+     "tomato": 0.468,
+     "towel": 0.263
+    },
+    "per_none": {
+     "x": 0.635,
+     "f": 0.778,
+     "t": 1.0
+    }
+   },
+   "palm+crop (no gate)": {
+    "all": 0.333,
+    "object": 0.139,
+    "none": 0.753,
+    "per_object": {
+     "board": 0.562,
+     "cheese": 0.432,
+     "knife": 0.0,
+     "oil": 0.16,
+     "pepper": 0.045,
+     "plate": 0.5,
+     "salt": 0.214,
+     "seasoning": 0.1,
+     "tomato": 0.018,
+     "towel": 0.263
+    },
+    "per_none": {
+     "x": 0.692,
+     "f": 0.704,
+     "t": 1.0
+    }
+   },
+   "fingers+crop (no gate)": {
+    "all": 0.545,
+    "object": 0.48,
+    "none": 0.685,
+    "per_object": {
+     "board": 0.688,
+     "cheese": 0.622,
+     "knife": 0.091,
+     "oil": 0.92,
+     "pepper": 0.591,
+     "plate": 0.833,
+     "salt": 0.357,
+     "seasoning": 0.433,
+     "tomato": 0.541,
+     "towel": 0.263
+    },
+    "per_none": {
+     "x": 0.596,
+     "f": 0.704,
+     "t": 0.968
+    }
+   }
+  }
+ }
+}

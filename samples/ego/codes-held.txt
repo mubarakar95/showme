@@ -1,0 +1,18 @@
+# --held pass: frames inside dry/salt/pepper/garnish/cheese/oil steps every 4 s, only boxes on the hands
+0: gg----t- --?s---- -------s ---t---p xpp--px- -ptt-pt-
+1: -------p tt-t-oh- ---ooooo o-o?---- --o----- -----x--
+2: -----x-- --www--? --g-ttg? ------ee ---ete-- -----e--
+3: e------- ----t--? ----t--? -------- ----tt-t ---c--c-
+4: --cs?--s ----s--- -s-----s ------s- -??s-s-- -x-o----
+5: ------x- --xx-?-- ----t-w- s----s-- t-s--sss ss---?cc
+6: c--tt-t- --c----- ----?g-? -g-g---- g?g---?e ex-x----
+7: -x?----- -x--x--- -x-t-t-o --x--?-x x--o---o oo-ohw--
+8: e-e?---e -e-----e --e--gt- ---t--t? --t----- -t-c--??
+9: p-s----? ---x?o-x xx-x---- ---t?-ww -s-xs-g- -g--?gg?
+10: xg-?-?g- c-c??ccx ?------- -ee----h ?------- --------
+11: -------- ----h--- -------- -------- ---x--o- -x----x-
+12: ----w-tt ------tt -t----?x ----e--x -------c -----t--
+13: -----ooo o-o----- --x-x--x -------- ---o-ox- -----x--
+14: -------- tt----tt ?-?t---- -t-t---- ---t---t -t------
+15: -------- ----?--- tt-c---- --cc---t tct-ee-- -x-x-x--
+16: e-xoo--- ?---xo-- -------- x---x--- xx---xx

@@ -1,0 +1,9 @@
+# validation recordings 12_17, 12_51, 12_5 (never trained on); same codes as codes-train.txt
+0: hh-h-ttt -t-ktp-t tttt-ppt tttek--- tt---?t- --ppbttt
+1: -t-tt-kt tx-kpt-- kcttttko t--ot-?w hnnhnwt? lhn--ho-
+2: obp-p--- --tkb-tp ------l- -------- ---p---h n--nb---
+3: lnbnnnbn hnwnhlhw w-w-p--- -t--t--g -t-----t --p-----
+4: p-----ph l------- -------- -tw----- ------k- -tk---tk
+5: b--bt--- b-t-hl-h ----h--- -------- -k-lk--- --ls--s-
+6: -pp-tkp- ---s--pk -k-x--ko ks---k-k -----k-- --------
+7: -pb-p-lp ---p--xp ----l-p- ------

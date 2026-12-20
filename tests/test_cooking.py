@@ -208,6 +208,23 @@ def test_tuned_merge_keeps_open_vocabulary():
     assert d.detect(np.zeros((480, 640, 3), np.uint8)) == []
 
 
+def test_ego_head_names_roles_by_id_and_keeps_decoys():
+    """The egocentric head is trained on role ids plus things mistaken for them (spoon, bowl, container)."""
+    from showme.scene.objects import EGO_DETECTOR, ROOT, ObjectDetector
+    base = ROOT / "models" / "yoloe-11m-seg.pt"
+    if not (base.exists() and EGO_DETECTOR.exists()):
+        pytest.skip("detector weights not downloaded")
+    recipe = load_recipe("salad")
+    d = ObjectDetector(recipe, weights=base, kitchen=EGO_DETECTOR, decoys=True, by_id=True)
+    assert set(recipe.objects) <= set(d.tuned)                  # by id: oil and cheese too, despite "kitchen" names
+    assert {"spoon", "bowl", "container"} <= set(d.tuned) - set(recipe.objects)
+    assert not {oid for _, oid in d.pairs} - set(d.tuned)       # every prompt row replaced
+    assert len(d.model.model.names) == len(d.pairs)
+    assert d.detect(np.zeros((480, 640, 3), np.uint8)) == []
+    plain = ObjectDetector(recipe, weights=base, kitchen=EGO_DETECTOR, by_id=True)
+    assert set(plain.tuned) == set(recipe.objects)              # no decoys unless asked
+
+
 # ---- role binding and holds ------------------------------------------------
 
 def _det(name, box, score=0.8):

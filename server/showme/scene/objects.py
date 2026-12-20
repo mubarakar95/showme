@@ -29,6 +29,7 @@ from ..cooking.observe import Obj
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DETECTOR = ROOT / "models" / "yoloe-11s-seg.pt"
 KITCHEN_DETECTOR = ROOT / "models" / "kitchen-yoloe-11s.pt"
+EGO_DETECTOR = ROOT / "models" / "ego-yoloe-11m.pt"      # class head for head-camera frames (YOLOE-11m features)
 CACHE = ROOT / "recipes" / "cache"
 
 
@@ -58,7 +59,8 @@ def merge_same(dets: list[Detection], thr: float = 0.6) -> list[Detection]:
 
 class ObjectDetector:
     def __init__(self, recipe: Recipe, weights: str | Path = DEFAULT_DETECTOR, conf: float = 0.2, imgsz: int = 640,
-                 kitchen: str | Path | None = KITCHEN_DETECTOR):
+                 kitchen: str | Path | None = KITCHEN_DETECTOR, decoys: bool = False, by_id: bool = False,
+                 union: bool = False):
         import torch
         from ultralytics import YOLOE
         self.pairs = recipe.prompts()
@@ -82,10 +84,11 @@ class ObjectDetector:
         self.tuned: list[str] = []
         if kitchen is not None and Path(kitchen).exists():
             try:
-                self.tuned = merge_tuned(self.model, self.pairs, recipe, kitchen)
+                self.tuned = merge_tuned(self.model, self.pairs, recipe, kitchen, decoys, by_id, union)
             except ValueError as e:
                 warnings.warn(f"{e}; using text prompts only")
-            self.pairs = [(p, oid) for p, oid in self.pairs if oid not in self.tuned] + [(o, o) for o in self.tuned]
+            taken = set() if union else {n for n in self.tuned if n in recipe.objects}
+            self.pairs = [(p, oid) for p, oid in self.pairs if oid not in taken] + [(o, o) for o in self.tuned]
 
     def detect(self, frame_bgr: np.ndarray) -> list[Detection]:
         r = self.model.predict(frame_bgr, conf=self.conf, imgsz=self.imgsz, verbose=False)[0]
@@ -113,7 +116,8 @@ def _two_branch(base, tuned, keep: list[int], take: list[int]):
     return TwoBranch()
 
 
-def merge_tuned(model, pairs: list[tuple[str, str]], recipe: Recipe, kitchen: str | Path) -> list[str]:
+def merge_tuned(model, pairs: list[tuple[str, str]], recipe: Recipe, kitchen: str | Path,
+                decoys: bool = False, by_id: bool = False, union: bool = False) -> list[str]:
     """Name the recipe objects the kitchen model was tuned on with its class
     branch, and the rest with the base branch and their text prompts.
 
@@ -121,14 +125,32 @@ def merge_tuned(model, pairs: list[tuple[str, str]], recipe: Recipe, kitchen: st
     (frozen in training), so only the class branches differ: both run on the
     same features and their outputs are concatenated, one forward pass in
     all. Returns the objects now named by tuned rows (class order: remaining
-    prompts, then those)."""
+    prompts, then those).
+
+    With ``decoys`` the tuned classes no recipe object uses (a spoon, a bowl)
+    are kept too, under their own names. No role binds to them, so they only
+    compete: a spoon scored as "spoon" is no longer the best match for
+    "cheese".
+
+    Recipe objects are matched to tuned classes through their ``kitchen`` name
+    (default: their id). A head trained on role names (the egocentric head,
+    tools/make_ego_set.py) is matched ``by_id``: the ``kitchen`` overrides,
+    which belong to the kitchen head, are ignored.
+
+    With ``union`` the text-prompt rows are kept as well: an object can then be
+    found by either branch (both name the same role), and the decoys still
+    compete with the prompts for things like spoons."""
     import torch
     from ultralytics import YOLOE
     tuned = YOLOE(str(kitchen)).model
     names = {n: i for i, n in tuned.names.items()}
-    take = [(oid, names[o.get("kitchen", oid)]) for oid, o in recipe.objects.items() if o.get("kitchen", oid) in names]
+    key = (lambda oid, o: oid) if by_id else (lambda oid, o: o.get("kitchen", oid))
+    take = [(oid, names[key(oid, o)]) for oid, o in recipe.objects.items() if key(oid, o) in names]
     if not take:
         return []
+    if decoys:
+        used = {i for _, i in take}
+        take += [(n, i) for i, n in sorted(tuned.names.items()) if i not in used and n not in recipe.objects]
     net = model.model
     head, thead = net.model[-1], tuned.model[-1]
     if not thead.is_fused:
@@ -140,7 +162,7 @@ def merge_tuned(model, pairs: list[tuple[str, str]], recipe: Recipe, kitchen: st
         if v.shape != tuned_sd[k].shape or not torch.allclose(v.float(), tuned_sd[k].float(), atol=1e-5):
             raise ValueError(f"{kitchen} does not share the base detector's features ({k})")
     head.fuse(net.pe)
-    taken = {o for o, _ in take}
+    taken = set() if union else {o for o, _ in take}
     keep = [j for j, (_, oid) in enumerate(pairs) if oid not in taken]
     idx = [i for _, i in take]
     for attr in ("cv3", "one2one_cv3"):

@@ -111,6 +111,12 @@ def main() -> None:
     ap.add_argument("--prompts-only", action="store_true", help="text prompts only, no kitchen-tuned class head")
     ap.add_argument("--conf", type=float, default=0.2, help="detector score threshold")
     ap.add_argument("--weights", default=None, help="detector weights (default: the app's, models/yoloe-11s-seg.pt)")
+    ap.add_argument("--kitchen", default=None,
+                    help="tuned class head to merge (default: models/kitchen-yoloe-11s.pt; must share --weights' features)")
+    ap.add_argument("--ego", action="store_true",
+                    help="the egocentric class head (models/ego-yoloe-11m.pt) on YOLOE-11m, by role id, with decoys")
+    ap.add_argument("--decoys", action="store_true",
+                    help="keep the tuned head's non-recipe classes (spoon, bowl) as names no role binds to")
     ap.add_argument("--trace", action="store_true", help="also save, per frame, the roles seen and held")
     ap.add_argument("--contact", nargs="?", const="", default=None,
                     help="hand-object contact: finger contact picks the held object; with a path, the hand-state "
@@ -122,15 +128,20 @@ def main() -> None:
 
     from showme.scene.contact import Contact
     from showme.scene.hands import HandTracker
-    from showme.scene.objects import ObjectDetector
+    from showme.scene.objects import EGO_DETECTOR, ObjectDetector
     recipe = load_recipe(a.recipe)
+    if a.ego:
+        a.kitchen, a.decoys = a.kitchen or str(EGO_DETECTOR), True
+        a.weights = a.weights or str(EGO_DETECTOR.parent / "yoloe-11m-seg.pt")
     cap = cv2.VideoCapture(a.video)
     if not cap.isOpened():
         sys.exit(f"cannot open {a.video}")
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     clock = {"t": 0.0}
-    session = CookingSession(recipe, ObjectDetector(recipe, conf=a.conf, **({"kitchen": None} if a.prompts_only else {}),
-                                                    **({"weights": a.weights} if a.weights else {})),
+    session = CookingSession(recipe, ObjectDetector(recipe, conf=a.conf, **({"kitchen": a.kitchen} if a.kitchen else
+                                                       {"kitchen": None} if a.prompts_only else {}),
+                                                    **({"weights": a.weights} if a.weights else {}), decoys=a.decoys,
+                                                    by_id=a.ego),
                              HandTracker(), clock=lambda: clock["t"], background=False,
                              contact=None if a.contact is None and not a.zoom else Contact(a.contact or None, a.zoom))
     if a.scenes:

@@ -78,6 +78,9 @@ def main() -> None:
     ap.add_argument("--recipe", default="salad")
     ap.add_argument("--weights", default=str(ROOT / "models" / "yoloe-11m-seg.pt"))
     ap.add_argument("--conf", type=float, default=0.15)
+    ap.add_argument("--kitchen", help="tuned class head to merge (e.g. models/ego-yoloe-11m.pt)")
+    ap.add_argument("--decoys", action="store_true", help="keep the head's non-recipe classes as decoys")
+    ap.add_argument("--by-id", action="store_true", help="the head's classes are role ids (the egocentric head)")
     ap.add_argument("--zoom", type=int, default=320)
     ap.add_argument("--state", help="hand-state classifier weights")
     ap.add_argument("--out")
@@ -87,11 +90,12 @@ def main() -> None:
     labels = json.load(open(src / "labels.json"))
     recipe = load_recipe(a.recipe)
     fixed = recipe.fixed()
-    cache = src / f"dets-{Path(a.weights).stem}-{a.conf}.json"
+    head = f"-{Path(a.kitchen).stem}{'-decoys' if a.decoys else ''}" if a.kitchen else ""
+    cache = src / f"dets-{Path(a.weights).stem}{head}-{a.conf}.json"
     det = None
     if not cache.exists():
         from showme.scene.objects import ObjectDetector
-        det = ObjectDetector(recipe, weights=a.weights, conf=a.conf, kitchen=None)
+        det = ObjectDetector(recipe, weights=a.weights, conf=a.conf, kitchen=a.kitchen, decoys=a.decoys, by_id=a.by_id)
     dets = detect_all(meta, Path(a.videos), det, cache, a.zoom)
 
     state = {}
@@ -130,6 +134,8 @@ def main() -> None:
                 r[name] = contact.palm_choice(objs(m, crop), hand)
             else:
                 r[name] = contact.finger_choice(objs(m, crop), pts)
+            if r[name] not in recipe.objects:   # a decoy (spoon, bowl): no role, so nothing recipe-wise in hand
+                r[name] = None
         rows.append(r)
 
     res = {"n": len(rows), "methods": {}}

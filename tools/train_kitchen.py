@@ -11,7 +11,9 @@ branch stay frozen and only the class branch learns:
   --open cv3    the whole class branch (three small conv blocks per scale)
 
 The result is a model with fixed classes (the names in the yaml), saved to
-models/kitchen-yoloe-11s.pt. The dataset is built by
+models/kitchen-yoloe-11s.pt. With --base models/yoloe-11m-seg.pt the 11m detector's
+class branch is trained instead (the architecture follows the base's size);
+tools/make_ego_set.py builds the egocentric set for that (models/ego-yoloe-11m.pt). The dataset is built by
 tools/make_kitchen_set.py; benchmark with
 tools/bench_kitchen_vision.py --weights models/kitchen-yoloe-11s.pt.
 """
@@ -36,15 +38,19 @@ def main() -> None:
     ap.add_argument("--fraction", type=float, default=1.0)
     ap.add_argument("--out", default=str(ROOT / "models" / "kitchen-yoloe-11s.pt"))
     ap.add_argument("--project", default="/home/user/data/runs")
+    ap.add_argument("--name", default=None, help="run name (default: kitchen-<open>)")
+    ap.add_argument("--lr0", type=float, default=1e-3)
+    ap.add_argument("--mosaic", type=float, default=0.5)
     a = ap.parse_args()
 
     from ultralytics import YOLOE
     from ultralytics.models.yolo.yoloe import YOLOEPETrainer
 
-    a.out, a.data = str(Path(a.out).resolve()), str(Path(a.data).resolve())
+    a.out, a.data, a.base = (str(Path(v).resolve()) for v in (a.out, a.data, a.base))
     # the text encoder (mobileclip_blt.ts) is looked up next to the run
     os.chdir(Path(a.base).resolve().parent)
-    model = YOLOE("yoloe-11s.yaml")
+    size = Path(a.base).stem.split("-")[1][-1]          # yoloe-11m-seg.pt -> "m"
+    model = YOLOE(f"yoloe-11{size}.yaml")
     model.load(a.base)
 
     head = len(model.model.model) - 1
@@ -56,10 +62,10 @@ def main() -> None:
         freeze += [f"{head}.cv3.{s}.{k}" for s in range(3) for k in (0, 1)]
 
     model.train(data=a.data, trainer=YOLOEPETrainer, epochs=a.epochs, imgsz=a.imgsz, batch=a.batch,
-                device="cpu", workers=4, freeze=freeze, fraction=a.fraction, optimizer="AdamW", lr0=1e-3,
-                warmup_epochs=1, close_mosaic=2, mosaic=0.5, plots=False, project=a.project,
-                name=f"kitchen-{a.open}", exist_ok=True, patience=100, cos_lr=True)
-    best = Path(a.project) / f"kitchen-{a.open}" / "weights" / "best.pt"
+                device="cpu", workers=4, freeze=freeze, fraction=a.fraction, optimizer="AdamW", lr0=a.lr0,
+                warmup_epochs=1, close_mosaic=2, mosaic=a.mosaic, plots=False, project=a.project,
+                name=a.name or f"kitchen-{a.open}", exist_ok=True, patience=100, cos_lr=True)
+    best = Path(a.project) / (a.name or f"kitchen-{a.open}") / "weights" / "best.pt"
     shutil.copy(best, a.out)
     print("saved", a.out)
 
