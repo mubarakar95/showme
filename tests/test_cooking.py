@@ -94,6 +94,12 @@ def test_over_seen_from_above():
     assert is_over(tomato, sink)
     tomato.held = False
     assert not is_over(tomato, sink)
+    # given the hands, overlap counts only while a hand is at the held thing (not a remembered hold on a stale box)
+    at_oil = Hand((205, 240), 40.0, True)        # palm just off the bottle's box, as when gripping it from outside
+    far = Hand((380, 60), 40.0, True)
+    assert is_over(oil, plate, [at_oil]) and not is_over(oil, plate, [far])
+    high = Obj(6, "oil", (180, 20, 220, 90), held=True)   # above the platter in the image: front view, no hand needed
+    assert is_over(high, plate, [far])
 
 
 def test_scene_record_round_trip():

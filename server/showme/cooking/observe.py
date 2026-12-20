@@ -95,15 +95,33 @@ def overlap(a: Box, b: Box) -> float:
 OVERLAP = 0.3   # seen from above, a held thing over a target covers at least this much of the smaller box
 
 
-def is_over(a: Obj, b: Obj) -> bool:
+IN_HAND = 1.0   # seen from above, a held thing is in the hand: a palm within a hand size of its box (the palm point
+                # lies outside a gripped bottle's box, about 0.7 hand sizes off it)
+
+
+def palm_gap(h: Hand, b: Box) -> float:
+    """Distance from the palm to box b (0 inside it), in hand sizes."""
+    dx = max(b[0] - h.palm[0], 0.0, h.palm[0] - b[2])
+    dy = max(b[1] - h.palm[1], 0.0, h.palm[1] - b[3])
+    return math.hypot(dx, dy) / max(h.size, 1.0)
+
+
+def is_over(a: Obj, b: Obj, hands: list[Hand] | None = None) -> bool:
     """a is held over b, as when pouring or tipping something in: above b in
-    the image (camera in front), or in front of it (camera looking down)."""
+    the image (camera in front), or in front of it (camera looking down).
+
+    Seen from above, overlap alone is weak evidence: anything held near a big
+    platter overlaps it, and a remembered hold can sit on a stale box far from
+    any hand. So, given the hands, overlap counts only while a hand is at a."""
     if not a.held:
         return False
     ax = a.centre[0]
     lo, hi = b.box[0] - 0.2 * b.w, b.box[2] + 0.2 * b.w
-    above = lo <= ax <= hi and a.centre[1] < b.centre[1] and a.box[3] <= b.box[1] + 0.6 * b.h
-    return above or overlap(a.box, b.box) >= OVERLAP
+    if lo <= ax <= hi and a.centre[1] < b.centre[1] and a.box[3] <= b.box[1] + 0.6 * b.h:
+        return True
+    if overlap(a.box, b.box) < OVERLAP:
+        return False
+    return hands is None or any(palm_gap(h, a.box) <= IN_HAND for h in hands)
 
 
 def hand_near(hand: Hand, b: Obj, margin: float = 0.3) -> bool:

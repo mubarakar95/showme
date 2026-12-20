@@ -93,10 +93,11 @@ and the steps it recognised were credited at the right moment. Failures 1–3 ar
    kept as a separate head next to the photo-tuned one, chosen by camera type.
 3. **View-independent facts**: "over" as the held object overlapping the target while tilting, not as "above it in
    the image".
-   *Done for "over":* [VIEW_GEOMETRY.md](VIEW_GEOMETRY.md). Overlap counts as over: larger detector 4/40 → 10/40
-   steps, with contact 7/40 → 10/40. False alarms rise (24 → 31, 35 → 39), mostly "can't see" alarms for the
-   next step, and overlap also accepts objects held near the target at the wrong time (steps done at the wrong
-   time 4 → 6, 7 → 11). Transfers still use the palm's position.
+   *Done for "over":* [VIEW_GEOMETRY.md](VIEW_GEOMETRY.md). Overlap counts as over while a hand is at the held
+   object: larger detector 4/40 → 9/40 steps, with contact 7/40 → 10/40. False alarms rise (24 → 26, 35 → 39),
+   mostly "can't see" alarms for the next step, and so do steps done at the wrong time (4 → 5, 7 → 11). Those are
+   mostly a misnamed object in the hand. Tilt, motion and duration were measured on nine dev recordings and do not
+   tell right from wrong. Transfers still use the palm's position.
 4. **Missing evidence is not a mistake**: when a prerequisite was not seen, mark it "not seen" and keep going rather
    than flag every later step as out of order.
 5. Recipes written from footage of real cooks (measuring spoons included).

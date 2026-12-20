@@ -11,7 +11,8 @@ and it is not above it in the image. This page covers the change and measures it
 
 - **Camera in front** (unchanged): a is held, its centre is within b's width and above b's centre, and its bottom
   is no lower than 60% of the way down b.
-- **Camera looking down** (new): a is held and the two boxes overlap by at least 30% of the smaller box's area.
+- **Camera looking down** (new): a is held, the two boxes overlap by at least 30% of the smaller box's area, and a
+  palm is within one hand size of a's box (the thing is in a hand now; see "Stricter" below).
 
 `is_on` (resting on), the bottom-centre test the role binder also uses, is unchanged.
 
@@ -40,7 +41,9 @@ scenes missed one transfer that the live run saw, and with it a caught mistake; 
 Replayed with the previous geometry, the recordings reproduce the published numbers: 4/40 steps, 1/9 mistakes and 24
 false alarms for the larger detector, and 7/40, 2/9 and 35 with contact.
 
-## Results (held-out: 5 cooks, 40 steps, 9 planted mistakes)
+## Results of the first version (held-out: 5 cooks, 40 steps, 9 planted mistakes)
+
+Overlap alone, before the hand test described further down (commit c988acb).
 
 Detector: YOLOE-11m with text prompts, the better setting in REAL_VIDEO.md. "With contact" adds the hand-state
 classifier, finger contact and zoomed detection ([CONTACT.md](CONTACT.md)).
@@ -82,15 +85,73 @@ before the cook added it, and "rinse" in 12_41. One of them is the extra caught 
 12_41 counts as "cheese out of order", but the cook added the cheese at 256 s. So with contact the real count stays
 2/9.
 
+## Stricter: the held thing must be in a hand
+
+Overlap alone marked steps done at the wrong time. The stricter test was designed on **dev recordings only**: the
+nine other CaptainCook4D salad recordings with full step labels (12_10, 12_12, 12_13, 12_15, 12_19, 12_38, 12_48,
+12_119, 12_9; no planted mistakes), recorded with contact. Labels: `samples/cc4d/`. The hand-state classifier saw
+crops from 12_38 and 12_48 in training, so contact is slightly flattered on those two. The five test videos were
+scored once, at the end.
+
+**What the wrong runs are.** `tools/over_episodes.py` lists every run where "over" holds only by overlap, inside or
+outside its labelled step: 52 runs on dev, 13 inside the step. Looking at frames of the wrong ones:
+
+- *A remembered hold on a stale box.* The hand keeps "holding" an object whose box no longer moves with it, so the
+  cheese or oil box sits on the platter while both hands are elsewhere.
+- *A misnamed object in a real gesture.* In 12_10 the cook seasons with a measuring spoon over the platter, and the
+  spoon is named "cheese". In 12_13 seasoning bottles over the platter are named "oil", seven times.
+- *A wrong role.* In 12_48 the white cutting board is bound to "sink", so slices carried over it read as rinsing.
+
+Only the first is a geometry problem. Seen from above, a thing held is in the hand, so the overlap branch now also
+needs a palm within one hand size of the held object's box, in that frame. The limit was first set at half a hand
+size; on dev a real pour (12_119) had the palm 0.7 hand sizes off the bottle's box, because the hand grips the
+bottle from outside it, so it was widened to one hand size. Between 0 and 1 hand size the dev results are the same.
+
+**Cues that do not help.** The obvious stricter tests are tilt (pouring), motion over the target, and a longer
+hold. On the 52 dev runs none separates right from wrong (medians, in step vs outside):
+
+| Cue | In the step (13 runs) | Outside (39 runs) |
+|---|---|---|
+| Palm to object, hand sizes | 0.17 (0–0.77) | 0.29 (IQR 0–0.58) |
+| Object speed, hand sizes/s | 1.1 (0.3–6.8) | 1.5 (IQR 0.8–3.0) |
+| Hand roll range (tilt) | 0.32 (0.05–0.69) | 0.53 (IQR 0.30–0.85) |
+| Box shape change (log aspect) | 0.02 (0–1.12) | 0.00 (IQR 0–0.17) |
+| Duration, s | 1.1 (0.5–2.2) | 1.4 (IQR 0.8–2.0) |
+
+Wrong runs tilt and move as much as right ones, and they last longer. They are mostly real gestures over the platter
+with the wrong name on the object. A threshold on any of these would remove right runs as fast as wrong ones.
+
+Also tried and dropped: accept overlap-only evidence only for a step whose prerequisites are done. On dev it saved
+one wrong-time completion (22 → 21) and added a false alarm. It would also stop ShowMe flagging an "over" step done
+out of order when seen from above.
+
+**Results.** Front only = before this page; overlap = the first version above; + in hand = now.
+
+| | Front only | Overlap | Overlap + in hand |
+|---|---|---|---|
+| **Dev, with contact** (9 videos, 81 steps): steps / wrong-time / false alarms | 14 / 20 / 114 | 16 / 24 / 115 | 16 / **22** / **112** |
+| Dev, larger detector (7 videos with 12_17, 63 steps) | 9 / 8 / 79 | 10 / 10 / 84 | 10 / 10 / 84 |
+| **Test, larger detector** (5 videos, 40 steps) | 4 / 4 / 24 | 10 / 6 / 31 | 9 / **5** / **26** |
+| **Test, with contact** | 7 / 7 / 35 | 10 / 11 / 39 | 10 / 11 / 39 |
+
+Planted mistakes caught on test are unchanged: 1/9 with the larger detector, and with contact 2/9 for the right
+reason (the scorer's third is the early "cheese" described above).
+
+The in-hand test removes the stale-hold cases: two wrong-time completions on dev, one on test. It costs one real
+step on test (rinse in 12_26), where the hand moves fast (11 hand sizes per second) and the tomato's box lags it
+for a few frames of a 1-second run. With contact it changes nothing on test: the four wrong cheese and rinse runs
+there all have the object in a hand. So the stricter geometry is now about as strict as geometry can be. The
+remaining wrong-time completions are about *which* object is in the hand, and fixing them needs a better detector,
+not a better "over".
+
 ## What is left
 
 The fix works where it can: the fact now holds in a quarter to two thirds of the frames where it can be judged. But
 it can be judged in only 6–21% of these steps' frames, because the held bottle, towel or cheese is rarely detected, or
-not counted as held. And overlap alone also accepts an object held near the target at the wrong time. Next:
+not counted as held. And when it is judged wrongly, the object in the hand usually has the wrong name. Next:
 
-- Ask for more than overlap when the camera looks down: the object tilted (pouring) or moving over the target, rather
-  than only held next to it.
-- A detector adapted to egocentric frames (REAL_VIDEO.md, fix 2): perception is still the bottleneck.
+- A detector adapted to egocentric frames (REAL_VIDEO.md, fix 2): names right for what is in the hand, and held
+  objects found at all. Perception is the bottleneck.
 - A policy for missing evidence, so that a step not seen does not raise alarms for every later one (fix 4).
 
 ## Reproduce
@@ -100,6 +161,7 @@ python tools/run_video.py 12_41_360p.mp4 --recipe salad --truth samples/cc4d/12_
     --prompts-only --weights yoloe-11m-seg.pt --conf 0.15 --scenes --out out/m_12_41   # once per video, slow
 python tools/replay_scenes.py out/m_12_*.scenes.json.gz          # steps, mistakes, false alarms: seconds
 python tools/fact_rates.py out/m_12_*.scenes.json.gz             # per-step fact rates (table above)
+python tools/over_episodes.py out/c_12_*.scenes.json.gz          # overlap-only runs and candidate cues
 ```
 
 Per-recording results: [VIEW_GEOMETRY.json](VIEW_GEOMETRY.json). The scene files are derived from CaptainCook4D

@@ -63,7 +63,7 @@ water heats) and a completion condition written in a small fact language:
 | Condition | Meaning |
 |---|---|
 | `{"on": [a, b], "for": s}` | a rests on b (not held) for s seconds |
-| `{"over": [a, b], "for": s}` | a is held over b: pouring, tipping in. Above it in the image (camera in front), or covering at least 30% of the smaller box (camera looking down) |
+| `{"over": [a, b], "for": s}` | a is held over b: pouring, tipping in. Above it in the image (camera in front), or covering at least 30% of the smaller box with a hand at a (camera looking down) |
 | `{"transfer": [a, b]}` | a hand stays at a, then dwells over b, holding nothing else on the way |
 | `{"motion": "stir" \| "saw", "near": b, "holding": a}` | the palm path near b is a loop (≥ 1.5 turns) or a line (≥ 3 strokes) |
 | `{"timer": s}` | s seconds after the step became possible |

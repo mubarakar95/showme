@@ -34,7 +34,7 @@ def frame_facts(s, kind: str, a: str, b: str) -> tuple[bool, bool]:
     A, B = s.named(a), s.named(b)
     if kind == "over":
         seen = any(o.held for o in A) and bool(B)
-        return seen, any(is_over(x, y) for x in A for y in B)
+        return seen, any(is_over(x, y, s.hands) for x in A for y in B)
     seen = bool(s.hands) and bool(B)
     return seen, any(_hand_over(h, y) for h in s.hands for y in B)
 

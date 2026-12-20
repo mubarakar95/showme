@@ -130,15 +130,20 @@ class CookingSession:
 
 def scene_record(s: Scene) -> list:
     """A scene as plain numbers (before History adds remembered holds), for replaying the step tracker.
-    Full precision: the facts have hard edges, and a box rounded to 0.1 px can tip one."""
+    Full precision: the facts have hard edges, and a box rounded to 0.1 px can tip one. Hands keep their
+    21 landmarks (1 decimal; no fact reads them yet) and the hand-state classifier's verdict."""
     return [float(s.t),
             [[o.track, o.name, [float(v) for v in o.box], float(o.score), int(o.held)] for o in s.objects],
-            [[float(h.palm[0]), float(h.palm[1]), float(h.size), int(h.grip), h.side] for h in s.hands]]
+            [[float(h.palm[0]), float(h.palm[1]), float(h.size), int(h.grip), h.side,
+              None if h.points is None else [[round(float(x), 1), round(float(y), 1)] for x, y in h.points], h.state]
+             for h in s.hands]]
 
 
 def scene_from_record(r: list) -> Scene:
     from .observe import Obj
     t, objs, hands = r
     return Scene(t, [Obj(i, n, tuple(b), s, bool(held)) for i, n, b, s, held in objs],
-                 [Hand((x, y), size, bool(g), side) for x, y, size, g, side in hands])
+                 [Hand((h[0], h[1]), h[2], bool(h[3]), h[4],
+                       points=np.array(h[5], dtype=float) if len(h) > 5 and h[5] is not None else None,
+                       state=h[6] if len(h) > 6 else "") for h in hands])
 

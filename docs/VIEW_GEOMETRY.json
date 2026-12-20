@@ -1116,5 +1116,2074 @@
     }
    }
   }
+ },
+ "stricter": {
+  "note": "Overlap counts as over only while a palm is within IN_HAND = 1 hand size of the held object. 'front_only' = before overlap (commit b2c93fb); 'overlap' = commit c988acb; 'overlap_in_hand' = now. Dev: other CaptainCook4D salad recordings, not in the test set.",
+  "test_larger_detector": {
+   "front_only": {
+    "total": {
+     "steps": 40,
+     "recognised": 4,
+     "wrong_time": 4,
+     "false_alarms": 24,
+     "caught": 1,
+     "planted": 9
+    },
+    "recordings": {
+     "12_2": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "wrong_time": [
+       "pepper"
+      ],
+      "false_alarms": 10,
+      "mistakes_caught": {}
+     },
+     "12_16": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 8,
+      "mistakes_caught": {}
+     },
+     "12_26": {
+      "steps_recognised": 0,
+      "steps": 8,
+      "wrong_time": [
+       "slice"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "skip:oil": false
+      }
+     },
+     "12_41": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "pepper"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "order:pepper": true,
+       "order:cheese": false,
+       "order:salt": false,
+       "order:garnish": false
+      }
+     },
+     "12_43": {
+      "steps_recognised": 0,
+      "steps": 5,
+      "wrong_time": [
+       "place"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "skip:garnish": false,
+       "skip:salt": false,
+       "skip:cheese": false,
+       "skip:oil": false
+      }
+     }
+    }
+   },
+   "overlap": {
+    "total": {
+     "steps": 40,
+     "recognised": 10,
+     "wrong_time": 6,
+     "false_alarms": 31,
+     "caught": 1,
+     "planted": 9
+    },
+    "recordings": {
+     "12_2": {
+      "steps_recognised": 4,
+      "steps": 9,
+      "wrong_time": [
+       "dry",
+       "oil",
+       "pepper"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_16": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 9,
+      "mistakes_caught": {}
+     },
+     "12_26": {
+      "steps_recognised": 1,
+      "steps": 8,
+      "wrong_time": [
+       "slice"
+      ],
+      "false_alarms": 4,
+      "mistakes_caught": {
+       "skip:oil": false
+      }
+     },
+     "12_41": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "pepper"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "order:pepper": true,
+       "order:cheese": false,
+       "order:salt": false,
+       "order:garnish": false
+      }
+     },
+     "12_43": {
+      "steps_recognised": 1,
+      "steps": 5,
+      "wrong_time": [
+       "place"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "skip:garnish": false,
+       "skip:salt": false,
+       "skip:cheese": false,
+       "skip:oil": false
+      }
+     }
+    }
+   },
+   "overlap_in_hand": {
+    "total": {
+     "steps": 40,
+     "recognised": 9,
+     "wrong_time": 5,
+     "false_alarms": 26,
+     "caught": 1,
+     "planted": 9
+    },
+    "recordings": {
+     "12_2": {
+      "steps_recognised": 4,
+      "steps": 9,
+      "wrong_time": [
+       "oil",
+       "pepper"
+      ],
+      "false_alarms": 11,
+      "mistakes_caught": {}
+     },
+     "12_16": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 9,
+      "mistakes_caught": {}
+     },
+     "12_26": {
+      "steps_recognised": 0,
+      "steps": 8,
+      "wrong_time": [
+       "slice"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "skip:oil": false
+      }
+     },
+     "12_41": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "pepper"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "order:pepper": true,
+       "order:cheese": false,
+       "order:salt": false,
+       "order:garnish": false
+      }
+     },
+     "12_43": {
+      "steps_recognised": 1,
+      "steps": 5,
+      "wrong_time": [
+       "place"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "skip:garnish": false,
+       "skip:salt": false,
+       "skip:cheese": false,
+       "skip:oil": false
+      }
+     }
+    }
+   }
+  },
+  "test_with_contact": {
+   "front_only": {
+    "total": {
+     "steps": 40,
+     "recognised": 7,
+     "wrong_time": 7,
+     "false_alarms": 35,
+     "caught": 2,
+     "planted": 9
+    },
+    "recordings": {
+     "12_2": {
+      "steps_recognised": 4,
+      "steps": 9,
+      "wrong_time": [
+       "oil"
+      ],
+      "false_alarms": 12,
+      "mistakes_caught": {}
+     },
+     "12_16": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "oil"
+      ],
+      "false_alarms": 15,
+      "mistakes_caught": {}
+     },
+     "12_26": {
+      "steps_recognised": 2,
+      "steps": 8,
+      "wrong_time": [
+       "oil",
+       "place"
+      ],
+      "false_alarms": 4,
+      "mistakes_caught": {
+       "skip:oil": true
+      }
+     },
+     "12_41": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "oil",
+       "pepper"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "order:pepper": true,
+       "order:cheese": false,
+       "order:salt": false,
+       "order:garnish": false
+      }
+     },
+     "12_43": {
+      "steps_recognised": 0,
+      "steps": 5,
+      "wrong_time": [
+       "place"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "skip:garnish": false,
+       "skip:salt": false,
+       "skip:cheese": false,
+       "skip:oil": false
+      }
+     }
+    }
+   },
+   "overlap": {
+    "total": {
+     "steps": 40,
+     "recognised": 10,
+     "wrong_time": 11,
+     "false_alarms": 39,
+     "caught": 3,
+     "planted": 9
+    },
+    "recordings": {
+     "12_2": {
+      "steps_recognised": 5,
+      "steps": 9,
+      "wrong_time": [
+       "oil"
+      ],
+      "false_alarms": 12,
+      "mistakes_caught": {}
+     },
+     "12_16": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "oil"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_26": {
+      "steps_recognised": 3,
+      "steps": 8,
+      "wrong_time": [
+       "cheese",
+       "oil",
+       "place"
+      ],
+      "false_alarms": 7,
+      "mistakes_caught": {
+       "skip:oil": true
+      }
+     },
+     "12_41": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "oil",
+       "pepper",
+       "rinse"
+      ],
+      "false_alarms": 4,
+      "mistakes_caught": {
+       "order:pepper": true,
+       "order:cheese": true,
+       "order:salt": false,
+       "order:garnish": false
+      }
+     },
+     "12_43": {
+      "steps_recognised": 1,
+      "steps": 5,
+      "wrong_time": [
+       "place"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "skip:garnish": false,
+       "skip:salt": false,
+       "skip:cheese": false,
+       "skip:oil": false
+      }
+     }
+    }
+   },
+   "overlap_in_hand": {
+    "total": {
+     "steps": 40,
+     "recognised": 10,
+     "wrong_time": 11,
+     "false_alarms": 39,
+     "caught": 3,
+     "planted": 9
+    },
+    "recordings": {
+     "12_2": {
+      "steps_recognised": 5,
+      "steps": 9,
+      "wrong_time": [
+       "oil"
+      ],
+      "false_alarms": 12,
+      "mistakes_caught": {}
+     },
+     "12_16": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "oil"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_26": {
+      "steps_recognised": 3,
+      "steps": 8,
+      "wrong_time": [
+       "cheese",
+       "oil",
+       "place"
+      ],
+      "false_alarms": 7,
+      "mistakes_caught": {
+       "skip:oil": true
+      }
+     },
+     "12_41": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "oil",
+       "pepper",
+       "rinse"
+      ],
+      "false_alarms": 4,
+      "mistakes_caught": {
+       "order:pepper": true,
+       "order:cheese": true,
+       "order:salt": false,
+       "order:garnish": false
+      }
+     },
+     "12_43": {
+      "steps_recognised": 1,
+      "steps": 5,
+      "wrong_time": [
+       "place"
+      ],
+      "false_alarms": 2,
+      "mistakes_caught": {
+       "skip:garnish": false,
+       "skip:salt": false,
+       "skip:cheese": false,
+       "skip:oil": false
+      }
+     }
+    }
+   }
+  },
+  "dev_with_contact": {
+   "front_only": {
+    "total": {
+     "steps": 81,
+     "recognised": 14,
+     "wrong_time": 20,
+     "false_alarms": 114,
+     "caught": 0,
+     "planted": 0
+    },
+    "recordings": {
+     "12_38": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "place",
+       "salt"
+      ],
+      "false_alarms": 12,
+      "mistakes_caught": {}
+     },
+     "12_48": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "place"
+      ],
+      "false_alarms": 13,
+      "mistakes_caught": {}
+     },
+     "12_119": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 11,
+      "mistakes_caught": {}
+     },
+     "12_10": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "rinse"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_13": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "oil",
+       "place",
+       "salt"
+      ],
+      "false_alarms": 13,
+      "mistakes_caught": {}
+     },
+     "12_12": {
+      "steps_recognised": 4,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "salt"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_19": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "garnish",
+       "place"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_15": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "oil",
+       "place"
+      ],
+      "false_alarms": 12,
+      "mistakes_caught": {}
+     },
+     "12_9": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "oil",
+       "slice"
+      ],
+      "false_alarms": 11,
+      "mistakes_caught": {}
+     }
+    }
+   },
+   "overlap": {
+    "total": {
+     "steps": 81,
+     "recognised": 16,
+     "wrong_time": 24,
+     "false_alarms": 115,
+     "caught": 0,
+     "planted": 0
+    },
+    "recordings": {
+     "12_38": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "place",
+       "salt"
+      ],
+      "false_alarms": 12,
+      "mistakes_caught": {}
+     },
+     "12_48": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "oil",
+       "place"
+      ],
+      "false_alarms": 16,
+      "mistakes_caught": {}
+     },
+     "12_119": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 11,
+      "mistakes_caught": {}
+     },
+     "12_10": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "cheese"
+      ],
+      "false_alarms": 13,
+      "mistakes_caught": {}
+     },
+     "12_13": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "oil",
+       "place",
+       "salt"
+      ],
+      "false_alarms": 12,
+      "mistakes_caught": {}
+     },
+     "12_12": {
+      "steps_recognised": 4,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "garnish",
+       "salt"
+      ],
+      "false_alarms": 13,
+      "mistakes_caught": {}
+     },
+     "12_19": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "garnish",
+       "oil",
+       "place"
+      ],
+      "false_alarms": 16,
+      "mistakes_caught": {}
+     },
+     "12_15": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "oil",
+       "place"
+      ],
+      "false_alarms": 11,
+      "mistakes_caught": {}
+     },
+     "12_9": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "garnish",
+       "oil",
+       "slice"
+      ],
+      "false_alarms": 11,
+      "mistakes_caught": {}
+     }
+    }
+   },
+   "overlap_in_hand": {
+    "total": {
+     "steps": 81,
+     "recognised": 16,
+     "wrong_time": 22,
+     "false_alarms": 112,
+     "caught": 0,
+     "planted": 0
+    },
+    "recordings": {
+     "12_38": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "place",
+       "salt"
+      ],
+      "false_alarms": 12,
+      "mistakes_caught": {}
+     },
+     "12_48": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "place"
+      ],
+      "false_alarms": 13,
+      "mistakes_caught": {}
+     },
+     "12_119": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 11,
+      "mistakes_caught": {}
+     },
+     "12_10": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "cheese"
+      ],
+      "false_alarms": 13,
+      "mistakes_caught": {}
+     },
+     "12_13": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "oil",
+       "place",
+       "salt"
+      ],
+      "false_alarms": 12,
+      "mistakes_caught": {}
+     },
+     "12_12": {
+      "steps_recognised": 4,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "garnish",
+       "salt"
+      ],
+      "false_alarms": 13,
+      "mistakes_caught": {}
+     },
+     "12_19": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "garnish",
+       "oil",
+       "place"
+      ],
+      "false_alarms": 16,
+      "mistakes_caught": {}
+     },
+     "12_15": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "oil",
+       "place"
+      ],
+      "false_alarms": 11,
+      "mistakes_caught": {}
+     },
+     "12_9": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "garnish",
+       "oil",
+       "slice"
+      ],
+      "false_alarms": 11,
+      "mistakes_caught": {}
+     }
+    }
+   }
+  },
+  "dev_larger_detector": {
+   "front_only": {
+    "total": {
+     "steps": 63,
+     "recognised": 9,
+     "wrong_time": 8,
+     "false_alarms": 79,
+     "caught": 0,
+     "planted": 0
+    },
+    "recordings": {
+     "12_17": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 9,
+      "mistakes_caught": {}
+     },
+     "12_38": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "rinse"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_48": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "garnish"
+      ],
+      "false_alarms": 15,
+      "mistakes_caught": {}
+     },
+     "12_10": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "pepper"
+      ],
+      "false_alarms": 9,
+      "mistakes_caught": {}
+     },
+     "12_119": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 6,
+      "mistakes_caught": {}
+     },
+     "12_12": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 11,
+      "mistakes_caught": {}
+     },
+     "12_13": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "oil",
+       "salt",
+       "slice"
+      ],
+      "false_alarms": 15,
+      "mistakes_caught": {}
+     }
+    }
+   },
+   "overlap": {
+    "total": {
+     "steps": 63,
+     "recognised": 10,
+     "wrong_time": 10,
+     "false_alarms": 84,
+     "caught": 0,
+     "planted": 0
+    },
+    "recordings": {
+     "12_17": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 9,
+      "mistakes_caught": {}
+     },
+     "12_38": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "rinse"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_48": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "garnish"
+      ],
+      "false_alarms": 15,
+      "mistakes_caught": {}
+     },
+     "12_10": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "pepper"
+      ],
+      "false_alarms": 9,
+      "mistakes_caught": {}
+     },
+     "12_119": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 6,
+      "mistakes_caught": {}
+     },
+     "12_12": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "cheese"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_13": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "garnish",
+       "oil",
+       "salt",
+       "slice"
+      ],
+      "false_alarms": 17,
+      "mistakes_caught": {}
+     }
+    }
+   },
+   "overlap_in_hand": {
+    "total": {
+     "steps": 63,
+     "recognised": 10,
+     "wrong_time": 10,
+     "false_alarms": 84,
+     "caught": 0,
+     "planted": 0
+    },
+    "recordings": {
+     "12_17": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 9,
+      "mistakes_caught": {}
+     },
+     "12_38": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "garnish",
+       "rinse"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_48": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [
+       "garnish"
+      ],
+      "false_alarms": 15,
+      "mistakes_caught": {}
+     },
+     "12_10": {
+      "steps_recognised": 0,
+      "steps": 9,
+      "wrong_time": [
+       "pepper"
+      ],
+      "false_alarms": 9,
+      "mistakes_caught": {}
+     },
+     "12_119": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "wrong_time": [],
+      "false_alarms": 6,
+      "mistakes_caught": {}
+     },
+     "12_12": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "wrong_time": [
+       "cheese"
+      ],
+      "false_alarms": 14,
+      "mistakes_caught": {}
+     },
+     "12_13": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "wrong_time": [
+       "cheese",
+       "garnish",
+       "oil",
+       "salt",
+       "slice"
+      ],
+      "false_alarms": 17,
+      "mistakes_caught": {}
+     }
+    }
+   }
+  },
+  "dev_overlap_runs": {
+   "episodes": [
+    {
+     "rid": "12_48",
+     "step": "rinse",
+     "in": false,
+     "t0": 74.8,
+     "dur": 8.3,
+     "ov": 0.97,
+     "xin": 0.92,
+     "palm_in": 0.48,
+     "speed": 1.44,
+     "spread": 0.84,
+     "ar_range": 0.47,
+     "rel_area": 0.059,
+     "gap": 0.53,
+     "no_hand": 0.0,
+     "roll_range": 0.65,
+     "hold_share": 0.96,
+     "palm_speed": 5.44
+    },
+    {
+     "rid": "12_48",
+     "step": "cheese",
+     "in": false,
+     "t0": 268.3,
+     "dur": 1.2,
+     "ov": 0.98,
+     "xin": 1.0,
+     "palm_in": 0.0,
+     "speed": 6.52,
+     "spread": 2.69,
+     "ar_range": 0.0,
+     "rel_area": 0.241,
+     "gap": 0.84,
+     "no_hand": 0.47,
+     "roll_range": 0.56,
+     "hold_share": 0.63,
+     "palm_speed": 2.88
+    },
+    {
+     "rid": "12_48",
+     "step": "oil",
+     "in": false,
+     "t0": 99.7,
+     "dur": 1.2,
+     "ov": 0.56,
+     "xin": 0.75,
+     "palm_in": 0.0,
+     "speed": 3.04,
+     "spread": 0.42,
+     "ar_range": 0.0,
+     "rel_area": 0.508,
+     "gap": 3.47,
+     "no_hand": 0.16,
+     "roll_range": 0.43,
+     "hold_share": 1.0,
+     "palm_speed": 2.89
+    },
+    {
+     "rid": "12_119",
+     "step": "oil",
+     "in": true,
+     "t0": 390.3,
+     "dur": 2.1,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 0.0,
+     "speed": 0.65,
+     "spread": 0.19,
+     "ar_range": 0.43,
+     "rel_area": 0.246,
+     "gap": 0.68,
+     "no_hand": 0.0,
+     "roll_range": 0.42,
+     "hold_share": 1.0,
+     "palm_speed": 0.61
+    },
+    {
+     "rid": "12_10",
+     "step": "rinse",
+     "in": true,
+     "t0": 25.0,
+     "dur": 2.2,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 0.94,
+     "speed": 0.34,
+     "spread": 0.07,
+     "ar_range": 0.0,
+     "rel_area": 0.008,
+     "gap": 0.0,
+     "no_hand": 0.18,
+     "roll_range": 0.69,
+     "hold_share": 0.98,
+     "palm_speed": 5.44
+    },
+    {
+     "rid": "12_10",
+     "step": "rinse",
+     "in": false,
+     "t0": 39.2,
+     "dur": 0.9,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 1.0,
+     "speed": 8.6,
+     "spread": 2.45,
+     "ar_range": 0.0,
+     "rel_area": 0.017,
+     "gap": 0.43,
+     "no_hand": 0.25,
+     "roll_range": 0.48,
+     "hold_share": 1.0,
+     "palm_speed": 2.9
+    },
+    {
+     "rid": "12_10",
+     "step": "rinse",
+     "in": false,
+     "t0": 72.9,
+     "dur": 0.7,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 1.0,
+     "speed": 0.46,
+     "spread": 0.07,
+     "ar_range": 0.0,
+     "rel_area": 0.017,
+     "gap": 0.61,
+     "no_hand": 0.0,
+     "roll_range": 0.42,
+     "hold_share": 1.0,
+     "palm_speed": 0.75
+    },
+    {
+     "rid": "12_10",
+     "step": "dry",
+     "in": false,
+     "t0": 206.6,
+     "dur": 0.7,
+     "ov": 1.0,
+     "xin": 0.05,
+     "palm_in": 0.0,
+     "speed": 10.95,
+     "spread": 1.01,
+     "ar_range": 0.0,
+     "rel_area": 16.737,
+     "gap": 0.0,
+     "no_hand": 0.59,
+     "roll_range": 0.12,
+     "hold_share": 1.0,
+     "palm_speed": 2.0
+    },
+    {
+     "rid": "12_10",
+     "step": "cheese",
+     "in": false,
+     "t0": 180.3,
+     "dur": 0.6,
+     "ov": 0.66,
+     "xin": 0.8,
+     "palm_in": 1.0,
+     "speed": 0.93,
+     "spread": 0.09,
+     "ar_range": 0.0,
+     "rel_area": 0.228,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.21,
+     "hold_share": 1.0,
+     "palm_speed": 2.04
+    },
+    {
+     "rid": "12_10",
+     "step": "cheese",
+     "in": false,
+     "t0": 183.6,
+     "dur": 1.4,
+     "ov": 0.95,
+     "xin": 0.88,
+     "palm_in": 0.28,
+     "speed": 1.13,
+     "spread": 0.38,
+     "ar_range": 0.12,
+     "rel_area": 0.299,
+     "gap": 0.43,
+     "no_hand": 0.0,
+     "roll_range": 0.29,
+     "hold_share": 1.0,
+     "palm_speed": 5.5
+    },
+    {
+     "rid": "12_10",
+     "step": "cheese",
+     "in": false,
+     "t0": 185.8,
+     "dur": 0.8,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 0.0,
+     "speed": 0.49,
+     "spread": 0.08,
+     "ar_range": 0.0,
+     "rel_area": 0.31,
+     "gap": 0.36,
+     "no_hand": 0.0,
+     "roll_range": 0.08,
+     "hold_share": 1.0,
+     "palm_speed": 0.56
+    },
+    {
+     "rid": "12_10",
+     "step": "cheese",
+     "in": false,
+     "t0": 187.4,
+     "dur": 0.8,
+     "ov": 0.98,
+     "xin": 0.96,
+     "palm_in": 0.6,
+     "speed": 2.33,
+     "spread": 0.27,
+     "ar_range": 0.8,
+     "rel_area": 0.591,
+     "gap": 0.04,
+     "no_hand": 0.0,
+     "roll_range": 0.1,
+     "hold_share": 1.0,
+     "palm_speed": 2.13
+    },
+    {
+     "rid": "12_10",
+     "step": "oil",
+     "in": false,
+     "t0": 229.1,
+     "dur": 0.6,
+     "ov": 0.51,
+     "xin": 0.79,
+     "palm_in": 0.0,
+     "speed": 6.74,
+     "spread": 0.83,
+     "ar_range": 0.0,
+     "rel_area": 0.857,
+     "gap": 11.18,
+     "no_hand": 0.37,
+     "roll_range": 0.13,
+     "hold_share": 1.0,
+     "palm_speed": 2.76
+    },
+    {
+     "rid": "12_13",
+     "step": "cheese",
+     "in": true,
+     "t0": 291.5,
+     "dur": 0.8,
+     "ov": 0.48,
+     "xin": 1.0,
+     "palm_in": 0.0,
+     "speed": 0.29,
+     "spread": 0.04,
+     "ar_range": 0.0,
+     "rel_area": 0.518,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.05,
+     "hold_share": 1.0,
+     "palm_speed": 0.64
+    },
+    {
+     "rid": "12_13",
+     "step": "cheese",
+     "in": false,
+     "t0": 415.0,
+     "dur": 1.4,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 1.0,
+     "speed": 1.33,
+     "spread": 0.32,
+     "ar_range": 0.0,
+     "rel_area": 0.15,
+     "gap": 0.07,
+     "no_hand": 0.0,
+     "roll_range": 1.15,
+     "hold_share": 1.0,
+     "palm_speed": 2.08
+    },
+    {
+     "rid": "12_13",
+     "step": "oil",
+     "in": false,
+     "t0": 194.1,
+     "dur": 1.2,
+     "ov": 0.93,
+     "xin": 0.18,
+     "palm_in": 0.0,
+     "speed": 2.27,
+     "spread": 0.43,
+     "ar_range": 0.0,
+     "rel_area": 10.254,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.57,
+     "hold_share": 1.0,
+     "palm_speed": 1.97
+    },
+    {
+     "rid": "12_13",
+     "step": "oil",
+     "in": false,
+     "t0": 197.0,
+     "dur": 1.9,
+     "ov": 0.38,
+     "xin": 0.0,
+     "palm_in": 0.0,
+     "speed": 1.76,
+     "spread": 0.53,
+     "ar_range": 0.0,
+     "rel_area": 1.568,
+     "gap": 0.06,
+     "no_hand": 0.0,
+     "roll_range": 1.05,
+     "hold_share": 1.0,
+     "palm_speed": 14.37
+    },
+    {
+     "rid": "12_13",
+     "step": "oil",
+     "in": false,
+     "t0": 199.4,
+     "dur": 0.8,
+     "ov": 0.37,
+     "xin": 0.0,
+     "palm_in": 0.0,
+     "speed": 1.69,
+     "spread": 0.4,
+     "ar_range": 0.0,
+     "rel_area": 0.698,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.14,
+     "hold_share": 1.0,
+     "palm_speed": 1.46
+    },
+    {
+     "rid": "12_13",
+     "step": "oil",
+     "in": false,
+     "t0": 237.9,
+     "dur": 0.6,
+     "ov": 0.35,
+     "xin": 0.0,
+     "palm_in": 0.0,
+     "speed": 3.1,
+     "spread": 0.29,
+     "ar_range": 0.0,
+     "rel_area": 2.079,
+     "gap": 0.56,
+     "no_hand": 0.0,
+     "roll_range": 2.07,
+     "hold_share": 1.0,
+     "palm_speed": 13.5
+    },
+    {
+     "rid": "12_13",
+     "step": "oil",
+     "in": false,
+     "t0": 271.8,
+     "dur": 2.9,
+     "ov": 0.61,
+     "xin": 0.66,
+     "palm_in": 0.16,
+     "speed": 0.54,
+     "spread": 0.12,
+     "ar_range": 0.0,
+     "rel_area": 0.628,
+     "gap": 0.29,
+     "no_hand": 0.0,
+     "roll_range": 0.53,
+     "hold_share": 1.0,
+     "palm_speed": 2.76
+    },
+    {
+     "rid": "12_13",
+     "step": "oil",
+     "in": false,
+     "t0": 277.9,
+     "dur": 1.4,
+     "ov": 0.75,
+     "xin": 0.5,
+     "palm_in": 0.05,
+     "speed": 0.83,
+     "spread": 0.21,
+     "ar_range": 0.0,
+     "rel_area": 2.48,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.55,
+     "hold_share": 1.0,
+     "palm_speed": 6.06
+    },
+    {
+     "rid": "12_13",
+     "step": "oil",
+     "in": false,
+     "t0": 331.5,
+     "dur": 0.8,
+     "ov": 0.42,
+     "xin": 0.04,
+     "palm_in": 1.0,
+     "speed": 0.44,
+     "spread": 0.07,
+     "ar_range": 0.07,
+     "rel_area": 0.233,
+     "gap": 0.26,
+     "no_hand": 0.0,
+     "roll_range": 0.06,
+     "hold_share": 1.0,
+     "palm_speed": 0.59
+    },
+    {
+     "rid": "12_13",
+     "step": "oil",
+     "in": false,
+     "t0": 334.8,
+     "dur": 0.7,
+     "ov": 0.49,
+     "xin": 0.09,
+     "palm_in": 1.0,
+     "speed": 0.42,
+     "spread": 0.05,
+     "ar_range": 0.0,
+     "rel_area": 0.153,
+     "gap": 0.73,
+     "no_hand": 0.0,
+     "roll_range": 0.53,
+     "hold_share": 1.0,
+     "palm_speed": 0.92
+    },
+    {
+     "rid": "12_12",
+     "step": "rinse",
+     "in": true,
+     "t0": 37.0,
+     "dur": 0.7,
+     "ov": 1.0,
+     "xin": 0.95,
+     "palm_in": 0.73,
+     "speed": 2.84,
+     "spread": 0.49,
+     "ar_range": 0.01,
+     "rel_area": 0.018,
+     "gap": 0.26,
+     "no_hand": 0.0,
+     "roll_range": 0.13,
+     "hold_share": 0.23,
+     "palm_speed": 2.71
+    },
+    {
+     "rid": "12_12",
+     "step": "cheese",
+     "in": false,
+     "t0": 58.5,
+     "dur": 2.0,
+     "ov": 0.8,
+     "xin": 0.64,
+     "palm_in": 0.9,
+     "speed": 3.02,
+     "spread": 1.13,
+     "ar_range": 0.27,
+     "rel_area": 0.475,
+     "gap": 0.07,
+     "no_hand": 0.0,
+     "roll_range": 0.76,
+     "hold_share": 0.87,
+     "palm_speed": 6.12
+    },
+    {
+     "rid": "12_12",
+     "step": "cheese",
+     "in": false,
+     "t0": 185.3,
+     "dur": 18.1,
+     "ov": 0.96,
+     "xin": 0.83,
+     "palm_in": 0.84,
+     "speed": 3.48,
+     "spread": 1.29,
+     "ar_range": 0.78,
+     "rel_area": 2.665,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 1.04,
+     "hold_share": 0.83,
+     "palm_speed": 13.23
+    },
+    {
+     "rid": "12_12",
+     "step": "cheese",
+     "in": false,
+     "t0": 204.4,
+     "dur": 5.5,
+     "ov": 0.54,
+     "xin": 0.02,
+     "palm_in": 0.26,
+     "speed": 2.88,
+     "spread": 0.63,
+     "ar_range": 0.3,
+     "rel_area": 3.285,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 1.01,
+     "hold_share": 0.99,
+     "palm_speed": 29.33
+    },
+    {
+     "rid": "12_12",
+     "step": "cheese",
+     "in": false,
+     "t0": 211.5,
+     "dur": 1.0,
+     "ov": 0.44,
+     "xin": 0.97,
+     "palm_in": 0.73,
+     "speed": 8.48,
+     "spread": 2.39,
+     "ar_range": 0.0,
+     "rel_area": 0.291,
+     "gap": 5.34,
+     "no_hand": 0.63,
+     "roll_range": 10.2,
+     "hold_share": 0.73,
+     "palm_speed": 8.91
+    },
+    {
+     "rid": "12_12",
+     "step": "cheese",
+     "in": false,
+     "t0": 325.1,
+     "dur": 1.6,
+     "ov": 0.86,
+     "xin": 1.0,
+     "palm_in": 0.56,
+     "speed": 0.58,
+     "spread": 0.21,
+     "ar_range": 0.0,
+     "rel_area": 0.759,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.31,
+     "hold_share": 1.0,
+     "palm_speed": 1.57
+    },
+    {
+     "rid": "12_12",
+     "step": "cheese",
+     "in": true,
+     "t0": 380.0,
+     "dur": 1.1,
+     "ov": 0.8,
+     "xin": 1.0,
+     "palm_in": 0.0,
+     "speed": 1.11,
+     "spread": 0.16,
+     "ar_range": 0.46,
+     "rel_area": 1.877,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.24,
+     "hold_share": 1.0,
+     "palm_speed": 0.91
+    },
+    {
+     "rid": "12_12",
+     "step": "cheese",
+     "in": true,
+     "t0": 386.0,
+     "dur": 1.6,
+     "ov": 0.41,
+     "xin": 0.73,
+     "palm_in": 0.07,
+     "speed": 1.92,
+     "spread": 0.53,
+     "ar_range": 0.0,
+     "rel_area": 0.588,
+     "gap": 0.38,
+     "no_hand": 0.0,
+     "roll_range": 0.32,
+     "hold_share": 0.98,
+     "palm_speed": 10.84
+    },
+    {
+     "rid": "12_12",
+     "step": "cheese",
+     "in": false,
+     "t0": 425.2,
+     "dur": 7.9,
+     "ov": 0.96,
+     "xin": 1.0,
+     "palm_in": 0.05,
+     "speed": 1.27,
+     "spread": 0.63,
+     "ar_range": 0.94,
+     "rel_area": 0.654,
+     "gap": 0.79,
+     "no_hand": 0.0,
+     "roll_range": 0.92,
+     "hold_share": 1.0,
+     "palm_speed": 1.97
+    },
+    {
+     "rid": "12_12",
+     "step": "cheese",
+     "in": false,
+     "t0": 507.0,
+     "dur": 0.7,
+     "ov": 0.95,
+     "xin": 0.05,
+     "palm_in": 0.38,
+     "speed": 0.46,
+     "spread": 0.05,
+     "ar_range": 0.0,
+     "rel_area": 3.46,
+     "gap": 0.12,
+     "no_hand": 0.0,
+     "roll_range": 0.3,
+     "hold_share": 1.0,
+     "palm_speed": 2.6
+    },
+    {
+     "rid": "12_12",
+     "step": "oil",
+     "in": true,
+     "t0": 497.0,
+     "dur": 1.1,
+     "ov": 0.35,
+     "xin": 0.0,
+     "palm_in": 0.0,
+     "speed": 0.71,
+     "spread": 0.13,
+     "ar_range": 0.24,
+     "rel_area": 2.03,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.52,
+     "hold_share": 1.0,
+     "palm_speed": 1.89
+    },
+    {
+     "rid": "12_19",
+     "step": "rinse",
+     "in": true,
+     "t0": 27.5,
+     "dur": 0.5,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 1.0,
+     "speed": 1.11,
+     "spread": 0.08,
+     "ar_range": 0.0,
+     "rel_area": 0.026,
+     "gap": 0.12,
+     "no_hand": 0.0,
+     "roll_range": 0.48,
+     "hold_share": 1.0,
+     "palm_speed": 5.71
+    },
+    {
+     "rid": "12_19",
+     "step": "rinse",
+     "in": true,
+     "t0": 32.0,
+     "dur": 0.6,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 1.0,
+     "speed": 4.92,
+     "spread": 0.8,
+     "ar_range": 0.0,
+     "rel_area": 0.012,
+     "gap": 0.59,
+     "no_hand": 0.0,
+     "roll_range": 0.2,
+     "hold_share": 1.0,
+     "palm_speed": 8.5
+    },
+    {
+     "rid": "12_19",
+     "step": "rinse",
+     "in": true,
+     "t0": 34.2,
+     "dur": 0.5,
+     "ov": 1.0,
+     "xin": 0.81,
+     "palm_in": 0.94,
+     "speed": 6.83,
+     "spread": 1.1,
+     "ar_range": 1.12,
+     "rel_area": 0.027,
+     "gap": 0.11,
+     "no_hand": 0.0,
+     "roll_range": 0.42,
+     "hold_share": 1.0,
+     "palm_speed": 5.99
+    },
+    {
+     "rid": "12_19",
+     "step": "cheese",
+     "in": false,
+     "t0": 136.1,
+     "dur": 5.6,
+     "ov": 0.92,
+     "xin": 1.0,
+     "palm_in": 0.52,
+     "speed": 1.41,
+     "spread": 1.61,
+     "ar_range": 0.13,
+     "rel_area": 0.938,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.88,
+     "hold_share": 1.0,
+     "palm_speed": 4.49
+    },
+    {
+     "rid": "12_19",
+     "step": "cheese",
+     "in": false,
+     "t0": 361.2,
+     "dur": 7.9,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 0.0,
+     "speed": 1.08,
+     "spread": 0.5,
+     "ar_range": 0.36,
+     "rel_area": 0.204,
+     "gap": 1.48,
+     "no_hand": 0.0,
+     "roll_range": 1.31,
+     "hold_share": 0.95,
+     "palm_speed": 4.74
+    },
+    {
+     "rid": "12_19",
+     "step": "oil",
+     "in": false,
+     "t0": 209.0,
+     "dur": 1.0,
+     "ov": 0.68,
+     "xin": 1.0,
+     "palm_in": 0.89,
+     "speed": 3.09,
+     "spread": 0.35,
+     "ar_range": 0.0,
+     "rel_area": 0.519,
+     "gap": 0.15,
+     "no_hand": 0.0,
+     "roll_range": 0.36,
+     "hold_share": 1.0,
+     "palm_speed": 5.42
+    },
+    {
+     "rid": "12_19",
+     "step": "oil",
+     "in": false,
+     "t0": 210.6,
+     "dur": 0.8,
+     "ov": 0.69,
+     "xin": 1.0,
+     "palm_in": 0.0,
+     "speed": 2.47,
+     "spread": 0.13,
+     "ar_range": 0.0,
+     "rel_area": 0.5,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.37,
+     "hold_share": 1.0,
+     "palm_speed": 5.02
+    },
+    {
+     "rid": "12_19",
+     "step": "oil",
+     "in": false,
+     "t0": 222.6,
+     "dur": 1.7,
+     "ov": 0.39,
+     "xin": 0.0,
+     "palm_in": 0.0,
+     "speed": 0.75,
+     "spread": 0.2,
+     "ar_range": 0.0,
+     "rel_area": 1.921,
+     "gap": 1.43,
+     "no_hand": 0.0,
+     "roll_range": 0.66,
+     "hold_share": 0.79,
+     "palm_speed": 1.7
+    },
+    {
+     "rid": "12_19",
+     "step": "oil",
+     "in": false,
+     "t0": 274.8,
+     "dur": 1.9,
+     "ov": 0.64,
+     "xin": 0.0,
+     "palm_in": 0.0,
+     "speed": 0.78,
+     "spread": 0.23,
+     "ar_range": 0.73,
+     "rel_area": 5.739,
+     "gap": 0.48,
+     "no_hand": 0.0,
+     "roll_range": 0.85,
+     "hold_share": 1.0,
+     "palm_speed": 6.42
+    },
+    {
+     "rid": "12_15",
+     "step": "rinse",
+     "in": true,
+     "t0": 18.8,
+     "dur": 1.3,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 0.65,
+     "speed": 1.91,
+     "spread": 0.61,
+     "ar_range": 0.07,
+     "rel_area": 0.026,
+     "gap": 0.28,
+     "no_hand": 0.0,
+     "roll_range": 0.23,
+     "hold_share": 1.0,
+     "palm_speed": 2.09
+    },
+    {
+     "rid": "12_15",
+     "step": "oil",
+     "in": false,
+     "t0": 203.4,
+     "dur": 4.0,
+     "ov": 0.98,
+     "xin": 0.8,
+     "palm_in": 0.0,
+     "speed": 0.7,
+     "spread": 0.44,
+     "ar_range": 0.32,
+     "rel_area": 0.48,
+     "gap": 1.06,
+     "no_hand": 0.0,
+     "roll_range": 0.44,
+     "hold_share": 1.0,
+     "palm_speed": 3.47
+    },
+    {
+     "rid": "12_9",
+     "step": "rinse",
+     "in": true,
+     "t0": 23.2,
+     "dur": 0.9,
+     "ov": 1.0,
+     "xin": 0.96,
+     "palm_in": 0.93,
+     "speed": 1.44,
+     "spread": 0.34,
+     "ar_range": 0.02,
+     "rel_area": 0.023,
+     "gap": 0.17,
+     "no_hand": 0.0,
+     "roll_range": 0.07,
+     "hold_share": 1.0,
+     "palm_speed": 1.61
+    },
+    {
+     "rid": "12_9",
+     "step": "rinse",
+     "in": false,
+     "t0": 41.0,
+     "dur": 0.9,
+     "ov": 0.98,
+     "xin": 0.66,
+     "palm_in": 0.93,
+     "speed": 3.28,
+     "spread": 0.65,
+     "ar_range": 0.08,
+     "rel_area": 0.042,
+     "gap": 0.16,
+     "no_hand": 0.0,
+     "roll_range": 0.28,
+     "hold_share": 0.83,
+     "palm_speed": 3.1
+    },
+    {
+     "rid": "12_9",
+     "step": "rinse",
+     "in": false,
+     "t0": 45.0,
+     "dur": 1.7,
+     "ov": 1.0,
+     "xin": 0.98,
+     "palm_in": 0.59,
+     "speed": 1.69,
+     "spread": 0.58,
+     "ar_range": 0.11,
+     "rel_area": 0.024,
+     "gap": 0.3,
+     "no_hand": 0.33,
+     "roll_range": 0.67,
+     "hold_share": 0.97,
+     "palm_speed": 2.46
+    },
+    {
+     "rid": "12_9",
+     "step": "rinse",
+     "in": false,
+     "t0": 47.7,
+     "dur": 1.8,
+     "ov": 1.0,
+     "xin": 1.0,
+     "palm_in": 0.98,
+     "speed": 1.87,
+     "spread": 0.42,
+     "ar_range": 0.0,
+     "rel_area": 0.02,
+     "gap": 0.33,
+     "no_hand": 0.0,
+     "roll_range": 0.85,
+     "hold_share": 0.93,
+     "palm_speed": 5.54
+    },
+    {
+     "rid": "12_9",
+     "step": "rinse",
+     "in": false,
+     "t0": 52.1,
+     "dur": 6.7,
+     "ov": 0.6,
+     "xin": 0.72,
+     "palm_in": 0.2,
+     "speed": 1.52,
+     "spread": 0.56,
+     "ar_range": 0.22,
+     "rel_area": 0.028,
+     "gap": 0.54,
+     "no_hand": 0.04,
+     "roll_range": 0.67,
+     "hold_share": 1.0,
+     "palm_speed": 2.07
+    },
+    {
+     "rid": "12_9",
+     "step": "cheese",
+     "in": false,
+     "t0": 319.4,
+     "dur": 1.7,
+     "ov": 0.43,
+     "xin": 0.0,
+     "palm_in": 0.0,
+     "speed": 0.9,
+     "spread": 0.25,
+     "ar_range": 0.0,
+     "rel_area": 3.637,
+     "gap": 0.0,
+     "no_hand": 0.0,
+     "roll_range": 0.44,
+     "hold_share": 0.89,
+     "palm_speed": 4.04
+    },
+    {
+     "rid": "12_9",
+     "step": "oil",
+     "in": true,
+     "t0": 416.7,
+     "dur": 2.1,
+     "ov": 0.84,
+     "xin": 1.0,
+     "palm_in": 0.0,
+     "speed": 0.73,
+     "spread": 0.22,
+     "ar_range": 0.48,
+     "rel_area": 0.285,
+     "gap": 0.77,
+     "no_hand": 0.0,
+     "roll_range": 0.6,
+     "hold_share": 1.0,
+     "palm_speed": 0.9
+    }
+   ],
+   "summary": {
+    "gap": {
+     "in_median": 0.17,
+     "in_range": [
+      0.0,
+      0.77
+     ],
+     "out_median": 0.29,
+     "out_iqr": [
+      0.0,
+      0.58
+     ],
+     "n_in": 13,
+     "n_out": 39
+    },
+    "palm_speed": {
+     "in_median": 2.09,
+     "in_range": [
+      0.61,
+      10.84
+     ],
+     "out_median": 2.89,
+     "out_iqr": [
+      2.02,
+      5.47
+     ],
+     "n_in": 13,
+     "n_out": 39
+    },
+    "speed": {
+     "in_median": 1.11,
+     "in_range": [
+      0.29,
+      6.83
+     ],
+     "out_median": 1.52,
+     "out_iqr": [
+      0.8,
+      3.03
+     ],
+     "n_in": 13,
+     "n_out": 39
+    },
+    "roll_range": {
+     "in_median": 0.32,
+     "in_range": [
+      0.05,
+      0.69
+     ],
+     "out_median": 0.53,
+     "out_iqr": [
+      0.3,
+      0.85
+     ],
+     "n_in": 13,
+     "n_out": 39
+    },
+    "ar_range": {
+     "in_median": 0.02,
+     "in_range": [
+      0.0,
+      1.12
+     ],
+     "out_median": 0.0,
+     "out_iqr": [
+      0.0,
+      0.17
+     ],
+     "n_in": 13,
+     "n_out": 39
+    },
+    "dur": {
+     "in_median": 1.1,
+     "in_range": [
+      0.5,
+      2.2
+     ],
+     "out_median": 1.4,
+     "out_iqr": [
+      0.8,
+      1.95
+     ],
+     "n_in": 13,
+     "n_out": 39
+    },
+    "ov": {
+     "in_median": 1.0,
+     "in_range": [
+      0.35,
+      1.0
+     ],
+     "out_median": 0.86,
+     "out_iqr": [
+      0.55,
+      0.98
+     ],
+     "n_in": 13,
+     "n_out": 39
+    }
+   },
+   "tool": "tools/over_episodes.py on the nine dev recordings with contact"
+  }
  }
 }

@@ -45,9 +45,11 @@ measured against baselines, in a real-time product, plus a user study.
 - [ ] Contact: release a hold when the object stops moving with the hand; more free/touching examples; a
       held-object box from the crop itself, for objects the detector misses
 - [ ] Egocentric detector head (EPIC-KITCHENS boxes) next to the photo-tuned one, picked by camera type
-- [x] "Over" seen from above (`docs/VIEW_GEOMETRY.md`): overlap counts as over; scenes recorded once and replayed
-      through the step tracker in seconds. Real video 4/40 → 10/40 steps (7/40 → 10/40 with contact); false
-      alarms 24 → 31, and more steps marked done at the wrong time
+- [x] "Over" seen from above (`docs/VIEW_GEOMETRY.md`): overlap counts as over while a hand is at the object;
+      scenes recorded once and replayed through the step tracker in seconds. Real video 4/40 → 9/40 steps
+      (7/40 → 10/40 with contact); false alarms 24 → 26 (35 → 39)
+- [x] Stricter "over", designed on 9 dev recordings: in-hand test kept; tilt, motion and duration measured and
+      rejected (they do not separate right from wrong runs). Remaining wrong-time steps are misnamed objects
 - [ ] Transfers from a head camera (what moves with the hand, not where the palm is); unseen prerequisites marked
       "not seen" instead of raising order alarms for every later step
 - [ ] Fixed-phone footage of a real kitchen (filming guide `samples/real-cooking/README.md`)

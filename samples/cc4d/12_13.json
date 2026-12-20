@@ -1,0 +1,44 @@
+{
+ "recipe": "salad",
+ "source": "CaptainCook4D recording 12_13 (GoPro 360p)",
+ "steps": {
+  "rinse": [
+   30.19,
+   40.13
+  ],
+  "dry": [
+   40.99,
+   48.28
+  ],
+  "slice": [
+   85.43,
+   124.21
+  ],
+  "place": [
+   164.03,
+   180.55
+  ],
+  "salt": [
+   193.08,
+   222.12
+  ],
+  "cheese": [
+   255.16,
+   303.57
+  ],
+  "garnish": [
+   374.76,
+   396.4
+  ],
+  "pepper": [
+   412.35,
+   447.09
+  ],
+  "oil": [
+   489.81,
+   510.88
+  ]
+ },
+ "mistakes": [],
+ "labelled_errors": 0
+}

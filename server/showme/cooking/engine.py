@@ -103,11 +103,13 @@ def _pairs(scene: Scene, a: str, b: str):
     return ((x, y) for x in scene.named(a) for y in scene.named(b) if x.track != y.track)
 
 
-def _fact(test, a: str, b: str, need_hand: bool = False):
+def _fact(test, a: str, b: str, need_hand: bool = False, with_hands: bool = False):
     """A per-scene fact that is None (unknown) when a, b or the hand are not seen."""
     def f(s: Scene):
         if not s.named(a) or not s.named(b) or (need_hand and not s.hands):
             return None
+        if with_hands:
+            return any(test(x, y, s.hands) for x, y in _pairs(s, a, b))
         return any(test(x, y) for x, y in _pairs(s, a, b))
     return f
 
@@ -121,7 +123,7 @@ def satisfied(cond: dict, hist: History, ready_since: float | None) -> bool:
         return hist.held_for(_fact(is_on, a, b), secs)
     if "over" in cond:
         a, b = cond["over"]
-        return hist.held_for(_fact(is_over, a, b, need_hand=True), secs)
+        return hist.held_for(_fact(is_over, a, b, need_hand=True, with_hands=True), secs)
     if "transfer" in cond:
         return _transfer(hist, *cond["transfer"])
     if "motion" in cond:
