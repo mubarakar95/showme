@@ -115,6 +115,8 @@ def main() -> None:
                     help="tuned class head to merge (default: models/kitchen-yoloe-11s.pt; must share --weights' features)")
     ap.add_argument("--ego", action="store_true",
                     help="the egocentric class head (models/ego-yoloe-11m.pt) on YOLOE-11m, by role id, with decoys")
+    ap.add_argument("--prompt-too", nargs="+", default=None,
+                    help="with a tuned head: these objects keep their text-prompt rows too (e.g. knife plate)")
     ap.add_argument("--decoys", action="store_true",
                     help="keep the tuned head's non-recipe classes (spoon, bowl) as names no role binds to")
     ap.add_argument("--trace", action="store_true", help="also save, per frame, the roles seen and held")
@@ -128,7 +130,7 @@ def main() -> None:
 
     from showme.scene.contact import Contact
     from showme.scene.hands import HandTracker
-    from showme.scene.objects import EGO_DETECTOR, ObjectDetector
+    from showme.scene.objects import EGO_CLASS_CONF, EGO_DETECTOR, ObjectDetector
     recipe = load_recipe(a.recipe)
     if a.ego:
         a.kitchen, a.decoys = a.kitchen or str(EGO_DETECTOR), True
@@ -141,7 +143,8 @@ def main() -> None:
     session = CookingSession(recipe, ObjectDetector(recipe, conf=a.conf, **({"kitchen": a.kitchen} if a.kitchen else
                                                        {"kitchen": None} if a.prompts_only else {}),
                                                     **({"weights": a.weights} if a.weights else {}), decoys=a.decoys,
-                                                    by_id=a.ego),
+                                                    by_id=a.ego, union=set(a.prompt_too or ()),
+                                                    class_conf=EGO_CLASS_CONF if a.ego else None),
                              HandTracker(), clock=lambda: clock["t"], background=False,
                              contact=None if a.contact is None and not a.zoom else Contact(a.contact or None, a.zoom))
     if a.scenes:

@@ -94,7 +94,9 @@ and the steps it recognised were credited at the right moment. Failures 1–3 ar
    *Done:* [EGO_DETECTOR.md](EGO_DETECTOR.md). A class head trained on other CaptainCook4D cooks' frames labelled by
    eye (EPIC-KITCHENS was not reachable), with decoy classes for spoons and jars. Misnamed objects on test frames
    6.4% → 1.5%, held object right 28% → 42%; with contact 10/40 → 12/40 steps, false alarms 39 → 37. Knife and
-   plate are found less often, and shakers are still called oil.
+   plate are found less often, and shakers are still called oil. A second round on mined hard examples (same
+   page) stops "oil" being credited during the shaker steps (4 recordings → 1) and finds knives and plates in
+   frames nearly twice as often, though still less often than the text prompts: 11/40 steps, 6 at the wrong time.
 3. **View-independent facts**: "over" as the held object overlapping the target while tilting, not as "above it in
    the image".
    *Done for "over":* [VIEW_GEOMETRY.md](VIEW_GEOMETRY.md). Overlap counts as over while a hand is at the held

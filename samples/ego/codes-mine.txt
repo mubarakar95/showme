@@ -1,0 +1,34 @@
+# tools/ego_mine.py regions on the training recordings; one line per sheet, 8 cells per group
+0: tt---ltw tlt--lh- -l-t-tt- -----tt- t-t-tltw ltpttt-l
+1: h--l--hh -gttg--- g-gtt-t- sss-s--t ptts---p --pttptt
+2: ep--h--- --?ttt-- --h?hhh- ?hh-h--- hh-h?h?h ---?pho?
+3: --hhh-h- wohl-h-- ----x-t- -x----t- kh??h-h- -------?
+4: ?-h--?h- -h------ -hhh-h-- -h?hh-h- h-hh---? ---hpptt
+5: -t---hh- --h?hh-- --h--h-- ------?- ?-h-h--- -?------
+6: --?-h-hh ?hh--ss- hh----?- hh------ h-hhh--- --h--p--
+7: o-lh--h- -----hh? -?hhhh-- h------? h--h-hhh -h-h-pox
+8: xh----h- -tt-kt-k ---ttt-- ktt----- ----t-tt ----tt-t
+9: t-t----- --tttt-- t-t---tt -tet-t-- --t-tte- -----ttt
+10: -tte---- -tcc?s-- -------s ------s- --x----t tx-----t
+11: ---t---k oxt---t- ttt----- --t-t--- ---tt--k kk-tt--t
+12: ttss---- --s-t--- --ss--t- l---tttt ------ct ttt--t-c
+13: -ctttt-- -cc-ct-- t------- --tttttt ---tltt- -t-ttttt
+14: xxx---x- x--t?t-t ttt-ot-l t-ttt-t- o--tt--- tt----?t
+15: ------tt h---h-t? --tht--- t-k---th tttt-h-- --h-t---
+16: --t---tt htt---th ---t--tt ------t- tt-tt--- --ttt---
+17: ttt-tptt t-tt--lh -sh-lt-t -g--tc-t tttt---t sts-st--
+18: tt----x- -xx-xo-x t-t----- -x--t--- -t-t-t-- -tt---tt
+19: -------- -ktttttt p-----k? -g-hh--h h----tt- tgtkpt-t
+20: t-ktxtp- ttttttk- lhpt-ttx ttttttx- -----x-- el-----x
+21: ---hhh-- ---hh-x- ------kx kxkpxtkx -t-k-x-- -------k
+22: ---k--t- ttt----- pt--t--- --l-hh-- w---t-tt ---thhhh
+23: hh-pthtt -hhh---h tht??hth p-hhhhhh ----hhhh hhp??hch
+24: -t-hhphh -h-hc-x- -------- thhhhh-- h-hhh-h- ----lhhh
+25: ---poo-o ---hhxxh htt----- tt-t---- -k---t-- -------t
+26: ----?--- ----kp-- -------- -o-o-ox- --hhl--- xo-o--hx
+27: -----l-- -hl-x--h h-hl-x-o ---lo-oo -ol-x--o loh-----
+28: -oh--lh- ----lh-- --t----- tttt-t-- ---ttttt t------t
+29: -------t ttttt-p- -tt--ktg --t----t tp-ttt-h hh-s----
+30: ---l---- -h-h-hc- ------c- --p-ttt- t-t---he hhewh---
+31: ptex-tt- t-t--xo- --ttt--h -------t -t-x---h h---t--o
+32: t--

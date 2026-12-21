@@ -1,5 +1,7 @@
 import math
 import random
+import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -223,6 +225,16 @@ def test_ego_head_names_roles_by_id_and_keeps_decoys():
     assert d.detect(np.zeros((480, 640, 3), np.uint8)) == []
     plain = ObjectDetector(recipe, weights=base, kitchen=EGO_DETECTOR, by_id=True)
     assert set(plain.tuned) == set(recipe.objects)              # no decoys unless asked
+    some = ObjectDetector(recipe, weights=base, kitchen=EGO_DETECTOR, decoys=True, by_id=True, union={"knife"})
+    prompted = [oid for _, oid in some.pairs[:len(some.pairs) - len(some.tuned)]]
+    assert set(prompted) == {"knife"}                           # only the knife keeps its text-prompt rows
+    assert len(some.model.model.names) == len(some.pairs)
+
+
+def test_keeps_prompt():
+    from showme.scene.objects import keeps_prompt
+    assert keeps_prompt(True, "knife") and not keeps_prompt(False, "knife")
+    assert keeps_prompt({"knife", "plate"}, "plate") and not keeps_prompt({"knife"}, "oil")
 
 
 # ---- role binding and holds ------------------------------------------------
@@ -315,3 +327,15 @@ def test_cc4d_step_names():
     assert m.step_id("Season-Season the tomato slices with salt") == "salt"
     assert m.step_id("Season-Season platter with 1/4 teaspoon black pepper") == "pepper"
     assert m.step_id("Add-Add a drizzle of extra-virgin olive oil, about 1 tablespoon, over the entire platter") == "oil"
+
+
+def test_mined_regions_merge_unless_most_of_the_frame():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    from ego_mine import merge
+    regs = [{"kind": "hand", "crop": [0, 0, 100, 100]}, {"kind": "object", "crop": [50, 50, 150, 150]},
+            {"kind": "object", "crop": [300, 300, 340, 340]}]
+    out = merge(regs, 640 * 360)
+    assert sorted(r["crop"] for r in out) == [[0, 0, 150, 150], [300, 300, 340, 340]]
+    assert {r["kind"] for r in out if r["crop"][0] == 0} == {"hand"}      # a merge with a hand square is a hand region
+    big = merge([{"kind": "object", "crop": [0, 0, 400, 300]}, {"kind": "object", "crop": [300, 0, 640, 360]}], 640 * 360)
+    assert len(big) == 2                                                   # their union would be the whole frame

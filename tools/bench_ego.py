@@ -2,6 +2,9 @@
 
     python tools/bench_ego.py samples/ego/labels-test.jsonl /data/ego/frames [--out docs/EGO_DETECTOR.json]
 
+A record with ``crop`` (a region labelled whole, tools/ego_mine.py) is detected on that region alone, as the live
+path's zoomed detection around a hand sees it.
+
 The labels are boxes proposed by a third model (YOLOE-11m with broad kitchen prompts, tools/ego_proposals.py) and
 named by eye on contact sheets (tools/ego_sheets.py), so neither detector under test chose which boxes are scored.
 Objects the proposer missed are not labelled; a detection that lands on no labelled box is therefore not counted
@@ -24,25 +27,45 @@ import cv2
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "server"))
 from showme.cooking.engine import load_recipe  # noqa: E402
-from showme.scene.objects import EGO_DETECTOR, ObjectDetector, iou  # noqa: E402
+from showme.scene.objects import EGO_CLASS_CONF, EGO_DETECTOR, ObjectDetector, iou  # noqa: E402
 
 DECOYS = {"spoon", "bowl", "container"}
 
 
-def detectors(recipe, conf: float) -> dict:
+def detectors(recipe, conf: float, head=EGO_DETECTOR, prompt_too: list[str] | None = None,
+              only: list[str] | None = None, class_conf: dict | None = None) -> dict:
     m = str(ROOT / "models" / "yoloe-11m-seg.pt")
-    return {"prompts (11m)": lambda: ObjectDetector(recipe, weights=m, conf=conf, kitchen=None),
-            "ego head (11m)": lambda: ObjectDetector(recipe, weights=m, conf=conf, kitchen=EGO_DETECTOR, decoys=True,
-                                                     by_id=True),
-            "union (11m)": lambda: ObjectDetector(recipe, weights=m, conf=conf, kitchen=EGO_DETECTOR, decoys=True,
-                                                  by_id=True, union=True)}
+    cc = EGO_CLASS_CONF if class_conf is None else class_conf
+    out = {"prompts (11m)": lambda: ObjectDetector(recipe, weights=m, conf=conf, kitchen=None),
+           "ego head (11m)": lambda: ObjectDetector(recipe, weights=m, conf=conf, kitchen=head, decoys=True,
+                                                    by_id=True, class_conf=cc),
+           "union (11m)": lambda: ObjectDetector(recipe, weights=m, conf=conf, kitchen=head, decoys=True,
+                                                 by_id=True, union=True, class_conf=cc)}
+    if prompt_too:
+        out[f"ego + prompts for {','.join(prompt_too)}"] = lambda: ObjectDetector(
+            recipe, weights=m, conf=conf, kitchen=head, decoys=True, by_id=True, union=set(prompt_too), class_conf=cc)
+    return {k: v for k, v in out.items() if not only or any(k.startswith(o) for o in only)}
+
+
+def key(r: dict) -> str:
+    return r["frame"] + ("#" + ",".join(f"{v:g}" for v in r["crop"]) if "crop" in r else "")
+
+
+def run(det, frame, crop=None) -> list:
+    """Detections on the frame, or (for a region labelled whole: a hand square or a mined region) on that region
+    alone, as the live path's zoomed detection sees it, in frame coordinates."""
+    if crop is None:
+        return [(d.name, d.box, d.score) for d in det.detect(frame)]
+    x0, y0, x1, y1 = (int(round(v)) for v in crop)
+    return [(d.name, (d.box[0] + x0, d.box[1] + y0, d.box[2] + x0, d.box[3] + y0), d.score)
+            for d in det.detect(frame[y0:y1, x0:x1])]
 
 
 def score(records: list[dict], dets: dict[str, list], recipe_ids: set[str]) -> dict:
     per: dict[str, dict] = {}
     stray = 0
     for r in records:
-        ds = [d for d in dets[r["frame"]] if d[0] in recipe_ids]
+        ds = [d for d in dets[key(r)] if d[0] in recipe_ids]
         for b in r["boxes"]:
             lab = b["label"]
             hit = [d for d in ds if iou(d[1], b["box"]) >= 0.5]
@@ -72,17 +95,21 @@ def main() -> None:
     ap.add_argument("--recipe", default="salad")
     ap.add_argument("--conf", type=float, default=0.15)
     ap.add_argument("--out")
+    ap.add_argument("--head", default=str(EGO_DETECTOR), help="the egocentric head to test")
+    ap.add_argument("--prompt-too", nargs="+", help="also test the head with text-prompt rows kept for these objects")
+    ap.add_argument("--only", nargs="+", help="test only the detectors whose names start with these")
+    ap.add_argument("--no-class-conf", action="store_true", help="one threshold for all classes (no EGO_CLASS_CONF)")
     a = ap.parse_args()
     recipe = load_recipe(a.recipe)
     ids = set(recipe.objects)
     records = [json.loads(x) for x in open(a.labels)]
     res = {"frames": len(records), "conf": a.conf, "detectors": {}}
-    for name, make in detectors(recipe, a.conf).items():
+    for name, make in detectors(recipe, a.conf, a.head, a.prompt_too, a.only,
+                                     {} if a.no_class_conf else None).items():
         det = make()
-        dets = {r["frame"]: [(d.name, d.box, d.score) for d in det.detect(cv2.imread(str(Path(a.frames) / r["frame"])))]
-                for r in records}
+        dets = {key(r): run(det, cv2.imread(str(Path(a.frames) / r["frame"])), r.get("crop")) for r in records}
         res["detectors"][name] = s = score(records, dets, ids)
-        print(f"{name:16s} objects n={s['objects']['n']} found {s['objects']['found']:.3f} "
+        print(f"{name:24s} objects n={s['objects']['n']} found {s['objects']['found']:.3f} "
               f"misnamed {s['objects']['misnamed']:.3f} | decoys n={s['decoys']['n']} misnamed "
               f"{s['decoys']['misnamed']:.3f} | unlabelled detections {s['unlabelled_detections']}")
     names = sorted({k for s in res["detectors"].values() for k in s["per_label"]})

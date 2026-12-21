@@ -80,7 +80,7 @@ The pages are synthetic photographs written with real handwritten glyphs.
 | Detector on 350 real kitchen photos, off the shelf → kitchen-tuned | right name 33% → **41%**, AP50 0.33 → **0.46**, kettles 0% → 22% |
 | Whole live path on rendered video of simulated cooks (flow, detection, tracking, roles, holds) | steps 73–89% → **100%**, false alarms 2–4 → **0** per cook, mistakes 20/27 → **27/27** |
 | Detector naming look-alikes wrong 35% of the time (pan/jug/cup, ...) | names right 66–67% → **97.5–99%** with role binding; steps 98–99% |
-| **Real cooking video** (CaptainCook4D, head-mounted camera, 5 held-out cooks, 40 steps) | steps **1/40** (app default) → **4/40** (larger detector) → **7/40** (+ hand–object contact) → **10/40** (+ "over" seen from above) → **12/40** (+ egocentric detector head); mistakes 0–3 of 9, mostly by accident; 19–39 false alarms. **Not working yet** |
+| **Real cooking video** (CaptainCook4D, head-mounted camera, 5 held-out cooks, 40 steps) | steps **1/40** (app default) → **4/40** (larger detector) → **7/40** (+ hand–object contact) → **10/40** (+ "over" seen from above) → **12/40** (+ egocentric detector head; its second round, 11/40, credits 6 steps at the wrong time instead of 9); mistakes 0–3 of 9, mostly by accident; 19–39 false alarms. **Not working yet** |
 | Hand–object contact on 514 hand crops from those videos, labelled by eye | right held object 8% → **28%**; free or touching hands caught 7% → **47%** (hand-state classifier, 6 ms per hand) |
 | Fast loop (hands + object tracking + step tracking), CPU | ~23 ms per frame; detection in the background ~100 ms |
 
@@ -89,7 +89,8 @@ tuned on web photos, rarely finds the knife or bottle in a 360p head-camera view
 the palm, and "over" assumed a phone in front of the worktop. What fails and what would fix it: [docs/REAL_VIDEO.md](docs/REAL_VIDEO.md). Fixes so far:
 hand–object contact from the image ([docs/CONTACT.md](docs/CONTACT.md)), "over" seen from above
 ([docs/VIEW_GEOMETRY.md](docs/VIEW_GEOMETRY.md)), and a class head trained on head-camera frames labelled by eye, which
-stops spoons and jars being named as recipe objects ([docs/EGO_DETECTOR.md](docs/EGO_DETECTOR.md)), measured by
+stops spoons and jars being named as recipe objects, then a second round on mined hard examples that stops shakers
+being called oil ([docs/EGO_DETECTOR.md](docs/EGO_DETECTOR.md)), measured by
 replaying recorded scenes through the step tracker.
 
 Off the shelf, the detector found kitchen things but confused similar vessels (kettle → jug / cup / teapot). So its class

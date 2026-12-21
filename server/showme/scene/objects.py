@@ -17,6 +17,7 @@ it, so overlays stay on the pan while it moves.
 from __future__ import annotations
 
 import warnings
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -30,6 +31,9 @@ ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DETECTOR = ROOT / "models" / "yoloe-11s-seg.pt"
 KITCHEN_DETECTOR = ROOT / "models" / "kitchen-yoloe-11s.pt"
 EGO_DETECTOR = ROOT / "models" / "ego-yoloe-11m.pt"      # class head for head-camera frames (YOLOE-11m features)
+# Its oil scores are low: trained with five times as many other bottles ("container") as oil bottles, it calls a true
+# oil bottle oil at 0.10-0.13. Chosen on the validation recordings (docs/EGO_DETECTOR.md): no container named oil there.
+EGO_CLASS_CONF = {"oil": 0.10}
 CACHE = ROOT / "recipes" / "cache"
 
 
@@ -60,7 +64,7 @@ def merge_same(dets: list[Detection], thr: float = 0.6) -> list[Detection]:
 class ObjectDetector:
     def __init__(self, recipe: Recipe, weights: str | Path = DEFAULT_DETECTOR, conf: float = 0.2, imgsz: int = 640,
                  kitchen: str | Path | None = KITCHEN_DETECTOR, decoys: bool = False, by_id: bool = False,
-                 union: bool = False):
+                 union: bool | Iterable[str] = False, class_conf: dict[str, float] | None = None):
         import torch
         from ultralytics import YOLOE
         self.pairs = recipe.prompts()
@@ -81,20 +85,22 @@ class ObjectDetector:
             torch.save(pe, cache)
         self.model.set_classes([p for p, _ in self.pairs], pe)
         self.conf, self.imgsz = conf, imgsz
+        self.class_conf = dict(class_conf or {})   # per-name thresholds, for a head whose scores are shifted
         self.tuned: list[str] = []
         if kitchen is not None and Path(kitchen).exists():
             try:
                 self.tuned = merge_tuned(self.model, self.pairs, recipe, kitchen, decoys, by_id, union)
             except ValueError as e:
                 warnings.warn(f"{e}; using text prompts only")
-            taken = set() if union else {n for n in self.tuned if n in recipe.objects}
+            taken = {n for n in self.tuned if n in recipe.objects and not keeps_prompt(union, n)}
             self.pairs = [(p, oid) for p, oid in self.pairs if oid not in taken] + [(o, o) for o in self.tuned]
 
     def detect(self, frame_bgr: np.ndarray) -> list[Detection]:
-        r = self.model.predict(frame_bgr, conf=self.conf, imgsz=self.imgsz, verbose=False)[0]
+        low = min([self.conf, *self.class_conf.values()])
+        r = self.model.predict(frame_bgr, conf=low, imgsz=self.imgsz, verbose=False)[0]
         dets = [Detection(self.pairs[int(c)][1], tuple(float(v) for v in b), float(s))
                 for b, c, s in zip(r.boxes.xyxy.tolist(), r.boxes.cls.tolist(), r.boxes.conf.tolist())]
-        return merge_same(dets)
+        return merge_same([d for d in dets if d.score >= self.class_conf.get(d.name, self.conf)])
 
 
 def _two_branch(base, tuned, keep: list[int], take: list[int]):
@@ -116,8 +122,13 @@ def _two_branch(base, tuned, keep: list[int], take: list[int]):
     return TwoBranch()
 
 
+def keeps_prompt(union, oid: str) -> bool:
+    """Whether an object named by the tuned head keeps its text-prompt rows as well."""
+    return union is True or (not isinstance(union, bool) and oid in union)
+
+
 def merge_tuned(model, pairs: list[tuple[str, str]], recipe: Recipe, kitchen: str | Path,
-                decoys: bool = False, by_id: bool = False, union: bool = False) -> list[str]:
+                decoys: bool = False, by_id: bool = False, union: bool | Iterable[str] = False) -> list[str]:
     """Name the recipe objects the kitchen model was tuned on with its class
     branch, and the rest with the base branch and their text prompts.
 
@@ -139,7 +150,9 @@ def merge_tuned(model, pairs: list[tuple[str, str]], recipe: Recipe, kitchen: st
 
     With ``union`` the text-prompt rows are kept as well: an object can then be
     found by either branch (both name the same role), and the decoys still
-    compete with the prompts for things like spoons."""
+    compete with the prompts for things like spoons. ``union`` can also be a set
+    of object ids: only those keep their prompt rows (for objects the text
+    prompts find better than the tuned head)."""
     import torch
     from ultralytics import YOLOE
     tuned = YOLOE(str(kitchen)).model
@@ -162,7 +175,7 @@ def merge_tuned(model, pairs: list[tuple[str, str]], recipe: Recipe, kitchen: st
         if v.shape != tuned_sd[k].shape or not torch.allclose(v.float(), tuned_sd[k].float(), atol=1e-5):
             raise ValueError(f"{kitchen} does not share the base detector's features ({k})")
     head.fuse(net.pe)
-    taken = set() if union else {o for o, _ in take}
+    taken = {o for o, _ in take if not keeps_prompt(union, o)}
     keep = [j for j, (_, oid) in enumerate(pairs) if oid not in taken]
     idx = [i for _, i in take]
     for attr in ("cv3", "one2one_cv3"):

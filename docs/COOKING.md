@@ -130,7 +130,11 @@ is the detector, which finds the held object near the hand in only 53% of them. 
 YOLOE-11m's class branch retrained on 1.4k boxes from nine other CaptainCook4D cooks, labelled by eye on contact
 sheets, with spoon, bowl and container as decoy classes no role binds to (`run_video.py --ego`). On test frames,
 recipe objects misnamed 6.4% → 1.5% and decoys given a recipe name 31% → 4%; held object named right 28% → 42%.
-Knife and plate get worse. End to end, with contact: 10/40 → 12/40 steps, false alarms 39 → 37.
+Knife and plate get worse. End to end, with contact: 10/40 → 12/40 steps, false alarms 39 → 37. A second head,
+trained with 229 mined hand and disagreement regions and an oil threshold of its own, finds knives and plates in
+frames nearly twice as often (25% / 27% → 44% / 49%) and ends "oil" credited during the shaker steps (4 recordings
+→ 1), but names held objects less well (42% → 35%); end to end 11/40 steps, 6 at the wrong time (from 9), 31 false
+alarms. It is the default, chosen on validation.
 
 ### Perception on real photos — [KITCHEN_VISION.md](KITCHEN_VISION.md)
 350 Open Images kitchen photos, ShowMe's kitchen vocabulary (16 object types):

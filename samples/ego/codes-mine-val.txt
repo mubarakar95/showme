@@ -1,0 +1,6 @@
+# tools/ego_mine.py regions on the validation recordings (12_5, 12_17, 12_51); one line per sheet, 8 cells per group
+0: tttk---t t-x?tt-- x?-t-t-t cc-ctkto kkoh--hp ?t---thk
+1: ktoop--- ----tt-- pp--k--t pk-?p?hh hp?h---- -cch--t-
+2: -pbhttt- k-kkk-t- t-t----- -kttt--t -------c --c--pck
+3: -tclh??g h??-??lk -ktk---e e--l---s sst--o-k -ootk-o-
+4: -lxl---- --lx-l--

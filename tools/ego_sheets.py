@@ -18,7 +18,7 @@ same class and overlap (IoU > 0.4), the higher-scoring one is kept.
 
 For a ``--held`` pass (tools/ego_proposals.py) only the boxes round the hands were offered, so ``labels --held``
 also stores ``crop``, the padded region they cover: training uses that region alone, since anything else in the
-frame was never labelled.
+frame was never labelled. Records mined by tools/ego_mine.py carry their own ``crop``, kept as it is.
 """
 from __future__ import annotations
 
@@ -132,7 +132,9 @@ def make_labels(props: list[dict], codes_path: Path, out: Path, held: bool = Fal
                 counts[b["label"]] = counts.get(b["label"], 0) + 1
             rec = {"frame": p["frame"], "recording": p["recording"], "t": p["t"], "size": p["size"],
                    "boxes": [{"box": b["box"], "label": b["label"]} for b in kept], "unsure": unsure}
-            if held:
+            if "crop" in p:       # a mined region (tools/ego_mine.py): labelled whole, kept even if all background
+                rec["crop"] = p["crop"]
+            elif held:
                 if not p["boxes"]:
                     continue
                 rec["crop"] = region(p["boxes"], p["size"])
