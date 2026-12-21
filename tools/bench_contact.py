@@ -84,7 +84,9 @@ def main() -> None:
     ap.add_argument("--zoom", type=int, default=320)
     ap.add_argument("--state", help="hand-state classifier weights")
     ap.add_argument("--class-conf", nargs="+", default=[], metavar="NAME=CONF",
-                    help="per-class thresholds, e.g. oil=0.1 (the egocentric head's: EGO_CLASS_CONF)")
+                    help="per-class thresholds, e.g. oil=0.1 (the second egocentric head, commit 3ac898e)")
+    ap.add_argument("--prompt-too", nargs="+", default=[], metavar="OBJECT",
+                    help="keep the text-prompt rows for these objects next to the head's (run_video.py --prompt-too)")
     ap.add_argument("--out")
     a = ap.parse_args()
     class_conf = {k: float(v) for k, v in (x.split("=") for x in a.class_conf)}
@@ -95,12 +97,13 @@ def main() -> None:
     fixed = recipe.fixed()
     head = f"-{Path(a.kitchen).stem}{'-decoys' if a.decoys else ''}" if a.kitchen else ""
     head += "".join(f"-{k}{v:g}" for k, v in sorted(class_conf.items()))
+    head += "".join(f"-prompt-{o}" for o in sorted(a.prompt_too))
     cache = src / f"dets-{Path(a.weights).stem}{head}-{a.conf}.json"
     det = None
     if not cache.exists():
         from showme.scene.objects import ObjectDetector
         det = ObjectDetector(recipe, weights=a.weights, conf=a.conf, kitchen=a.kitchen, decoys=a.decoys, by_id=a.by_id,
-                             class_conf=class_conf)
+                             class_conf=class_conf, union=set(a.prompt_too) or False)
     dets = detect_all(meta, Path(a.videos), det, cache, a.zoom)
 
     state = {}

@@ -134,7 +134,9 @@ Knife and plate get worse. End to end, with contact: 10/40 → 12/40 steps, fals
 trained with 229 mined hand and disagreement regions and an oil threshold of its own, finds knives and plates in
 frames nearly twice as often (25% / 27% → 44% / 49%) and ends "oil" credited during the shaker steps (4 recordings
 → 1), but names held objects less well (42% → 35%); end to end 11/40 steps, 6 at the wrong time (from 9), 31 false
-alarms. It is the default, chosen on validation.
+alarms. On a held-object validation set (555 crops from the validation cooks, 121 of them held shakers and oil
+bottles) the first head names held objects better (55% of crops right against 53%; per object 41% against 32%),
+so the first head is the default again.
 
 ### Perception on real photos — [KITCHEN_VISION.md](KITCHEN_VISION.md)
 350 Open Images kitchen photos, ShowMe's kitchen vocabulary (16 object types):

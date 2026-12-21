@@ -98,14 +98,16 @@ def main() -> None:
     ap.add_argument("--head", default=str(EGO_DETECTOR), help="the egocentric head to test")
     ap.add_argument("--prompt-too", nargs="+", help="also test the head with text-prompt rows kept for these objects")
     ap.add_argument("--only", nargs="+", help="test only the detectors whose names start with these")
-    ap.add_argument("--no-class-conf", action="store_true", help="one threshold for all classes (no EGO_CLASS_CONF)")
+    ap.add_argument("--class-conf", nargs="+", metavar="NAME=CONF",
+                    help="per-class thresholds for the head (default EGO_CLASS_CONF); the second head needs oil=0.1")
     a = ap.parse_args()
     recipe = load_recipe(a.recipe)
     ids = set(recipe.objects)
     records = [json.loads(x) for x in open(a.labels)]
     res = {"frames": len(records), "conf": a.conf, "detectors": {}}
     for name, make in detectors(recipe, a.conf, a.head, a.prompt_too, a.only,
-                                     {} if a.no_class_conf else None).items():
+                                     {k: float(v) for k, v in (x.split("=") for x in a.class_conf)}
+                                     if a.class_conf else None).items():
         det = make()
         dets = {key(r): run(det, cv2.imread(str(Path(a.frames) / r["frame"])), r.get("crop")) for r in records}
         res["detectors"][name] = s = score(records, dets, ids)

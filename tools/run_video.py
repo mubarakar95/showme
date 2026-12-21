@@ -115,6 +115,9 @@ def main() -> None:
                     help="tuned class head to merge (default: models/kitchen-yoloe-11s.pt; must share --weights' features)")
     ap.add_argument("--ego", action="store_true",
                     help="the egocentric class head (models/ego-yoloe-11m.pt) on YOLOE-11m, by role id, with decoys")
+    ap.add_argument("--class-conf", nargs="+", default=None, metavar="NAME=CONF",
+                    help="per-class thresholds (default with --ego: EGO_CLASS_CONF); the second egocentric head, "
+                         "commit 3ac898e, given with --kitchen, needs oil=0.1")
     ap.add_argument("--prompt-too", nargs="+", default=None,
                     help="with a tuned head: these objects keep their text-prompt rows too (e.g. knife plate)")
     ap.add_argument("--decoys", action="store_true",
@@ -135,6 +138,8 @@ def main() -> None:
     if a.ego:
         a.kitchen, a.decoys = a.kitchen or str(EGO_DETECTOR), True
         a.weights = a.weights or str(EGO_DETECTOR.parent / "yoloe-11m-seg.pt")
+    class_conf = ({k: float(v) for k, v in (x.split("=") for x in a.class_conf)} if a.class_conf is not None else
+                  EGO_CLASS_CONF if a.ego else None)
     cap = cv2.VideoCapture(a.video)
     if not cap.isOpened():
         sys.exit(f"cannot open {a.video}")
@@ -144,7 +149,7 @@ def main() -> None:
                                                        {"kitchen": None} if a.prompts_only else {}),
                                                     **({"weights": a.weights} if a.weights else {}), decoys=a.decoys,
                                                     by_id=a.ego, union=set(a.prompt_too or ()),
-                                                    class_conf=EGO_CLASS_CONF if a.ego else None),
+                                                    class_conf=class_conf),
                              HandTracker(), clock=lambda: clock["t"], background=False,
                              contact=None if a.contact is None and not a.zoom else Contact(a.contact or None, a.zoom))
     if a.scenes:

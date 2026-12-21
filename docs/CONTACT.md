@@ -32,7 +32,10 @@ Hands23 model and data are served only from a host whose TLS certificate has exp
   eye with *which* object is held: knife, tomato, platter, oil, salt, pepper, seasoning, cheese, towel, board, or
   "something else" (spoon, sponge, tablet...). 514 are scored; 97 can't be told. Where both hands are in a crop, the
   sheets were re-drawn with the target hand marked; 9 of 90 such labels changed.
-- Labels and hand geometry are in `samples/contact/{train,test}.jsonl`. Rebuild the crops with
+- **Held-object validation** (added for [EGO_DETECTOR.md](EGO_DETECTOR.md), to choose a detector head): 555 crops
+  from the validation salad recordings 12_5, 12_17 and 12_51, labelled the same way, denser inside the steps where
+  shakers and the oil are held. 488 are scored.
+- Labels and hand geometry are in `samples/contact/{train,val,test}.jsonl`. Rebuild the crops with
   `python tools/hand_crops.py --from samples/contact/test.jsonl <videos> <out>`. The video frames themselves are not in
   this repository.
 

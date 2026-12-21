@@ -50,8 +50,10 @@ measured against baselines, in a real-time product, plus a user study.
 - [x] Ego head, second round: 229 mined hand and disagreement regions, a per-class oil threshold. Knife / plate in
       test frames 25% / 27% → 44% / 49%; "oil" during the shaker steps 4 recordings → 1; held objects 42% → 35%;
       with contact 11/40 steps, wrong-time 9 → 6, false alarms 37 → 31
-- [ ] Ego head: a held-object validation set big enough to choose on; more held knives and shakers; new kitchens
-      in the test set; picked by camera type in the app
+- [x] Held-object validation set (555 crops, `samples/contact/val.jsonl`), rule fixed before scoring: the first head
+      is chosen again (55% vs 53% of crops right, 41% vs 32% per object; held shakers decide it)
+- [ ] Ego head: held shakers and knives in training without the "container" boxes pulling them away, judged on the
+      held-object validation set; new kitchens in the test set; picked by camera type in the app
 - [x] "Over" seen from above (`docs/VIEW_GEOMETRY.md`): overlap counts as over while a hand is at the object;
       scenes recorded once and replayed through the step tracker in seconds. Real video 4/40 → 9/40 steps
       (7/40 → 10/40 with contact); false alarms 24 → 26 (35 → 39)
