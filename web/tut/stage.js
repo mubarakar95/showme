@@ -76,39 +76,51 @@ export class Stage {
     for (const b of big) {
       const m = b ? this.m[b] : { r: 0.6 }, mine = Object.keys(home).filter((k) => home[k] === (b || undefined)).filter((k) => !this.m[k].o.on);
       const deck = b && m.hole, tools = [], back = [];
-      for (const id of mine) (this.m[id].long || this.m[id].tool || deck || walled || m.view || m.r > 2.5 ? tools : back).push(id);
+      for (const id of mine) (this.m[id].long || this.m[id].tool || deck || walled || m.view || m.side || m.r > 2.5 ? tools : back).push(id);
       const r = m.r; x += r + (pumped.includes(b) ? 2.4 : 0);
       if (pumps.length && b === pumped[0]) this.rest[pumps[0]] = { p: V(x - r - 1.3, 0, 0.6), q: euler(0, 12, 0) };
       if (b && !m.o.on) this.rest[b] = { p: V(x, 0, m.back ? -1.7 : 0), q: euler(0, m.yaw || 0, 0) };
       const bw = back.reduce((a, id) => a + this.m[id].r * 2 + 0.35, -0.35); let bx = x - bw / 2 + 0.1;
       const depth = Math.max(...back.map((id) => this.m[id].r), 0.3);
       back.forEach((id, i) => { const t = this.m[id]; this.rest[id] = { p: V(bx + t.r, 0, -(r + 0.35 + depth) + (i % 2 ? 0.12 : -0.06)), q: euler(0, (i % 3) * 7 - 7, 0) }; bx += t.r * 2 + 0.35; });
-      let tx = x + r + 0.5; const z0 = m.back ? 1.4 : m.view ? 0.9 : 0.1;
-      if (m.back || m.view) tx = x + 0.75;                                       // tools lie in front of a wall
-      const stack = tools.filter((id) => !this.m[id].long && !this.m[id].lean), long = tools.filter((id) => this.m[id].long || this.m[id].lean);
+      let tx = x + r + 0.5; const z0 = m.side ? m.side.z + (m.back ? -1.7 : 0) : m.back ? 1.4 : m.view ? 0.9 : 0.1; if (m.side)
+      if (m.back || (m.view && !m.flat)) tx = x + 0.75;                                       // tools lie in front of a wall
+      if (m.side) tx = x + m.side.x;
+      const stack = tools.filter((id) => !this.m[id].long && !this.m[id].lean && !this.m[id].heavy), long = tools.filter((id) => this.m[id].long || this.m[id].lean);
       for (let i = 0; i < stack.length; i += 2) {                               // small things in pairs, one behind the other
         const pr = stack.slice(i, i + 2), w = Math.max(...pr.map((id) => this.m[id].r)); tx += w;
         pr.forEach((id, k) => { const t = this.m[id]; this.rest[id] = { p: V(tx, 0, pr.length > 1 ? z0 + (k ? -0.15 - t.r : 0.35 + t.r) : z0), q: euler(0, k * 9 - 5, 0) }; }); tx += w + 0.3;
       }
       for (const id of long) { const t = this.m[id], w = t.lean ? 1.5 : 0.42; tx += w; this.rest[id] = { p: V(tx, 0, z0 - (t.lean ? 1.6 : (t.long || 2) / 2)), q: euler(0, 4 - (tx % 1) * 8, 0) }; tx += w + 0.12; }
+      for (const id of tools.filter((k) => this.m[k].heavy)) { const t = this.m[id]; tx += t.r + 1.2; this.rest[id] = { p: V(tx, 0, z0 - 1), q: euler(0, 12, 0) }; tx += t.r; }          // a spare wheel, out of the way
       x = Math.max(m.back || m.view ? x + r : 0, tx, x + bw / 2) + 0.9;
     }
+    for (const o of this.tl.objects) if (!this.rest[o.id]) { this.rest[o.id] = { p: V(x + this.m[o.id].r, 0, 0), q: new T.Quaternion() }; if (!o.on && !o.start) x += this.m[o.id].r * 2 + 0.5; }
     for (const [id, r] of Object.entries(this.rest)) { const l = this.m[id].lay; if (l) { r.p.y += l.y; r.q.multiply(l.q); } }
     this.width = x; this.big = big.filter(Boolean); this.host = host;
   }
 
   room() {
     const s = this.scene, wet = Object.values(this.m).filter((m) => m.hole), cooking = this.t.kind === "cooking" || wet.length > 0;
-    const walls = Object.values(this.m).filter((m) => m.back), x0 = -16, x1 = this.width + 16, front = 4.3, back = walls.length ? -1.7 : -5.2, sh = new T.Shape();
+    const walls = Object.values(this.m).filter((m) => m.back), fl = Object.values(this.m).find((m) => m.floor)?.floor, x0 = fl ? -40 : -16, x1 = this.width + (fl ? 40 : 16), front = fl ? 40 : 4.3, back = walls.length ? -1.7 : fl === "road" ? -34 : -5.2, sh = new T.Shape();
     sh.moveTo(x0, -front); sh.lineTo(x1, -front); sh.lineTo(x1, -back); sh.lineTo(x0, -back); sh.closePath();
     for (const m of wet) { const c = this.rest[m.id].p, h = new T.Path(), w = m.hole.x, z = m.hole.z; for (let i = 0; i <= 64; i++) { const t = (i / 64) * Math.PI * 2, cx = Math.cos(t), sy = Math.sin(t), X = c.x + w * Math.sign(cx) * Math.abs(cx) ** (2 / 7), Y = -c.z + z * Math.sign(sy) * Math.abs(sy) ** (2 / 7); i ? h.lineTo(X, Y) : h.moveTo(X, Y); } sh.holes.push(h); }
     const g = new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false, curveSegments: 4 }); g.rotateX(-Math.PI / 2); g.translate(0, -0.4, 0);
-    const uv = g.attributes.uv, k = cooking ? 0.16 : 0.12; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k);
-    const top = cooking ? new T.MeshPhysicalMaterial({ map: tex.stone(), roughness: 0.34, clearcoat: 0.25, clearcoatRoughness: 0.3 }) : new T.MeshPhysicalMaterial({ map: tex.wood("#b98a5a", "#6b4526"), roughness: 0.6 });
+    const uv = g.attributes.uv, k = fl ? 0.1 : cooking ? 0.16 : 0.12; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k);
+    const top = fl ? tex.floor(fl) : cooking ? new T.MeshPhysicalMaterial({ map: tex.stone(), roughness: 0.34, clearcoat: 0.25, clearcoatRoughness: 0.3 }) : new T.MeshPhysicalMaterial({ map: tex.wood("#b98a5a", "#6b4526"), roughness: 0.6 });
     s.add(mesh(g, top));
-    const wall = new T.PlaneGeometry(x1 - x0, 14), w = mesh(wall, cooking ? new T.MeshPhysicalMaterial({ map: tex.tiles((x1 - x0) / 5, 14 / 2.5), roughness: 0.25, clearcoat: 0.3 }) : mat.paint(walls[0]?.wall || "#a9b3ad", 0.95), [(x0 + x1) / 2, 6.6, back]); s.add(w);
+    if (fl === "road") { this.outdoors(back, x0, x1); return; }
+    const wall = new T.PlaneGeometry(x1 - x0, fl ? 30 : 14), w = mesh(wall, cooking && !fl ? new T.MeshPhysicalMaterial({ map: tex.tiles((x1 - x0) / 5, 14 / 2.5), roughness: 0.25, clearcoat: 0.3 }) : mat.paint(walls[0]?.wall || "#a9b3ad", 0.95), [(x0 + x1) / 2, 6.6, back]); s.add(w);
     if (walls.some((m) => m.skirting)) s.add(mesh(new T.BoxGeometry(x1 - x0, 0.5, 0.16), mat.paint("#f7f5ef"), [(x0 + x1) / 2, 0.25, back + 0.08]));
     s.add(mesh(new T.BoxGeometry(x1 - x0, 6, 0.2), mat.paint(cooking ? "#55675f" : "#6a5442", 0.7), [(x0 + x1) / 2, -3.42, front - 0.15]));
+  }
+
+  // a road has a hedge and sky behind it
+  outdoors(back, x0, x1) {
+    const s = this.scene, sky = new T.MeshBasicMaterial({ map: canvasTex("sky", 1024, 512, (x, w, h) => {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#a9c4d8"); g.addColorStop(0.62, "#dfe8ea"); x.fillStyle = g; x.fillRect(0, 0, w, h); const r = rng(8);
+      for (let i = 0; i < 2600; i++) { const y = h * (0.6 + 0.4 * Math.sqrt(r())), v = 70 + r() * 60; x.fillStyle = `rgba(${v * 0.72},${v},${v * 0.5},.55)`; x.beginPath(); x.arc(r() * w, y + 8 * Math.sin(i), 5 + r() * 13, 0, 7); x.fill(); } }), toneMapped: false });
+    const w = new T.Mesh(new T.PlaneGeometry(x1 - x0 + 60, 44), sky); w.position.set((x0 + x1) / 2, 16, back); s.add(w); s.background = new T.Color("#cfdde4");
   }
 
   makeArrow() {
@@ -131,13 +143,15 @@ export class Stage {
     o.updateWorldMatrix(true, false);
     const q = o.getWorldQuaternion(new T.Quaternion());
     const turned = a.fixed ? m.g.getWorldQuaternion(new T.Quaternion()) : q;
-    return { p: a.p.clone().applyMatrix4(o.matrixWorld), axis: a.axis.clone().applyQuaternion(turned).normalize(), grip: a.grip, part: a.part, fixed: a.fixed, q, m, name };
+    return { p: a.p.clone().applyMatrix4(o.matrixWorld), axis: a.axis.clone().applyQuaternion(turned).normalize(), grip: a.grip, grip2: a.grip2, pull: a.pull, part: a.part, fixed: a.fixed, q, m, name };
   }
   placed(id, where) {                                 // where a thing stands: "rest", "hidden" or "board.main"
     if (!where || where === "rest" || where === "hidden") return pose(this.rest[id]?.p || V(), this.rest[id]?.q || new T.Quaternion());
     const [t, n = "main"] = where.split("."), a = this.anchor(t, n), m = this.m[id], q = m.wallHung ? new T.Quaternion() : toAxis(a.axis).multiply(euler(0, m.yaw || 0, 0));
     return pose(a.p.clone().add(V(0, m.base, 0)).sub((m.placeTip || (m.tool ? m.tip : V())).clone().applyQuaternion(q)), q);
   }
+  // what stands on a thing that is carried goes with it
+  riders(id) { for (const [k, w] of Object.entries(this.B.place)) if (w.startsWith(id + ".") && this.m[k].g.visible) { this.set(k, this.placed(k, w)); this.riders(k); } }
   set(id, ps) { const g = this.m[id].g; g.position.copy(ps.p); g.quaternion.copy(ps.q); g.updateMatrixWorld(true); }
 
   // Puts the scene as it stands at the start of a step, or at its end.
@@ -164,7 +178,7 @@ export class Stage {
     const m = this.m[id]; if (this.shown[id] === key) return; this.shown[id] = key;
     const G = m.top; G.traverse((o) => o.isMesh && !o.userData.keep && o.geometry.dispose()); G.clear();
     const A = m.area || { y: m.h, rx: m.r * 0.6, rz: m.r * 0.6 }, low = A.low ?? A.y;
-    const n = marks.length, amount = (j) => (fresh !== null && j >= fresh ? k : 1);
+    const n = marks.length, amount = (j) => (fresh !== null && (Array.isArray(fresh) ? fresh[j] : j >= fresh) ? k : 1);
     let level = low, pool = false;
     marks.forEach((q, j) => { if (q.type === "pool") { level = lerp(low, A.y, q.level * (q.from !== undefined && fresh !== null ? lerp(q.from / q.level, 1, k) : amount(j))); pool = true; } });
     let top = pool ? level : low, bread = false; const spots = [];
@@ -172,7 +186,7 @@ export class Stage {
       const a = amount(j);
       if (q.type === "pool") {
         const c = q.was && fresh !== null ? "#" + new T.Color(q.was).lerp(new T.Color(q.color), k).getHexString() : q.color;
-        const R = q.oil ? 0.72 : 1, o = mesh(new T.CylinderGeometry(A.rx * R, A.rx * R * (A.deep ? 1 : 0.985), Math.max(0.01, level - low), 72).translate(0, (level + low) / 2, 0), mat.liquid(c, q.oil ? 0.42 : 0.94), [0, 0, 0], [0, 0, 0], false); G.add(o);
+        const R = q.oil ? 0.72 : 1, o = mesh(new T.CylinderGeometry(A.foot ? lerp(A.foot, A.rx, clamp((level - low) / (A.y - low), 0, 1) ** 0.6) * R : A.rx * R, A.foot ? A.foot * R : A.rx * R * (A.deep ? 1 : 0.985), Math.max(0.01, level - low), 72).translate(0, (level + low) / 2, 0), mat.liquid(c, q.oil ? 0.42 : q.clear ? 0.5 : 0.94), [0, 0, 0], [0, 0, 0], false); G.add(o);
       } else if (q.type === "item" && q.shape === "bread") {
         for (let b = 0; b < 2; b++) { const it = build({ id: "b", shape: "bread", color: q.color }).slices[0]; it.position.set(b ? 0.62 : -0.62, top, b ? 0.1 : -0.05); it.rotation.y = b ? 0.12 : -0.08; it.scale.setScalar(0.92); G.add(it); }
         bread = true; top += 0.13;
@@ -183,8 +197,14 @@ export class Stage {
           if (bread) { x = -0.62 + (i % 2 ? 0.26 : -0.24) * (i < 4 ? 1 : 0.1); z = -0.27 + Math.floor(i / 2) * 0.26; y += 0.012 * i; }
           else if (plate) { const an = (i / 5) * Math.PI * 2 + 0.3, R = i === 5 ? 0 : A.rx * 0.62 * (pool ? 0.9 : 1); x = R * Math.cos(an); z = R * Math.sin(an); y += i === 5 ? 0.05 : 0; }
           else { x = 0.98 - i * 0.27; z = 0.12 + 0.05 * Math.sin(i * 2.3); tilt = 14; y += 0.05; }
-          const sl = this.slice(q.color, q.round); sl.scale.setScalar((bread ? 0.62 : plate && q.round ? 0.92 : 1) * small); sl.position.set(x, y, z); sl.rotation.set(0, i * 1.3, D(-tilt)); G.add(sl); spots.push([x, z, 0.38 * small, y + 0.05]);
+          const sl = this.slice(q.color, q.round, q.egg); sl.scale.setScalar(q.egg ? 0.52 * (i % 5 ? 1 : 0.86) : (bread ? 0.62 : plate && q.round ? 0.92 : 1) * small); sl.position.set(x, y, z); sl.rotation.set(0, i * 1.3, D(-tilt)); G.add(sl); spots.push([x, z, 0.38 * small, y + 0.05]);
         }
+      } else if (q.type === "heap") {
+        const h = 0.2 * a; if (a > 0.05) { const R = A.rx * 0.62 * (0.5 + 0.5 * a), g = new T.LatheGeometry([[R, 0], [R * 0.8, h * 0.3], [R * 0.45, h * 0.8], [R * 0.15, h], [0.001, h * 1.02]].map(([x, y]) => new T.Vector2(x, y)), 48), v = g.attributes.position; for (let i = 0; i < v.count; i++) v.setY(i, v.getY(i) * (1 + 0.12 * Math.sin(v.getX(i) * 13) * Math.cos(v.getZ(i) * 11))); g.computeVertexNormals(); const hm = new T.MeshPhysicalMaterial({ color: q.color, roughness: 1, side: T.DoubleSide }); G.add(mesh(g, hm, [0, low, 0])); if (!pool) top = low + h; }
+      } else if (q.kind === "pasta") {
+        const r = rng(q.seed * 17 + 5), N = Math.round(70 * a), wet = pool, im = new T.InstancedMesh(penne(), new T.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.45, clearcoat: 0.35, side: T.DoubleSide }), Math.max(1, N)), d = new T.Object3D(), c = new T.Color("#eccb78"); im.count = N; im.castShadow = im.receiveShadow = true;
+        for (let i = 0; i < N; i++) { const an = r() * 6.283, R = Math.sqrt(r()), y = wet ? level - 0.05 + 0.07 * r() : top + 0.05 + (1 - R) * 0.34 * r() * (0.4 + 0.6 * a) + (A.rx < 0.75 ? 0.25 * R * R : 0); d.position.set(A.rx * 0.88 * R * Math.cos(an), y, A.rz * 0.88 * R * Math.sin(an)); d.rotation.set((r() - 0.5) * (wet ? 0.3 : 0.9), r() * 6.283, (r() - 0.5) * 0.4); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, c.clone().offsetHSL(0, 0, (r() - 0.5) * 0.08)); }
+        G.add(im); if (!wet) { spots.push([0, 0, A.rx * 0.5, top + 0.3 * a], [0, 0, A.rx * 0.85, top + 0.15 * a]); }
       } else if (q.type === "specks") {
         const r = rng(q.seed * 31 + 7), shred = q.kind === "shred", flake = q.kind === "flake", N = Math.round((shred ? 90 : 130) * a);
         if (!N) return;
@@ -211,9 +231,10 @@ export class Stage {
     });
     m.level = pool ? level : top;
   }
-  slice(color, round) {
-    const t = canvasTex("slice" + color + round, 256, 256, (x, w, h) => {
+  slice(color, round, egg = 0) {
+    const t = canvasTex("slice" + color + round + egg, 256, 256, (x, w, h) => {
       const c = new T.Color(color), css = (k) => "#" + c.clone().lerp(new T.Color(k > 0 ? "#ffffff" : "#000000"), Math.abs(k)).getHexString(); x.fillStyle = css(0); x.fillRect(0, 0, w, h);
+      if (egg) { const g = x.createRadialGradient(128, 128, 10, 128, 128, 66); g.addColorStop(0, "#f7b733"); g.addColorStop(0.8, "#f2a51f"); g.addColorStop(1, "#dba23c"); x.fillStyle = g; x.beginPath(); x.arc(128, 128, 66, 0, 7); x.fill(); return; }
       if (!round) { x.strokeStyle = css(0.35); x.lineWidth = 3; for (let r = 20; r < 120; r += 22) { x.beginPath(); x.arc(128, 128, r, 0, 7); x.stroke(); } x.fillStyle = css(0.5); x.globalAlpha = 0.5; x.fillRect(0, 0, w, h); x.globalAlpha = 1; return; }
       x.fillStyle = css(0.14); x.beginPath(); x.arc(128, 128, 112, 0, 7); x.fill();
       for (let k = 0; k < 5; k++) { x.save(); x.translate(128, 128); x.rotate((k * 6.2832) / 5); x.fillStyle = css(-0.18); x.beginPath(); x.ellipse(0, -62, 33, 38, 0, 0, 7); x.fill(); x.fillStyle = "#f0cf8a"; for (let j = 0; j < 7; j++) { x.beginPath(); x.ellipse(-20 + j * 6.6, -62 + (j % 2 ? 15 : -13), 3.4, 6, 0.3, 0, 7); x.fill(); } x.restore(); }
@@ -232,13 +253,14 @@ export class Stage {
 
   // ------------------------------------------------------------ one moment of a step
   draw(i, p) {
-    const steps = this.tl.steps, st = steps[i], B = this.tl.states[i], A = this.tl.states[i + 1];
+    const steps = this.tl.steps, st = steps[i], B = (this.B = this.tl.states[i]), A = this.tl.states[i + 1];
     this.state(i, 0); this.fx.traverse((o) => o.isMesh && o.geometry.dispose()); this.fx.clear();
     this.right.root.visible = this.left.root.visible = this.arrow.ring.visible = this.arrow.line.visible = false;
     this.right.root.traverse((o) => 0);
     for (const m of Object.values(this.m)) if (m.hot) m.hot.emissiveIntensity = (B.hot ? 1 : st.action === "heat" ? seg(p, 0.42, 0.6) : 0) * (0.55 + 0.06 * Math.sin(p * 40));
     const f = new Act(this, st, p, B, A, i); f.run();
-    for (const m of Object.values(this.m)) this.alive(m, f, p);
+    for (const m of Object.values(this.m)) { this.alive(m, f, p); m.follow?.(); }
+    this.thread(f);
     this.shot(i, p, f); this.hideEndOn(); this.labels = f.labels; this.timer = f.timer; this.tick = f.tick;
     this.scene.traverse((o) => { const c = o.userData.clip; if (!c) return; o.updateWorldMatrix(true, false); c.pl[0].set(V(c.s, 0, 0), 0).applyMatrix4(o.matrixWorld); });
   }
@@ -258,6 +280,13 @@ export class Stage {
       for (let k = 0; k < 7; k++) { const u = (p * 2.2 + k / 7) % 1, o = new T.Sprite(new T.SpriteMaterial({ map: puff(), transparent: true, opacity: 0.3 * Math.sin(u * Math.PI) * f.steam.k, depthWrite: false })); o.position.copy(c).add(V(0.5 * Math.sin(k * 2.4 + u * 2), u * 2.4, 0.4 * Math.cos(k * 1.9))); o.scale.setScalar(0.7 + u * 1.3); this.fx.add(o); }
       if (f.steam.boil) for (let k = 0; k < 16; k++) { const u = (p * 9 + k * 0.37) % 1, a = k * 2.4, R = (m.area.rx * 0.85) * Math.sqrt(((k * 0.618) % 1)); this.fx.add(mesh(new T.SphereGeometry(0.03 + 0.05 * u, 12, 8), mat.liquid("#ffffff", 0.45), [c.x + R * Math.cos(a), c.y - 0.1, c.z + R * Math.sin(a)], [0, 0, 0], false)); }
     }
+  }
+  // the thread runs from the button to the needle's eye, wherever the needle is
+  thread(f) {
+    const cloth = Object.values(this.m).find((m) => m.parts.tail), nd = Object.values(this.m).find((m) => m.eye); if (!cloth || !nd || !nd.g.visible) return;
+    const has = (f.partNow[cloth.id + ".tail"] || f.B.parts[cloth.id].tail) === "yes"; if (!has) return;
+    const a = cloth.g.localToWorld(V(-0.045, 0.16, 0.045)), b = nd.g.localToWorld(nd.eye.clone()), d = a.distanceTo(b), m = a.clone().lerp(b, 0.5), low = cloth.g.position.y + 0.1; m.y = Math.max(low, m.y - Math.min(0.6, d * 0.25)); m.z += Math.min(0.5, d * 0.18);
+    this.fx.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3([a, a.clone().add(V(-0.03, 0.05, 0.05)), m, b]), 60, 0.01, 6), new T.MeshPhysicalMaterial({ color: "#e9dcc0", roughness: 0.8 })));
   }
   stream(a, b, color, r, p) {
     const pts = [], n = 14; for (let k = 0; k <= n; k++) { const u = k / n; pts.push(V(lerp(a.x, b.x, u) + 0.012 * Math.sin(u * 14 - p * 90), lerp(a.y, b.y, u * (0.55 + 0.45 * u)), lerp(a.z, b.z, u) + 0.012 * Math.cos(u * 11 - p * 80))); }
@@ -286,11 +315,13 @@ export class Stage {
   dispose() { this.scene.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
 }
 
+let penneGeo = null;
+function penne() { if (penneGeo) return penneGeo.clone(); const g = new T.CylinderGeometry(0.055, 0.055, 0.34, 12, 6, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (Math.abs(y) > 0.16) p.setY(i, y + p.getX(i) * 0.9); } g.rotateX(Math.PI / 2); g.computeVertexNormals(); penneGeo = g; return g.clone(); }
 let puffTex = null;
 function puff() { if (puffTex) return puffTex; const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,.8)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (puffTex = new T.CanvasTexture(c)); }
 
 // ------------------------------------------------------------ acting one step out
-const ACTIONS = new Set(["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack"]);
+const ACTIONS = new Set(["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch"]);
 // Phases: reach for the thing (0-.14), bring it over (.14-.34), touch (.34-.42), the action (.42-.82),
 // away again (.82-1), unless the step leaves it there.
 class Act {
@@ -313,12 +344,12 @@ class Act {
     const small = this.a?.part || (this.tm && !this.tm.big), r = zoom || (small ? Math.max(1.55, (this.tm?.r || 1) * 1.25) : clamp((this.tm?.r || 1) * 1.02, 1.6, 3.3));
     const c = this.a?.part || st.at ? a.p.clone() : a.p.clone().add(V(0, 0.35, 0)); if (this.tm?.hole && !st.at) c.y += 0.2;
     this.focus = { c, r };
-    const t = this.held; if (t?.long && t.useYaw === undefined && !t.tilt && !t.swing) { c.addScaledVector(a.axis || UP, 0.55); this.focus.r = Math.max(r, 1.95); }
+    const t = this.held; if (t?.long > 1.2 && t.useYaw === undefined && !t.tilt && !t.swing) { c.addScaledVector(a.axis || UP, 0.55); this.focus.r = Math.max(r, 1.95); }
     if (st.action === "hit") c.y -= 0.8;
     if (st.wide && this.tm) { c.copy(this.tm.g.position); c.y += this.tm.h * 0.45; }
     if (this.tm?.hole && (st.at === "plug" || st.at === "bottom")) this.el = 60;
     const pts = [a.p.clone()]; const src = this.held || this.standing; if (src) { const g = src.g.position.clone(); g.y = Math.max(g.y, 0) + Math.min(src.h, 2) / 2; pts.push(g); }
-    if (this.tm && this.tm.big) pts.push(this.tm.g.position.clone());
+    if (this.tm && this.tm.big) pts.push(this.tm.g.position.clone()); if (st.action === "scoop" && st.uses[1]) pts.push(S.m[st.uses[1]].g.position.clone());
     const wc = pts.reduce((s, q) => s.add(q), V()).multiplyScalar(1 / pts.length), wr = Math.max(...pts.map((q) => q.distanceTo(wc))) * 0.95 + 1.5; this.wide = { c: wc, r: Math.max(wr, r * 1.12) };
     if (this.standing) { const s = this.standing.g.position; s.set(this.tm.g.position.x - this.tm.r - 1.3, 0, 0.6); this.standing.g.updateMatrixWorld(true); const m2 = s.clone().lerp(a.p, 0.45).add(V(0, 1.7, 0)); this.focus = { c: m2, r: 3.3 }; this.wide = { c: m2.clone(), r: 3.7 }; }
   }
@@ -326,13 +357,14 @@ class Act {
   name(id, part) { const o = this.S.m[id].o; return part ? { handle: "tap handle", slot: "valve screw", main: o.name }[part] || part : o.name; }
   label(text, v) { if (text) this.labels.push({ text, v }); }
   floorBelow(s) { for (const m of Object.values(this.S.m)) if (m.hole && Math.abs(s.x - m.g.position.x) < m.hole.x && Math.abs(s.z - m.g.position.z) < m.hole.z) { const w = this.B.parts[m.id].water; return m.g.position.y + (w === "standing" ? -0.72 : -1.4); } return 0.02; }
-  elbow(P, side) { const s = side === "right" ? 1 : -1; if (s < 0 && this.held?.wallHung) return V(P.x - 2.8, P.y - 2.8, P.z + 1.6); if (s < 0 && this.a?.axis.z > 0.8) return V(P.x - 1.4, P.y - 3.6, P.z + 2.2); if (this.st.action === "crack") return V(P.x + 4 * s, P.y + 0.9, P.z + 1.6); if (this.st.action === "pump") return V(P.x + 1.3 * s, P.y + 0.9, P.z + 4.5); return P.y < -0.5 ? V(P.x + 1.5 * s, 3.4, P.z + 2.7) : V(P.x + 3.2 * s, Math.max(P.y, 0.2) + 0.7, P.z + 4.0); }
+  elbow(P, side) { const s = side === "right" ? 1 : -1; if (s > 0 && this.tm?.floor === "wood") return this.a?.axis.z > 0.8 ? V(P.x + 3.4, P.y - 2.6, P.z + 1.7) : V(P.x + 4, Math.max(P.y, 0.2) + 1.5, P.z + 1.8); if (s < 0 && this.held?.wallHung) return V(P.x - 2.8, P.y - 2.8, P.z + 1.6); if (s < 0 && this.a?.axis.z > 0.8) return V(P.x - 1.4, P.y - 3.6, P.z + 2.2); if (this.st.action === "crack") return V(P.x + 4 * s, P.y + 0.9, P.z + 1.6); if (this.st.action === "pump") return V(P.x + 1.3 * s, P.y + 0.9, P.z + 4.5); return P.y < -0.5 ? V(P.x + 1.5 * s, 3.4, P.z + 2.7) : V(P.x + 3.2 * s, Math.max(P.y, 0.2) + 0.7, P.z + 4.0); }
 
   // a hand on a thing at pose ps, by its grip; k: 1 closed, 0 open
   hand(side, g, ps, k = 1, twist = 0, about = null) {
     if (!g) return; const H = this.S[side]; H.root.visible = true;
     const q = ps.q, P = (g.p || V()).clone().applyQuaternion(q).add(ps.p), axis = g.axis.clone(); if (g.local) axis.applyQuaternion(q);
     let arm = g.arm.clone(); if (this.a?.axis.z > 0.8 && g.type === "pinch") { const w = this.held ? seg(this.p, 0.14, 0.34) * (1 - seg(this.p, 0.88, 1)) : 1; arm.lerp(V(0.75, -0.3, 0.7), w); } if (side === "left" && !g.isLeft) { arm.x *= -1; if (!g.local) axis.x *= -1; } if (twist && about) { arm.applyQuaternion(turn(about, twist)); if (!g.local) axis.applyQuaternion(turn(about, twist)); }
+    if (this.tm?.floor === "wood" && this.a?.axis.z > 0.8 && !g.off) { if (g.type === "power") arm = V(0.85, -0.55, 0.2); else if (g.type === "pinch" && side === "right") { arm = V(1, -0.35, 0.45); axis.set(-0.3, -1, 0); } }
     if (g.type === "power" && g.local && !g.keep) { const hz = Math.abs(axis.y) < 0.55; if (!hz && axis.y < 0) axis.negate(); if (hz && axis.z > 0.2 && g.flip !== false) axis.negate(); }
     H.pose("rest", g.type === "press" ? "flat" : g.type, k); H.hold({ p: P, axis, arm, type: g.type, r: g.r || 0.05, skew: g.skew || 0 }, this.elbow(P, side)); return P;
   }
@@ -350,9 +382,11 @@ class Act {
   }
 
   // moves changing parts from one state to the next while k goes 0..1
+  // a point given in the frame of a part's parent, in the scene
+  inPart(m, n, v) { const o = m.parts[n].o.parent; o.updateWorldMatrix(true, false); return o.localToWorld(v); }
   slide(c, k, lift = 0.8, spin = 0, rise = null) {
     const S = this.S, a = S.partPose(c.m, c.n, c.from), b = S.partPose(c.m, c.n, c.to), o = c.m.parts[c.n].o; let ps = mixPose(a, b, k, lift);
-    if (rise !== null) { ps.p.y += rise; } o.position.copy(ps.p); o.quaternion.copy(ps.q); if (spin) o.quaternion.multiply(euler(0, spin, 0)); o.scale.setScalar(lerp(a.s, b.s, k)); o.visible = k < 0.5 ? !a.hide : !b.hide; if (a.hide && !b.hide) o.visible = k > 0.02; if (!a.hide && b.hide) o.visible = k < 0.98; this.partNow[c.id + "." + c.n] = k > 0.5 ? c.to : c.from; o.updateMatrixWorld(true);
+    if (rise !== null) ps.p.addScaledVector(this.riseAxis ? this.riseAxis.clone().applyQuaternion(o.parent.getWorldQuaternion(new T.Quaternion()).invert()) : UP, rise); o.position.copy(ps.p); o.quaternion.copy(ps.q); if (spin) o.quaternion.multiply(euler(0, spin, 0)); o.scale.setScalar(lerp(a.s, b.s, k)); o.visible = k < 0.5 ? !a.hide : !b.hide; if (a.hide && !b.hide) o.visible = k > 0.02; if (!a.hide && b.hide) o.visible = k < 0.98; this.partNow[c.id + "." + c.n] = k > 0.5 ? c.to : c.from; o.updateMatrixWorld(true);
   }
   others(k, lift = 0) { for (const c of this.change) if (c !== this.own) this.slide(c, k, lift); }
 
@@ -365,12 +399,14 @@ class Act {
     if (st.food && !st.halve && S.m[st.food].o.name && this.B.place[st.food] !== "hidden") this.label(S.m[st.food].o.name, this.tm.g.localToWorld(V(0.1, (this.tm.area?.y || 0) + 0.3, 0)));
     else if (this.tm) { const part = st.at && st.at !== "main" ? st.at : null, v = S.anchor(st.target, st.at || "main").p; const txt = st.label || (part && this.tm.anchors[part]?.part ? this.name(st.target, part) : this.tm.o.name); this.label(txt, v); }
     if (held) this.label(held.o.name, held.g.localToWorld(held.wallHung ? V(0, -1.35, 0.05) : held.pin?.clone() || (held.long ? held.tip.clone().lerp(held.grip.p, 0.55) : V(0, held.h * 0.6, 0))));
+    if (st.action === "stitch") for (const l of this.labels) l.v.y = Math.max(l.v.y, this.a.p.y);
+    if (this.hide) { this.labels = this.labels.filter((l) => l.text === held.o.name); this.labels.unshift({ text: S.m[this.hide].o.name, v: S.m[this.hide].g.localToWorld(V(0, S.m[this.hide].h * 0.5, 0)) }); }
     if (this.standing) this.label(this.standing.o.name, this.standing.g.localToWorld(V(0, 1.6, 0)));
     for (const m of Object.values(S.m)) for (const n of Object.keys(m.parts)) if (!this.change.some((c) => c.m === m && c.n === n) && m.parts[n].states[this.B.parts[m.id][n]].world) { const w = S.partPose(m, n, this.B.parts[m.id][n]); m.parts[n].o.position.copy(w.p); m.parts[n].o.quaternion.copy(w.q); }
     // what the step leaves on things appears as it happens
     for (const id of Object.keys(S.m)) {
       const b = this.B.marks[id] || [], a = this.A.marks[id] || []; if (JSON.stringify(a) === JSON.stringify(b)) { S.food(id, b, 1); continue; }
-      const k = this.markK ?? seg(p, 0.5, 0.82), grow = a.length >= b.length, same = grow ? a.findIndex((q, j) => JSON.stringify(q) !== JSON.stringify(b[j])) : 0;
+      const k = this.markK ?? seg(p, 0.5, 0.82), grow = a.length >= b.length, kind = (q) => [q.type, q.seed, q.kind, q.shape, q.of].join(), same = a.map((q) => !b.some((r) => kind(r) === kind(q)));
       if (st.halve) S.food(id, p < 0.3 ? b : a, seg(p, 0.83, 0.92), 0);
       else if (!grow) S.food(id, k > 0.55 ? a : b, 1); else if (k > 0.01) S.food(id, a, k, same); else S.food(id, b, 1);
     }
@@ -382,7 +418,7 @@ class Act {
     const lift = clamp(over.p.y - s.p.y, 0.2, 1.2) * 0.5;
     if (p < 0.14) ps = s; else if (p < 0.34) ps = mixPose(s, over, seg(p, 0.14, 0.34), lift); else if (p < 0.42) ps = mixPose(over, on, seg(p, 0.34, 0.42)); else if (p < 0.82) ps = during(this.u);
     else { const last = during(1); if (end) ps = mixPose(last, end, seg(p, 0.82, 0.88)); else { const home = S.placed(held.id, this.B.place[held.id]); ps = p < 0.88 ? mixPose(last, over, seg(p, 0.82, 0.88)) : mixPose(over, s, seg(p, 0.88, 1), lift); } }
-    S.set(held.id, ps); held.g.visible = true;
+    S.set(held.id, ps); held.g.visible = true; S.riders(held.id);
     const open = end ? 1 - seg(p, 0.86, 0.92) : 1, away = end ? seg(p, 0.88, 1) : 0, come = 1 - seg(p, 0, 0.12), k = Math.min(seg(p, 0.06, 0.14), open);
     const from = pose(ps.p.clone().add(V(0.6, 0.9, 2.8).multiplyScalar(Math.max(come, away))), ps.q);
     if (come < 0.98 && away < 0.98) { this.hand("right", g, from, k, this.wrist || 0, this.wristAxis); if (held.grip2 && !this.st.one) this.hand("left", { ...held.grip2, isLeft: true }, from, k); }
@@ -395,7 +431,7 @@ class Act {
     const { p } = this, come = 1 - seg(p, p0 - 0.2, p0), away = seg(p, p1, p1 + 0.1), d = Math.max(come, away); if (d > 0.98) return;
     this.hand(side, g, pose(ps.p.clone().add(V(side === "right" ? 0.7 : -0.7, 0.9, 2.6).multiplyScalar(d)), ps.q), Math.min(seg(p, p0 - 0.04, p0 + 0.03), 1 - seg(p, p1 - 0.03, p1 + 0.03)), tw, this.a?.axis);
   }
-  gripAt() { const a = this.a, g = a.grip || { type: "point", arm: V(0.5, 0.55, 0.8), axis: V(-1, 0, 0.1), r: 0.02 }; return { ...g, p: V() }; }
+  gripAt() { const a = this.a, g = a.grip || { type: "point", arm: V(0.5, 0.55, 0.8), axis: V(-1, 0, 0.1), r: 0.02 }; return { ...g, p: g.off?.clone() || V() }; }
 
   // ------------------------------------------------------------ actions
   place() {
@@ -417,12 +453,14 @@ class Act {
   }
   pour() {
     const { held, a, p, S } = this; if (!held) return this.check(); if (!held.mouth) return this.place();
-    const wideMouth = Math.hypot(held.mouth.x, held.mouth.z) > 0.2, deg = wideMouth ? 52 : 108, y0 = this.surface(), lip = V(a.p.x + 0.18, y0 + (this.tm.r < 0.8 ? 0.75 : 1.0), a.p.z);
+    const wideMouth = Math.hypot(held.mouth.x, held.mouth.z) > 0.2, deg = wideMouth ? 52 : 108, y0 = this.surface(), lip = V(a.p.x + (held.drip ? 0 : 0.18), y0 + (held.drip ? 0.3 : this.tm.r < 0.8 ? 0.75 : 1.0), a.p.z);
     const side = pose(V(lip.x + held.r + 0.75, lip.y - held.h * (wideMouth ? 0.62 : 0.35), lip.z + 0.15), new T.Quaternion()); side.p.y = Math.max(side.p.y, this.tm.big ? this.tm.g.position.y + this.tm.h + 0.15 : 0.7);
     const tip = (k) => { const q = turn(V(0, 0, 1), deg * k); return mixPose(side, pose(lip.clone().sub(held.mouth.clone().applyQuaternion(q)), q), ease(k)); };
     this.carry(side, tip(0.25), (u) => tip(lerp(0.25, 1, seg(u, 0, 0.22)) * (1 - seg(u, 0.84, 1))));
     this.markK = lin(this.u, 0.2, 0.88); this.others(lin(this.u, 0.3, 0.9));
-    if (this.u > 0.17 && this.u < 0.9) { const m = held.g.localToWorld(held.mouth.clone()), pool = (this.B.marks[held.id] || []).find((q) => q.type === "pool"); S.stream(m, V(m.x - 0.08, this.surface(), m.z), this.liquid(pool), wideMouth ? 0.075 : 0.045, p); }
+    if (this.u > 0.17 && this.u < 0.9) { const m = held.g.localToWorld(held.mouth.clone()), pool = (this.B.marks[held.id] || []).find((q) => q.type === "pool"); if (held.drip) for (let k = 0; k < 2; k++) { const v = (p * 9 + k / 2) % 1, d = mesh(new T.SphereGeometry(0.03, 14, 10), mat.liquid(this.liquid(), 0.95), [m.x, lerp(m.y - 0.03, this.surface(), v * v), m.z]); d.scale.y = 1.4; S.fx.add(d); }
+      else if (pool || !held.area || held.liquid || !(this.B.marks[held.id] || []).length) S.stream(m, V(m.x - 0.08, this.surface(), m.z), this.liquid(pool), wideMouth ? 0.075 : 0.045, p);
+      if (this.tm.o.shape === "colander" && (this.B.marks[held.id] || []).some((q) => q.kind === "pasta")) this.fall(m, this.surface(), "", "pasta"); }
   }
   liquid(pool) { return pool ? pool.color : this.held.liquid || this.held.o.color || "#cfe6ee"; }
   surface() { const m = this.tm; if (m.hole) return m.g.position.y - 1.35; const y = m.level ?? (m.area ? m.area.y : 0); return m.area ? m.g.localToWorld(V(0, y, 0)).y : this.a.p.y; }
@@ -432,19 +470,20 @@ class Act {
     const tip = (k, u) => { const sh = Math.sin(u * 46) * 0.07 * k, q = turn(V(0, 0, 1), scoop ? lerp(-68, -128, k) : deg * k + sh * 60), spread = V(0.42 * Math.sin(u * 7), sh, 0.3 * Math.cos(u * 6)).multiplyScalar(Math.min(1, this.tm.r * 0.7) * k); return mixPose(side, pose(lip.clone().add(spread).sub(held.mouth.clone().applyQuaternion(q)), q), ease(k)); };
     this.carry(side, tip(0.25, 0), (u) => tip(lerp(0.25, 1, seg(u, 0, 0.2)) * (1 - seg(u, 0.86, 1)), u)); this.markK = lin(this.u, 0.22, 0.9); this.others(lin(this.u, 0.3, 0.9));
     if (held.load) held.load.visible = this.u < 0.4;
-    if (this.u > 0.18 && this.u < 0.88) this.fall(held.g.localToWorld(held.mouth.clone()), y0, held.o.color || "#ffffff", this.kind(held));
+    if (this.u > 0.18 && this.u < 0.88) this.fall(held.g.localToWorld(held.mouth.clone()), y0, held.o.shape === "packet" ? "#d9c391" : held.o.color || "#ffffff", this.kind(held));
   }
   kind(m) { return this.S.tl.speck(m.o); }
   fall(m, y1, color, kind) {
-    const r = rng(5), big = kind === "shred" || kind === "soil", g = kind === "shred" ? new T.CapsuleGeometry(0.024, 0.2, 3, 6) : new T.IcosahedronGeometry(kind === "soil" ? 0.065 : 0.022, 0), mt = new T.MeshPhysicalMaterial({ color: kind === "soil" ? "#3f2919" : color, roughness: 0.8 }), N = big ? 26 : 44, im = new T.InstancedMesh(g, mt, N), d = new T.Object3D(); im.castShadow = true;
+    const r = rng(5), big = kind === "shred" || kind === "soil" || kind === "pasta", g = kind === "pasta" ? penne() : kind === "shred" ? new T.CapsuleGeometry(0.024, 0.2, 3, 6) : new T.IcosahedronGeometry(kind === "soil" ? 0.065 : 0.022, 0), mt = new T.MeshPhysicalMaterial({ color: kind === "soil" ? "#3f2919" : kind === "pasta" ? "#eccb78" : color, side: T.DoubleSide, roughness: 0.8 }), N = big ? 26 : 44, im = new T.InstancedMesh(g, mt, N), d = new T.Object3D(); im.castShadow = true;
     for (let k = 0; k < N; k++) { const v = (this.p * 7 + r()) % 1, a = r() * 6.283, R = (0.08 + 0.3 * v) * Math.sqrt(r()); d.position.set(m.x + R * Math.cos(a), lerp(m.y, y1, v * v * 0.8 + v * 0.2), m.z + R * Math.sin(a)); d.rotation.set(a, v * 6, a * 2); d.updateMatrix(); im.setMatrixAt(k, d.matrix); } this.S.fx.add(im);
   }
   cut() {
+    if (this.held?.blades) return this.snip();
     const { S, held, a, p, u } = this; if (!held) return this.check(); const id = this.st.food, f = id && S.m[id], n = 6, bread = this.st.halve;
-    const cx = bread ? a.p.x : lerp(a.p.x + 0.34, a.p.x - 0.32, Math.floor(u * n) / n), y = a.p.y + 0.02, stroke = (u * n) % 1;
+    const W = f?.food === "egg" ? 0.24 : 0.34, cx = bread ? a.p.x : lerp(a.p.x + W, a.p.x - W + 0.02, Math.floor(u * n) / n), y = a.p.y + 0.02, stroke = (u * n) % 1;
     const c = this.contact(V(cx - a.p.x, 0, 0)), top = bread ? 0.62 : f ? f.h * 0.92 : 0.5, chop = (v) => { const s = (v * n) % 1, h = bread ? lerp(top, 0.02, seg(v, 0.05, 0.9)) : lerp(top, 0, seg(s, 0.1, 0.8)) + 0.25 * seg(s, 0.88, 1); return pose(c.p.clone().add(V(0, h, 0.32 * Math.sin((bread ? v * 26 : s * 9)))), c.q); };
     this.carry(pose(c.p.clone().add(V(0, 1.5, 0.2)), c.q), chop(0), chop); this.markK = u;
-    if (f) { f.g.visible = u < 0.985 && p < 0.83; if (u > 0) { const pl = new T.Plane(V(-1, 0, 0), cx + 0.01); f.g.traverse((o) => { if (o.isMesh) { o.material.side = T.DoubleSide; o.material.clippingPlanes = [pl]; } }); const R = Math.sqrt(Math.max(0, 0.44 ** 2 - (cx - a.p.x) ** 2)); if (f.food === "round" && f.g.visible) { const s = S.slice(f.o.color || "#cf2f25", true); s.scale.set(R / 0.4, 0.2, R / 0.42); s.rotation.set(0, 0, D(90)); s.position.set(cx, f.g.position.y + 0.36, f.g.position.z); S.fx.add(s); } } else f.g.traverse((o) => { if (o.isMesh) o.material.clippingPlanes = null; }); }
+    if (f) { f.g.visible = u < 0.985 && p < 0.83; if (u > 0) { const pl = new T.Plane(V(-1, 0, 0), cx + 0.01); f.g.traverse((o) => { if (o.isMesh) { o.material.side = T.DoubleSide; o.material.clippingPlanes = [pl]; } }); const R = Math.sqrt(Math.max(0, 0.44 ** 2 - (cx - a.p.x) ** 2)); if ((f.food === "round" || f.food === "egg") && f.g.visible) { const egg = f.food === "egg", e = 0.195 * Math.sqrt(Math.max(0, 1 - ((cx - a.p.x) / 0.3) ** 2)), s = S.slice(egg ? "#fbf8f1" : f.o.color || "#cf2f25", true, egg ? 1 : 0); if (egg) s.scale.set(e / 0.4, 0.05, e / 0.4); else s.scale.set(R / 0.4, 0.2, R / 0.42); s.rotation.set(0, 0, D(90)); s.position.set(cx, f.g.position.y + (egg ? 0 : 0.36), f.g.position.z); S.fx.add(s); } } else f.g.traverse((o) => { if (o.isMesh) o.material.clippingPlanes = null; }); }
     const lh = pose(V(a.p.x - (bread ? 0.75 : 0.2) - 0.12 * u, a.p.y + (bread ? 0.35 : 0.34) , a.p.z + 0.06), new T.Quaternion());
     this.bare(lh, { type: "claw", r: 0.3, arm: V(0.75, 0.25, 0.9), axis: V(-1, 0.05, 0.4), p: V() }, 0.34, 0.84, "left");
   }
@@ -471,16 +510,16 @@ class Act {
   twist() {
     const { S, st, held, p, u, own } = this, dir = st.direction === "anticlockwise" ? 1 : -1, n = this.a.fixed ? 1 : 3, D1 = this.a.fixed ? 90 : 78, s = (u * n) % 1, k = Math.min(n, Math.floor(u * n) + (u < 1 ? seg(s, 0, 0.68) : 0)), grip = u >= 1 ? 0 : lerp(0, 1, seg(s, 0, 0.68)) - seg(s, 0.72, 1), turned = dir * D1 * k, hd = dir * (D1 * (this.a.fixed ? k : grip) - (this.a.fixed ? 0 : 34)) * (p > 0.42 && p < 0.82 ? 1 : seg(p, 0.3, 0.42) * (1 - seg(p, 0.82, 0.86)));
     const m = this.tm, fixed = this.a.fixed, c = own, part = this.a.part && m.parts[this.a.part].o, off = c && ["off", "out", "none"].includes(c.to) && !fixed, on = c && !off && !fixed;
-    const ax0 = on ? m.anchors[this.a.name].axis.clone().applyQuaternion(S.partPose(m, c.n, c.to).q).applyQuaternion(m.g.quaternion).normalize() : this.a.axis.clone(), rise = 0.42; let carryK = 0;
+    const ax0 = on ? m.anchors[this.a.name].axis.clone().applyQuaternion(S.partPose(m, c.n, c.to).q).applyQuaternion(m.g.quaternion).normalize() : this.a.axis.clone(), rise = m.o.shape === "door" ? 0.34 : 0.42; let carryK = 0; this.riseAxis = ax0; if (this.a.part && m.parts[this.a.part].still) return this.nuts(dir);
     if (c && fixed) this.slide(c, lin(k / n, 0, 1), 0);
     else if (off) { carryK = held ? seg(p, 0.86, 1) : seg(p, 0.82, 0.95); this.slide(c, carryK, 1.2, carryK ? 0 : turned, carryK ? rise * (1 - carryK) : rise * (k / n)); }
     else if (on) { const f = seg(p, 0.04, 0.32); this.slide(c, f, 1.4, f < 1 ? 0 : turned, f < 1 ? rise * f : rise * (1 - k / n)); }
     else if (part && !fixed) { const st0 = S.partPose(m, this.a.part, this.B.parts[m.id][this.a.part]); part.quaternion.copy(st0.q).multiply(euler(0, turned, 0)); part.updateMatrixWorld(true); }
     for (const o of this.change) if (o !== c) this.slide(o, o.n === "water" ? 0 : lin(u, 0.2, 0.9), 0);
     for (const o of this.change) if (o.n === "water") { const to = o.to; this.partNow[o.id + ".water"] = st.drain ? (p < 0.46 ? o.from : p < 0.86 ? "run" : to) : u > 0.6 ? to : o.from; if (st.drain) this.flow = clamp(1.25 - 1.15 * lin(p, 0.5, 0.86), 0.12, 1); }
-    this.a = S.anchor(st.target, st.at || "main"); this.a.axis = ax0; if (on && p < 0.32 && held) { this.a.p = m.g.localToWorld(S.partPose(m, c.n, c.to).p.clone().add(m.anchors[this.a.name].p)).add(V(0, rise, 0)); }
-    if (off && carryK && held) this.a.p = m.g.localToWorld(S.partPose(m, c.n, c.from).p.clone().add(m.anchors[this.a.name].p)).add(V(0, rise, 0));
-    if (on && held) { const w = part.getWorldPosition(V()).add(V(0, 0.15, 0)); this.focus.c = m.g.localToWorld(S.partPose(m, c.n, c.to).p.clone()).add(V(0, 0.2, 0)); this.bare(pose(w, new T.Quaternion()), { type: "pinch", r: 0.2, arm: V(0.6, 0.6, 0.8), axis: V(-1, 0, 0.1), p: V() }, 0.1, 0.32, "left"); }
+    this.a = S.anchor(st.target, st.at || "main"); this.a.axis = ax0; if (on && p < 0.32 && held) { this.a.p = this.inPart(m, c.n, S.partPose(m, c.n, c.to).p.clone().add(m.anchors[this.a.name].p.clone().applyQuaternion(S.partPose(m, c.n, c.to).q))).addScaledVector(ax0, rise); }
+    if (off && carryK && held) this.a.p = this.inPart(m, c.n, S.partPose(m, c.n, c.from).p.clone().add(m.anchors[this.a.name].p.clone().applyQuaternion(S.partPose(m, c.n, c.from).q))).addScaledVector(ax0, rise);
+    if (on && held) { const w = part.getWorldPosition(V()).add(V(0, 0.15, 0)); this.focus.c = this.inPart(m, c.n, S.partPose(m, c.n, c.to).p.clone()).addScaledVector(ax0, 0.2); this.bare(pose(w, new T.Quaternion()), { type: "pinch", r: 0.2, arm: V(0.6, 0.6, 0.8), axis: V(-1, 0, 0.1), p: V() }, 0.1, 0.32, "left"); }
     this.wristAxis = ax0;
     if (held && held.food === undefined && held.tool) {
       const q0 = this.contact(), use = (v) => { const q = turn(ax0, hd).multiply(q0.q), lift = u < 1 && s > 0.68 ? 0.16 * Math.sin(Math.PI * lin(s, 0.68, 1)) : 0; return pose(this.a.p.clone().addScaledVector(ax0, lift * (held.useYaw !== undefined ? 1 : 0.3)).sub(held.tip.clone().applyQuaternion(q)), q); };
@@ -502,15 +541,19 @@ class Act {
     const { S, st, held, p, u, own, a, tm } = this, ax = a.axis.clone(), lift = own && tm.o.shape === "plant";
     if (lift) return this.unpot();
     if (own) {
-      const pull = held ? seg(u, 0.55, 0.75) : seg(u, 0.1, 0.55), go = held ? seg(p, 0.74, 0.96) : seg(p, 0.66, 0.9), away = tm.g.quaternion.clone().invert(), d = ax.clone().applyQuaternion(away).multiplyScalar((st.pull ?? (held ? 0.35 : 0.85)) * pull * (1 - go));
+      const pull = held ? seg(u, 0.55, 0.75) : seg(u, 0.1, 0.55), go = held ? seg(p, 0.74, 0.96) : seg(p, 0.66, 0.9), away = tm.g.quaternion.clone().invert(), d = ax.clone().applyQuaternion(away).multiplyScalar((a.pull ?? (held ? 0.35 : 0.85)) * pull * (1 - go));
       const o = tm.parts[own.n].o, f = S.partPose(tm, own.n, own.from), b = S.partPose(tm, own.n, own.to), wig = held ? 0 : 5 * Math.sin(u * 30) * (1 - pull); const ps = mixPose({ p: f.p.clone().add(d), q: f.q }, b, go, 0.7);
       o.position.copy(ps.p); o.quaternion.copy(ps.q).multiply(euler(wig, 0, wig)); o.visible = b.hide ? go < 0.95 : true; o.updateMatrixWorld(true); this.partNow[own.id + "." + own.n] = go > 0.5 ? own.to : own.from;
     }
-    this.others(own ? 0 : seg(p, 0.6, 0.8), 0.6);
+    if (own) for (const c of this.change) if (c !== own) {         // a second part comes out too, with the other hand where it can be held
+      const n2 = Object.entries(tm.anchors).find(([, q]) => q.part === c.n && q.grip), k1 = seg(p, 0.56, 0.68), k2 = seg(p, 0.74, 0.94); if (!n2 || c.m !== tm) { const far = S.partPose(c.m, c.n, c.from).p.distanceTo(S.partPose(c.m, c.n, c.to).p) > 0.05; this.slide(c, seg(p, 0.86, 0.97), far ? 0.3 : 0); continue; }
+      const f = S.partPose(tm, c.n, c.from), b = S.partPose(tm, c.n, c.to), d = ax.clone().applyQuaternion(tm.g.quaternion.clone().invert()).multiplyScalar(0.7 * k1 * (1 - k2)), o = tm.parts[c.n].o, ps = mixPose({ p: f.p.clone().add(d), q: f.q }, b, k2, 0.5); o.position.copy(ps.p); o.quaternion.copy(ps.q); o.updateMatrixWorld(true);
+      this.bare(pose(S.anchor(st.target, n2[0]).p, new T.Quaternion()), { ...n2[1].grip, p: V() }, 0.54, 0.94, "left"); }
+    if (!own) this.others(seg(p, 0.6, 0.8), 0.6);
     if (held && !held.tool) {       // the held thing comes out of the target
       const hid = this.B.place[held.id] === "hidden", s = hid ? S.placed(held.id, `${st.target}.${st.at || "main"}`) : this.start, out = this.stays && this.A.place[held.id] !== "hidden" ? S.placed(held.id, this.A.place[held.id]) : S.placed(held.id, "rest"), k = seg(p, 0.4, 0.86), ps = mixPose(s, out, k, 1.1); if (hid) held.g.scale.setScalar(lerp(1.6, 1, k)); S.set(held.id, ps); held.g.visible = !hid || p > 0.4; this.bare(ps, { ...held.grip, p: (held.grip.p || V()).clone().multiplyScalar(held.g.scale.x) }, 0.34, 0.9); this.focus.c.lerp(out.p, 0.35); this.focus.r = Math.max(this.focus.r, 3.9);
     } else if (held) { const c = this.contact(), pry = (v) => { const q = turn(V(0.5, 0, -1), 16 * Math.sin(Math.min(v, 0.7) * 13) * seg(v, 0.05, 0.2)).multiply(c.q); return pose(a.p.clone().sub(held.tip.clone().applyQuaternion(q)), q); }; this.a = a; this.carry(this.above(1.1), c, pry); }
-    else { const n = S.anchor(st.target, st.at || "main"); this.bare(pose(own ? n.p : a.p.clone().addScaledVector(ax, 0.6 * seg(u, 0.2, 0.8)), new T.Quaternion()), this.gripAt(), 0.36, 0.9); }
+    else { const n = S.anchor(st.target, st.at || "main"); this.bare(pose(own ? n.p : a.p.clone().addScaledVector(ax, 0.6 * seg(u, 0.2, 0.8)), new T.Quaternion()), this.gripAt(), 0.36, 0.9); if (own && n.grip2) this.bare(pose(n.p, new T.Quaternion()), { ...n.grip2, p: n.grip2.off.clone() }, 0.36, 0.9, "left"); }
     const ad = held?.tool ? UP : ax; this.arrow("line", a.p.clone().addScaledVector(ad, 0.75), ad, 1, 1, seg(p, 0.3, 0.42) * (1 - seg(p, 0.66, 0.74)));
   }
   // a plant comes up out of its pot: one hand on the plant, the other on the pot
@@ -553,6 +596,59 @@ class Act {
     const at = (v) => (v < 0.3 ? pose(rim.p.clone().add(V(0.05, 0.3 * Math.abs(Math.cos(v * 21)), 0)), rim.q) : mixPose(rim, c, seg(v, 0.3, 0.42), 0.3)), hide = p > 0.93; this.carry(pose(rim.p.clone().add(V(0, 1, 0)), rim.q), at(0), at, pose(c.p.clone().add(V(0.4, 0.6, 1.2)), c.q)); held.halves.forEach((h, k) => { const s = k ? 1 : -1; h.position.set(s * 0.2 * split, 0.06 * split, 0); h.rotation.z = -s * D(62) * split; });
     if (split > 0.05 && u < 0.97) this.bare(pose(held.g.localToWorld(V(-0.1 - 0.2 * split, 0.36 + 0.06 * split, 0)), new T.Quaternion()), { ...side, p: V() }, 0.58, 0.9, "left"); this.markK = seg(u, 0.72, 0.95);
     const d = lin(u, 0.55, 0.78); if (d > 0 && d < 1) { const P = V(a.p.x, lerp(c.p.y + 0.2, y + 0.1, d * d), a.p.z); S.fx.add(mesh(new T.SphereGeometry(0.19, 28, 20), new T.MeshPhysicalMaterial({ color: "#f3a11a", roughness: 0.15, clearcoat: 1 }), P.toArray())); const w = mesh(new T.SphereGeometry(0.27, 28, 20), mat.liquid("#f7f6ea", 0.42), P.toArray()); w.scale.set(0.95, 1.5, 0.95); S.fx.add(w); } held.g.visible = !hide;
+  }
+  // the held tool goes through poses at given moments; hands and riders go along
+  keyed(keys, lift = 0.35) {
+    const { p, held, S } = this; let i = 0; while (i < keys.length - 2 && p > keys[i + 1][0]) i++;
+    const [p0, a] = keys[i], [p1, b, up] = keys[i + 1], ps = mixPose(a, b, seg(p, p0, p1), up ?? 0); S.set(held.id, ps); held.g.visible = true;
+    const d = Math.max(1 - seg(p, 0, 0.12), seg(p, 0.95, 1)); if (d < 0.98) this.hand("right", held.grip, pose(ps.p.clone().add(V(0.6, 0.9, 2.8).multiplyScalar(d)), ps.q), seg(p, 0.06, 0.12)); return ps;
+  }
+  // a ladle or fish slice takes a thing (or some of a vessel's liquid) to the target
+  scoop() {
+    const { S, st, held, p, tm, a } = this, item = S.m[st.uses[1]]; if (!held || !item || !tm || item === tm || item === held) return this.place();
+    const pool = (this.B.marks[item.id] || []).find((q) => q.type === "pool"), wet = !!pool && !this.stays2(item.id), cq = a.axis.y > 0.9 ? this.contact().q : new T.Quaternion(), from = wet ? item.g.localToWorld(V(-0.1, (item.level || 0.4) - 0.28, 0.1)) : item.g.position.clone().add(V(0, item.o.shape === "egg" ? -0.24 : -0.02, 0)); if (!wet && item.o.shape === "egg") from.x += 0.28;
+    const end = wet ? null : S.placed(item.id, this.A.place[item.id]), to = wet ? V(a.p.x, this.surface() + 0.5, a.p.z) : end.p.clone().add(V(item.o.shape === "egg" ? 0.28 : 0, item.o.shape === "egg" ? -0.2 : 0.0, 0)), at = (v, q = cq) => pose(v.clone().sub(held.tip.clone().applyQuaternion(q)), q);
+    const hi = Math.max(item.g.position.y + item.h, tm.g.position.y + tm.h, 0.6) + 1.0, up = (v) => at(V(v.x, Math.max(hi, v.y + 0.5), v.z)), home = pose(this.start.p, this.start.q), slip = held.long && !held.mouth ? V(0.55, 0, 0.7) : V(), tilt = turn(V(0, 0, 1), 74).multiply(cq), pourAt = wet && held.mouth ? pose(to.clone().add(V(0.35, 0.25, 0)).sub(held.mouth.clone().applyQuaternion(tilt)), tilt) : null;
+    const drop = at(to), keys = [[0, home], [0.12, home], [0.24, up(from.clone().add(slip)), 0.4], [0.31, at(from.clone().add(slip))], [0.36, at(from)], [0.46, up(from)], [0.58, up(to)], [0.66, drop], ...(pourAt ? [[0.72, pourAt], [0.8, pourAt]] : [[0.72, at(to.clone().add(slip))]]), [0.86, up(to.clone().add(slip))], [0.96, home, 0.4]];
+    this.keyed(keys); const take = p > 0.36, gone = p > (wet ? 0.68 : 0.665);
+    if (!wet && take) { const s = pose(item.g.position, item.g.quaternion), k = seg(p, 0.6, 0.665), c = held.g.localToWorld(held.tip.clone()).sub(from).add(s.p); if (gone) S.set(item.id, end); else S.set(item.id, mixPose(pose(c, s.q), pose(c.clone().lerp(end.p, k), end.q), k)); }
+    if (held.load2) { const c = pool?.color; if (c) held.load2.color.set(c); const l = held.parts.load.o; l.visible = wet && take && p < 0.8; }
+    const g = seg(p, 0.68, 0.84); if (wet && p > 0.67 && p < 0.81 && held.mouth) { const m = held.g.localToWorld(held.mouth.clone()); S.stream(m, V(m.x - 0.05, this.surface(), m.z), pool.color, 0.07, p); }
+    for (const [id, w] of Object.entries(this.A.place)) if (this.B.place[id] === "hidden" && w !== "hidden") { const n = S.m[id]; S.set(id, S.placed(id, w)); n.g.visible = g > 0.02; n.g.scale.set(lerp(0.25, 1, g), lerp(0.5, 1, g), lerp(0.25, 1, g)); }
+    this.markK = wet ? seg(p, 0.36, 0.44) : g; this.others(g); const f = wet ? item.g.position.clone().add(V(0, item.h * 0.6, 0)) : from.clone(); if (p < 0.56) { const k = 1 - seg(p, 0.44, 0.56); this.focus.c.lerp(f, k); } this.focus.r = Math.max(this.focus.r, wet || item.o.shape === "egg" ? 1.9 : this.focus.r) + 1.1 * seg(p, 0.4, 0.5) * (1 - seg(p, 0.56, 0.66));
+    this.hide = p < 0.5 ? st.uses[1] : null; this.arrow("line", (p < 0.5 ? from : to).clone().add(V(0, 1.1, 0)), p < 0.5 ? UP : V(0, -1, 0), 0.9, 1, p < 0.5 ? seg(p, 0.3, 0.36) * (1 - seg(p, 0.42, 0.46)) : seg(p, 0.56, 0.6) * (1 - seg(p, 0.64, 0.7)));
+  }
+  stays2(id) { return this.A.place[id] !== this.B.place[id]; }
+  // turned over in the air with a fish slice
+  flip() {
+    const { S, st, held, p, u, tm } = this; if (!tm) return this.place(); const own = this.change.find((c) => c.id === tm.id), o = own ? own.m.parts[own.n].o : null, k = seg(u, 0.32, 0.72), y = 0.95 * Math.sin(Math.PI * k);
+    if (held) { const c = this.contact(V(0, -tm.h, 0)), out = pose(c.p.clone().add(V(0.6, 0.04, 0.75)), c.q), lift = (v) => { const g = seg(v, 0, 0.18), t = 0.55 * seg(v, 0.18, 0.4) * (1 - seg(v, 0.55, 0.85)); const m = mixPose(out, c, g); return pose(m.p.clone().add(V(0.15 * t, t, 0.1 * t)), turn(V(0, 0, 1), 38 * t).multiply(m.q)); }; this.carry(this.above(1.1), out, (v) => lift(v)); }
+    if (own) { const a = S.partPose(tm, own.n, own.from); o.position.copy(a.p).add(V(-0.12 * Math.sin(Math.PI * k), y, 0)); o.quaternion.copy(turn(V(0, 0, 1), 180 * k)).multiply(a.q); o.updateMatrixWorld(true); }
+    else if (tm !== held && !tm.big) { tm.g.position.y += y; tm.g.quaternion.premultiply(turn(V(0, 0, 1), 360 * k)); tm.g.updateMatrixWorld(true); }
+    const n = this.a.p.clone().add(V(-0.95, 0.9, 0)); this.arrow("ring", n.add(V(0.95, -0.1, 0)), V(0, 0, 1), 0.95, 1, seg(p, 0.36, 0.44) * (1 - seg(p, 0.72, 0.8)));
+  }
+  // a needle goes down through one hole and comes up through the other, or winds the thread round (direction)
+  stitch() {
+    const { S, st, held, p, u, a } = this; if (!held) return this.check(); const w = 0.045, n = 3, wind = !!st.direction, s = (u * n) % 1, side = Math.floor(u * n) % 2 ? 1 : -1, tip = V(0, 1, 0), P = a.p.clone(), first = this.change.find((c) => /^pair/.test(c.n)), z = first?.n === "pair2" ? w : -w;
+    const pt = (v) => { if (wind) { const an = v * Math.PI * 6, R = 0.34; return pose(P.clone().add(V(R * Math.cos(an), 0.06, R * Math.sin(an))), turn(V(-Math.sin(an), 0, Math.cos(an)), -52)); }
+      const s = (v * n) % 1, x = Math.floor(v * n) % 2 ? w : -w, d = s < 0.5 ? lerp(0.5, -0.2, ease(s / 0.42)) : lerp(-0.15, 0.95, ease((s - 0.55) / 0.35)); return s < 0.5 ? pose(P.clone().add(V(x, d, z)), turn(V(1, 0, 0.3), 6)) : pose(P.clone().add(V(-x, d, z)), turn(V(0, 0, 1), 180)); };
+    const up = !wind && s >= 0.5 && p > 0.42 && p < 0.82, g0 = held.grip; if (up) held.grip = { ...g0, p: V(0, 0.12, 0) }; this.carry(pose(P.clone().add(V(0, 1.1, 0.1)), new T.Quaternion()), pt(0), pt); held.grip = g0;
+    for (const c of this.change) this.slide(c, /thread|tail/.test(c.n) ? (p > 0.42 ? 1 : 0) : lin(u, 0.35, 0.8), 0); this.needle = held; if (wind) this.arrow("ring", P.clone().add(V(0, 0.02, 0)), UP, 0.55, st.direction === "clockwise" ? -1 : 1, seg(p, 0.3, 0.4) * (1 - seg(p, 0.8, 0.86)));
+    else this.arrow("line", P.clone().add(V(-0.42, up ? 0.15 : 0.62, 0)), up ? UP : V(0, -1, 0), 0.5, 1, seg(p, 0.36, 0.42) * (1 - seg(p, 0.8, 0.86)));
+  }
+  // scissors: two snips
+  snip() {
+    const { held, u, p, a } = this, c = this.contact(V(0.4, 0.03, 0.3)), op = p < 0.42 ? 20 * seg(p, 0.3, 0.4) : u < 1 ? 20 * Math.abs(Math.cos(u * Math.PI * 2)) : 0; held.blades.forEach((b, k) => { b.rotation.y = D(k ? -op : op); }); this.carry(this.above(1), c, () => c); this.others(u > 0.3 ? 1 : 0);
+  }
+  // a wheel's nuts, one after the other in a star: loosened, taken off, or tightened
+  nuts(dir) {
+    const { S, st, held, tm, p, u, own } = this, order = [0, 2, 4, 1, 3], name = this.a.part, N = 5, j = Math.min(N - 1, Math.floor(u * N)), s = u >= 1 ? 1 : (u * N) % 1, o = tm.parts[name].o, off = own?.to === "off", on = own?.from === "off";
+    if (own && on) { const f = seg(p, 0.06, 0.3); this.slide(own, f, 1.5); } else if (own && !off) this.slide(own, u, 0);
+    const spot = (k) => o.localToWorld(tm.nutAt(order[k])), ax = this.riseAxis, at = (v) => { const k = Math.min(N - 1, Math.floor(v * N)), s = v >= 1 ? 1 : (v * N) % 1, n = k < N - 1 ? spot(k + 1) : spot(k), here = spot(k).lerp(n, seg(s, 0.72, 1)), out = 0.55 * Math.sin(Math.PI * lin(s, 0.66, 1)); this.a.p = here.addScaledVector(ax, out); const q = turn(ax, dir * (lerp(-30, 46, seg(s, 0, 0.62)) * (1 - seg(s, 0.7, 1)) - 30 * seg(s, 0.7, 1))).multiply(this.contact().q); return pose(this.a.p.clone().sub(held.tip.clone().applyQuaternion(q)), q); };
+    if (held) { const a0 = this.a.p.clone(); const c0 = at(0), over = pose(c0.p.clone().addScaledVector(ax, 1.4), c0.q); this.carry(over, c0, at); } else { this.a.p = spot(j); this.bare(pose(this.a.p.clone(), new T.Quaternion()), { type: "pinch", r: 0.11, arm: V(0.55, 0.3, 1), axis: V(-1, 0.1, 0.1), p: V() }, 0.34, 0.88, "right", dir * lerp(-40, 40, s)); }
+    if (off) this.slide(own, seg(p, 0.86, 0.97), 1.2); this.focus.c = o.parent.localToWorld(S.partPose(tm, name, own && on ? own.to : this.B.parts[tm.id][name]).p.clone()); if (off && p > 0.86) this.a.p = spot(j);
+    for (let k = 0; k < N; k++) { const d = p < 0.42 ? 0 : k < j || u >= 1 ? 1 : 0; if (d && p < 0.86) { const m = new T.Mesh(new T.TorusGeometry(0.17, 0.028, 8, 32), new T.MeshBasicMaterial({ color: BLUE, toneMapped: false })); m.position.copy(spot(k)).addScaledVector(ax, 0.06); m.quaternion.copy(toAxis(ax)).multiply(euler(90, 0, 0)); S.fx.add(m); } }
+    this.arrow("ring", spot(j).addScaledVector(ax, 0.3), ax, 0.5, dir, seg(p, 0.34, 0.42) * (1 - seg(p, 0.8, 0.86)));
   }
   heat() { const m = this.tm; if (!m) return; this.bare(pose(m.g.localToWorld(V(1.9, 0.1, 1.45)), new T.Quaternion()), { type: "point", r: 0.02, arm: V(0.5, 0.6, 0.9), axis: V(-1, 0, 0.1), p: V() }, 0.3, 0.6); const on = Object.values(this.S.m).find((x) => (this.B.place[x.id] || "").startsWith(m.id + ".")); if (on) { this.steam = { id: on.id, k: seg(this.p, 0.5, 0.9) * 0.7 }; } this.wait(false); }
   wait(clock = true) { const m = this.tm; if (m && this.B.hot) this.steam = { id: m.id, k: 1, boil: (this.B.marks[m.id] || []).some((q) => q.type === "pool" && !q.oil) }; if (clock || this.st.wait_s) this.timer = { k: seg(this.p, 0.12, 0.92), s: this.st.wait_s }; this.markK = seg(this.p, 0.2, 0.85); this.others(seg(this.p, 0.3, 0.8)); }

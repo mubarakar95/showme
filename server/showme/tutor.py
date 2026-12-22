@@ -28,9 +28,11 @@ SHAPES = ["round", "tomato", "bread", "egg", "ginger", "bottle", "jar", "shaker"
           "bowl", "plate", "board", "pan", "fryingpan", "pot", "cup", "jug", "kettle", "press", "spoon", "spatula", "knife",
           "towel", "stove", "sink", "faucet", "tap", "valve", "screwdriver", "wrench", "hammer", "nail", "pencil", "plunger",
           "sandpaper", "scraper", "brush", "ring", "washer", "lever", "pump", "wheel", "tube", "patch", "glue", "lamp",
-          "bulb", "outlet", "wall", "picture", "planter", "plant", "trowel"]
+          "bulb", "outlet", "wall", "picture", "planter", "plant", "trowel", "ladle", "whisk", "colander", "pancake", "packet",
+          "dropper", "fabric", "button", "pincushion", "needle", "spool", "scissors", "flapper", "toilet", "door", "wedge",
+          "sticks", "carwheel", "brace", "jack", "car", "battery", "remote"]
 ACTIONS = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove",
-           "insert", "heat", "wait", "check", "pump", "hit", "crack"]
+           "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch"]
 KINDS = ["cooking", "repair", "craft", "other"]
 MAX_STEPS, MAX_OBJECTS = 14, 12
 
@@ -111,7 +113,7 @@ def validate(d: dict) -> dict:
             step["tip"] = _text(s["tip"], 160)
         if s.get("direction") in ("clockwise", "anticlockwise"):
             step["direction"] = s["direction"]
-        if isinstance(s.get("wait_s"), (int, float)) and 0 < s["wait_s"] < 24 * 3600:
+        if isinstance(s.get("wait_s"), (int, float)) and 0 < s["wait_s"] <= 60 * 86400:
             step["wait_s"] = float(s["wait_s"])
         # staging: which part of the target the step works on, what it leaves behind, how close the camera comes
         if target and _ref(s.get("at")):
@@ -190,7 +192,7 @@ def library() -> list[dict]:
 
 
 STOP = {"how", "do", "i", "to", "a", "an", "the", "my", "make", "fix", "me", "show", "can", "you", "of", "and",
-        "with", "please", "is", "it", "in", "on", "for", "what", "way", "best", "some", "want", "one", "two"}
+        "with", "please", "change", "replace", "is", "it", "in", "on", "for", "what", "way", "best", "some", "want", "one", "two"}
 
 
 def _words(s: str) -> set[str]:
@@ -199,18 +201,18 @@ def _words(s: str) -> set[str]:
 
 def match(message: str, items: list[dict]) -> dict | None:
     """The library tutorial the request is about, if one clearly is: more than half of the request's own words are
-    in its title and tags ("my tap is dripping"; not "change a bike chain" for the puncture repair, or "boil an egg" for frying one)."""
+    in its title and tags ("my tap is dripping"; not "change a bike chain" for the puncture repair, or "scramble an egg" for frying one)."""
     asked = _words(message)
     if not asked:
         return None
-    best, best_score = None, 0.0
+    best, best_score = None, (0.0, 0)
     for t in items:
         title = _words(t["title"])
         known = title | _words(" ".join(t.get("tags", [])))
-        score = len(asked & known) / len(asked)
+        score = (len(asked & known) / len(asked), len(asked & title))      # equally good: the one whose title says it
         if score > best_score:
             best, best_score = t, score
-    return best if best_score > 0.5 else None
+    return best if best_score[0] > 0.5 else None
 
 
 # ---------------------------------------------------------------- the model

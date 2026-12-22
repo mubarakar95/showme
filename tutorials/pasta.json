@@ -1,0 +1,47 @@
+{
+ "title": "Cook pasta",
+ "kind": "cooking",
+ "tags": [
+  "pasta",
+  "penne",
+  "spaghetti",
+  "macaroni",
+  "noodle",
+  "boil",
+  "cook",
+  "drain",
+  "dinner",
+  "al",
+  "dente"
+ ],
+ "intro": "Pasta with a little bite, not mush. About 20 minutes.",
+ "safety": [
+  "Pour the boiling water away from you, and let the steam clear."
+ ],
+ "objects": [
+  {"id": "stove", "name": "hob", "shape": "stove"},
+  {"id": "pan", "name": "large pan", "shape": "pan", "on": "stove.main"},
+  {"id": "jug", "name": "jug of water", "shape": "jug"},
+  {"id": "salt", "name": "salt", "shape": "shaker", "color": "#ffffff"},
+  {"id": "pasta", "name": "pasta", "shape": "bag", "color": "#e9c86f"},
+  {"id": "spoon", "name": "spoon", "shape": "spoon"},
+  {"id": "sink", "name": "sink", "shape": "sink"},
+  {"id": "colander", "name": "colander", "shape": "colander"},
+  {"id": "plate", "name": "plate", "shape": "plate", "color": "#f4f1ea"},
+  {"id": "oil", "name": "olive oil", "shape": "bottle", "color": "#b99a2e"},
+  {"id": "cheese", "name": "parmesan", "shape": "bag", "color": "#f0e2b0"}
+ ],
+ "steps": [
+  {"id": "water", "say": "Fill a large pan with water, about 1 litre for each 100 g of pasta.", "action": "pour", "uses": ["jug"], "target": "pan", "zoom": 2.0},
+  {"id": "boil", "say": "Bring it to a full boil.", "action": "heat", "uses": [], "target": "stove", "zoom": 3.0},
+  {"id": "salt", "say": "Add a big pinch of salt.", "action": "sprinkle", "uses": ["salt"], "target": "pan", "zoom": 1.8},
+  {"id": "pasta", "say": "Tip in the pasta, about 100 g a person.", "action": "sprinkle", "uses": ["pasta"], "target": "pan", "zoom": 1.9},
+  {"id": "stir", "say": "Stir in the first minute so it doesn't stick together.", "action": "stir", "uses": ["spoon"], "target": "pan", "zoom": 1.8},
+  {"id": "cook", "say": "Boil it for the time on the packet, usually about 10 minutes.", "action": "wait", "uses": [], "target": "pan", "wait_s": 600, "zoom": 1.7, "tip": "Taste a piece 2 minutes early: it should still have a little bite."},
+  {"id": "colander", "say": "Turn the heat off and stand a colander in the sink.", "action": "place", "uses": ["colander"], "target": "sink", "at": "bottom", "zoom": 2.7, "label": "sink"},
+  {"id": "drain", "say": "Pour the pasta into the colander.", "action": "pour", "uses": ["pan"], "target": "colander", "zoom": 2.6, "tip": "Keep a cup of the water: a splash of it helps a sauce to cling."},
+  {"id": "serve", "say": "Tip it onto a plate.", "action": "carry", "uses": ["colander"], "target": "plate", "zoom": 2.4},
+  {"id": "oil", "say": "Add olive oil, or your sauce.", "action": "pour", "uses": ["oil"], "target": "plate", "zoom": 1.9},
+  {"id": "cheese", "say": "Finish with grated parmesan.", "action": "sprinkle", "uses": ["cheese"], "target": "plate", "zoom": 1.8}
+ ]
+}

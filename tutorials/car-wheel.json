@@ -1,0 +1,182 @@
+{
+ "title": "Change a flat car tyre",
+ "kind": "repair",
+ "tags": [
+  "car",
+  "tyre",
+  "tire",
+  "flat",
+  "wheel",
+  "spare",
+  "puncture",
+  "jack",
+  "change",
+  "blowout"
+ ],
+ "intro": "Swap the wheel for the spare. About 30 minutes.",
+ "safety": [
+  "Stop on firm, level ground away from traffic, with the handbrake on.",
+  "Never put any part of your body under a car that is only on a jack.",
+  "Drive slowly to a garage: many spares are limited to 80 km/h."
+ ],
+ "objects": [
+  {
+   "id": "car",
+   "name": "car",
+   "shape": "car",
+   "color": "#2d5f8a"
+  },
+  {
+   "id": "brace",
+   "name": "wheel brace",
+   "shape": "brace"
+  },
+  {
+   "id": "jack",
+   "name": "jack",
+   "shape": "jack",
+   "color": "#c8372d"
+  },
+  {
+   "id": "spare",
+   "name": "spare wheel",
+   "shape": "carwheel"
+  }
+ ],
+ "steps": [
+  {
+   "id": "loosen",
+   "say": "Loosen each nut half a turn while the wheel is still on the ground.",
+   "action": "twist",
+   "uses": [
+    "brace"
+   ],
+   "target": "car",
+   "at": "nuts",
+   "direction": "anticlockwise",
+   "after": {
+    "car.nuts": "loose"
+   },
+   "zoom": 2.6,
+   "label": "wheel nuts",
+   "tip": "Stiff? Push down with your foot on the end of the brace."
+  },
+  {
+   "id": "jack",
+   "say": "Slide the jack under the strong point behind the wheel. The car's handbook shows where.",
+   "action": "place",
+   "uses": [
+    "jack"
+   ],
+   "target": "car",
+   "at": "jackpoint",
+   "zoom": 3.4,
+   "label": "jacking point"
+  },
+  {
+   "id": "lift",
+   "say": "Wind the jack until the tyre is clear of the ground.",
+   "action": "twist",
+   "uses": [],
+   "target": "jack",
+   "at": "crank",
+   "direction": "clockwise",
+   "after": {
+    "jack.lift": "up",
+    "car.body": "up"
+   },
+   "zoom": 3.6,
+   "label": "jack handle"
+  },
+  {
+   "id": "nuts",
+   "say": "Take the nuts off and keep them together.",
+   "action": "twist",
+   "uses": [
+    "brace"
+   ],
+   "target": "car",
+   "at": "nuts",
+   "direction": "anticlockwise",
+   "after": {
+    "car.nuts": "off"
+   },
+   "zoom": 2.6,
+   "label": "wheel nuts"
+  },
+  {
+   "id": "off",
+   "say": "Pull the wheel straight off and lay it down.",
+   "action": "remove",
+   "uses": [],
+   "target": "car",
+   "at": "wheel",
+   "after": {
+    "car.wheel": "off"
+   },
+   "zoom": 5.2,
+   "label": "flat wheel"
+  },
+  {
+   "id": "on",
+   "say": "Lift the spare on, so the bolts go through its holes.",
+   "action": "place",
+   "uses": [
+    "spare"
+   ],
+   "target": "car",
+   "at": "hub",
+   "after": {
+    "spare": "car.hub"
+   },
+   "zoom": 5.0,
+   "label": "wheel bolts"
+  },
+  {
+   "id": "hand",
+   "say": "Put the nuts back on and turn them finger-tight.",
+   "action": "twist",
+   "uses": [],
+   "target": "car",
+   "at": "nuts",
+   "direction": "clockwise",
+   "after": {
+    "car.nuts": "loose"
+   },
+   "zoom": 2.4,
+   "label": "wheel nuts"
+  },
+  {
+   "id": "lower",
+   "say": "Wind the jack down until the wheel stands on the ground.",
+   "action": "twist",
+   "uses": [],
+   "target": "jack",
+   "at": "crank",
+   "direction": "anticlockwise",
+   "after": {
+    "jack.lift": "down",
+    "car.body": "down"
+   },
+   "zoom": 3.6,
+   "label": "jack handle"
+  },
+  {
+   "id": "tighten",
+   "say": "Tighten the nuts hard, going across the wheel in a star, not round it.",
+   "action": "twist",
+   "uses": [
+    "brace"
+   ],
+   "target": "car",
+   "at": "nuts",
+   "direction": "clockwise",
+   "after": {
+    "car.nuts": "tight"
+   },
+   "zoom": 2.6,
+   "label": "wheel nuts",
+   "tip": "Check them again after about 50 km."
+  }
+ ]
+}

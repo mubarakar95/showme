@@ -1,0 +1,40 @@
+{
+ "title": "Boil an egg",
+ "kind": "cooking",
+ "tags": [
+  "boil",
+  "boiled",
+  "egg",
+  "soft",
+  "hard",
+  "yolk",
+  "cook"
+ ],
+ "intro": "An egg with a firm yolk and a shell that comes off easily. About 20 minutes.",
+ "safety": [
+  "Boiling water scalds: lift the egg out with a ladle, not your fingers."
+ ],
+ "objects": [
+  {"id": "stove", "name": "hob", "shape": "stove"},
+  {"id": "pan", "name": "saucepan", "shape": "pan", "on": "stove.main"},
+  {"id": "egg", "name": "egg", "shape": "egg"},
+  {"id": "jug", "name": "jug of water", "shape": "jug"},
+  {"id": "ladle", "name": "ladle", "shape": "ladle"},
+  {"id": "bowl", "name": "bowl of cold water", "shape": "bowl"},
+  {"id": "plate", "name": "plate", "shape": "plate", "color": "#f4f1ea"},
+  {"id": "knife", "name": "knife", "shape": "knife"},
+  {"id": "salt", "name": "salt", "shape": "shaker", "color": "#ffffff"}
+ ],
+ "steps": [
+  {"id": "egg", "say": "Lay the egg in a small pan.", "action": "place", "uses": ["egg"], "target": "pan", "at": "bed", "zoom": 1.9},
+  {"id": "water", "say": "Cover it with cold water, about 2 cm over the top.", "action": "pour", "uses": ["jug"], "target": "pan", "zoom": 2.0},
+  {"id": "boil", "say": "Turn the heat up and bring it to the boil.", "action": "heat", "uses": [], "target": "stove", "zoom": 3.0},
+  {"id": "time", "say": "Turn it down to a gentle bubble and simmer for 8 minutes.", "action": "wait", "uses": [], "target": "pan", "wait_s": 480, "after": {"egg.white": "cooked"}, "zoom": 1.8, "tip": "For a runny yolk, 4 minutes is enough."},
+  {"id": "lift", "say": "Turn the heat off and lift the egg into cold water with a ladle.", "action": "scoop", "uses": ["ladle", "egg"], "target": "bowl", "at": "bed", "after": {"egg": "bowl.bed"}, "zoom": 2.0, "label": "cold water"},
+  {"id": "cool", "say": "Leave it to cool for 5 minutes. It stops cooking and peels more easily.", "action": "wait", "uses": [], "target": "bowl", "wait_s": 300, "zoom": 1.7},
+  {"id": "crack", "say": "Take it out and tap it on a plate until the shell is cracked all over.", "action": "place", "uses": ["egg"], "target": "plate", "at": "bed", "zoom": 1.7},
+  {"id": "peel", "say": "Peel the shell off, starting at the wide end.", "action": "remove", "uses": [], "target": "egg", "at": "shell", "after": {"egg.shell": "off", "egg.shell2": "off"}, "zoom": 1.1, "label": "shell"},
+  {"id": "slice", "say": "Slice it.", "action": "cut", "uses": ["knife"], "target": "plate", "zoom": 1.6},
+  {"id": "salt", "say": "Add a pinch of salt.", "action": "sprinkle", "uses": ["salt"], "target": "plate", "zoom": 1.6}
+ ]
+}

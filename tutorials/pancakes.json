@@ -1,0 +1,44 @@
+{
+ "title": "Make pancakes",
+ "kind": "cooking",
+ "tags": [
+  "pancake",
+  "batter",
+  "flip",
+  "breakfast",
+  "crepe",
+  "fluffy",
+  "cook"
+ ],
+ "intro": "A bowl of batter and a hot pan. About 20 minutes for six pancakes.",
+ "safety": [
+  "Keep the pan's handle turned in, so nobody can knock it."
+ ],
+ "objects": [
+  {"id": "bowl", "name": "bowl", "shape": "bowl", "color": "#dfe7ea"},
+  {"id": "flour", "name": "flour", "shape": "bag", "color": "#f4efe3"},
+  {"id": "egg", "name": "egg", "shape": "egg"},
+  {"id": "milk", "name": "milk", "shape": "bottle", "color": "#fafafa"},
+  {"id": "whisk", "name": "whisk", "shape": "whisk"},
+  {"id": "stove", "name": "hob", "shape": "stove"},
+  {"id": "pan", "name": "frying pan", "shape": "fryingpan", "on": "stove.main"},
+  {"id": "oil", "name": "oil", "shape": "bottle", "color": "#c9a02e"},
+  {"id": "ladle", "name": "ladle", "shape": "ladle"},
+  {"id": "pancake", "name": "pancake", "shape": "pancake", "start": "hidden"},
+  {"id": "spatula", "name": "spatula", "shape": "spatula"},
+  {"id": "plate", "name": "plate", "shape": "plate", "color": "#f4f1ea"}
+ ],
+ "steps": [
+  {"id": "flour", "say": "Put about 120 g of flour in a bowl.", "action": "sprinkle", "uses": ["flour"], "target": "bowl", "zoom": 1.9},
+  {"id": "egg", "say": "Crack in an egg.", "action": "crack", "uses": ["egg"], "target": "bowl", "zoom": 1.9},
+  {"id": "milk", "say": "Pour in 250 ml of milk.", "action": "pour", "uses": ["milk"], "target": "bowl", "zoom": 1.9},
+  {"id": "whisk", "say": "Whisk until the batter is smooth, like thin cream.", "action": "stir", "uses": ["whisk"], "target": "bowl", "zoom": 1.8, "tip": "Too thick? Add a splash more milk."},
+  {"id": "heat", "say": "Warm the pan over a medium heat for 2 minutes.", "action": "heat", "uses": [], "target": "stove", "zoom": 3.0, "wait_s": 120},
+  {"id": "oil", "say": "Add a little oil and tilt the pan to spread it.", "action": "pour", "uses": ["oil"], "target": "pan", "zoom": 2.0},
+  {"id": "ladle", "say": "Pour in one ladle of batter.", "action": "scoop", "uses": ["ladle", "bowl"], "target": "pan", "after": {"pancake": "pan.main"}, "zoom": 2.0},
+  {"id": "bubbles", "say": "Cook until bubbles open on top and the edge looks dry.", "action": "wait", "uses": [], "target": "pan", "wait_s": 90, "zoom": 1.6},
+  {"id": "flip", "say": "Slide the spatula under and flip it over.", "action": "flip", "uses": ["spatula"], "target": "pancake", "after": {"pancake.side": "golden"}, "zoom": 1.8},
+  {"id": "second", "say": "Give the other side a minute.", "action": "wait", "uses": [], "target": "pan", "wait_s": 60, "zoom": 1.6},
+  {"id": "serve", "say": "Lift it onto a plate and start the next one.", "action": "scoop", "uses": ["spatula", "pancake"], "target": "plate", "zoom": 1.9}
+ ]
+}

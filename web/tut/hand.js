@@ -115,7 +115,7 @@ export class Hand {
   }
 
   addSleeve(w) {
-    const pts = [[0.0, 0], [0.036, 0], [0.039, 0.003], [0.039, 0.028], [0.0365, 0.031], [0.041, 0.05], [0.047, 0.12], [0.054, 0.24], [0.058, 0.42], [0.063, 0.7], [0.066, 1.0]].map(([r, y]) => new T.Vector2(r * UNIT, y * UNIT));
+    const pts = [[0.0, 0], [0.036, 0], [0.039, 0.003], [0.039, 0.028], [0.0365, 0.031], [0.041, 0.05], [0.047, 0.12], [0.054, 0.24], [0.058, 0.42], [0.063, 0.7], [0.066, 1.0], [0.07, 1.7]].map(([r, y]) => new T.Vector2(r * UNIT, y * UNIT));
     const g = new T.LatheGeometry(pts, 48), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {              // folds in the cloth
       const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)); if (y < 0.33) continue;
@@ -183,6 +183,10 @@ export class Hand {
       const e = this.root.worldToLocal(elbow.clone()).sub(w).normalize(), lim = Math.cos(T.MathUtils.degToRad(48));
       const dot = e.dot(back);
       if (dot < lim) { const side = e.addScaledVector(back, -dot).normalize(); d = back.clone().multiplyScalar(lim).addScaledVector(side, Math.sin(Math.acos(lim))); } else d = e;
+    }
+    if (elbow) {                                      // never down into the worktop when the elbow is above it
+      const o = this.root.getWorldQuaternion(new T.Quaternion()), g = d.clone().applyQuaternion(o), wr = this.root.localToWorld(w.clone());
+      if (g.y < 0.04 && elbow.y > wr.y) { g.y = 0.04; d = g.normalize().applyQuaternion(o.invert()); }
     }
     const q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d);
     this.sleeve.quaternion.copy(q); this.sleeve.position.copy(w).addScaledVector(d, 0.1);

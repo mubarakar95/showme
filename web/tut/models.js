@@ -7,6 +7,7 @@
 //   grip     how a hand holds it; tip, the point that touches the work; lay, how it lies when put down
 //   area     {y, rx, rz}: where food or liquid sits; mouth: where it pours from
 import * as T from "../vendor/three.bundle.js";
+import { more } from "./models-more.js";
 
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const UP = V(0, 1, 0), D = T.MathUtils.degToRad;
@@ -54,6 +55,11 @@ export const tex = {
     for (let i = 0; i < w; i += 4) { x.fillStyle = i % 8 ? "rgba(255,255,255,.10)" : "rgba(0,0,0,.09)"; x.fillRect(i, 0, 2, h); x.fillRect(0, i, w, 2); }
     if (line) { x.fillStyle = line; x.fillRect(0, 48, w, 12); x.fillRect(48, 0, 12, h); }
   }, rx, ry),
+  floor: (kind) => {
+    if (kind === "wood") return phys({ map: tex.wood("#a9794a", "#5d3b1e"), roughness: 0.55, clearcoat: 0.2 });
+    if (kind === "road") return phys({ map: canvasTex("road", 512, 512, (x, w, h) => { const r = rng(14); x.fillStyle = "#7d8083"; x.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const g = 70 + r() * 110; x.fillStyle = `rgba(${g},${g},${g + 3},.5)`; x.fillRect(r() * w, r() * h, 1 + r() * 2.4, 1 + r() * 2.4); } }), roughness: 0.97 });
+    return phys({ map: canvasTex("bathfloor", 512, 512, (x, w, h) => { const r = rng(15); x.fillStyle = "#8f979a"; x.fillRect(0, 0, w, h); for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const v = 190 + r() * 14; x.fillStyle = `rgb(${v},${v + 4},${v + 6})`; x.fillRect(i * 256 + 3, j * 256 + 3, 250, 250); for (let k = 0; k < 260; k++) { x.fillStyle = `rgba(255,255,255,${r() * 0.16})`; x.fillRect(i * 256 + 4 + r() * 246, j * 256 + 4 + r() * 246, 3 * r(), 3 * r()); } } }), roughness: 0.35, clearcoat: 0.3 });
+  },
   soil: () => canvasTex("soil", 256, 256, (x, w, h) => {
     const r = rng(4); x.fillStyle = "#3a2617"; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 2600; i++) { const g = r(); x.fillStyle = `rgba(${40 + g * 70},${26 + g * 45},${14 + g * 28},.8)`; x.beginPath(); x.arc(r() * w, r() * h, 0.6 + r() * 3, 0, 7); x.fill(); }
@@ -153,8 +159,12 @@ M.egg = () => {
     for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 0.22, k = 1 - 0.12 * y; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); p.setY(i, p.getY(i) * 1.3); }
     g.translate(0, 0.285, 0); g.computeVertexNormals(); const m = phys({ color: "#d8a47c", roughness: 0.55, side: T.DoubleSide }); return mesh(g, m);
   };
-  const L = group(half(Math.PI * 1.5)), R = group(half(Math.PI * 0.5));       // split on the x = 0 plane
-  return { g: group(L, R), halves: [L, R], r: 0.25, h: 0.57, grip: { ...OVER(0.16), p: V(0, 0.28, 0) }, tip: V(), anchors: { main: { p: V(0, 0.5, 0) } }, food: "egg" };
+  const L = group(half(Math.PI * 1.5)), R = group(half(Math.PI * 0.5)), sl = group(L), sr = group(R);       // split on the x = 0 plane
+  const wg = new T.SphereGeometry(0.205, 40, 32), wp = wg.attributes.position; for (let i = 0; i < wp.count; i++) { const k = 1 - 0.12 * (wp.getY(i) / 0.205); wp.setXYZ(i, wp.getX(i) * k, wp.getY(i) * 1.3, wp.getZ(i) * k); } wg.translate(0, 0.285, 0); wg.computeVertexNormals();
+  const white = group(mesh(wg, phys({ color: "#fbf8f1", roughness: 0.32, clearcoat: 0.4 })));
+  return { g: group(sl, sr, white), halves: [L, R], r: 0.25, h: 0.57, grip: { ...OVER(0.16), p: V(0, 0.28, 0) }, tip: V(), food: "egg",
+    parts: { shell: part(sl, { on: at(0, 0, 0), off: at(0.02, -0.1, -0.62, [0, 180, 0]) }, "on"), shell2: part(sr, { on: at(0, 0, 0), off: at(0.02, -0.2, 0.62, [0, 0, 0]) }, "on"), white: part(white, { raw: at(0, 0, 0, [0, 0, 0], { hide: true }), cooked: at(0, 0, 0) }, "raw") },
+    anchors: { main: { p: V(0, 0.5, 0) }, shell: { p: V(-0.22, 0.28, 0), part: "shell", axis: V(-1, 0, 0), grip: PINCH } } };
 };
 M.ginger = () => {
   const m = phys({ color: "#c79a62", roughness: 0.8 }), G = group();
@@ -212,8 +222,8 @@ M.box = (o) => ({ g: group(mesh(box(0.9, 0.36, 0.62, 0.03), mat.paint(o.color ||
 M.block = (o) => ({ g: group(mesh(box(0.8, 0.5, 0.6, 0.06), mat.paint(o.color || "#8d97a8"), [0, 0.25, 0])), r: 0.5, h: 0.5, grip: { ...OVER(0.25), p: V(0, 0.28, 0) }, anchors: { main: { p: V(0, 0.5, 0) } } });
 
 // ---------------- tableware and kitchen
-M.plate = (o) => ({ g: group(mesh(lathe([[0, 0.05], [0.7, 0.05], [0.74, 0], [0.82, 0], [0.86, 0.06], [1.32, 0.2], [1.36, 0.235], [1.33, 0.255], [0.88, 0.13], [0.8, 0.09], [0, 0.085]], 96), mat.gloss(o.color || "#f4f1ea"))), big: true, r: 1.4, h: 0.26, area: { y: 0.09, rx: 0.78, rz: 0.78 }, grip: { ...OVER(0.1), p: V(0.9, 0.1, 0.6) }, anchors: { main: { p: V(0, 0.1, 0) } } });
-M.bowl = (o) => ({ g: group(mesh(lathe([[0, 0.04], [0.42, 0.04], [0.44, 0], [0.5, 0], [0.54, 0.05], [0.9, 0.36], [1.1, 0.85], [1.12, 0.9], [1.07, 0.9], [1.03, 0.82], [0.84, 0.42], [0.5, 0.12], [0, 0.1]], 96), mat.gloss(o.color || "#dfe7ea")), /water/i.test(o.name) && mesh(new T.CircleGeometry(1.0, 64), mat.liquid("#9fc9d8", 0.72), [0, 0.74, 0], [-90, 0, 0], false)), big: true, r: 1.15, h: 0.9, area: { y: 0.45, rx: 0.8, rz: 0.8 }, grip: { ...ROUND, r: 0.6, p: V(0.5, 0.5, 0) }, anchors: { main: { p: V(0, 0.72, 0) } } });
+M.plate = (o) => ({ g: group(mesh(lathe([[0, 0.05], [0.7, 0.05], [0.74, 0], [0.82, 0], [0.86, 0.06], [1.32, 0.2], [1.36, 0.235], [1.33, 0.255], [0.88, 0.13], [0.8, 0.09], [0, 0.085]], 96), mat.gloss(o.color || "#f4f1ea"))), big: true, r: 1.4, h: 0.26, area: { y: 0.09, rx: 0.78, rz: 0.78 }, grip: { ...OVER(0.1), p: V(0.9, 0.1, 0.6) }, anchors: { main: { p: V(0, 0.1, 0) }, bed: { p: V(-0.28, 0.3, 0.1), axis: V(1, 0, 0) } } });
+M.bowl = (o) => ({ g: group(mesh(lathe([[0, 0.04], [0.42, 0.04], [0.44, 0], [0.5, 0], [0.54, 0.05], [0.9, 0.36], [1.1, 0.85], [1.12, 0.9], [1.07, 0.9], [1.03, 0.82], [0.84, 0.42], [0.5, 0.12], [0, 0.1]], 96), mat.gloss(o.color || "#dfe7ea")), /water/i.test(o.name) && mesh(new T.CircleGeometry(1.0, 64), mat.liquid("#9fc9d8", 0.72), [0, 0.74, 0], [-90, 0, 0], false)), big: true, r: 1.15, h: 0.9, area: { y: 0.6, rx: 0.92, rz: 0.92, low: 0.13, foot: 0.5 }, grip: { ...ROUND, r: 0.6, p: V(0.5, 0.5, 0) }, anchors: { main: { p: V(0, 0.72, 0) }, bed: { p: V(-0.28, 0.42, 0.1), axis: V(1, 0, 0) } } });
 M.board = (o) => {
   const g = shapeGeo((s) => { const w = 1.75, h = 1.1, r = 0.16; s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h); const c = new T.Path(); c.absellipse(1.45, 0.78, 0.13, 0.13, 0, Math.PI * 2); s.holes.push(c); }, 0.14, 0.03);
   g.rotateX(-Math.PI / 2); g.translate(0, 0.03, 0);
@@ -223,7 +233,7 @@ M.board = (o) => {
 M.pan = (o) => {
   const G = group(mesh(lathe([[0, 0.02], [0.92, 0.02], [0.98, 0], [1.04, 0.05], [1.06, 0.14], [1.08, 0.98], [1.11, 1.03], [1.08, 1.06], [1.04, 1.02], [1.02, 0.14], [0.96, 0.07], [0, 0.07]], 96), mat.steel(o.color && !/^#4/i.test(o.color) ? o.color : "#b4b8bc", 0.24)));
   G.add(mesh(box(1.7, 0.1, 0.2, 0.05), mat.rubber("#222326"), [2.0, 0.93, 0]), mesh(box(0.3, 0.07, 0.22, 0.03), mat.steel(), [1.17, 0.93, 0]));
-  return { g: G, big: true, r: 1.1, h: 1.06, area: { y: 0.42, rx: 0.98, rz: 0.98, low: 0.09 }, grip: HANDLE(V(2.15, 0.93, 0), V(-1, 0, 0), 0.09), mouth: V(-1.05, 1.05, 0), anchors: { main: { p: V(0, 0.45, 0) } }, yaw: -62 };
+  return { g: G, big: true, r: 1.1, h: 1.06, area: { y: 0.42, rx: 0.98, rz: 0.98, low: 0.09 }, grip: HANDLE(V(2.15, 0.93, 0), V(-1, 0, 0), 0.09), mouth: V(-1.05, 1.05, 0), anchors: { main: { p: V(0, 0.45, 0) }, bed: { p: V(-0.28, 0.3, 0.1), axis: V(1, 0, 0) } }, yaw: -62 };
 };
 M.fryingpan = () => {
   const G = group(mesh(lathe([[0, 0], [0.95, 0], [1.02, 0.03], [1.28, 0.38], [1.31, 0.4], [1.29, 0.43], [1.24, 0.4], [0.98, 0.075], [0, 0.06]], 96), phys({ color: "#2b2c2f", roughness: 0.42, metalness: 0.35 })));
@@ -259,7 +269,6 @@ M.spoon = (o) => {
   const m = mat.wood("#b98250", "#6e4320"), b = mesh(new T.SphereGeometry(0.2, 32, 20), m, [0, 0.24, 0]); b.scale.set(0.95, 1.35, 0.32);
   return { g: group(b, mesh(cyl(0.05, 0.065, 2.0, 20), m, [0, 0.42, 0])), r: 0.3, h: 2.4, tool: true, tip: V(0, 0, 0), tilt: 24, grip: { ...UPRIGHT(V(0, 1.75, 0), 0.06), type: "power" }, lay: { q: euler(90, 0, 0), y: 0.08 }, anchors: { main: { p: V() } } };
 };
-M.spatula = () => ({ g: group(mesh(box(0.7, 0.9, 0.04, 0.02), mat.rubber("#2a2b2e"), [0, 0.45, 0]), mesh(box(0.14, 1.9, 0.07, 0.03), mat.rubber("#2a2b2e"), [0, 1.8, 0.02])), r: 0.4, h: 2.8, tool: true, tip: V(), tilt: 62, grip: UPRIGHT(V(0, 2.2, 0), 0.08), lay: { q: euler(90, 0, 0), y: 0.04 }, anchors: { main: { p: V() } } });
 M.towel = (o) => {
   const g = new T.PlaneGeometry(1.5, 1.2, 48, 40), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.07 + 0.045 * Math.sin(x * 4 + y * 2.6) + 0.04 * Math.sin(y * 5.2 - x * 1.7) + 0.02 * Math.sin(x * 11)); p.setX(i, x * (1 + 0.05 * Math.sin(y * 4))); }
@@ -426,12 +435,22 @@ function leaves(G, n, seed, y0) {
   for (let k = 0; k < n; k++) { const a = k * 2.4, tl = 18 + 52 * (k / n), s = 0.75 + r() * 0.4, c = new T.Color("#3f7d3a").lerp(new T.Color("#79a94c"), r()); const l = mesh(g, phys({ color: c, roughness: 0.5, side: T.DoubleSide, clearcoat: 0.25 })); const h = group(l); l.rotation.x = D(tl); l.scale.setScalar(s); h.rotation.y = a; h.position.y = y0 + 0.5 - 0.35 * (k / n); G.add(h); }
   G.add(mesh(cyl(0.05, 0.07, 0.55, 10), mat.matt("#5b7a35"), [0, y0, 0]));
 }
+// seedlings: two little leaves each, then more
+function shoots(n, tall) {
+  const G = group(), r = rng(31), c = phys({ color: "#6fae45", roughness: 0.5, side: T.DoubleSide }), st = mat.matt("#a9c77a"), lf = new T.SphereGeometry(1, 14, 10);
+  for (let k = 0; k < n; k++) { const R = 0.68 * Math.sqrt((k + 0.5) / n), a = k * 2.4, h = (tall ? 0.62 : 0.24) * (0.75 + 0.5 * r()), s = group(mesh(cyl(0.012, 0.016, h, 8), st)); for (let L = 0; L < (tall ? 3 : 1); L++) for (const d of [-1, 1]) { const y = h * (1 - L * 0.3), w = (tall ? 0.15 : 0.075) * (1 - L * 0.12), l = mesh(lf, c, [0, 0, 0]); l.scale.set(w, 0.012, w * 0.6); l.position.set(d * w * 0.95, 0.02, 0); l.rotation.z = d * 0.35; const q = group(l); q.position.y = y; q.rotation.y = a + L * 1.57; s.add(q); } s.position.set(R * Math.cos(a), 0, R * Math.sin(a)); s.rotation.z = (r() - 0.5) * 0.2; G.add(s); }
+  return G;
+}
+function sprig() { const G = shoots(1, true); G.children.forEach((c) => c.position.set(0, c.position.y, 0)); return group(G); }
+function scatter(n, R, m) { const im = new T.InstancedMesh(new T.IcosahedronGeometry(0.034, 1), m, n), d = new T.Object3D(), r = rng(13); for (let k = 0; k < n; k++) { const a = r() * 6.28, q = R * Math.sqrt(r()); d.position.set(q * Math.cos(a), 0.015, q * Math.sin(a)); d.scale.set(1, 0.7, 1.4); d.rotation.y = r() * 6; d.updateMatrix(); im.setMatrixAt(k, d.matrix); } im.castShadow = true; return im; }
 const potGeo = (s) => lathe([[0, 0], [0.62 * s, 0], [0.66 * s, 0.05], [0.88 * s, 1.15 * s], [0.98 * s, 1.17 * s], [0.99 * s, 1.42 * s], [0.96 * s, 1.44 * s], [0.88 * s, 1.42 * s], [0.84 * s, 1.1 * s], [0.6 * s, 0.1], [0, 0.1]], 72);
 M.planter = (o) => { const soil = phys({ map: tex.soil(), roughness: 1 }), s1 = mesh(new T.CylinderGeometry(1, 0.8, 0.1, 48), soil), g = group(mesh(potGeo(1.05), mat.matt(o.color || "#b5613c")), s1), low = group(s1); g.add(low);
-  return { g, big: true, r: 1.1, h: 1.5, soilTop: s1, parts: { soil: part(low, { none: at(0, 0.3, 0, [0, 0, 0], { hide: true, s: 0.7 }), low: at(0, 0.52, 0, [0, 0, 0], { s: 0.75 }), full: at(0, 1.34, 0, [0, 0, 0], { s: 0.92 }) }, "none") }, anchors: { main: { p: V(0, 0.9, 0) }, soil: { p: V(0.45, 0.05, 0.35), part: "soil", grip: FLAT }, seat: { p: V(0, 0.55, 0) }, top: { p: V(0.4, 1.5, 0.3) } } }; };
+  return { g, big: true, r: 1.1, h: 1.5, soilTop: s1, parts: { soil: part(low, { none: at(0, 0.3, 0, [0, 0, 0], { hide: true, s: 0.7 }), low: at(0, 0.52, 0, [0, 0, 0], { s: 0.75 }), full: at(0, 1.34, 0, [0, 0, 0], { s: 0.92 }) }, "none"), seeds: part(group(scatter(46, 0.7, mat.matt("#d9c391"))), { no: at(0, 1.4, 0, [0, 0, 0], { hide: true }), yes: at(0, 1.4, 0) }, "no"), shoots: part(shoots(17, false), { no: at(0, 1.39, 0, [0, 0, 0], { hide: true, s: 0.1 }), yes: at(0, 1.39, 0), grown: at(0, 1.39, 0, [0, 0, 0], { hide: true }) }, "no"), sprig: part(sprig(), { no: at(0.12, 1.62, 0.32, [0, 0, 0], { hide: true, s: 0.42 }), yes: at(0.12, 1.62, 0.32), picked: at(1.75, 0.07, 1.0, [0, 30, 80]) }, "no"), herbs: part(shoots(15, true), { no: at(0, 1.39, 0, [0, 0, 0], { hide: true, s: 0.42 }), yes: at(0, 1.39, 0) }, "no") }, anchors: { main: { p: V(0, 0.9, 0) }, herbs: { p: V(0.1, 1.95, 0.1) }, sprig: { p: V(0, 0.3, 0), part: "sprig", grip: { ...PINCH, arm: V(1, 0.5, 0.3), axis: V(-0.3, 0, 1) } }, soil: { p: V(0.45, 0.05, 0.35), part: "soil", grip: FLAT }, seat: { p: V(0, 0.55, 0) }, top: { p: V(0.4, 1.5, 0.3) } } }; };
 M.plant = (o) => { const G = group(), ball = mesh(lathe([[0, 0], [0.42, 0], [0.5, 0.06], [0.62, 0.8], [0.55, 0.86], [0, 0.9]], 40), phys({ map: tex.soil(), roughness: 1 })); G.add(ball); leaves(G, 15, 4, 0.8); const pot = group(mesh(potGeo(0.76), mat.gloss("#3a3b3e"))); G.add(pot);
   return { g: G, r: 0.95, h: 2.4, big: true, parts: { pot: part(pot, { on: at(0, -0.13, 0), off: at(1.9, 0.68, 0.4, [0, 0, 96]), hidden: at(0, 0, 0, [0, 0, 0], { hide: true }) }, "on") }, base: 0.13, tip: V(), grip: { ...ROUND, r: 0.56, p: V(0, 0.45, 0) }, anchors: { main: { p: V(0, 0.9, 0) }, pot: { p: V(0, 0.55, 0), part: "pot", grip: { ...ROUND, r: 0.6 } } } }; };
 M.sack = (o) => { const m = M.bag({ ...o, name: o.name || "Compost", color: o.color || "#d8c7a0" }); m.g.scale.setScalar(1.25); m.h *= 1.25; m.r *= 1.25; for (const a of Object.values(m.anchors)) a.p.multiplyScalar(1.25); m.mouth.multiplyScalar(1.25); m.grip.p.multiplyScalar(1.25); return m; };
+
+more({ M, V, D, UP, euler, rng, canvasTex, tex, mat, phys, mesh, lathe, cyl, box, tube, group, shapeGeo, hexMesh, label, part, at, OVER, ROUND, PINCH, FLAT, HANDLE, UPRIGHT });
 
 export const SHAPES = Object.keys(M);
 export function build(o) {

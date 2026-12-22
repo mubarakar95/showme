@@ -1,0 +1,206 @@
+{
+ "title": "Fix a toilet that keeps running",
+ "kind": "repair",
+ "tags": [
+  "toilet",
+  "running",
+  "runs",
+  "keep",
+  "leak",
+  "leaking",
+  "cistern",
+  "flapper",
+  "flush",
+  "tank",
+  "water",
+  "constantly",
+  "loo"
+ ],
+ "intro": "Replace a worn flapper, the rubber flap at the bottom of the cistern. About 20 minutes.",
+ "safety": [
+  "Water in the cistern is clean, but wash your hands afterwards.",
+  "Cisterns with a push button have a different valve: this is for the kind with a lever and a rubber flap."
+ ],
+ "objects": [
+  {
+   "id": "toilet",
+   "name": "cistern",
+   "shape": "toilet"
+  },
+  {
+   "id": "dye",
+   "name": "food colouring",
+   "shape": "dropper",
+   "color": "#2f55c8"
+  },
+  {
+   "id": "flapper",
+   "name": "new flapper",
+   "shape": "flapper",
+   "color": "#c23a2b"
+  }
+ ],
+ "steps": [
+  {
+   "id": "lid",
+   "say": "Lift the lid off the cistern and lay it somewhere flat.",
+   "action": "remove",
+   "uses": [],
+   "target": "toilet",
+   "at": "lid",
+   "after": {
+    "toilet.lid": "off"
+   },
+   "zoom": 3.6,
+   "label": "lid",
+   "tip": "The front is cut away in these pictures, so you can see inside."
+  },
+  {
+   "id": "dye",
+   "say": "Put a few drops of food colouring in the water.",
+   "action": "pour",
+   "uses": [
+    "dye"
+   ],
+   "target": "toilet",
+   "at": "tank",
+   "after": {
+    "toilet.dye": "yes"
+   },
+   "zoom": 2.6,
+   "label": "water"
+  },
+  {
+   "id": "test",
+   "say": "Wait 15 minutes without flushing. Colour in the bowl means the flapper leaks.",
+   "action": "wait",
+   "uses": [],
+   "target": "toilet",
+   "at": "bowl",
+   "wait_s": 900,
+   "after": {
+    "toilet.bowl": "coloured"
+   },
+   "zoom": 2.9,
+   "view": [
+    -14,
+    38
+   ],
+   "label": "toilet bowl"
+  },
+  {
+   "id": "off",
+   "say": "Turn off the valve under the cistern: clockwise.",
+   "action": "twist",
+   "uses": [],
+   "target": "toilet",
+   "at": "stop",
+   "direction": "clockwise",
+   "after": {
+    "toilet.stop": "shut"
+   },
+   "zoom": 2.0,
+   "label": "water valve"
+  },
+  {
+   "id": "flush",
+   "say": "Flush to empty the cistern.",
+   "action": "press",
+   "uses": [],
+   "target": "toilet",
+   "at": "lever",
+   "after": {
+    "toilet.water": "low",
+    "toilet.dye": "no",
+    "toilet.bowl": "clear"
+   },
+   "zoom": 2.7,
+   "label": "lever"
+  },
+  {
+   "id": "unhook",
+   "say": "Unhook the chain from the arm of the lever.",
+   "action": "remove",
+   "uses": [],
+   "target": "toilet",
+   "at": "chain",
+   "after": {
+    "toilet.chain": "off"
+   },
+   "zoom": 2.2,
+   "label": "chain"
+  },
+  {
+   "id": "old",
+   "say": "Pull the old flapper off the two pegs on the pipe.",
+   "action": "remove",
+   "uses": [],
+   "target": "toilet",
+   "at": "flapper",
+   "after": {
+    "toilet.flapper": "off"
+   },
+   "zoom": 1.9,
+   "label": "old flapper",
+   "tip": "Take it with you when you buy the new one, to match the size."
+  },
+  {
+   "id": "new",
+   "say": "Push the new flapper onto the pegs, so it sits flat over the hole.",
+   "action": "insert",
+   "uses": [
+    "flapper"
+   ],
+   "target": "toilet",
+   "at": "seat",
+   "after": {
+    "flapper": "hidden",
+    "toilet.fresh": "yes"
+   },
+   "zoom": 1.9,
+   "label": "flush hole"
+  },
+  {
+   "id": "hook",
+   "say": "Hook the chain on, with about 1 cm of slack.",
+   "action": "place",
+   "uses": [],
+   "target": "toilet",
+   "at": "chain",
+   "after": {
+    "toilet.chain": "on"
+   },
+   "zoom": 2.2,
+   "label": "chain",
+   "tip": "Too tight and it leaks; too loose and it won't flush."
+  },
+  {
+   "id": "on",
+   "say": "Turn the water back on and let it fill.",
+   "action": "twist",
+   "uses": [],
+   "target": "toilet",
+   "at": "stop",
+   "direction": "anticlockwise",
+   "after": {
+    "toilet.stop": "open",
+    "toilet.water": "full"
+   },
+   "zoom": 3.0,
+   "label": "water valve"
+  },
+  {
+   "id": "back",
+   "say": "Put the lid back and listen: the water should stop.",
+   "action": "place",
+   "uses": [],
+   "target": "toilet",
+   "at": "lid",
+   "after": {
+    "toilet.lid": "on"
+   },
+   "zoom": 3.6,
+   "label": "lid"
+  }
+ ]
+}

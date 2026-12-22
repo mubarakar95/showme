@@ -1,0 +1,203 @@
+{
+ "title": "Fix a loose door hinge",
+ "kind": "repair",
+ "tags": [
+  "door",
+  "hinge",
+  "loose",
+  "screw",
+  "sag",
+  "sagging",
+  "stick",
+  "drop",
+  "dropped",
+  "rub",
+  "stripped",
+  "hole"
+ ],
+ "intro": "A screw that just turns has worn its hole out. Fill the hole and it bites again. About 15 minutes, plus drying.",
+ "safety": [
+  "Wedge the door first, so its weight isn't on the hinge."
+ ],
+ "objects": [
+  {
+   "id": "door",
+   "name": "door",
+   "shape": "door",
+   "color": "#7d9a92",
+   "parts": {
+    "screw": "loose",
+    "hang": "sag"
+   }
+  },
+  {
+   "id": "wedge",
+   "name": "wedge",
+   "shape": "wedge"
+  },
+  {
+   "id": "screwdriver",
+   "name": "screwdriver",
+   "shape": "screwdriver",
+   "color": "#c9302c"
+  },
+  {
+   "id": "sticks",
+   "name": "matchsticks with glue",
+   "shape": "sticks"
+  }
+ ],
+ "steps": [
+  {
+   "id": "wedge",
+   "say": "Push a wedge under the open door until it stands level.",
+   "action": "place",
+   "uses": [
+    "wedge"
+   ],
+   "target": "door",
+   "at": "foot",
+   "after": {
+    "door.hang": "ok"
+   },
+   "zoom": 2.6,
+   "view": [
+    -14,
+    16
+   ],
+   "label": "bottom of the door"
+  },
+  {
+   "id": "test",
+   "say": "Try to tighten the loose screw. If it only spins, the hole is worn.",
+   "action": "twist",
+   "uses": [
+    "screwdriver"
+   ],
+   "target": "door",
+   "at": "screw",
+   "direction": "clockwise",
+   "zoom": 1.35,
+   "label": "loose screw",
+   "view": [
+    -46,
+    14
+   ]
+  },
+  {
+   "id": "out",
+   "say": "Take that screw out.",
+   "action": "twist",
+   "uses": [
+    "screwdriver"
+   ],
+   "target": "door",
+   "at": "screw",
+   "direction": "anticlockwise",
+   "after": {
+    "door.screw": "out"
+   },
+   "zoom": 1.35,
+   "label": "loose screw",
+   "view": [
+    -46,
+    14
+   ]
+  },
+  {
+   "id": "fill",
+   "say": "Dip a few matchsticks in wood glue and push them into the hole.",
+   "action": "insert",
+   "uses": [
+    "sticks"
+   ],
+   "target": "door",
+   "at": "hole",
+   "after": {
+    "sticks": "hidden",
+    "door.plug": "yes"
+   },
+   "zoom": 1.2,
+   "label": "worn hole",
+   "tip": "Cut the heads off first. Cocktail sticks work too.",
+   "view": [
+    -46,
+    14
+   ]
+  },
+  {
+   "id": "snap",
+   "say": "Snap them off level with the hinge.",
+   "action": "remove",
+   "uses": [],
+   "target": "door",
+   "at": "plug",
+   "after": {
+    "door.plug": "snapped",
+    "door.stub": "yes"
+   },
+   "zoom": 1.2,
+   "label": "matchsticks",
+   "view": [
+    -46,
+    14
+   ]
+  },
+  {
+   "id": "dry",
+   "say": "Let the glue dry for an hour.",
+   "action": "wait",
+   "uses": [],
+   "target": "door",
+   "at": "hole",
+   "wait_s": 3600,
+   "zoom": 1.2,
+   "label": "filled hole",
+   "view": [
+    -20,
+    12
+   ]
+  },
+  {
+   "id": "in",
+   "say": "Drive the screw back in. It has fresh wood to bite into.",
+   "action": "twist",
+   "uses": [
+    "screwdriver"
+   ],
+   "target": "door",
+   "at": "screw",
+   "direction": "clockwise",
+   "after": {
+    "door.screw": "in",
+    "door.stub": "no"
+   },
+   "zoom": 1.35,
+   "label": "screw",
+   "view": [
+    -46,
+    14
+   ]
+  },
+  {
+   "id": "check",
+   "say": "Take the wedge away and swing the door. It should close without rubbing.",
+   "action": "remove",
+   "uses": [
+    "wedge"
+   ],
+   "target": "door",
+   "at": "foot",
+   "after": {
+    "wedge": "rest",
+    "door.hang": "ajar"
+   },
+   "zoom": 2.6,
+   "view": [
+    -14,
+    16
+   ],
+   "label": "bottom of the door"
+  }
+ ]
+}

@@ -1,0 +1,160 @@
+{
+ "title": "Grow basil from seed",
+ "kind": "craft",
+ "tags": [
+  "grow",
+  "plant",
+  "seed",
+  "herb",
+  "basil",
+  "sow",
+  "pot",
+  "garden",
+  "gardening",
+  "windowsill",
+  "germinate"
+ ],
+ "intro": "A pot of basil for the windowsill. Ten minutes to sow, about 6 weeks to pick.",
+ "safety": [],
+ "objects": [
+  {
+   "id": "pot",
+   "name": "flower pot",
+   "shape": "planter",
+   "color": "#b5613c"
+  },
+  {
+   "id": "compost",
+   "name": "compost",
+   "shape": "sack",
+   "color": "#d8c7a0"
+  },
+  {
+   "id": "seeds",
+   "name": "basil seeds",
+   "shape": "packet",
+   "color": "#b98d4f"
+  },
+  {
+   "id": "trowel",
+   "name": "trowel",
+   "shape": "trowel"
+  },
+  {
+   "id": "jug",
+   "name": "jug of water",
+   "shape": "jug"
+  }
+ ],
+ "steps": [
+  {
+   "id": "fill",
+   "say": "Fill a pot with compost, almost to the top.",
+   "action": "sprinkle",
+   "uses": [
+    "compost"
+   ],
+   "target": "pot",
+   "after": {
+    "pot.soil": "full"
+   },
+   "zoom": 1.9,
+   "tip": "Use a pot with a hole in the bottom, so water can drain."
+  },
+  {
+   "id": "firm",
+   "say": "Press it down gently so it is level.",
+   "action": "press",
+   "uses": [],
+   "target": "pot",
+   "at": "soil",
+   "zoom": 1.8,
+   "label": "compost"
+  },
+  {
+   "id": "sow",
+   "say": "Scatter the seeds thinly over the top.",
+   "action": "sprinkle",
+   "uses": [
+    "seeds"
+   ],
+   "target": "pot",
+   "at": "top",
+   "after": {
+    "pot.seeds": "yes"
+   },
+   "zoom": 1.7,
+   "label": "compost"
+  },
+  {
+   "id": "cover",
+   "say": "Cover them with a thin layer of compost, about half a centimetre.",
+   "action": "sprinkle",
+   "uses": [
+    "trowel"
+   ],
+   "target": "pot",
+   "at": "top",
+   "after": {
+    "pot.seeds": "no"
+   },
+   "zoom": 1.8,
+   "label": "seeds"
+  },
+  {
+   "id": "water",
+   "say": "Water gently, so the seeds stay where they are.",
+   "action": "pour",
+   "uses": [
+    "jug"
+   ],
+   "target": "pot",
+   "at": "top",
+   "zoom": 2.0,
+   "label": "compost"
+  },
+  {
+   "id": "wait",
+   "say": "Keep it warm, light and damp. Shoots show in about 7 days.",
+   "action": "wait",
+   "uses": [],
+   "target": "pot",
+   "at": "top",
+   "wait_s": 604800,
+   "after": {
+    "pot.shoots": "yes"
+   },
+   "zoom": 1.5,
+   "label": "shoots"
+  },
+  {
+   "id": "grow",
+   "say": "Turn the pot every few days so the plants grow straight.",
+   "action": "wait",
+   "uses": [],
+   "target": "pot",
+   "at": "herbs",
+   "wait_s": 3024000,
+   "after": {
+    "pot.shoots": "grown",
+    "pot.herbs": "yes",
+    "pot.sprig": "yes"
+   },
+   "zoom": 1.7,
+   "label": "basil"
+  },
+  {
+   "id": "pick",
+   "say": "Pinch off the top leaves to eat. The plant grows bushier.",
+   "action": "remove",
+   "uses": [],
+   "target": "pot",
+   "at": "sprig",
+   "zoom": 1.6,
+   "label": "top leaves",
+   "after": {
+    "pot.sprig": "picked"
+   }
+  }
+ ]
+}

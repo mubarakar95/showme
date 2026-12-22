@@ -1,0 +1,112 @@
+{
+ "title": "Change the batteries in a remote",
+ "kind": "repair",
+ "tags": [
+  "remote",
+  "control",
+  "battery",
+  "batteries",
+  "tv",
+  "television",
+  "change",
+  "replace",
+  "dead"
+ ],
+ "intro": "Two new batteries, the right way round. About 2 minutes.",
+ "safety": [
+  "Keep batteries away from small children.",
+  "Change both together: don't mix old and new."
+ ],
+ "objects": [
+  {
+   "id": "remote",
+   "name": "remote",
+   "shape": "remote"
+  },
+  {
+   "id": "one",
+   "name": "new battery",
+   "shape": "battery",
+   "color": "#22252a"
+  },
+  {
+   "id": "two",
+   "name": "new battery",
+   "shape": "battery",
+   "color": "#22252a"
+  }
+ ],
+ "steps": [
+  {
+   "id": "cover",
+   "say": "Turn the remote over, press on the ridges and slide the cover off.",
+   "action": "remove",
+   "uses": [],
+   "target": "remote",
+   "at": "cover",
+   "after": {
+    "remote.cover": "off"
+   },
+   "zoom": 1.1,
+   "label": "battery cover"
+  },
+  {
+   "id": "old",
+   "say": "Take the old batteries out.",
+   "action": "remove",
+   "uses": [],
+   "target": "remote",
+   "at": "old",
+   "after": {
+    "remote.old1": "out",
+    "remote.old2": "out"
+   },
+   "zoom": 1.2,
+   "label": "old batteries",
+   "tip": "Recycle them: shops that sell batteries usually take them back."
+  },
+  {
+   "id": "first",
+   "say": "Push the flat end against the spring, then press the battery down. Match the + marks.",
+   "action": "insert",
+   "uses": [
+    "one"
+   ],
+   "target": "remote",
+   "at": "bay1",
+   "after": {
+    "one": "remote.bay1"
+   },
+   "zoom": 0.9,
+   "label": "spring"
+  },
+  {
+   "id": "second",
+   "say": "Put the second one in the other way round.",
+   "action": "insert",
+   "uses": [
+    "two"
+   ],
+   "target": "remote",
+   "at": "bay2",
+   "after": {
+    "two": "remote.bay2"
+   },
+   "zoom": 0.9,
+   "label": "spring"
+  },
+  {
+   "id": "close",
+   "say": "Slide the cover back until it clicks.",
+   "action": "place",
+   "uses": [],
+   "target": "remote",
+   "at": "cover",
+   "after": {
+    "remote.cover": "on"
+   },
+   "zoom": 1.1,
+   "label": "battery cover"
+  }
+ ]
+}

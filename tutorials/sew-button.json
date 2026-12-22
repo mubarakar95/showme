@@ -1,0 +1,38 @@
+{
+ "title": "Sew on a button",
+ "kind": "craft",
+ "tags": [
+  "sew",
+  "button",
+  "needle",
+  "thread",
+  "shirt",
+  "coat",
+  "jacket",
+  "fell",
+  "off",
+  "loose",
+  "stitch",
+  "mend"
+ ],
+ "intro": "Put a button back so that it stays. About 10 minutes.",
+ "safety": [
+  "Stick the needle in the pincushion whenever you put it down."
+ ],
+ "objects": [
+  {"id": "coat", "name": "coat", "shape": "fabric", "color": "#2f3b56"},
+  {"id": "button", "name": "button", "shape": "button", "color": "#7a4a26"},
+  {"id": "cushion", "name": "pincushion", "shape": "pincushion", "color": "#b3392f"},
+  {"id": "needle", "name": "needle", "shape": "needle", "start": "cushion.main"},
+  {"id": "spool", "name": "thread", "shape": "spool", "color": "#e9dcc0"},
+  {"id": "scissors", "name": "scissors", "shape": "scissors", "color": "#d0532f"}
+ ],
+ "steps": [
+  {"id": "thread", "say": "Push 50 cm of thread through the needle's eye, then knot the two ends together.", "action": "insert", "uses": [], "target": "needle", "at": "thread", "after": {"needle.thread": "yes"}, "zoom": 0.62, "label": "thread", "tip": "Cut the thread at a slant: the point goes through more easily."},
+  {"id": "place", "say": "Lay the button on the mark where the old one was.", "action": "place", "uses": ["button"], "target": "coat", "at": "spot", "after": {"button": "coat.spot", "coat.mark": "no"}, "zoom": 0.75, "label": "old stitch marks"},
+  {"id": "first", "say": "Come up through one hole and go down through the next, four or five times.", "action": "stitch", "uses": ["needle"], "target": "coat", "at": "spot", "after": {"coat.pair1": "yes", "coat.tail": "yes", "needle.thread": "hidden"}, "zoom": 0.62, "label": "button", "tip": "A matchstick under the thread keeps the stitches a little loose."},
+  {"id": "second", "say": "Do the same through the other two holes.", "action": "stitch", "uses": ["needle"], "target": "coat", "at": "spot", "after": {"coat.pair2": "yes"}, "zoom": 0.62, "label": "button"},
+  {"id": "wind", "say": "Wind the thread three times round the stitches under the button.", "action": "stitch", "uses": ["needle"], "target": "coat", "at": "spot", "direction": "clockwise", "after": {"coat.shank": "yes"}, "zoom": 0.7, "label": "button", "tip": "This lifts the button, so there is room for the cloth when you do it up."},
+  {"id": "snip", "say": "Take the needle to the back, make two small knots and snip the thread.", "action": "cut", "uses": ["scissors"], "target": "coat", "at": "spot", "after": {"coat.tail": "no"}, "zoom": 0.8, "label": "button"}
+ ]
+}

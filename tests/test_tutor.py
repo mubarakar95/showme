@@ -29,7 +29,7 @@ def test_library_files_lose_nothing_when_checked():
     """Everything written in tutorials/ survives validate(), so a misspelt field or an over-long list shows up here.
     (That `at` and `after` name real parts of the 3D models is checked by tools/check_tutorials.js.)"""
     files = sorted(TUTORIALS.glob("*.json"))
-    assert len(files) == 9
+    assert len(files) == 19
     given = lambda d: {k: v for k, v in d.items() if v not in (None, "", [])}
     for p in files:
         raw, t = json.loads(p.read_text()), tutor.validate(json.loads(p.read_text()))
@@ -42,7 +42,8 @@ def test_library_files_lose_nothing_when_checked():
 
 
 def test_near_misses_go_to_the_model_not_the_library():
-    for ask in ["boil an egg", "paint a wall", "hang a shelf", "change a bike chain"]:
+    for ask in ["scramble an egg", "paint a wall", "hang a shelf", "change a bike chain", "change a car battery", "change car oil",
+                "change a watch battery", "unblock a toilet", "hang a door"]:
         assert tutor.match(ask, tutor.library()) is None, ask
     assert tutor.match("make chai for two", tutor.library())["live"] == "chai"
 
@@ -72,7 +73,12 @@ def test_requests_find_the_library_tutorial():
                        ("cheese sandwich please", "Cheese and tomato sandwich"), ("change a light bulb", "Change a bulb in a table lamp"),
                        ("how do I hang a picture", "Hang a picture on the wall"), ("fill a hole in the wall", "Fill a small hole in a wall"),
                        ("how to fry an egg", "Fry an egg"), ("make french press coffee", "Make coffee in a French press"),
-                       ("repot my plant", "Repot a house plant")]:
+                       ("repot my plant", "Repot a house plant"), ("boil an egg", "Boil an egg"), ("make pancakes", "Make pancakes"),
+                       ("how do I drain spaghetti", "Cook pasta"), ("grow basil from seed", "Grow basil from seed"),
+                       ("a button fell off my shirt", "Sew on a button"), ("my toilet keeps running", "Fix a toilet that keeps running"),
+                       ("my door is sagging", "Fix a loose door hinge"), ("my door squeaks", "Stop a door squeaking"),
+                       ("I have a flat tyre on my car", "Change a flat car tyre"), ("change a tyre", "Change a flat car tyre"),
+                       ("my bike has a puncture", "Fix a bike puncture"), ("my tv remote is dead", "Change the batteries in a remote")]:
         r = tutor.reply(ask, ask=lambda m: (_ for _ in ()).throw(AssertionError("model asked")))
         assert r["tutorial"]["title"] == title, ask
 

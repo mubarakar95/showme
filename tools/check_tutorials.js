@@ -24,10 +24,10 @@ async function names() {
 
 async function mixes([k, of]) {
   const { Stage } = await import("/static/tut/stage.js"), { SHAPES } = await import("/static/tut/models.js");
-  const actions = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack"];
-  const targets = ["pan", "plate", "board", "bowl", "cup", "sink", "tap", "wheel", "wall", "lamp", "planter", "stove", "box", "outlet", "bottle", "tube"];
-  const bad = {}; let n = 0; const fail = (e, what) => (bad[e.message] ??= []).push(what);
-  for (let i = k; i < SHAPES.length; i += of) for (const t of [targets[i % 16], targets[(i * 7 + 3) % 16], targets[(i * 5 + 9) % 16]]) {
+  const actions = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch"];
+  const targets = ["pan", "plate", "board", "bowl", "cup", "sink", "tap", "wheel", "wall", "lamp", "planter", "stove", "box", "outlet", "bottle", "tube", "toilet", "door", "car", "fabric", "remote", "colander"];
+  const n0 = targets.length, bad = {}; let n = 0; const fail = (e, what) => (bad[e.message] ??= []).push(what);
+  for (let i = k; i < SHAPES.length; i += of) for (const t of [targets[i % n0], targets[(i * 7 + 3) % n0], targets[(i * 5 + 9) % n0]]) {
     const steps = [...actions.map((a) => ({ say: a, action: a, uses: ["x"], target: "y" })), ...actions.map((a) => ({ say: a, action: a, uses: [], target: "y" })), { say: "x", action: "check", uses: ["x"], target: null }];
     for (let b = 0; b < steps.length; b += 13) {
       const tut = { kind: "repair", objects: [{ id: "x", name: "thing", shape: SHAPES[i], color: "#aa3322" }, { id: "y", name: "target", shape: t, color: "" }], steps: steps.slice(b, b + 13) };
