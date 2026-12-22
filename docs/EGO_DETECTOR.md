@@ -8,7 +8,9 @@ class head on head-camera frames, with names for the things that get mistaken fo
 three ways on the same five held-out cooks. A second round
 ([Second head](#second-head-hard-examples-for-the-knife-plate-and-oil), after result 3) mines and labels the cases
 the first head still got wrong: the knife, the plate, and shakers called oil. A held-object validation set then
-chose between the two heads ([Choosing on held objects](#choosing-on-held-objects)): the first head stays.
+chose between the two heads ([Choosing on held objects](#choosing-on-held-objects)): the first head stayed. A third
+head, trained with a dense pass of held shakers and chosen on that set
+([Third head](#third-head-more-held-shakers-chosen-on-held-objects)), is the default now.
 
 ## Data: labelled by eye, from proposals
 
@@ -48,8 +50,9 @@ picks rows from either. The head's classes are the salad recipe's role ids, so i
 scored as "spoon" is no longer the best match for "cheese".
 
 `models/ego-yoloe-11m.pt` (40 MB). Validation mAP50 0.55 on the 32 validation frames (from 0.28 after one epoch).
-Results 1 to 3 are for this head. A second head trained with mined hard examples (below) was the default for one
-commit (3ac898e). The first head is the default again, chosen on a held-object validation set.
+Results 1 to 3 are for this head (commit 0b9a4a2). A second head trained with mined hard examples (below) was the
+default for one commit (3ac898e), then the first head again. The default now is a third head, chosen on a
+held-object validation set (the last sections).
 
 Three ways to use it were compared on validation:
 
@@ -106,7 +109,7 @@ changes; contact rules and the hand-state classifier are the same:
 | Held object named right | Text prompts | **Ego head** |
 |---|---|---|
 | Fingers' box | 23% | **43%** |
-| Fingers' box + zoomed crop (ShowMe's contact setting) | 28% | **42%** |
+| Fingers' box + zoomed crop (holding decided by finger curl) | 28% | **42%** |
 | "Nothing held" right, same setting (n = 162) | 55% | **72%** |
 | Something else in the hand (spoon, sponge, tablet) not given a recipe name | 42% | **64%** |
 | Palm's box (no contact rules) | 8% | 14% |
@@ -285,7 +288,7 @@ within one point of the best, keep it.
 | Held knife (n = 23) | 22% | 9% | 17% | 17% | **35%** |
 | Something else in the hand not given a recipe name (n = 103) | 41% | 63% | **68%** | **68%** | 60% |
 
-**The first head is chosen** and is the default again (`models/ego-yoloe-11m.pt`, with no per-class thresholds).
+**The first head is chosen** and was the default again (until the third head, below; with no per-class thresholds).
 The second head is in commit 3ac898e and runs with `--kitchen <file> --class-conf oil=0.1`. The lead is small over all
 crops (1.6 points, about 8 of 488) but large per object (41% against 32%), and it comes from the held shakers: salt
 65% against 35%, seasoning 37% against 11%, pepper 29% against 14%. This set shows the same pattern as the test
@@ -297,7 +300,84 @@ help. The knife prompt doubles the held knife (17% → 35%) but calls more spoon
 What this costs on test, with contact: the first head's 12/40 steps, 9 at the wrong time and 37 false alarms, with
 "oil" credited during the shaker steps in 4 recordings. The second head did better on those (6 at the wrong time, oil in
 1 recording), but no validation set predicted it. Switching to it now would be choosing on the test set. The mined
-regions, the tools and the held-object validation set stay. The next head should be judged on this set.
+regions, the tools and the held-object validation set stay. The next head should be judged on this set (it was:
+the third head, next).
+
+## Third head: more held shakers, chosen on held objects
+
+Counted on the cached detections, the second head's loss in the hand is detection, not misnaming. A box named after
+the held shaker touches the fingers in 47 of 89 held salt, pepper and seasoning validation crops with the first
+head, and in 23 with the second. When the shaker is not found, the plate under the hand, a tomato, or nothing is
+chosen. "Container" is chosen for 3 of 121 held shakers and oil bottles (8 of 91 on test).
+
+**Data.** A dense held pass on the nine training cooks (`tools/ego_proposals.py --held`, inside the salt, pepper,
+garnish and oil steps every 1.5 s). To keep the labelling to 18 sheets, every other hand region was kept, with at most
+six boxes each, small things before plates, boards and sinks (`tools/ego_thin.py`). 191 regions, labelled as before
+(`samples/ego/*-held2*`): 33 salt, 30 seasoning, 27 oil, 19 pepper, 67 spoons, 57 tomato and a few others. Held
+pepper and seasoning in training go from 35 and 38 boxes to 54 and 68.
+
+**Training and choice.** The same recipe on 852 images (train, held, mine, held2), with a checkpoint kept every
+5 epochs; a container restart at epoch 6 was resumed from the last checkpoint (`--resume`). The rule was written before head 3 existed, in the same form as before: most held validation crops
+right, under the validation-frame limits, and it replaces the first head only if more than one point ahead.
+
+| Held-object validation (fingers' box + zoomed crop + state) | Crops right | Held object right | "Nothing held" right | Mean over objects |
+|---|---|---|---|---|
+| First head | 54.9% | 44.3% | 73.2% | 41% |
+| Second head + oil 0.10 | 53.3% | 40.5% | 75.4% | 32% |
+| Third head, epoch 4 (best validation mAP, 0.475) | 56.1% | 39.8% | **84.4%** | 39% |
+| **Third head, epoch 11** | 57.0% | 46.3% | 75.4% | 42% |
+| Third head, epoch 16 / 21 / 25 | 54.5 / 56.1 / 56.8% | 44.3 / 45.0 / **47.2%** | 72.1 / 75.4 / 73.2% | 40 / 40 / 42% |
+| **Third head, epoch 11 + oil 0.10** | **57.4%** | 46.9% | 75.4% | **43%** |
+
+Epoch 11 is chosen, and its held oil (59%) was below the first head's (63%), so an oil threshold was swept as the rule
+said: 0.10 gives 57.4%, with held oil at 66%. On the validation frames it misnames 2.6% and gives a decoy a recipe name
+in 4%, the same as the first head, so it passes. It is 2.5 points ahead of the first head and is the default
+(`models/ego-yoloe-11m.pt`, `EGO_CLASS_CONF = {"oil": 0.10}`). The checkpoints differ by up to 2.5 points among
+themselves, so taking the best of five on this set flatters the winner; the test numbers below are the honest ones.
+On the held validation crops it brings back held salt (70%) and pepper (31%), keeps the second head's tomato and
+"something else" gains, but not seasoning (15% against 37%) or the plate (13% against 19%).
+
+**On test** (hand crops scored with the hand-state classifier deciding holding, as in the validation choice and the
+live app; result 2 above used finger curl, hence slightly different numbers for the first two columns):
+
+| | Prompts | First head | Second head | **Third head** |
+|---|---|---|---|---|
+| Frames: recipe objects found | 48% | 55% | **58%** | 48% |
+| Frames: misnamed / decoys given a recipe name | 6.4% / 31% | **1.5%** / 4.3% | 2.2% / **3.4%** | 3.0% / 6.8% |
+| Frames: knife / plate found | **75% / 68%** | 25% / 27% | 44% / 49% | 19% / 31% |
+| Hand crops: crops right (n = 514) | 36% | 51.8% | 44.7% | **52.5%** |
+| Hand crops: held object right | 26% | **42%** | 35% | **42%** |
+| Hand crops: "nothing held" right | 58% | 72.8% | 66.7% | **75.3%** |
+| Held oil / salt / pepper / seasoning | 68 / 7 / 5 / 13% | **88** / 29 / **50 / 40%** | 56 / 29 / 32 / 13% | 84 / 29 / **50** / 33% |
+| Held knife / plate | **30%** / **67%** | 6 / **67%** | 8 / **67%** | 17 / 42% |
+| Hand crops: mean over held objects | 26% | **47%** | 36% | 43% |
+
+| End to end, with contact (five test videos) | First head | Second head | **Third head** |
+|---|---|---|---|
+| Steps recognised | **12/40** | 11/40 | 11/40 |
+| Steps credited at the wrong time | 9 | **6** | **6** |
+| False alarms | 37 | **31** | 40 |
+| Mistakes caught | **2/9** | 1/9 | 1/9 |
+| Recordings with "oil" credited at the wrong time | 4 | **1** | 2 |
+
+In the hand, test agrees with validation, narrowly: 52.5% of crops right against the first head's 51.8%, the same
+42% of held objects, more "nothing held" (75% against 73%) and more held knives (17% against 6%), but fewer
+plates (5 of 12 against 8) and the same salt. On whole frames it is worse than both earlier heads: 48% of recipe
+objects found against 55% and 58%, tomato 76% against 95% and 86%, board 56% against 70%, knife 19%. The
+validation frames showed only a small drop (57% against 59%), inside the limit the rule set.
+
+End to end it lands between the two earlier heads. The wrong-time count drops from 9 to 6 as with the second head:
+12_26 has no wrong-time step for the first time with any head (the first head credited cheese, oil and place
+there). "Oil" at the wrong time is left in 12_2 (the same moment for every detector) and 12_41. Lost against the
+first head: "dry" in 12_2 (as with the second head) and "salt" in 12_16, where "pepper" is credited during the
+salt step instead. False alarms rise (40), mostly in 12_16 (16 against 9). The one catch is the skipped cheese in
+12_41, reached through an out-of-order alert, by accident as before.
+
+What it means: more held shakers in training brought back salt and pepper in the hand and kept the second head's
+"nothing held" gains, which is what the held validation set rewards, and the choice follows its rule. The cost is
+on whole frames, which held examples do not cover, and the gain end to end is in wrong-time steps, not in steps
+recognised. Seasoning in the hand stays weak (15% on validation, 33% on test), and 109 labelled shakers in a
+kitchen-specific role are still few.
 
 ## Limits
 
@@ -307,10 +387,14 @@ regions, the tools and the held-object validation set stay. The next head should
   out of what was proposed, not out of everything in view. The same proposer is not one of the detectors compared.
 - **One labeller, by eye**, on small crops. Bottles that could not be told apart are left out (`?`), which removes
   the hardest cases from both training and test.
-- **Few examples of the small things**: 35 pepper, 41 cheese, 38 seasoning boxes for training (all three passes).
+- **Few examples of the small things**: 54 pepper, 41 cheese, 68 seasoning boxes for training (all four passes).
   Validation mAP50 for spoon and pepper is near zero.
 - **Oil is a role, not a look.** Which bottle is the oil changes from kitchen to kitchen. The second head, trained
-  with many other bottles as negatives, needed its own oil threshold (0.10), chosen on 13 validation oil bottles.
+  with many other bottles as negatives, needed its own oil threshold (0.10), chosen on 13 validation oil bottles; the
+  third head too, chosen on 32 held ones.
+- **Choosing among checkpoints.** The third head was picked from five checkpoints and six oil thresholds on the
+  same held set, and the checkpoints differ by up to 2.5 points among themselves: its 2.5-point lead on validation
+  is partly selection. On test hand crops the lead is 0.7 points.
 - **Small validation sets.** The mined validation regions predicted the second head's gain on knives and plates but
   not its loss on held shakers. The held-object validation set has 121 held shakers and oil bottles, but only 23
   knives and 16 plates, from 3 recordings, and crops a second apart are not independent. Its 12_51 crops were also
@@ -335,7 +419,7 @@ python tools/ego_sheets.py labels samples/ego/proposals-train.jsonl samples/ego/
 python tools/make_ego_set.py --train samples/ego/labels-train.jsonl samples/ego/labels-held.jsonl \
     --val samples/ego/labels-val.jsonl --frames /data/ego/frames --out /data/ego/set
 python tools/train_kitchen.py /data/ego/set/data.yaml --base models/yoloe-11m-seg.pt --open cv3 --epochs 25 \
-    --name ego-cv3 --out models/ego-yoloe-11m.pt
+    --name ego-cv3 --out /data/ego/ego-v1.pt
 
 # second head: mine hard regions with the first head, label them, train on all three passes
 python tools/ego_mine.py /data/cc4d/video --recordings 12_9 12_10 12_12 12_13 12_15 12_19 12_38 12_48 12_119 \
@@ -347,25 +431,40 @@ python tools/ego_sheets.py labels samples/ego/proposals-mine.jsonl samples/ego/c
 python tools/make_ego_set.py --train samples/ego/labels-{train,held,mine}.jsonl \
     --val samples/ego/labels-{val,mine-val}.jsonl --frames /data/ego/frames --out /data/ego/set2
 python tools/train_kitchen.py /data/ego/set2/data.yaml --base models/yoloe-11m-seg.pt --open cv3 --epochs 25 \
-    --name ego-v2 --out models/ego-yoloe-11m.pt
+    --name ego-v2 --out /data/ego/ego-v2.pt
 python tools/bench_ego.py samples/ego/labels-mine-val.jsonl /data/ego/frames --head <second head> \
     --class-conf oil=0.1 --prompt-too knife                         # the first choice, on frames and regions
 
 # held-object validation set: rebuild the crops, then score each head (the choice)
 python tools/hand_crops.py --from samples/contact/val.jsonl /data/cc4d/video /data/contact/val
-python tools/bench_contact.py /data/contact/val /data/cc4d/video --kitchen models/ego-yoloe-11m.pt \
+python tools/bench_contact.py /data/contact/val /data/cc4d/video --kitchen /data/ego/ego-v1.pt \
     --decoys --by-id --state models/hand-state.pt
-# (second head: --kitchen <file> --class-conf oil=0.1 [--prompt-too knife])
+# (second head: --kitchen /data/ego/ego-v2.pt --class-conf oil=0.1 [--prompt-too knife])
 
-# result 1: naming on test frames (--head and --class-conf oil=0.1 for the second head)
+# third head: a dense held pass, thinned, labelled; trained with checkpoints; each checkpoint scored as above
+python tools/ego_proposals.py /data/cc4d/video --recordings 12_9 12_10 12_12 12_13 12_15 12_19 12_38 12_48 12_119 \
+    --every 1.5 --steps salt pepper garnish oil --held --frames /data/ego/frames --out samples/ego/proposals-held2.jsonl
+python tools/ego_thin.py samples/ego/proposals-held2.jsonl
+python tools/ego_sheets.py sheets samples/ego/proposals-held2.jsonl /data/ego/frames /data/ego/sheets-held2
+python tools/ego_sheets.py labels samples/ego/proposals-held2.jsonl samples/ego/codes-held2.txt --held \
+    --out samples/ego/labels-held2.jsonl
+python tools/make_ego_set.py --train samples/ego/labels-{train,held,mine,held2}.jsonl \
+    --val samples/ego/labels-{val,mine-val}.jsonl --frames /data/ego/frames --out /data/ego/set3
+python tools/train_kitchen.py /data/ego/set3/data.yaml --base models/yoloe-11m-seg.pt --open cv3 --epochs 25 \
+    --save-period 5 --name ego-v3 --out /data/ego/ego-v3.pt         # after a restart: same command + --resume
+# runs/ego-v3/weights/epoch10.pt (after epoch 11) is the chosen one; stripped of its optimizer state it is
+# models/ego-yoloe-11m.pt. Oil threshold: --conf 0.05 once, then each --class-conf oil=... is read from that cache
+
+# result 1: naming on test frames (default: the third head with oil 0.10; others: --head <file> --class-conf ...,
+# with no values for the first head)
 python tools/bench_ego.py samples/ego/labels-test.jsonl /data/ego/frames
-# result 2: held objects (crops from CONTACT.md)
+# result 2: held objects (crops from CONTACT.md); the first head: --kitchen /data/ego/ego-v1.pt, no --class-conf
 python tools/bench_contact.py /data/contact/all_test /data/cc4d/video --kitchen models/ego-yoloe-11m.pt \
-    --decoys --by-id --state models/hand-state.pt
+    --class-conf oil=0.1 --decoys --by-id --state models/hand-state.pt
 # result 3: end to end, then replay
 python tools/run_video.py 12_41_360p.mp4 --recipe salad --truth samples/cc4d/12_41.json --prompts-only \
     --conf 0.15 --scenes --ego [--contact models/hand-state.pt --zoom 320] --out out/ec_12_41
-    # second head: --kitchen <file> --class-conf oil=0.1 [--prompt-too knife]
+    # first head: --kitchen /data/ego/ego-v1.pt --class-conf; second: --kitchen /data/ego/ego-v2.pt [--prompt-too knife]
 python tools/replay_scenes.py out/ec_12_*.scenes.json.gz
 ```
 

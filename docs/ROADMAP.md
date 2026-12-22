@@ -52,8 +52,11 @@ measured against baselines, in a real-time product, plus a user study.
       with contact 11/40 steps, wrong-time 9 → 6, false alarms 37 → 31
 - [x] Held-object validation set (555 crops, `samples/contact/val.jsonl`), rule fixed before scoring: the first head
       is chosen again (55% vs 53% of crops right, 41% vs 32% per object; held shakers decide it)
-- [ ] Ego head: more held shakers and knives in training (the second head detects held shakers less often), judged
-      on the held-object validation set; new kitchens in the test set; picked by camera type in the app
+- [x] Ego head, third round: 191 held regions from the shaker and oil steps (109 shakers and oil bottles), chosen on
+      the held-object validation set (57.4% vs 54.9%). Test hand crops 51.8% → 52.5%; with contact 11/40 steps,
+      wrong-time 9 → 6, false alarms 37 → 40; whole-frame recipe objects 55% → 48%
+- [ ] Ego head: whole-frame naming back (tomato, board) without losing the hand; more held knives and seasoning;
+      new kitchens in the test set; picked by camera type in the app
 - [x] "Over" seen from above (`docs/VIEW_GEOMETRY.md`): overlap counts as over while a hand is at the object;
       scenes recorded once and replayed through the step tracker in seconds. Real video 4/40 → 9/40 steps
       (7/40 → 10/40 with contact); false alarms 24 → 26 (35 → 39)

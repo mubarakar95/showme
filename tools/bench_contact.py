@@ -84,7 +84,7 @@ def main() -> None:
     ap.add_argument("--zoom", type=int, default=320)
     ap.add_argument("--state", help="hand-state classifier weights")
     ap.add_argument("--class-conf", nargs="+", default=[], metavar="NAME=CONF",
-                    help="per-class thresholds, e.g. oil=0.1 (the second egocentric head, commit 3ac898e)")
+                    help="per-class thresholds, e.g. oil=0.1 (the egocentric head's: EGO_CLASS_CONF)")
     ap.add_argument("--prompt-too", nargs="+", default=[], metavar="OBJECT",
                     help="keep the text-prompt rows for these objects next to the head's (run_video.py --prompt-too)")
     ap.add_argument("--out")

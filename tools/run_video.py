@@ -115,9 +115,9 @@ def main() -> None:
                     help="tuned class head to merge (default: models/kitchen-yoloe-11s.pt; must share --weights' features)")
     ap.add_argument("--ego", action="store_true",
                     help="the egocentric class head (models/ego-yoloe-11m.pt) on YOLOE-11m, by role id, with decoys")
-    ap.add_argument("--class-conf", nargs="+", default=None, metavar="NAME=CONF",
-                    help="per-class thresholds (default with --ego: EGO_CLASS_CONF); the second egocentric head, "
-                         "commit 3ac898e, given with --kitchen, needs oil=0.1")
+    ap.add_argument("--class-conf", nargs="*", default=None, metavar="NAME=CONF",
+                    help="per-class thresholds (default with --ego: EGO_CLASS_CONF, oil=0.1); the first egocentric "
+                         "head, commit 0b9a4a2, given with --kitchen, needs none (--class-conf with no values)")
     ap.add_argument("--prompt-too", nargs="+", default=None,
                     help="with a tuned head: these objects keep their text-prompt rows too (e.g. knife plate)")
     ap.add_argument("--decoys", action="store_true",
