@@ -1,0 +1,34 @@
+{
+ "title": "Fill a small hole in a wall",
+ "kind": "repair",
+ "tags": [
+  "fill",
+  "hole",
+  "wall",
+  "filler",
+  "plaster",
+  "drywall",
+  "patch",
+  "crack",
+  "nail"
+ ],
+ "intro": "Make an old nail hole disappear. About 15 minutes of work, plus drying time.",
+ "safety": [
+  "Sanding makes fine dust: open a window and wear a mask."
+ ],
+ "objects": [
+  {"id": "wall", "name": "wall", "shape": "wall", "color": "#a9bdb8", "parts": {"crater": "yes"}},
+  {"id": "knife", "name": "filling knife", "shape": "scraper", "color": "#c9302c"},
+  {"id": "filler", "name": "filler", "shape": "tub"},
+  {"id": "sandpaper", "name": "sandpaper", "shape": "sandpaper"},
+  {"id": "brush", "name": "paint brush", "shape": "brush"}
+ ],
+ "steps": [
+  {"id": "clean", "say": "Scrape away the loose bits round the hole.", "action": "wipe", "uses": ["knife"], "target": "wall", "zoom": 1.4, "label": "hole"},
+  {"id": "load", "say": "Scoop up a little filler on the knife.", "action": "insert", "uses": ["knife"], "target": "filler", "after": {"knife.filler": "yes"}, "zoom": 1.5},
+  {"id": "fill", "say": "Press the filler into the hole. Leave it a little proud of the wall.", "action": "press", "uses": ["knife"], "target": "wall", "after": {"wall.crater": "no", "wall.blob": "yes", "knife.filler": "no"}, "zoom": 1.4, "label": "hole", "tip": "Filler shrinks as it dries, so a slight bump is right."},
+  {"id": "dry", "say": "Let it dry until it is hard and white.", "action": "wait", "uses": [], "target": "wall", "wait_s": 3600, "zoom": 1.4, "label": "filler"},
+  {"id": "sand", "say": "Sand it flat with small circles.", "action": "wipe", "uses": ["sandpaper"], "target": "wall", "after": {"wall.blob": "no", "wall.flat": "yes"}, "zoom": 1.5, "label": "filler"},
+  {"id": "paint", "say": "Wipe off the dust and dab on matching paint.", "action": "wipe", "uses": ["brush"], "target": "wall", "after": {"wall.flat": "no", "wall.paint": "yes"}, "zoom": 1.6, "label": "repaired spot"}
+ ]
+}

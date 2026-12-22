@@ -1,0 +1,32 @@
+{
+ "title": "Make coffee in a French press",
+ "kind": "cooking",
+ "tags": [
+  "coffee",
+  "french",
+  "press",
+  "cafetiere",
+  "plunger",
+  "brew"
+ ],
+ "intro": "Two cups of full-bodied coffee. About 6 minutes.",
+ "safety": [
+  "Push the plunger slowly: forcing it can spray hot coffee."
+ ],
+ "objects": [
+  {"id": "press", "name": "French press", "shape": "press"},
+  {"id": "coffee", "name": "coffee", "shape": "bag", "color": "#5a3a22"},
+  {"id": "kettle", "name": "kettle", "shape": "kettle"},
+  {"id": "spoon", "name": "spoon", "shape": "spoon"},
+  {"id": "cup", "name": "cup", "shape": "cup", "color": "#e9e2d3"}
+ ],
+ "steps": [
+  {"id": "grounds", "say": "Tip in four heaped spoons' worth of coarse ground coffee.", "action": "sprinkle", "uses": ["coffee"], "target": "press", "zoom": 1.8},
+  {"id": "water", "say": "Pour in hot water, just off the boil.", "action": "pour", "uses": ["kettle"], "target": "press", "zoom": 1.9, "tip": "Boiling water makes it bitter: wait 30 seconds after the kettle clicks off."},
+  {"id": "stir", "say": "Stir once so all the coffee is wet.", "action": "stir", "uses": ["spoon"], "target": "press", "zoom": 1.8},
+  {"id": "lid", "say": "Put the lid on with the plunger pulled up.", "action": "place", "uses": [], "target": "press", "at": "lid", "after": {"press.lid": "on"}, "zoom": 2.2, "label": "lid"},
+  {"id": "steep", "say": "Leave it for four minutes.", "action": "wait", "uses": [], "target": "press", "wait_s": 240, "zoom": 2.0},
+  {"id": "push", "say": "Press the plunger down slowly, all the way.", "action": "press", "uses": [], "target": "press", "at": "plunger", "after": {"press.plunger": "down"}, "zoom": 2.2, "label": "plunger"},
+  {"id": "serve", "say": "Pour it straight away.", "action": "pour", "uses": ["press"], "target": "cup", "zoom": 1.7}
+ ]
+}

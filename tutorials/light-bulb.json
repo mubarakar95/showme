@@ -1,0 +1,32 @@
+{
+ "title": "Change a bulb in a table lamp",
+ "kind": "repair",
+ "tags": [
+  "light",
+  "bulb",
+  "lamp",
+  "lightbulb",
+  "change",
+  "replace",
+  "blown",
+  "new"
+ ],
+ "intro": "Swap a blown bulb safely. About 5 minutes, plus time for the old bulb to cool.",
+ "safety": [
+  "Unplug the lamp first. Never touch the inside of the socket.",
+  "A bulb that was just on can burn you: let it cool."
+ ],
+ "objects": [
+  {"id": "outlet", "name": "wall socket", "shape": "outlet"},
+  {"id": "lamp", "name": "lamp", "shape": "lamp"},
+  {"id": "bulb", "name": "new bulb", "shape": "bulb"}
+ ],
+ "steps": [
+  {"id": "unplug", "say": "Unplug the lamp at the wall. Hold the plug, not the cable.", "action": "remove", "uses": [], "target": "outlet", "at": "plug", "after": {"outlet.plug": "out"}, "zoom": 1.7},
+  {"id": "cool", "say": "Let the old bulb cool.", "action": "wait", "uses": [], "target": "lamp", "at": "bulb", "wait_s": 300, "zoom": 1.7, "label": "old bulb"},
+  {"id": "out", "say": "Turn the old bulb anticlockwise until it comes out.", "action": "twist", "uses": [], "target": "lamp", "at": "bulb", "direction": "anticlockwise", "after": {"lamp.bulb": "out"}, "zoom": 1.8, "label": "old bulb"},
+  {"id": "in", "say": "Turn the new bulb clockwise until it is snug. Don't force it.", "action": "twist", "uses": ["bulb"], "target": "lamp", "at": "socket", "direction": "clockwise", "after": {"bulb": "lamp.socket"}, "zoom": 1.8, "label": "lamp socket", "tip": "Check the lamp's label for the highest wattage it takes."},
+  {"id": "plug", "say": "Plug the lamp back in.", "action": "insert", "uses": [], "target": "outlet", "at": "plug", "after": {"outlet.plug": "in", "lamp.power": "on"}, "zoom": 1.7},
+  {"id": "switch", "say": "Switch it on.", "action": "press", "uses": [], "target": "lamp", "at": "switch", "after": {"lamp.switch": "on"}, "wide": true, "zoom": 2.4, "label": "switch"}
+ ]
+}

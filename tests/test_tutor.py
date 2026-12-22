@@ -1,10 +1,14 @@
 """Chat tutorials: the library, matching a request to it, the model's answer checked, and the safety refusals."""
 import json
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 from showme import tutor
 from showme.app import app
+
+ROOT = Path(__file__).resolve().parent.parent
+TUTORIALS = ROOT / "tutorials"
 
 
 def test_library_has_recipes_and_repairs():
@@ -21,18 +25,54 @@ def test_library_has_recipes_and_repairs():
     assert recipes and all(t["live"] for t in recipes)
 
 
+def test_library_files_lose_nothing_when_checked():
+    """Everything written in tutorials/ survives validate(), so a misspelt field or an over-long list shows up here.
+    (That `at` and `after` name real parts of the 3D models is checked by tools/check_tutorials.js.)"""
+    files = sorted(TUTORIALS.glob("*.json"))
+    assert len(files) == 9
+    given = lambda d: {k: v for k, v in d.items() if v not in (None, "", [])}
+    for p in files:
+        raw, t = json.loads(p.read_text()), tutor.validate(json.loads(p.read_text()))
+        ids = {o["id"] for o in t["objects"]}
+        for key in ("objects", "steps"):
+            for a, b in zip(raw[key], t[key], strict=True):
+                assert given(a) == given(b), (p.name, a["id"])
+        for s in t["steps"]:
+            assert all(ref.split(".")[0] in ids for ref in s.get("after", {})), (p.name, s["id"])
+
+
+def test_near_misses_go_to_the_model_not_the_library():
+    for ask in ["boil an egg", "paint a wall", "hang a shelf", "change a bike chain"]:
+        assert tutor.match(ask, tutor.library()) is None, ask
+    assert tutor.match("make chai for two", tutor.library())["live"] == "chai"
+
+
+def test_staging_from_a_model_is_checked():
+    t = tutor.validate({"title": "x", "objects": [{"id": "a", "name": "a", "shape": "tap", "parts": {"cap": "off", "<b>": "x"}, "on": "nope nope"}],
+                        "steps": [{"id": "s", "say": "Do it.", "action": "remove", "uses": [], "target": "a", "at": "cap", "zoom": 900, "view": [1, "x"],
+                                   "after": {"a.cap": "off", "ghost.cap": "off", "a.cap; x": "y"}}]})
+    assert t["objects"][0]["parts"] == {"cap": "off"} and "on" not in t["objects"][0]
+    s = t["steps"][0]
+    assert s["at"] == "cap" and s["after"] == {"a.cap": "off"} and "zoom" not in s and "view" not in s
+
+
 def test_recipe_steps_become_animated_actions():
     salad = next(t for t in tutor.library() if t["live"] == "salad")
     acts = {s["id"]: s["action"] for s in salad["steps"]}
     assert acts["rinse"] == "rinse" and acts["dry"] == "wipe" and acts["slice"] == "cut"
     assert acts["salt"] == "sprinkle" and acts["cheese"] == "sprinkle" and acts["oil"] == "pour"
+    chai = next(t for t in tutor.library() if t["live"] == "chai")
+    assert {s["id"]: s["wait_s"] for s in chai["steps"] if "wait_s" in s} == {"boil": 120, "simmer": 60}   # as the step says
     assert any(o["id"] == "seasoning" for o in salad["objects"])   # all 11 of its objects are kept
 
 
 def test_requests_find_the_library_tutorial():
     for ask, title in [("my tap is dripping", "Fix a dripping tap"), ("how do I fix a flat bike tyre", "Fix a bike puncture"),
                        ("unblock my kitchen sink", "Unblock a sink with a plunger"), ("how do I make masala chai", "Masala chai (2 cups)"),
-                       ("cheese sandwich please", "Cheese and tomato sandwich")]:
+                       ("cheese sandwich please", "Cheese and tomato sandwich"), ("change a light bulb", "Change a bulb in a table lamp"),
+                       ("how do I hang a picture", "Hang a picture on the wall"), ("fill a hole in the wall", "Fill a small hole in a wall"),
+                       ("how to fry an egg", "Fry an egg"), ("make french press coffee", "Make coffee in a French press"),
+                       ("repot my plant", "Repot a house plant")]:
         r = tutor.reply(ask, ask=lambda m: (_ for _ in ()).throw(AssertionError("model asked")))
         assert r["tutorial"]["title"] == title, ask
 
@@ -85,6 +125,6 @@ def test_chat_endpoint(monkeypatch):
     items = c.get("/api/tutorials").json()
     assert any(i["live"] == "chai" for i in items)
     r = c.post("/api/chat", json={"message": "my tap is dripping"}).json()
-    assert r["tutorial"]["kind"] == "repair" and len(r["tutorial"]["steps"]) == 10
+    assert r["tutorial"]["kind"] == "repair" and len(r["tutorial"]["steps"]) == 13
     r = c.post("/api/chat", json={"message": "how do I knit a scarf"}).json()      # no model on this server
     assert r["tutorial"] is None and "GEMINI_API_KEY" in r["reply"] and r["suggestions"]

@@ -1,29 +1,43 @@
 {
  "title": "Fix a dripping tap",
  "kind": "repair",
- "tags": ["tap", "faucet", "drip", "dripping", "leak", "leaking", "washer", "plumbing"],
- "intro": "Replace the washer in a tap that takes a few turns to close. About 20 minutes.",
- "safety": ["Turn the water off before you open the tap up, or it will spray.",
-            "Taps that close in a quarter turn have a ceramic cartridge instead of a washer: this is not for those."],
+ "tags": [
+  "tap",
+  "faucet",
+  "drip",
+  "dripping",
+  "leak",
+  "leaking",
+  "washer",
+  "plumbing"
+ ],
+ "intro": "Replace the worn washer in a tap that takes a few turns to close. About 20 minutes.",
+ "safety": [
+  "Turn the water off before you open the tap up, or it will spray.",
+  "Taps that close in a quarter turn have a ceramic cartridge instead of a washer: this is not for those."
+ ],
  "objects": [
-  {"id": "valve", "name": "isolation valve", "shape": "block", "color": "#d0a33a"},
-  {"id": "tap", "name": "tap", "shape": "tap", "color": "#c9ced6"},
-  {"id": "sink", "name": "sink", "shape": "sink", "color": "#b8c0cc"},
-  {"id": "cloth", "name": "cloth", "shape": "towel", "color": "#7fb0d9"},
-  {"id": "screwdriver", "name": "screwdriver", "shape": "screwdriver", "color": "#e5484d"},
-  {"id": "wrench", "name": "adjustable spanner", "shape": "wrench", "color": "#8a919c"},
-  {"id": "washer", "name": "new washer", "shape": "ring", "color": "#2b2b2b"}
+  {"id": "valve", "name": "isolation valve", "shape": "valve"},
+  {"id": "sink", "name": "sink", "shape": "sink"},
+  {"id": "tap", "name": "tap", "shape": "tap", "on": "sink.deck"},
+  {"id": "cloth", "name": "cloth", "shape": "towel", "color": "#7fa3bf"},
+  {"id": "screwdriver", "name": "flat screwdriver", "shape": "screwdriver", "color": "#c9302c"},
+  {"id": "spanner", "name": "adjustable spanner", "shape": "wrench"},
+  {"id": "washer", "name": "new washer", "shape": "washer"}
  ],
  "steps": [
-  {"id": "off", "say": "Turn off the water at the isolation valve under the sink.", "action": "twist", "uses": [], "target": "valve", "direction": "clockwise", "tip": "A slot-headed valve turns a quarter turn with a screwdriver."},
-  {"id": "drain", "say": "Open the tap fully to let the last water out.", "action": "twist", "uses": [], "target": "tap", "direction": "anticlockwise"},
-  {"id": "cover", "say": "Cover the plughole with a cloth so no small part falls down it.", "action": "place", "uses": ["cloth"], "target": "sink"},
-  {"id": "handle", "say": "Prise off the cap on the handle and undo the screw under it.", "action": "remove", "uses": ["screwdriver"], "target": "tap"},
-  {"id": "headgear", "say": "Unscrew the headgear with the spanner.", "action": "twist", "uses": ["wrench"], "target": "tap", "direction": "anticlockwise", "tip": "Hold the tap body steady with your other hand so the pipe does not twist."},
-  {"id": "old", "say": "Take out the old washer.", "action": "remove", "uses": [], "target": "tap", "tip": "Take it to the shop to match the size."},
-  {"id": "new", "say": "Push the new washer into place.", "action": "insert", "uses": ["washer"], "target": "tap"},
-  {"id": "refit", "say": "Screw the headgear back on: hand-tight, then a quarter turn with the spanner.", "action": "twist", "uses": ["wrench"], "target": "tap", "direction": "clockwise"},
-  {"id": "on", "say": "Refit the handle, close the tap and turn the water back on.", "action": "twist", "uses": [], "target": "valve", "direction": "anticlockwise"},
-  {"id": "check", "say": "Watch the spout for a minute: no more drips.", "action": "check", "uses": [], "target": "tap"}
+  {"id": "off", "say": "Under the sink, turn the screw on the isolation valve a quarter turn until its slot lies across the pipe.", "action": "twist", "uses": ["screwdriver"], "target": "valve", "at": "slot", "direction": "clockwise", "after": {"valve.slot": "off"}, "zoom": 1.5, "tip": "Slot along the pipe: water on. Slot across it: water off."},
+  {"id": "drain", "say": "Open the tap and let the last water run out.", "action": "twist", "uses": [], "target": "tap", "at": "handle", "direction": "anticlockwise", "drain": true, "after": {"tap.water": "off"}, "zoom": 2.6},
+  {"id": "cover", "say": "Lay a cloth over the plughole so no small part can fall down it.", "action": "place", "uses": ["cloth"], "target": "sink", "at": "bottom", "zoom": 2.6},
+  {"id": "cap", "say": "Prise the little cap off the top of the handle.", "action": "remove", "uses": ["screwdriver"], "target": "tap", "at": "cap", "after": {"tap.cap": "off"}, "zoom": 1.35},
+  {"id": "screw", "say": "Undo the screw that was hidden under the cap.", "action": "twist", "uses": ["screwdriver"], "target": "tap", "at": "screw", "direction": "anticlockwise", "after": {"tap.screw": "off"}, "zoom": 1.45},
+  {"id": "handle", "say": "Lift the handle straight off.", "action": "remove", "uses": [], "target": "tap", "at": "handle", "after": {"tap.handle": "off"}, "zoom": 1.9},
+  {"id": "headgear", "say": "Unscrew the brass headgear with the spanner and lift it out.", "action": "twist", "uses": ["spanner"], "target": "tap", "at": "headgear", "direction": "anticlockwise", "after": {"tap.headgear": "out"}, "zoom": 2.0, "tip": "Hold the tap body still with your other hand so the pipe doesn't twist."},
+  {"id": "old", "say": "Pull the worn rubber washer off the end of the headgear.", "action": "remove", "uses": [], "target": "tap", "at": "washer", "after": {"tap.washer": "gone"}, "zoom": 1.1, "tip": "Take it to the shop to match the size."},
+  {"id": "new", "say": "Push the new washer on in its place.", "action": "insert", "uses": ["washer"], "target": "tap", "at": "stem", "after": {"washer": "hidden", "tap.fresh": "yes"}, "zoom": 1.1, "label": "end of the headgear"},
+  {"id": "refit", "say": "Screw the headgear back in: hand-tight, then a quarter turn with the spanner.", "action": "twist", "uses": ["spanner"], "target": "tap", "at": "headgear", "direction": "clockwise", "after": {"tap.headgear": "on"}, "zoom": 2.0},
+  {"id": "rebuild", "say": "Put the handle back on, then its screw and its cap.", "action": "place", "uses": [], "target": "tap", "at": "handle", "after": {"tap.handle": "on", "tap.screw": "on", "tap.cap": "on"}, "zoom": 2.0},
+  {"id": "on", "say": "Turn the isolation valve back: slot along the pipe.", "action": "twist", "uses": ["screwdriver"], "target": "valve", "at": "slot", "direction": "anticlockwise", "after": {"valve.slot": "on"}, "zoom": 1.5},
+  {"id": "check", "say": "Close the tap and watch the spout for a minute. No more drips.", "action": "check", "uses": [], "target": "tap", "at": "spout", "zoom": 1.7, "nohand": true}
  ]
 }

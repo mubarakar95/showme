@@ -23,12 +23,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TUTORIALS = ROOT / "tutorials"
 
-SHAPES = ["round", "bottle", "jar", "shaker", "bowl", "plate", "board", "knife", "pan", "pot", "cup", "jug", "spoon",
-          "towel", "bag", "box", "block", "bread", "tap", "sink", "stove", "screwdriver", "wrench", "ring", "lever",
-          "pump", "wheel", "plunger"]
-SURFACES = {"board", "plate", "pan", "pot", "sink", "stove", "wheel", "bowl"}   # drawn large, along the bottom
-ACTIONS = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open",
-           "remove", "insert", "heat", "wait", "check", "pump"]
+# What the player can draw (web/tut/models.js) and act out (web/tut/stage.js).
+SHAPES = ["round", "tomato", "bread", "egg", "ginger", "bottle", "jar", "shaker", "bag", "sack", "tub", "box", "block",
+          "bowl", "plate", "board", "pan", "fryingpan", "pot", "cup", "jug", "kettle", "press", "spoon", "spatula", "knife",
+          "towel", "stove", "sink", "faucet", "tap", "valve", "screwdriver", "wrench", "hammer", "nail", "pencil", "plunger",
+          "sandpaper", "scraper", "brush", "ring", "washer", "lever", "pump", "wheel", "tube", "patch", "glue", "lamp",
+          "bulb", "outlet", "wall", "picture", "planter", "plant", "trowel"]
+ACTIONS = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove",
+           "insert", "heat", "wait", "check", "pump", "hit", "crack"]
 KINDS = ["cooking", "repair", "craft", "other"]
 MAX_STEPS, MAX_OBJECTS = 14, 12
 
@@ -60,6 +62,16 @@ def _text(s, n: int) -> str:
     return re.sub(r"\s+", " ", str(s or "")).strip()[:n]
 
 
+def _ref(s) -> str | None:
+    """A thing, or a part of one: "tap" or "tap.cap"."""
+    return s if isinstance(s, str) and re.fullmatch(r"[a-z0-9_]{1,24}(\.[a-z0-9_]{1,24})?", s) else None
+
+
+def _refs(d) -> dict:
+    """{"tap.cap": "off", "nail": "wall.nail"}: only well-formed references."""
+    return {k: v for k, v in (d.items() if isinstance(d, dict) else []) if _ref(k) and _ref(v)}
+
+
 def validate(d: dict) -> dict:
     """A tutorial the page can play, from whatever came in (a library file or a model's answer).
     Raises ValueError when nothing usable is left."""
@@ -77,7 +89,10 @@ def validate(d: dict) -> dict:
         color = str(o.get("color", ""))
         objects.append({"id": oid, "name": _text(o.get("name") or oid.replace("_", " "), 40),
                         "shape": shape if shape in SHAPES else "block",
-                        "color": color if re.fullmatch(r"#[0-9a-fA-F]{6}", color) else ""})
+                        "color": color if re.fullmatch(r"#[0-9a-fA-F]{6}", color) else "",
+                        **({"on": o["on"]} if _ref(o.get("on")) else {}),
+                        **({"start": o["start"]} if _ref(o.get("start")) else {}),
+                        **({"parts": _refs(o["parts"])} if _refs(o.get("parts")) else {})})
     steps, sids = [], set()
     for i, s in enumerate((d.get("steps") or [])[:MAX_STEPS]):
         if not isinstance(s, dict) or not _text(s.get("say"), 200):
@@ -98,6 +113,22 @@ def validate(d: dict) -> dict:
             step["direction"] = s["direction"]
         if isinstance(s.get("wait_s"), (int, float)) and 0 < s["wait_s"] < 24 * 3600:
             step["wait_s"] = float(s["wait_s"])
+        # staging: which part of the target the step works on, what it leaves behind, how close the camera comes
+        if target and _ref(s.get("at")):
+            step["at"] = s["at"]
+        after = {k: v for k, v in _refs(s.get("after")).items() if k.split(".")[0] in ids}
+        if after:
+            step["after"] = after
+        if isinstance(s.get("zoom"), (int, float)) and 0.5 <= s["zoom"] <= 8:
+            step["zoom"] = float(s["zoom"])
+        for flag in ("drain", "bubbles", "nohand", "wide"):
+            if s.get(flag) is True:
+                step[flag] = True
+        view = s.get("view")              # where the camera looks from: degrees round, degrees up
+        if isinstance(view, list) and len(view) == 2 and all(isinstance(v, (int, float)) and abs(v) <= 80 for v in view):
+            step["view"] = [float(v) for v in view]
+        if s.get("label"):
+            step["label"] = _text(s["label"], 30)
         steps.append(step)
     if not steps:
         raise ValueError("no usable steps")
@@ -141,8 +172,9 @@ def from_recipe(path: Path) -> dict:
             action = POUR_VERBS.get(verb, "sprinkle" if verb == "add" and held in ("jar", "shaker", "bag") else action)
         uses = s.get("uses") or []
         step = {"id": s["id"], "say": s["say"], "action": action, "uses": uses, "target": s.get("target")}
-        if s["action"] == "wait" and s.get("max_s"):
-            step["wait_s"] = s["max_s"]
+        timer = (s.get("done_when") or {}).get("timer")      # not max_s, which is when the live coach warns
+        if s["action"] == "wait" and timer:
+            step["wait_s"] = timer
         steps.append(step)
     name = r["name"]
     return validate({"title": name, "kind": "cooking", "intro": f"{len(steps)} steps. Each one is played below; "
@@ -158,7 +190,7 @@ def library() -> list[dict]:
 
 
 STOP = {"how", "do", "i", "to", "a", "an", "the", "my", "make", "fix", "me", "show", "can", "you", "of", "and",
-        "with", "please", "is", "it", "in", "on", "for", "what", "way", "best", "some", "want"}
+        "with", "please", "is", "it", "in", "on", "for", "what", "way", "best", "some", "want", "one", "two"}
 
 
 def _words(s: str) -> set[str]:
@@ -166,8 +198,8 @@ def _words(s: str) -> set[str]:
 
 
 def match(message: str, items: list[dict]) -> dict | None:
-    """The library tutorial the request is about, if one clearly is: at least half of the request's own words are
-    in its title and tags ("my tap is dripping"; not "change a bike chain" for the puncture repair)."""
+    """The library tutorial the request is about, if one clearly is: more than half of the request's own words are
+    in its title and tags ("my tap is dripping"; not "change a bike chain" for the puncture repair, or "boil an egg" for frying one)."""
     asked = _words(message)
     if not asked:
         return None
@@ -178,7 +210,7 @@ def match(message: str, items: list[dict]) -> dict | None:
         score = len(asked & known) / len(asked)
         if score > best_score:
             best, best_score = t, score
-    return best if best_score >= 0.5 else None
+    return best if best_score > 0.5 else None
 
 
 # ---------------------------------------------------------------- the model

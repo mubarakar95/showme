@@ -1,5 +1,5 @@
 // ShowMe chat: ask how to do something; the answer comes back as an animated tutorial (tutorial.js).
-"use strict";
+import { TutorialPlayer } from "/static/tutorial.js";
 
 const log = document.getElementById("log"), form = document.getElementById("ask"), input = document.getElementById("q");
 const params = new URLSearchParams(location.search);

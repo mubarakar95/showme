@@ -21,11 +21,13 @@ a countdown ring on the pan. It calls out mistakes as they happen (milk before t
 the wrong thing picked up). Repair comes next (see [docs/ROADMAP.md](docs/ROADMAP.md)).
 
 **Ask how** (`/chat`, early access) works without a camera. Ask in plain words, for example "my tap is dripping" or
-"how do I make masala chai", and the answer plays as an animated, step-by-step tutorial. The objects come down from a
-shelf, a ghost hand acts out each action, and the scene builds up: the slices go from the board to the platter, and
-tea turns the pan brown. Recipes come with a button to follow them live on the camera.
+"how do I make masala chai", and the answer is acted out in 3D, one step at a time: a pair of hands picks up the
+screwdriver, undoes the hidden screw and lifts the handle off, while the camera moves in on the part that matters and
+labels name it. Whatever a step does stays done: the cap lies on the worktop, the slices sit on the plate, the tea
+turns the pan brown. There are 12 in the library: 6 repairs, 5 recipes and repotting a plant. Three of the recipes
+can also be followed live on the camera.
 
-![An animated recipe step in the chat](docs/img/chat-tutorial.png)
+![One step from each of the 12 tutorials](docs/img/chat-tutorial.png)
 
 ![Ghost ink correcting a wrong step](docs/img/homework-show-me.png)
 
@@ -150,7 +152,8 @@ Recipes are JSON in `recipes/`; after adding one, `python tools/get_models.py --
 ### Ask how (chat tutorials)
 
 Open http://localhost:8000/chat. Answers come from a library first: the cooking recipes in `recipes/` and the
-hand-written repairs in `tutorials/` (dripping tap, bike puncture, blocked sink). A request the library doesn't
+nine written for the chat in `tutorials/` (dripping tap, bike puncture, blocked sink, light bulb, hanging a picture,
+filling a hole in a wall, fried egg, French press, repotting a plant). A request the library doesn't
 cover goes to a language model (`GEMINI_API_KEY`). It writes the same format, which `server/showme/tutor.py` checks
 before anything is drawn:
 - shapes and actions come from fixed lists, and anything unknown becomes a plain one;
@@ -159,8 +162,19 @@ before anything is drawn:
 
 Work on gas, mains electricity, brakes and the like gets a refusal and a pointer to a professional. That check
 runs before the library or the model is asked, and the model is told to refuse such work too. Without a key the
-chat offers the library. `web/tutorial.js` is the player: about 30 shapes, 17 animated actions, and
-what each step leaves behind. `&loops=1` plays each step once instead of twice.
+chat offers the library. `&loops=1` plays each step once instead of twice.
+
+The drawings are a live 3D scene (three.js), not video, so a new tutorial needs only a JSON file:
+- `web/tut/models.js` builds 57 objects in code, some with parts that come off (a tap's cap, screw, handle, headgear
+  and washer), and marks where each is gripped and worked on;
+- `web/tut/hand.js` poses a rigged hand round whatever it holds;
+- `web/tut/timeline.js` works out what every step leaves behind, so any step can be shown on its own;
+- `web/tut/stage.js` lays out the scene and acts out 19 actions; `web/tutorial.js` is the player and its labels.
+
+A browser without WebGL gets the steps as a list. In a tutorial's JSON, `at` says which part a step works on and
+`after` what it changes, for example `"at": "cap", "after": {"tap.cap": "off"}`. With the server running,
+`node tools/check_tutorials.js` checks those names and tries every object with every action. Third-party files and
+their licences are listed in `web/vendor/README.md`.
 
 ### Demo without a camera
 
@@ -181,7 +195,7 @@ python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes
 ## Tests
 
 ```bash
-pytest -q        # 121 tests: chat tutorials, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
+pytest -q        # 124 tests: chat tutorials, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
 ```
 
 ## Status

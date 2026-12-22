@@ -1,29 +1,43 @@
 {
  "title": "Fix a bike puncture",
  "kind": "repair",
- "tags": ["bike", "bicycle", "puncture", "flat", "tyre", "tire", "tube", "inner", "patch"],
+ "tags": [
+  "bike",
+  "bicycle",
+  "puncture",
+  "flat",
+  "tyre",
+  "tire",
+  "tube",
+  "inner",
+  "patch"
+ ],
  "intro": "Find the hole in the inner tube and patch it. About 30 minutes, with a puncture repair kit.",
- "safety": ["Check the brakes work before you ride again."],
+ "safety": [
+  "Check the brakes work before you ride again."
+ ],
  "objects": [
-  {"id": "wheel", "name": "wheel", "shape": "wheel", "color": "#2f3238"},
-  {"id": "levers", "name": "tyre levers", "shape": "lever", "color": "#3e63dd"},
-  {"id": "tube", "name": "inner tube", "shape": "ring", "color": "#1f1f1f"},
-  {"id": "pump", "name": "pump", "shape": "pump", "color": "#30a46c"},
-  {"id": "water", "name": "bowl of water", "shape": "bowl", "color": "#7fb0d9"},
-  {"id": "sandpaper", "name": "sandpaper", "shape": "block", "color": "#c2a878"},
-  {"id": "patch", "name": "patch and glue", "shape": "box", "color": "#e5484d"}
+  {"id": "wheel", "name": "wheel", "shape": "wheel"},
+  {"id": "levers", "name": "tyre levers", "shape": "lever", "color": "#2f62c4"},
+  {"id": "tube", "name": "inner tube", "shape": "tube", "start": "hidden"},
+  {"id": "pump", "name": "pump", "shape": "pump", "color": "#2f8f5b"},
+  {"id": "water", "name": "bowl of water", "shape": "bowl", "color": "#dfe7ea"},
+  {"id": "sandpaper", "name": "sandpaper", "shape": "sandpaper"},
+  {"id": "glue", "name": "rubber glue", "shape": "glue"},
+  {"id": "patch", "name": "patch", "shape": "patch"}
  ],
  "steps": [
-  {"id": "remove", "say": "Take the wheel off the bike and let out any air left.", "action": "press", "uses": [], "target": "wheel", "tip": "For the back wheel, shift to the smallest sprocket first."},
-  {"id": "levers", "say": "Hook two tyre levers under the edge of the tyre and lift one side off the rim.", "action": "insert", "uses": ["levers"], "target": "wheel"},
-  {"id": "tube_out", "say": "Pull the inner tube out, valve last.", "action": "remove", "uses": ["tube"], "target": "wheel"},
-  {"id": "inflate", "say": "Pump a little air into the tube.", "action": "pump", "uses": ["pump"], "target": "tube"},
-  {"id": "find", "say": "Hold it under water and look for bubbles: that's the hole.", "action": "check", "uses": ["tube"], "target": "water", "tip": "Mark the hole with a pen before it dries."},
-  {"id": "sand", "say": "Dry the tube and roughen the area round the hole with sandpaper.", "action": "wipe", "uses": ["sandpaper"], "target": "tube"},
-  {"id": "glue", "say": "Spread a thin layer of glue and wait until it is dry to the touch.", "action": "wait", "uses": [], "target": "tube", "wait_s": 300},
-  {"id": "patch", "say": "Press the patch on firmly for a minute.", "action": "press", "uses": ["patch"], "target": "tube"},
-  {"id": "inspect", "say": "Feel inside the tyre for the thorn or glass that did it, and take it out.", "action": "check", "uses": [], "target": "wheel", "tip": "Skip this and you'll have a new puncture tomorrow."},
-  {"id": "refit", "say": "Put the tube back in and push the tyre onto the rim with your thumbs.", "action": "insert", "uses": ["tube"], "target": "wheel"},
-  {"id": "pump_up", "say": "Pump the tyre to the pressure printed on its side.", "action": "pump", "uses": ["pump"], "target": "wheel"}
+  {"id": "levers", "say": "Take the wheel off. Hook the tyre levers under the edge of the tyre and lift it over the rim.", "action": "insert", "uses": ["levers"], "target": "wheel", "at": "edge", "after": {"wheel.tyre": "loose"}, "zoom": 2.2, "tip": "For the back wheel, shift to the smallest sprocket first."},
+  {"id": "tube_out", "say": "Pull the inner tube out from under the tyre, valve last.", "action": "remove", "uses": ["tube"], "target": "wheel", "at": "inside", "after": {"tube": "rest"}, "zoom": 3.9},
+  {"id": "inflate", "say": "Pump a little air into the tube.", "action": "pump", "uses": ["pump"], "target": "tube", "at": "valve", "after": {"tube.air": "firm"}},
+  {"id": "find", "say": "Push the tube under water, bit by bit. Bubbles show you the hole.", "action": "check", "uses": ["tube"], "target": "water", "bubbles": true, "zoom": 2.2, "tip": "Mark the hole with a pen: it is hard to find again once dry."},
+  {"id": "sand", "say": "Dry the tube, then roughen the rubber round the hole with sandpaper.", "action": "wipe", "uses": ["sandpaper"], "target": "tube", "at": "hole", "after": {"tube.scuff": "yes"}, "zoom": 1.2},
+  {"id": "glue", "say": "Spread a thin layer of glue over the rough patch.", "action": "wipe", "uses": ["glue"], "target": "tube", "at": "hole", "after": {"tube.glue": "yes"}, "zoom": 1.2},
+  {"id": "dry", "say": "Wait until the glue is dry to the touch.", "action": "wait", "uses": [], "target": "tube", "at": "hole", "wait_s": 300, "zoom": 1.2},
+  {"id": "patch", "say": "Press the patch down hard on the glue for a minute.", "action": "press", "uses": ["patch"], "target": "tube", "at": "hole", "after": {"tube.patch": "yes", "patch": "hidden"}, "zoom": 1.1},
+  {"id": "inspect", "say": "Feel round the inside of the tyre for the thorn or glass that did it, and pull it out.", "action": "remove", "uses": [], "target": "wheel", "at": "thorn", "after": {"wheel.thorn": "out"}, "zoom": 1.6, "tip": "Skip this and you'll have a new puncture tomorrow."},
+  {"id": "refit", "say": "Tuck the tube back inside the tyre.", "action": "insert", "uses": ["tube"], "target": "wheel", "at": "inside", "after": {"tube": "hidden"}, "zoom": 3.9},
+  {"id": "push", "say": "Push the edge of the tyre back over the rim with your thumbs.", "action": "press", "uses": [], "target": "wheel", "at": "edge", "after": {"wheel.tyre": "on"}, "zoom": 2.6},
+  {"id": "pump_up", "say": "Pump the tyre up to the pressure printed on its side.", "action": "pump", "uses": ["pump"], "target": "wheel", "at": "valve"}
  ]
 }

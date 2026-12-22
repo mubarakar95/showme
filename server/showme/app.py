@@ -112,8 +112,10 @@ def chat_page() -> FileResponse:
 
 
 @app.get("/api/tutorials")
-def tutorials() -> JSONResponse:
+def tutorials(full: bool = False) -> JSONResponse:
     from .tutor import library
+    if full:
+        return JSONResponse(library())
     return JSONResponse([{"title": t["title"], "kind": t["kind"], "steps": len(t["steps"]), "live": t["live"]}
                          for t in library()])
 

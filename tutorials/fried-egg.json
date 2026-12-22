@@ -1,0 +1,34 @@
+{
+ "title": "Fry an egg",
+ "kind": "cooking",
+ "tags": [
+  "egg",
+  "eggs",
+  "fry",
+  "fried",
+  "sunny",
+  "side",
+  "breakfast"
+ ],
+ "intro": "A fried egg with a set white and a runny yolk. About 5 minutes.",
+ "safety": [
+  "Hot oil can spit: keep the heat at medium."
+ ],
+ "objects": [
+  {"id": "stove", "name": "hob", "shape": "stove"},
+  {"id": "pan", "name": "frying pan", "shape": "fryingpan"},
+  {"id": "oil", "name": "olive oil", "shape": "bottle", "color": "#b99a2e"},
+  {"id": "egg", "name": "egg", "shape": "egg"},
+  {"id": "salt", "name": "salt", "shape": "shaker", "color": "#ffffff"},
+  {"id": "plate", "name": "plate", "shape": "plate", "color": "#f4f1ea"}
+ ],
+ "steps": [
+  {"id": "pan", "say": "Put the frying pan on the hob.", "action": "place", "uses": ["pan"], "target": "stove", "zoom": 2.7},
+  {"id": "heat", "say": "Turn the heat to medium and warm the pan for a minute.", "action": "heat", "uses": [], "target": "stove", "zoom": 3.0, "wait_s": 60},
+  {"id": "oil", "say": "Pour in a little oil.", "action": "pour", "uses": ["oil"], "target": "pan", "zoom": 2.0},
+  {"id": "crack", "say": "Tap the egg on the rim, then open it over the pan.", "action": "crack", "uses": ["egg"], "target": "pan", "zoom": 2.0},
+  {"id": "cook", "say": "Cook until the white is set and the yolk still wobbles.", "action": "wait", "uses": [], "target": "pan", "wait_s": 180, "zoom": 1.7},
+  {"id": "salt", "say": "Season with a pinch of salt.", "action": "sprinkle", "uses": ["salt"], "target": "pan", "zoom": 1.9},
+  {"id": "serve", "say": "Slide the egg onto a plate.", "action": "carry", "uses": ["pan"], "target": "plate", "zoom": 2.4}
+ ]
+}

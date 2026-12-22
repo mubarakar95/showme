@@ -1,0 +1,34 @@
+{
+ "title": "Hang a picture on the wall",
+ "kind": "repair",
+ "tags": [
+  "hang",
+  "picture",
+  "frame",
+  "photo",
+  "painting",
+  "nail",
+  "wall",
+  "hammer",
+  "put",
+  "up"
+ ],
+ "intro": "Hang a light picture on one nail. About 10 minutes.",
+ "safety": [
+  "Don't nail straight above, below or beside a socket or switch: that's where the cables run."
+ ],
+ "objects": [
+  {"id": "wall", "name": "wall", "shape": "wall", "color": "#a9bdb8"},
+  {"id": "pencil", "name": "pencil", "shape": "pencil"},
+  {"id": "nail", "name": "nail", "shape": "nail"},
+  {"id": "hammer", "name": "hammer", "shape": "hammer"},
+  {"id": "picture", "name": "picture", "shape": "picture"}
+ ],
+ "steps": [
+  {"id": "mark", "say": "Mark the spot for the nail with a pencil.", "action": "wipe", "uses": ["pencil"], "target": "wall", "after": {"wall.mark": "yes"}, "zoom": 1.5, "label": "nail height", "tip": "The middle of a picture looks best at eye level, about 145 cm up."},
+  {"id": "nail", "say": "Hold the nail on the mark, pointing slightly down.", "action": "place", "uses": ["nail"], "target": "wall", "at": "nail", "zoom": 1.4, "view": [-48, 14], "label": "pencil mark"},
+  {"id": "hammer", "say": "Tap the nail in with the hammer. Leave about 1 cm sticking out.", "action": "hit", "uses": ["hammer"], "target": "nail", "after": {"nail": "wall.nailin"}, "zoom": 2.4, "view": [-48, 14]},
+  {"id": "hang", "say": "Hook the wire on the back of the picture over the nail.", "action": "place", "uses": ["picture"], "target": "wall", "at": "hook", "after": {"picture": "wall.hook"}, "zoom": 2.9, "label": "nail"},
+  {"id": "level", "say": "Nudge a corner until it hangs straight.", "action": "check", "uses": [], "target": "picture", "at": "corner", "zoom": 2.6}
+ ]
+}

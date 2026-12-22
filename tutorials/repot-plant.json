@@ -1,0 +1,32 @@
+{
+ "title": "Repot a house plant",
+ "kind": "craft",
+ "tags": [
+  "repot",
+  "plant",
+  "pot",
+  "houseplant",
+  "house",
+  "soil",
+  "compost",
+  "potting",
+  "bigger"
+ ],
+ "intro": "Move a plant that has outgrown its pot into a bigger one. About 15 minutes.",
+ "safety": [],
+ "objects": [
+  {"id": "pot", "name": "new pot", "shape": "planter", "color": "#b5613c"},
+  {"id": "compost", "name": "compost", "shape": "sack", "color": "#d8c7a0"},
+  {"id": "plant", "name": "plant", "shape": "plant"},
+  {"id": "trowel", "name": "trowel", "shape": "trowel"},
+  {"id": "jug", "name": "jug of water", "shape": "jug"}
+ ],
+ "steps": [
+  {"id": "base", "say": "Put a layer of compost in the bottom of the new pot.", "action": "sprinkle", "uses": ["compost"], "target": "pot", "after": {"pot.soil": "low"}, "zoom": 1.9, "tip": "Choose a pot 2 to 3 cm wider than the old one, with a hole in the bottom."},
+  {"id": "out", "say": "Hold the plant at its base and ease it up out of the old pot.", "action": "remove", "uses": [], "target": "plant", "at": "pot", "after": {"plant.pot": "off"}, "zoom": 2.2, "label": "old pot"},
+  {"id": "in", "say": "Stand the plant in the middle of the new pot.", "action": "place", "uses": ["plant"], "target": "pot", "at": "seat", "after": {"plant": "pot.seat", "plant.pot": "hidden"}, "zoom": 2.6, "label": "new pot"},
+  {"id": "fill", "say": "Fill round the roots with compost.", "action": "sprinkle", "uses": ["trowel"], "target": "pot", "at": "top", "after": {"pot.soil": "full"}, "zoom": 2.0, "label": "new pot"},
+  {"id": "firm", "say": "Press the compost down gently with your fingers.", "action": "press", "uses": [], "target": "pot", "at": "soil", "zoom": 1.9, "label": "compost"},
+  {"id": "water", "say": "Water it until a little drains from the bottom.", "action": "pour", "uses": ["jug"], "target": "pot", "at": "top", "zoom": 2.2, "label": "new pot"}
+ ]
+}
