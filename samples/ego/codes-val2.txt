@@ -1,0 +1,18 @@
+# val2: validation recordings 12_5, 12_17, 12_51 every 12 s (frames within 3 s of a codes-val.txt frame dropped); same codes as codes-train.txt
+0: -----ppt ln-----n kn-nk-p- nl--?pxp -------- -wlk-t-b
+1: wt--wtkt -k---tt- t-wkbttw kkk-p-tp wwttttk- --w-k-tw
+2: -k-t--pt tktbttt- tk---cw- -p-c-pw- --kckt-k p-b??-w-
+3: ----l--k b--k-t-- ---k---w h-h-h-h- -------- --w-----
+4: ----kl-- ----o--- kl-opkl- --w-pt-- ---pxll- -tx-----
+5: p--w---- ltp----x -p-l---- b------b ---p---- ---b----
+6: pblbb-pp -----p-b -pl----b ----w--- l-np---- --------
+7: ---n-p-- --l----- --t----h -t----h- ------w- tt---t-t
+8: -ptttp-p ttttttk- -wbptxtt ttt--pbt ttktt--e -p-t--pb
+9: ttttk-?t -?--sp-s tb-tt-t- x-tkkt-- -xp--ttt ttthh--h
+10: hh----ht c-hh-btt cpt-tk-t pktkcxcc ---ht--- t--wn-nh
+11: --nln--w -nnl-p-- -------- ------oo h--kk--h bp---t-t
+12: -ookbp-- t----tb- k---wnhn h--lh--n -p---hp- p-bt-t--
+13: h-o-o--o ----t--- -p--t--- -hwh-w-t o--tb-pt --tp---e
+14: te-t---- ---ptoo- t---o--- w-hh-l?- -hwhhh-- ?hwhhnlw
+15: -------- w---h-ln lnhln-h- -nn----- nh-h-ho- h--pp---
+16: oh?-xp-- -------- -----x-- t---p-

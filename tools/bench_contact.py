@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import json
 import sys
 import time
@@ -36,6 +37,10 @@ from showme.scene.hands import hand_from_points  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 LETTERS = {"k": "knife", "m": "tomato", "p": "plate", "o": "oil", "s": "salt", "e": "pepper", "g": "seasoning",
            "c": "cheese", "w": "towel", "b": "board", "x": None, "f": None, "t": None}
+
+
+def file_hash(path) -> str:
+    return hashlib.md5(Path(path).read_bytes()).hexdigest()[:8]
 
 
 def frames(video: Path, times: list[float]):
@@ -79,6 +84,8 @@ def main() -> None:
     ap.add_argument("--weights", default=str(ROOT / "models" / "yoloe-11m-seg.pt"))
     ap.add_argument("--conf", type=float, default=0.15)
     ap.add_argument("--kitchen", help="tuned class head to merge (e.g. models/ego-yoloe-11m.pt)")
+    ap.add_argument("--crop-kitchen", help="another head for the zoomed hand crops only (run_video.py --crop-kitchen); "
+                                           "the whole frame keeps --kitchen")
     ap.add_argument("--decoys", action="store_true", help="keep the head's non-recipe classes as decoys")
     ap.add_argument("--by-id", action="store_true", help="the head's classes are role ids (the egocentric head)")
     ap.add_argument("--zoom", type=int, default=320)
@@ -95,16 +102,23 @@ def main() -> None:
     labels = json.load(open(src / "labels.json"))
     recipe = load_recipe(a.recipe)
     fixed = recipe.fixed()
-    head = f"-{Path(a.kitchen).stem}{'-decoys' if a.decoys else ''}" if a.kitchen else ""
-    head += "".join(f"-{k}{v:g}" for k, v in sorted(class_conf.items()))
-    head += "".join(f"-prompt-{o}" for o in sorted(a.prompt_too))
-    cache = src / f"dets-{Path(a.weights).stem}{head}-{a.conf}.json"
-    det = None
-    if not cache.exists():
-        from showme.scene.objects import ObjectDetector
-        det = ObjectDetector(recipe, weights=a.weights, conf=a.conf, kitchen=a.kitchen, decoys=a.decoys, by_id=a.by_id,
-                             class_conf=class_conf, union=set(a.prompt_too) or False)
-    dets = detect_all(meta, Path(a.videos), det, cache, a.zoom)
+    def run(kitchen):
+        # the cache is named after the head file and a hash of it: one file name has held several heads
+        head = f"-{Path(kitchen).stem}-{file_hash(kitchen)}{'-decoys' if a.decoys else ''}" if kitchen else ""
+        head += "".join(f"-{k}{v:g}" for k, v in sorted(class_conf.items()))
+        head += "".join(f"-prompt-{o}" for o in sorted(a.prompt_too))
+        cache = src / f"dets-{Path(a.weights).stem}{head}-{a.conf}.json"
+        det = None
+        if not cache.exists():
+            from showme.scene.objects import ObjectDetector
+            det = ObjectDetector(recipe, weights=a.weights, conf=a.conf, kitchen=kitchen, decoys=a.decoys,
+                                 by_id=a.by_id, class_conf=class_conf, union=set(a.prompt_too) or False)
+        return detect_all(meta, Path(a.videos), det, cache, a.zoom)
+
+    dets = run(a.kitchen)
+    if a.crop_kitchen:
+        crops = run(a.crop_kitchen)
+        dets = {k: (crops[k] if k.endswith("#crop") else v) for k, v in dets.items()}
 
     state = {}
     if a.state:

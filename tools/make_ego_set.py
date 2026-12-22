@@ -6,7 +6,9 @@
 Frames come from CaptainCook4D recordings (tools/ego_proposals.py saved them; they are not in this repository).
 A record with ``crop`` (a --held pass: only the boxes round the hands were labelled) becomes the image of that
 region alone, so that the unlabelled rest of the frame does not teach the head that a plate is background. Boxes
-are clipped to the image; boxes left under 4 px are dropped.
+are clipped to the image; boxes left under 4 px are dropped. ``--repeat-frames N`` writes each whole frame N times
+(augmentation differs each time): the region passes outnumber the whole frames, and a head trained mostly on
+regions names things in the whole frame less well (EGO_DETECTOR.md, fourth head).
 
 The classes are the salad recipe's object ids, so that the trained head names roles directly (merge_tuned with
 by_id), and three things that are often mistaken for them: a spoon (for the cheese or a spice), a bowl and any
@@ -25,7 +27,7 @@ CLASSES = ["tomato", "towel", "board", "knife", "plate", "oil", "salt", "pepper"
            "spoon", "bowl", "container"]
 
 
-def write(records: list[dict], frames: Path, out: Path, split: str) -> dict[str, int]:
+def write(records: list[dict], frames: Path, out: Path, split: str, repeat: int = 1) -> dict[str, int]:
     img_dir, lab_dir = out / "images" / split, out / "labels" / split
     img_dir.mkdir(parents=True, exist_ok=True)
     lab_dir.mkdir(parents=True, exist_ok=True)
@@ -41,6 +43,8 @@ def write(records: list[dict], frames: Path, out: Path, split: str) -> dict[str,
         else:
             name = r["frame"]
             shutil.copy(src, img_dir / name)
+            for k in range(1, repeat):
+                shutil.copy(src, img_dir / f"{Path(name).stem}_r{k}.jpg")
             (W, H), ox, oy = r["size"], 0, 0
         lines = []
         for b in r["boxes"]:
@@ -51,7 +55,13 @@ def write(records: list[dict], frames: Path, out: Path, split: str) -> dict[str,
             counts[b["label"]] += 1
             lines.append(f"{CLASSES.index(b['label'])} {(bx0 + bx1) / 2 / W:.6f} {(by0 + by1) / 2 / H:.6f} "
                          f"{(bx1 - bx0) / W:.6f} {(by1 - by0) / H:.6f}")
-        (lab_dir / (Path(name).stem + ".txt")).write_text("\n".join(lines) + ("\n" if lines else ""))
+        text = "\n".join(lines) + ("\n" if lines else "")
+        (lab_dir / (Path(name).stem + ".txt")).write_text(text)
+        if "crop" not in r:
+            for k in range(1, repeat):
+                (lab_dir / f"{Path(name).stem}_r{k}.txt").write_text(text)
+                for b in lines:
+                    counts[CLASSES[int(b.split()[0])]] += 1
     return counts
 
 
@@ -61,17 +71,19 @@ def main() -> None:
     ap.add_argument("--val", nargs="+", required=True)
     ap.add_argument("--frames", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--repeat-frames", type=int, default=1, help="write each whole training frame this many times")
     a = ap.parse_args()
     out = Path(a.out)
     if out.exists():
         shutil.rmtree(out)
     load = lambda paths: [json.loads(x) for p in paths for x in open(p)]
     tr, va = load(a.train), load(a.val)
-    ct = write(tr, Path(a.frames), out, "train")
+    ct = write(tr, Path(a.frames), out, "train", a.repeat_frames)
     cv = write(va, Path(a.frames), out, "val")
     (out / "data.yaml").write_text(f"path: {out.resolve()}\ntrain: images/train\nval: images/val\nnames:\n"
                                    + "".join(f"  {i}: {c}\n" for i, c in enumerate(CLASSES)))
-    print(f"train: {len(tr)} images {ct}\nval: {len(va)} images {cv}")
+    n = len(tr) + (a.repeat_frames - 1) * sum("crop" not in r for r in tr)
+    print(f"train: {n} images {ct}\nval: {len(va)} images {cv}")
 
 
 if __name__ == "__main__":
