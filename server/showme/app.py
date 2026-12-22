@@ -104,6 +104,26 @@ def cook_page() -> FileResponse:
     return FileResponse(WEB / "cook.html")
 
 
+# ---------------------------------------------------------------- chat tutorials
+
+@app.get("/chat")
+def chat_page() -> FileResponse:
+    return FileResponse(WEB / "chat.html")
+
+
+@app.get("/api/tutorials")
+def tutorials() -> JSONResponse:
+    from .tutor import library
+    return JSONResponse([{"title": t["title"], "kind": t["kind"], "steps": len(t["steps"]), "live": t["live"]}
+                         for t in library()])
+
+
+@app.post("/api/chat")
+async def chat(body: dict) -> JSONResponse:
+    from .tutor import reply
+    return JSONResponse(await asyncio.to_thread(reply, str(body.get("message", ""))))
+
+
 @app.get("/api/recipes")
 def recipes() -> JSONResponse:
     from .cooking.engine import RECIPES, load_recipe

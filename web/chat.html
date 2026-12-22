@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ShowMe: ask how</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/chat.css" />
+</head>
+<body class="chat">
+  <header id="top">
+    <div class="brand">Show<span>Me</span> <small>ask how · early access</small></div>
+    <a class="toplink" href="/cook">Live camera →</a>
+  </header>
+  <main id="log">
+    <div class="msg bot intro">
+      <p><b>Ask me how to do something with your hands</b>: a recipe or a small repair. I'll play it back as an
+        animated, step-by-step tutorial. Recipes can then be followed live on your camera.</p>
+      <div id="starters"></div>
+    </div>
+  </main>
+  <form id="ask" autocomplete="off">
+    <input id="q" placeholder="How do I…" maxlength="500" />
+    <button id="send" type="submit">Show me</button>
+  </form>
+  <script src="/static/tutorial.js"></script>
+  <script src="/static/chat.js"></script>
+</body>
+</html>

@@ -20,6 +20,13 @@ real objects: a glow on what to pick up, an arrow to where it goes, a **ghost ha
 a countdown ring on the pan. It calls out mistakes as they happen (milk before the boil, a skipped step,
 the wrong thing picked up). Repair comes next (see [docs/ROADMAP.md](docs/ROADMAP.md)).
 
+**Ask how** (`/chat`, early access) works without a camera. Ask in plain words, for example "my tap is dripping" or
+"how do I make masala chai", and the answer plays as an animated, step-by-step tutorial. The objects come down from a
+shelf, a ghost hand acts out each action, and the scene builds up: the slices go from the board to the platter, and
+tea turns the pan brown. Recipes come with a button to follow them live on the camera.
+
+![An animated recipe step in the chat](docs/img/chat-tutorial.png)
+
 ![Ghost ink correcting a wrong step](docs/img/homework-show-me.png)
 
 ## How it works: two speeds
@@ -140,6 +147,21 @@ Without a kitchen: `SHOWME_COOK=sim SHOWME_SIM_PLAN=early:milk` runs a simulated
 `python tools/make_cooking_video.py chai cook.mjpeg --plan early:milk` and feed it to Chromium's fake camera.
 Recipes are JSON in `recipes/`; after adding one, `python tools/get_models.py --text && python tools/embed_prompts.py`.
 
+### Ask how (chat tutorials)
+
+Open http://localhost:8000/chat. Answers come from a library first: the cooking recipes in `recipes/` and the
+hand-written repairs in `tutorials/` (dripping tap, bike puncture, blocked sink). A request the library doesn't
+cover goes to a language model (`GEMINI_API_KEY`). It writes the same format, which `server/showme/tutor.py` checks
+before anything is drawn:
+- shapes and actions come from fixed lists, and anything unknown becomes a plain one;
+- a step may only use the objects the tutorial lists;
+- steps and objects are capped.
+
+Work on gas, mains electricity, brakes and the like gets a refusal and a pointer to a professional. That check
+runs before the library or the model is asked, and the model is told to refuse such work too. Without a key the
+chat offers the library. `web/tutorial.js` is the player: about 30 shapes, 17 animated actions, and
+what each step leaves behind. `&loops=1` plays each step once instead of twice.
+
 ### Demo without a camera
 
 ```bash
@@ -159,7 +181,7 @@ python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes
 ## Tests
 
 ```bash
-pytest -q        # 110 tests: homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
+pytest -q        # 121 tests: chat tutorials, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
 ```
 
 ## Status
@@ -172,6 +194,6 @@ Built and verified:
 - Step checking and hints for linear equations, quadratics and expressions.
 
 Not yet verified:
-- **Gemini.** The code and response parsing are tested, but it hasn't been run against the live API. The benchmark's Gemini and routed rows need a key.
+- **Gemini.** The code and response parsing are tested, but it hasn't been run against the live API. The benchmark's Gemini and routed rows need a key, and so do chat tutorials outside the library (their checks are tested with a stand-in model).
 - **Live phone footage** with shadows, curled pages and hands in the way. Still photos from one student are tested so far.
 - **Cooking on real footage.** Scored on CaptainCook4D head-camera videos: 12 of 40 steps recognised at best, with 37 false alarms ([docs/REAL_VIDEO.md](docs/REAL_VIDEO.md), [docs/EGO_DETECTOR.md](docs/EGO_DETECTOR.md)). Not yet tried with a fixed phone in a real kitchen, the setup the app is designed for.

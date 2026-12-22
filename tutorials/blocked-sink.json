@@ -1,0 +1,20 @@
+{
+ "title": "Unblock a sink with a plunger",
+ "kind": "repair",
+ "tags": ["sink", "blocked", "clogged", "drain", "plughole", "unblock", "plunger", "basin"],
+ "intro": "Clear a slow or blocked kitchen or bathroom sink. About 10 minutes.",
+ "safety": ["Don't plunge after pouring in chemical drain cleaner: it can splash into your eyes."],
+ "objects": [
+  {"id": "sink", "name": "sink", "shape": "sink", "color": "#b8c0cc"},
+  {"id": "cloth", "name": "damp cloth", "shape": "towel", "color": "#7fb0d9"},
+  {"id": "plunger", "name": "plunger", "shape": "plunger", "color": "#e5484d"},
+  {"id": "jug", "name": "jug of hot water", "shape": "jug", "color": "#9cc7e8"}
+ ],
+ "steps": [
+  {"id": "overflow", "say": "Block the overflow hole with a damp cloth.", "action": "place", "uses": ["cloth"], "target": "sink", "tip": "Otherwise the push escapes through it instead of the blockage."},
+  {"id": "seat", "say": "Put the plunger over the plughole, with a few centimetres of water over its cup.", "action": "place", "uses": ["plunger"], "target": "sink"},
+  {"id": "plunge", "say": "Pump it up and down firmly, 10 to 15 times.", "action": "press", "uses": ["plunger"], "target": "sink"},
+  {"id": "test", "say": "Lift it off and watch whether the water drains.", "action": "check", "uses": [], "target": "sink", "tip": "Still slow? Repeat once or twice."},
+  {"id": "flush", "say": "Flush the pipe with hot tap water.", "action": "pour", "uses": ["jug"], "target": "sink"}
+ ]
+}
