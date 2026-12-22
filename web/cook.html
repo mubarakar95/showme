@@ -30,20 +30,50 @@
       <g id="items"></g>
     </svg>
     <div id="banner" hidden></div>
-    <aside id="steps" hidden><h2 id="recipe-name"></h2><ol id="step-list"></ol></aside>
     <div id="start" class="panel">
       <h1>Show<span>Me</span> <small>cooking</small></h1>
-      <p>Prop your phone up so it sees the worktop. I'll show each step on the real things in front of you.</p>
-      <select id="recipe"></select>
-      <button id="start-btn">Start camera</button>
+      <p>I follow the recipe from what the camera sees and draw each step onto the real things: what to pick up,
+        where it goes, and what went wrong.</p>
+      <label class="field">Recipe <select id="recipe"></select></label>
+      <label class="field">Camera
+        <select id="view">
+          <option value="phone">Phone propped up in front of the worktop</option>
+          <option value="head">Head-mounted camera (looking down)</option>
+        </select>
+      </label>
+      <div class="buttons">
+        <button id="start-btn">Start camera</button>
+        <button id="video-btn" class="secondary">Play a video…</button>
+        <input id="file" type="file" accept="video/*" hidden />
+      </div>
       <p class="small" id="start-err"></p>
     </div>
   </main>
+
+  <aside id="side" hidden>
+    <header>
+      <div class="eyebrow" id="view-name">Cooking</div>
+      <h2 id="recipe-name"></h2>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <div class="progress-text" id="progress-text"></div>
+    </header>
+    <section id="now">
+      <div class="eyebrow">Next</div>
+      <div id="now-text">Looking at your worktop…</div>
+    </section>
+    <ol id="step-list"></ol>
+    <section id="alerts-box" hidden>
+      <div class="eyebrow">Alerts</div>
+      <ul id="alerts"></ul>
+    </section>
+  </aside>
+
   <footer id="bar" hidden>
     <div id="status"><span class="dot"></span><span id="status-text">Starting…</span></div>
-    <div id="say"></div>
+    <div id="clip" hidden><span id="clip-time">0:00 / 0:00</span><div id="clip-track"><div id="clip-fill"></div></div></div>
     <div class="controls">
       <label class="toggle"><input type="checkbox" id="speak" /> Voice</label>
+      <label class="toggle"><input type="checkbox" id="boxes" /> What I see</label>
       <code id="hud"></code>
     </div>
   </footer>

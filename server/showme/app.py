@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import struct
 from pathlib import Path
 
 import cv2
@@ -113,9 +114,15 @@ def recipes() -> JSONResponse:
     return JSONResponse(out)
 
 
-def make_cooking(recipe_id: str):
+def make_cooking(recipe_id: str, view: str = "phone", clock=None):
     """live (default): YOLOE + MediaPipe on the frames. sim: a simulated cook
     (frames from tools/make_cooking_video.py), for tests and demos.
+
+    view "phone": the phone propped in front of the worktop (the app's detector). view "head": a head-mounted
+    camera, as in the real-video tests (docs/EGO_DETECTOR.md): the egocentric class head on YOLOE-11m, with
+    hand-object contact (hand-state classifier and a zoomed crop round each hand). With ``clock`` (a function
+    returning the video's own time), detection runs in step on that clock, as tools/run_video.py does, so a
+    video played in the browser gives the step tracker the timings it would see offline.
     Returns (session, before_frame hook)."""
     from .cooking.engine import load_recipe
     from .cooking.session import CookingSession
@@ -130,20 +137,33 @@ def make_cooking(recipe_id: str):
         return CookingSession(recipe, sim, SimHands(sim), clock=sim.clock, background=False), sim.see
     from .scene.hands import HandTracker
     from .scene.objects import ObjectDetector
-    return CookingSession(recipe, ObjectDetector(recipe), HandTracker()), None
+    timing = {"clock": clock, "background": False} if clock else {}
+    if view == "head":
+        from .scene.contact import Contact
+        from .scene.objects import EGO_CLASS_CONF, EGO_DETECTOR
+        det = ObjectDetector(recipe, weights=str(EGO_DETECTOR.parent / "yoloe-11m-seg.pt"), conf=0.15,
+                             kitchen=str(EGO_DETECTOR), decoys=True, by_id=True, class_conf=EGO_CLASS_CONF)
+        contact = Contact(str(EGO_DETECTOR.parent / "hand-state.pt"), 320)
+        return CookingSession(recipe, det, HandTracker(), contact=contact, **timing), None
+    return CookingSession(recipe, ObjectDetector(recipe), HandTracker(), **timing), None
 
 
 @app.websocket("/ws/cook")
 async def ws_cook(sock: WebSocket) -> None:
     await sock.accept()
     recipe_id = sock.query_params.get("recipe", "chai")
+    view = sock.query_params.get("view", "phone")
+    # clock=video: each frame carries its time in the video (a played file), and that time is the session's clock
+    video_t = {"t": 0.0} if sock.query_params.get("clock") == "video" else None
     try:
-        session, before = await asyncio.to_thread(make_cooking, recipe_id)
+        session, before = await asyncio.to_thread(make_cooking, recipe_id, view,
+                                                  (lambda: video_t["t"]) if video_t else None)
     except Exception as e:
         await sock.send_text(json.dumps({"error": f"cannot start: {e}"}))
         await sock.close()
         return
-    await sock.send_text(json.dumps({"hello": True, "recipe": session.recipe.name, "mode": "cook"}))
+    await sock.send_text(json.dumps({"hello": True, "recipe": session.recipe.name, "mode": "cook", "view": view,
+                                     "steps": [{"id": s.id, "say": s.say} for s in session.recipe.steps]}))
     sent_version = -1
 
     def step(frame):
@@ -159,7 +179,17 @@ async def ws_cook(sock: WebSocket) -> None:
             data = msg.get("bytes")
             if not data or len(data) > MAX_FRAME_BYTES:
                 continue
-            frame = cv2.imdecode(np.frombuffer(data[1:], np.uint8), cv2.IMREAD_COLOR)
+            # byte 0: 0 = a JPEG follows; 1 = the frame's time in the video (float64, little-endian), then a JPEG
+            body = data[1:]
+            if data[0] == 1 and len(data) > 9:
+                t = struct.unpack("<d", data[1:9])[0]
+                if video_t is not None:
+                    if t + 0.5 < video_t["t"]:     # the video went back (a seek or a loop): start again
+                        session, before = await asyncio.to_thread(make_cooking, recipe_id, view, lambda: video_t["t"])
+                        sent_version = -1
+                    video_t["t"] = t
+                body = data[9:]
+            frame = cv2.imdecode(np.frombuffer(body, np.uint8), cv2.IMREAD_COLOR)
             if frame is None:
                 continue
             reply = await asyncio.to_thread(step, frame)
@@ -167,6 +197,9 @@ async def ws_cook(sock: WebSocket) -> None:
                 reply["overlay"] = session.overlay
                 sent_version = session.version
             reply["timings"] = session.timings
+            reply["done"] = {k: round(v, 1) for k, v in session.tracker.done.items()}
+            if video_t is not None:
+                reply["t"] = round(video_t["t"], 3)
             if session.error:
                 reply["error"] = session.error
             await sock.send_text(json.dumps(reply))
@@ -175,3 +208,5 @@ async def ws_cook(sock: WebSocket) -> None:
 
 
 app.mount("/static", StaticFiles(directory=WEB), name="static")
+if os.environ.get("SHOWME_MEDIA"):     # a local folder of videos to try (?video=/media/<file>); not part of the app
+    app.mount("/media", StaticFiles(directory=os.environ["SHOWME_MEDIA"]), name="media")

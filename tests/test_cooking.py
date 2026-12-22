@@ -198,6 +198,25 @@ def test_cooking_websocket_end_to_end(monkeypatch):
     assert {"pan", "water"} <= current
 
 
+def test_cook_socket_takes_video_time(monkeypatch):
+    """A played video sends each frame's own time (byte 1, float64); the reply echoes it and the steps done."""
+    import struct
+    import showme.app as appmod
+    from fastapi.testclient import TestClient
+    from showme.cooking.simview import render
+    monkeypatch.setenv("SHOWME_COOK", "sim")
+    monkeypatch.setenv("SHOWME_SIM_PLAN", "none")
+    run = perform(load_recipe("chai"), Plan("none", None, None), seed=3)
+    with TestClient(appmod.app).websocket_connect("/ws/cook?recipe=chai&clock=video") as ws:
+        hello = ws.receive_json()
+        assert [s["id"] for s in hello["steps"]] == [s.id for s in load_recipe("chai").steps]
+        for i, t in enumerate((0.0, 0.5, 1.0)):
+            img = cv2.resize(render(run.world[i], i), (640, 360))
+            ws.send_bytes(b"\x01" + struct.pack("<d", t) + cv2.imencode(".jpg", img)[1].tobytes())
+            r = ws.receive_json()
+            assert r["t"] == t and "done" in r and "tracks" in r
+
+
 def test_tuned_merge_keeps_open_vocabulary():
     """Objects the kitchen model knows use its branch; the rest keep prompts."""
     from showme.scene.objects import DEFAULT_DETECTOR, KITCHEN_DETECTOR, ObjectDetector

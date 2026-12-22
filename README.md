@@ -126,6 +126,16 @@ pip install -e ".[kitchen]" && python tools/get_models.py     # detector + hand 
 cd server && uvicorn showme.app:app --port 8000                # then open http://localhost:8000/cook
 ```
 
+**On a video instead of the camera.** "Play a video…" on the start screen plays a file through the same live
+path: each frame is sent with its time in the video, and the step tracker runs on that clock, so a slow machine
+changes how smooth it looks, not what it decides. For a head-mounted recording (such as CaptainCook4D's), pick
+"Head-mounted camera": the egocentric detector head with hand–object contact, the setting measured in
+[docs/EGO_DETECTOR.md](docs/EGO_DETECTOR.md) (`python tools/get_models.py --head` first). Videos can also be served
+from a folder and opened by URL: `SHOWME_MEDIA=/path/to/videos uvicorn ...`, then
+`/cook?recipe=salad&view=head&video=/media/<file>&autostart=1`. With `&step=1` every frame is analysed before
+the video moves on (slower than real time); `tools/record_demo.js` uses that to record the page at full speed.
+Chromium plays WebM (VP9), not H.264 MP4: `ffmpeg -i in.mp4 -an -c:v libvpx-vp9 -crf 18 -b:v 0 out.webm`.
+
 Without a kitchen: `SHOWME_COOK=sim SHOWME_SIM_PLAN=early:milk` runs a simulated cook; make its video with
 `python tools/make_cooking_video.py chai cook.mjpeg --plan early:milk` and feed it to Chromium's fake camera.
 Recipes are JSON in `recipes/`; after adding one, `python tools/get_models.py --text && python tools/embed_prompts.py`.
