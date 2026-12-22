@@ -228,8 +228,10 @@ decoys 5.1% (spoons called knife 13%).
 | Held oil / seasoning / pepper | 72% / 13% / 0% | **88% / 37% / 23%** | 56% / 13% / 9% |
 | Held knife (n = 66, the largest group) | **39%** | 9% | 11% |
 
-The hand crops are where the 176 new "container" boxes matter: a held shaker or oil bottle is now more often a
-container. And the held knife, the most common held object in these videos, is found in the zoomed hand crop in
+In the hand, the second head often does not detect the shaker at all: a box named after the held shaker touches
+the fingers in 38 of 66 held salt, pepper and seasoning crops with the first head and 23 with the second. Then the
+plate under the hand, or nothing, is chosen. (An earlier version of this page blamed the new "container" boxes;
+counted, "container" is chosen for only 8 of the 91 held shakers and oil bottles.) And the held knife, the most common held object in these videos, is found in the zoomed hand crop in
 10 of 66 crops by the second head, 0 by the first, and 29 by the text prompts. The validation regions predicted the
 gain on knives and plates but not this loss: their 8 oil bottles and 5 shakers were too few to show it.
 
@@ -295,8 +297,7 @@ help. The knife prompt doubles the held knife (17% → 35%) but calls more spoon
 What this costs on test, with contact: the first head's 12/40 steps, 9 at the wrong time and 37 false alarms, with
 "oil" credited during the shaker steps in 4 recordings. The second head did better on those (6 at the wrong time, oil in
 1 recording), but no validation set predicted it. Switching to it now would be choosing on the test set. The mined
-regions, the tools and the held-object validation set stay. The next head should be judged on this set, with the
-176 "container" boxes looked at first: they are what pulled held shakers away from their names.
+regions, the tools and the held-object validation set stay. The next head should be judged on this set.
 
 ## Limits
 

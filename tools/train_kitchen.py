@@ -41,6 +41,10 @@ def main() -> None:
     ap.add_argument("--name", default=None, help="run name (default: kitchen-<open>)")
     ap.add_argument("--lr0", type=float, default=1e-3)
     ap.add_argument("--mosaic", type=float, default=0.5)
+    ap.add_argument("--save-period", type=int, default=-1,
+                    help="also keep a checkpoint every N epochs (epochN.pt), to choose one on another set")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue the run <project>/<name> from its last.pt (same settings), e.g. after a restart")
     a = ap.parse_args()
 
     from ultralytics import YOLOE
@@ -49,6 +53,12 @@ def main() -> None:
     a.out, a.data, a.base = (str(Path(v).resolve()) for v in (a.out, a.data, a.base))
     # the text encoder (mobileclip_blt.ts) is looked up next to the run
     os.chdir(Path(a.base).resolve().parent)
+    run = Path(a.project) / (a.name or f"kitchen-{a.open}")
+    if a.resume:      # the checkpoint keeps the data, freeze list and schedule; only the trainer class is not saved
+        YOLOE(str(run / "weights" / "last.pt")).train(resume=True, trainer=YOLOEPETrainer)
+        shutil.copy(run / "weights" / "best.pt", a.out)
+        print("saved", a.out)
+        return
     size = Path(a.base).stem.split("-")[1][-1]          # yoloe-11m-seg.pt -> "m"
     model = YOLOE(f"yoloe-11{size}.yaml")
     model.load(a.base)
@@ -64,7 +74,8 @@ def main() -> None:
     model.train(data=a.data, trainer=YOLOEPETrainer, epochs=a.epochs, imgsz=a.imgsz, batch=a.batch,
                 device="cpu", workers=4, freeze=freeze, fraction=a.fraction, optimizer="AdamW", lr0=a.lr0,
                 warmup_epochs=1, close_mosaic=2, mosaic=a.mosaic, plots=False, project=a.project,
-                name=a.name or f"kitchen-{a.open}", exist_ok=True, patience=100, cos_lr=True)
+                name=a.name or f"kitchen-{a.open}", exist_ok=True, patience=100, cos_lr=True,
+                save_period=a.save_period)
     best = Path(a.project) / (a.name or f"kitchen-{a.open}") / "weights" / "best.pt"
     shutil.copy(best, a.out)
     print("saved", a.out)

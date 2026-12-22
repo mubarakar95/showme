@@ -1,0 +1,19 @@
+# held2: frames inside salt/pepper/garnish/oil steps of the training cooks every 1.5 s, every other region kept, at most 6 boxes
+0: g-t-gpp- p-gpt-p- s-----s- t-t-s-s- s-tst-tt t--p-tpt
+1: x------- x---oooo --?--?-- o---hook ---x---x ---x----
+2: --px-t-p -----x-x ------g- -g-g---t ttt-tttt --tgtt--
+3: tgt-ttt- --e-xt-- e------- -x-xx--- ---tx--- ----s--s
+4: --s----s -s---s-- -ts----s -----s-- s--ss-so o-x----o
+5: ----x--- -x--xx-x -------- -------- -sstts-- x-ss--xs
+6: s--s-ss- ss------ g-ggg-g- -t-g--t- -g----gg --------
+7: ---ee--- x---x-xx xex----x x-ttx-x- x-tx-xx- ----ttto
+8: -oo-xox- --xo---o -o-o---- ---oeex- --e---t- e-e-----
+9: gg-t---t p?p-st-- s-----sx ---xx--- -xxx---l --ll-ll-
+10: l----x-- g--tgg-- -ggxg-g- ---g---g -t----x- -------?
+11: ---e---- ----x--- -e---x-x --x----- ------x- oxo-----
+12: ------t- --tx-xx- xx-?x-?- -----eee ee-t---- -ee-e---
+13: -p----g- -------- -oo----- o--x---x o----x-x --------
+14: s-s--s-- e------- -----xox -x------ ------x- o-------
+15: -------- -kg-k-tt t----gkt --kt--gk kt-k-g?- s-----tt
+16: -----e-- e------- --e-x--- -x-x--wk k-o--wkx -o-wk-x-
+17: k------x ---x-x-- ----
