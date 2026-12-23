@@ -93,6 +93,7 @@ export const mat = {
   wood: (base, dark, rx, ry) => phys({ map: tex.wood(base, dark, rx, ry), roughness: 0.6 }),
   cloth: (base, line, rx, ry) => phys({ map: tex.weave(base, line, rx, ry), roughness: 0.95, side: T.DoubleSide, sheen: 0.3, sheenRoughness: 0.7 }),
   glass: (c = "#eef6f8", o = 0.2) => phys({ color: c, roughness: 0.04, metalness: 0, transparent: true, opacity: o, side: T.DoubleSide, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.8 }),
+  lit: (c) => phys({ color: "#0a0d12", emissive: c, emissiveIntensity: 0.4, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06 }),      // a screen that is on
   liquid: (c, o = 0.92) => phys({ color: c, roughness: 0.06, transparent: o < 1, opacity: o, clearcoat: 1, clearcoatRoughness: 0.05 }),
 };
 
@@ -458,7 +459,7 @@ knots({ M, V, D, canvasTex, tex, mat, phys, mesh, lathe, cyl, tube, group, part,
 
 export const SHAPES = Object.keys(M);
 export function build(o) {
-  const m = o.shape === "custom" && o.build?.length ? custom(o, { mat, grips: { PINCH, ROUND, OVER } }) : (M[o.shape] || M.block)(o); m.id = o.id; m.parts ||= {}; m.anchors ||= { main: { p: V(0, m.h, 0) } }; m.tip ||= V(); m.base ||= 0; m.grip ||= { ...OVER(0.3), p: V(0, m.h * 0.6, 0) };
+  const m = o.shape === "custom" && o.build?.length ? custom(o, { mat, grips: { PINCH, ROUND, OVER, HANDLE, UPRIGHT, FLAT } }) : (M[o.shape] || M.block)(o); m.id = o.id; m.parts ||= {}; m.anchors ||= { main: { p: V(0, m.h, 0) } }; m.tip ||= V(); m.base ||= 0; m.grip ||= { ...OVER(0.3), p: V(0, m.h * 0.6, 0) };
   for (const [k, v] of Object.entries(o.parts || {})) if (m.parts[k]?.states[v]) m.parts[k].now = v;
   for (const p of Object.values(m.parts)) if (!p.o.parent) m.g.add(p.o);
   for (const a of Object.values(m.anchors)) a.axis ||= V(0, 1, 0);

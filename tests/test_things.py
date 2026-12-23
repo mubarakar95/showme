@@ -1,0 +1,199 @@
+"""Ready-made things (things.py) and what steps do to them (moves.py)."""
+
+import pytest
+from showme import moves, planner, things
+
+ALL = "crack hair hole stain limescale jammed page"
+
+
+def pos(p):
+    return p.get("path") or [p["at"]]
+
+
+def same(a, b, eps=0.02):
+    return all(abs(x - y) <= eps for u, v in zip(pos(a), pos(b), strict=True) for x, y in zip(u, v, strict=True))
+
+
+def body(key, **kw):
+    parts, joints, _ = things.make(key, "", ALL)
+    return moves.Body(parts, joints, **kw)
+
+
+@pytest.mark.parametrize("key", things.THINGS)
+def test_every_thing_is_sound(key):
+    parts, joints, tool = things.make(key, "", ALL)
+    ids = [p["id"] for p in parts]
+    names = {p["of"] for p in parts}
+    assert len(ids) == len(set(ids)) and 0 < len(ids) <= 120
+    assert -0.05 <= moves.around(parts)[0][1] < 0.6                         # it stands on the table
+    assert all(p.get("path") or p.get("size") or p.get("points") for p in parts)
+    for name, j in joints.items():
+        assert name in names, name
+        assert j.get("with", name) in names and j.get("behind", name) in names, (name, j)
+    assert (tool is not None) == bool(things.THINGS[key]["tool"])
+    assert things.find(key.replace("_part", "").replace("_", " ")) or key in things.THINGS
+
+
+@pytest.mark.parametrize("way", ["", "over", "side"])
+def test_every_part_comes_off_and_goes_back(way):
+    for key in things.THINGS:
+        b = body(key)
+        if way:
+            b.step("", way)
+        for name in list(b.names):
+            for result in ("off", "on"):
+                before = {p["id"]: p for p in b.now()}
+                look = b.step(name, result)
+                assert look, (key, name, result)
+                after = {p["id"]: p for p in look["change"]}
+                for m in look["move"]:                                       # the way there ends where the look says
+                    r = moves.rot(m["axis"], m["deg"])
+                    t = moves.sub(moves.add(m["about"], m["by"]), moves.app(r, m["about"]))
+                    assert all(same(moves.put(before[i], r, t), after[i]) for i in m["ids"]), (key, name, result)
+                if result == "off":
+                    lowest = min(moves.extent(p)[0][1] for p in b.now(name))
+                    assert -0.3 < lowest < 3, (key, name, lowest)            # lying on the table, not in the air or under it
+        if way:
+            b.step("", "upright")
+        assert all(same(p, b.home[p["id"]]) for p in b.now()), key
+
+
+def test_a_handle_goes_along_with_its_door():
+    b = body("cupboard")
+    look = b.step("door", "open")
+    moved = {i for m in look["move"] for i in m["ids"]}
+    assert {p["id"] for p in b.of("door") + b.of("handle")} <= moved and not moved & {p["id"] for p in b.of("top_hinge")}
+    assert b.step("door", "open") is None and b.step("door", "closed")
+
+
+def test_a_new_part_takes_over_what_was_fixed_to_the_old_one():
+    b = body("office_chair")
+    new = b.spare("gas_lift")
+    b.step("", "over")
+    b.step("gas_lift", "off")                                               # the base is on it, and comes off with it
+    assert b.loose("base") and b.loose("wheels")
+    b.step(new, "on")
+    assert b.fixed_to("base") == new and b.state["base"] == "off"
+    b.step("base", "on")
+    b.step("", "upright")
+    assert all(same(p, b.home[p["id"]], 0.05) for p in b.now("base", "wheels", new))
+    assert b.loose("gas_lift")                                              # the old one stays where it was put
+
+
+def test_screws_turn_where_they_are_and_are_laid_down_together():
+    b = body("cupboard")
+    assert b.step("hinge_screws", "turned", -1) is None                     # not round each other
+    b.step("hinge_screws", "off")
+    at = [moves.middle([p]) for p in b.now("hinge_screws")]
+    assert max(abs(p[0] - q[0]) for p in at for q in at) < 10
+
+
+def test_a_knob_keeps_turning_the_way_it_is_told():
+    b = body("toilet") if "knob" in body("toilet").names else body("guitar")
+    knob = next(n for n in b.names if n not in ("",) and len(b.of(n)) == 1 and b.of(n)[0]["form"] not in ("screw", "hex", "cord"))
+    a, c = b.step(knob, "turned", 1), b.step(knob, "turned", 1)
+    assert a["move"][0]["deg"] == c["move"][0]["deg"] and a["move"][0]["axis"] == c["move"][0]["axis"]
+
+
+def test_what_comes_off_is_worked_on_from_above():
+    b = body("mug")
+    assert "face" in b.now("handle")[0]
+    b.step("handle", "off")
+    assert "face" not in b.now("handle")[0]
+    b.step("handle", "on")
+    assert "face" in b.now("handle")[0]
+
+
+def test_begin_puts_things_where_they_must_have_been():
+    b = body("laptop")
+    b.begin([("fan", "off")])                                               # behind the cover, and on the underside
+    assert b.state["bottom_cover"] == "off" and b.state[""] == "over"
+    b = body("suitcase")
+    b.begin([("wheel", "on")])
+    assert b.state["wheel"] == "off"
+    b = body("office_chair")
+    b.begin([("gas_lift", "off"), ("base", "on")])                          # it comes off with the gas lift, so it is on to begin with
+    assert b.state["base"] == "on"
+
+
+@pytest.mark.parametrize("name, key", [
+    ("bike chain", "bicycle"), ("office chair", "office_chair"), ("kitchen drawer", "drawers"), ("smoke alarm", "smoke_alarm"), ("jeans", "jeans"), ("chain lube", "spray_can"),
+    ("rubber washer", "nut_part"), ("washing machine", "washing_machine"), ("spray paint", "spray_can"), ("rolling pin", None), ("plastic bag", None), ("water bottle", None), ("drain snake", None),
+    ("soldering iron", None), ("fishing rod", None), ("paper lantern", None), ("tape measure", None), ("ironing board", None), ("abacus", None), ("paint", None),
+])
+def test_a_name_finds_its_thing(name, key):
+    assert things.find(name) == key
+
+
+@pytest.mark.parametrize("key, said, part", [
+    ("office_chair", "gas cylinder", "gas lift"), ("drawers", "tracks", "runners"), ("jacket", "zipper pull", "slider"), ("laptop", "back panel", "bottom cover"), ("shower", "holes", "nozzles"),
+])
+def test_other_words_for_a_part(key, said, part):
+    assert things.match(things.names(key), said) == part
+
+
+def test_a_fault_is_drawn_only_when_it_is_the_matter():
+    assert not any(p["of"] == "limescale" for p in things.make("shower", "", "fix a leaking shower")[0])
+    assert any(p["of"] == "limescale" for p in things.make("shower", "", "remove limescale from the shower head")[0])
+
+
+# ---------------------------------------------------------------- whole plans, as the language model gives them
+
+def drawn(message, objects, steps):
+    """The finished tutorial for a plan. Nothing more may be asked: all of it is known."""
+    def call(prompt, schema):
+        if "steps" in schema["properties"]:
+            return {"title": message, "kind": "repair", "scene": "table", "objects": [{"name": n, "shape": s, "color": ""} for n, s in objects], "steps": steps}
+        raise AssertionError("asked for more: " + prompt[:80])
+    return planner.write(message, call)
+
+
+def step(say, action, target, part="", result="", uses=(), **kw):
+    return {"say": say, "action": action, "uses": list(uses), "target": target, "part": part, "result": result, **kw}
+
+
+def test_a_chair_comes_apart_and_stands_up_again():
+    t = drawn("my office chair keeps sinking", [("office chair", "custom"), ("hammer", "hammer")], [
+        step("Flip the chair over", "flip", "office chair", "", "over"),
+        step("Hit the base", "hit", "office chair", "base", "still", ["hammer"]),
+        step("Remove the base", "remove", "office chair", "base", "off"),
+        step("Remove the old cylinder", "remove", "office chair", "gas lift", "off"),
+        step("Insert the new cylinder", "insert", "office chair", "gas lift", "on", becomes="a new cylinder is in"),
+        step("Press down on the seat", "press", "office chair", "seat", "down")])
+    says = [s["say"] for s in t["steps"]]
+    assert not any(s.get("words") for s in t["steps"])
+    assert says[5:7] == ["Put the base back on.", "Turn the office chair the right way up again."]
+    assert [s.get("at") for s in t["steps"]][1:6] == ["base", "base", "gas_lift", "new_gas_lift", "base"]
+    chair = next(o for o in t["objects"] if o["shape"] == "custom")
+    now = {p["id"]: p for p in chair["build"]}
+    for look in chair["looks"].values():
+        now |= {p["id"]: {**now[p["id"]], **p} for p in look["change"]}
+    first = {p["id"]: p for p in things.make("office_chair")[0]}
+    assert all(same(now[i], p, 0.1) for i, p in first.items() if p["of"] in ("seat", "base", "wheels", "backrest"))
+
+
+def test_a_step_points_at_the_part():
+    t = drawn("tighten a loose cupboard door hinge", [("cupboard door", "custom"), ("screwdriver", "screwdriver")], [
+        step("Hold the door steady", "press", "cupboard door", "door", "still"),
+        step("Tighten the hinge screws", "twist", "cupboard door", "hinge screws", "turned", ["screwdriver"])])
+    assert [s.get("at") for s in t["steps"]] == ["door", "hinge_screws"]
+    assert not t["steps"][1].get("after")                                   # they turn where they are
+
+
+def test_the_bag_comes_off_the_shower_head():
+    t = drawn("unblock a shower head", [("shower head", "custom"), ("plastic bag", "bag"), ("clip", "custom"), ("vinegar", "bottle")], [
+        step("Fill the bag with vinegar", "pour", "plastic bag", uses=["vinegar"]),
+        step("Place the bag over the shower head", "place", "shower head", "shower head", "on", ["plastic bag"]),
+        step("Remove the bag", "remove", "plastic bag", "", "off", ["clip"])])
+    assert t["steps"][1]["target"] == "shower_head" and t["steps"][1]["uses"] == ["plastic_bag"]
+    assert t["steps"][2]["target"] == "plastic_bag" and t["steps"][2]["uses"] == [] and not t["steps"][2].get("words")
+
+
+def test_sewing_goes_round_the_last_part_worked_on():
+    t = drawn("patch a hole in my jeans", [("jeans", "custom"), ("patch", "custom"), ("needle", "needle")], [
+        step("Place the patch under the hole", "place", "jeans", "hole", "on", ["patch"]),
+        step("Stitch around the edge", "stitch", "jeans", "", "", ["needle"])])
+    look = next(o for o in t["objects"] if o["name"] == "jeans")["looks"]
+    seam = next(iter(look.values()))["change"][0]["path"]
+    xs = [q[0] for q in seam]
+    assert max(xs) - min(xs) < 12                                           # not round the whole pair

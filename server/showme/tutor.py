@@ -33,7 +33,7 @@ SHAPES = ["round", "tomato", "bread", "egg", "ginger", "bottle", "jar", "shaker"
           "dropper", "fabric", "button", "pincushion", "needle", "spool", "scissors", "flapper", "toilet", "door", "wedge",
           "sticks", "carwheel", "brace", "jack", "car", "battery", "remote", "shoe", "necktie", "mooring", "windsor", "bowtie"]
 ACTIONS = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove",
-           "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake", "tie"]
+           "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake", "spray", "tie"]
 KINDS = ["cooking", "repair", "craft", "other"]
 MAX_STEPS, MAX_OBJECTS = 14, 12
 

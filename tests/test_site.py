@@ -150,7 +150,7 @@ def test_the_phone_app_has_todays_library():
 # ---------------------------------------------------------------- anything the library doesn't have: writer/ and web/site/planner.js
 
 QUESTIONS = [{"ask": "plan", "blanks": {"message": 'my "zip" is <<title>> stuck \\1 $& 100% {x}'}}, {"ask": "plan", "blanks": {"message": "é" * 600}, "again": True},
-             {"ask": "build", "blanks": {"name": "zip", "title": "Free a zip", "color": "", "looks": planner.LOOKS.format(list="- pull (open)")}},
+             {"ask": "build", "blanks": {"name": "zip", "title": "Free a zip", "color": "", "looks": planner.LOOKS.format(named="", list="- pull (open)")}},
              {"ask": "change", "blanks": {"name": "zip", "title": "Free a zip", "parts": '{"id": "a"}', "say": "Pull.", "shows": "open"}, "again": True},
              {"ask": "fold", "blanks": {"name": "paper", "shape": "a triangle", "w": "21", "d": "30", "before": "", "say": "Fold it.", "shows": "half"}}]
 

@@ -1,7 +1,7 @@
 {
  "asks": {
   "plan": {
-   "prompt": "You write short, practical how-to tutorials that a program acts out in 3D, on a table seen from the front.\nThe user asked: \"<<message>>\"\n\nThink of what really happens, in order: what someone good at this would do, with the tools and materials it takes, down to which way to turn or\npull. A repair starts by finding the cause, goes on to the fix that usually works, and ends with a test. Then answer with JSON:\n- title, kind (cooking, repair, craft, other), intro (one sentence: what it covers and how long it takes).\n- scene: where it is done: kitchen, table, floor or outdoors.\n- safety: 0 to 3 short warnings that really matter.\n- objects: every physical thing handled or worked on, at most 10: {name, shape, color}. name: one or two plain words, each different.\n  shape is one of: round, bread, egg, ginger, bottle, jar, shaker, bag, box, plate, bowl, board, pan, fryingpan, pot, cup, jug, kettle, press, spoon, spatula, knife, towel, stove, sink, screwdriver, wrench, hammer, nail, pencil, plunger, sandpaper, scraper, brush, lever, glue, pump, lamp, bulb, outlet, picture, planter, plant, sack, trowel, ladle, whisk, colander, pancake, packet, dropper, button, needle, spool, scissors, battery, tub.\n  Use one of these ONLY if the thing really is that. For anything else use \"custom\": it is then built from parts.\n  color is the real colour, like #c0392b.\n  Something worked on while it is on something else is ONE custom object with it: a tie on a shirt collar, a lace in a shoe, a hinge on a door.\n  A piece that has come off, or a new part to fit, is an object of its own.\n- steps: 4 to 10: {say, action, uses, target, becomes}. Every tool and material they name is in objects.\n  say: one short instruction, one movement only, but exact: where, which way, how far or how hard, and what to look for. Not \"Hit the\n  base\" but \"Tap around the rim of the base until the cylinder drops out\". For folding: which edge or corner goes where, one fold at a time.\n  action: place (put the held thing on or in the target); pour (tip a bottle, jug or pan over the target); sprinkle (shake a shaker, jar or packet over the target); cut (a knife or scissors on the target); stir (a spoon in the target); wipe (rub the target with a cloth, brush or sandpaper); twist (turn the target, by hand or with a tool (say the direction)); press (push down on the target); insert (push the held thing into the target); remove (take the target off what it is on); rinse (hold a thing under the tap); hit (hammer a nail); crack (break an egg into the target); scoop (a ladle or spatula moves the second used thing to the target); flip (turn the target over); shake (shake the held thing); change (hands (or a held tool) change the target's form or move one of its parts: fold, tie, wrap, roll, bend, peel, pull, push, slide, open); heat (switch the hob on under the target); wait (nothing to do until time passes); check (look at the target or feel it).\n  uses: names of what the hand holds (at most two; empty if bare hands). target: the name of the object that is acted on.\n  becomes: ONLY when the step changes the form of its target (folded, tied, wrapped, opened, taken apart): one sentence on exactly\n  what the target looks like after it, so that someone could draw it. Leave it out for every other step.\n  Also: tip (optional), direction (clockwise or anticlockwise, for twist), wait_s (seconds, for wait and heat).\nIf it is dangerous enough to need a professional (gas, mains electricity, structural work, car brakes), or harmful, set\nrefuse to one sentence saying why, and leave objects and steps empty. If it is not a hands-on task, set refuse to say so.",
+   "prompt": "You write short, practical how-to tutorials that a program acts out in 3D, on a table seen from the front.\nThe user asked: \"<<message>>\"\n\nThink of what really happens, in order: what someone good at this would do, with the tools and materials it takes, down to which way to turn or\npull. A repair starts by finding the cause, goes on to the fix that usually works, and ends with a test. Then answer with JSON:\n- title, kind (cooking, repair, craft, other), intro (one sentence: what it covers and how long it takes).\n- scene: where it is done: kitchen, table, floor or outdoors.\n- safety: 0 to 3 short warnings that really matter.\n- objects: every separate thing handled or worked on, at most 10: {name, shape, color}. name: one or two plain words, each different.\n  shape is one of: round, bread, egg, ginger, bottle, jar, shaker, bag, box, plate, bowl, board, pan, fryingpan, pot, cup, jug, kettle, press, spoon, spatula, knife, towel, stove, sink, screwdriver, wrench, hammer, nail, pencil, plunger, sandpaper, scraper, brush, lever, glue, pump, lamp, bulb, outlet, picture, planter, plant, sack, trowel, ladle, whisk, colander, pancake, packet, dropper, button, needle, spool, scissors, battery, tub.\n  Use one of these ONLY if the thing really is that. For anything else use \"custom\".\n  color is the real colour, like #c0392b.\n  What is fixed to a thing or came off it is a PART of it, not an object: the hinges and screws of a door, the wheel of a suitcase, the\n  handle of a mug, the lace of a shoe, dust on a fan. A new part to fit is an object called \"new ...\".\n- steps: 4 to 10: {say, action, uses, target, part, result}. Every tool and material they name is in objects.\n  say: one short instruction, one movement only, but exact: where, which way, how far or how hard, and what to look for. Not \"Hit the\n  base\" but \"Tap around the rim of the base until the cylinder drops out\". For folding: which edge or corner goes where, one fold at a time.\n  action: place (put the held thing on or in the target); pour (tip a bottle, jug or pan over the target); sprinkle (shake a shaker, jar or packet over the target); cut (a knife or scissors on the target); stir (a spoon in the target); spray (a spray can or spray bottle on the target); wipe (rub the target with a cloth, brush or sandpaper); twist (turn the target, by hand or with a tool (say the direction)); press (push down on the target); insert (push the held thing into the target); remove (take the target off what it is on); rinse (hold a thing under the tap); hit (a hammer or mallet on the target); crack (break an egg into the target); scoop (a ladle or spatula moves the second used thing to the target); flip (turn the target over); shake (shake the held thing); open (a lid, door, drawer or cover of the target); change (hands (or a held tool) move a part of the target or change its form: pull, push, slide, close, bend, peel, fold, wrap, roll); heat (switch the hob on under the target); wait (nothing to do until time passes); check (look at the target or feel it).\n  uses: names of what the hand holds (at most two; empty if bare hands). target: the name of the object that is acted on.\n  part: which part of the target this step is about, in one or two words, such as \"battery cover\". Always the same word for the same part.\n  result: ONLY if the part, or the whole target, is somewhere else or looks different afterwards: off (comes off and is laid down beside the thing); on (goes back on, or is fitted where it belongs); open (swings or lifts open); closed (shut again); out (slides or is pulled partly out); in (is pushed back in); up (moves up); down (moves down); turned (a knob, lever or screw is turned); over (the whole thing is turned upside down); side (the whole thing is laid on its side); upright (the whole thing stands the right way up again); gone (dirt, old glue, a stain or hair is taken away); other (anything else that changes how it looks: `becomes` says how).\n  becomes: ONLY with result \"other\", or when the target is folded, tied or wrapped: one sentence on exactly what it looks like after it.\n  Also: tip (optional), direction (clockwise or anticlockwise, for twist), wait_s (seconds, for wait and heat).\nWhat has to come off first, comes off in a step of its own, and goes back on in a step of its own near the end.<<parts>>\nIf it is dangerous enough to need a professional (gas, mains electricity, structural work, car brakes), or harmful, set\nrefuse to one sentence saying why, and leave objects and steps empty. If it is not a hands-on task, set refuse to say so.",
    "again": "\nYour last answer stopped too early. Give every step, from the start to the finished result.",
    "schema": {
     "type": "object",
@@ -147,6 +147,7 @@
           "sprinkle",
           "cut",
           "stir",
+          "spray",
           "wipe",
           "twist",
           "press",
@@ -158,6 +159,7 @@
           "scoop",
           "flip",
           "shake",
+          "open",
           "change",
           "heat",
           "wait",
@@ -175,6 +177,29 @@
         "target": {
          "type": "string",
          "maxLength": 24
+        },
+        "part": {
+         "type": "string",
+         "maxLength": 24
+        },
+        "result": {
+         "type": "string",
+         "enum": [
+          "off",
+          "on",
+          "open",
+          "closed",
+          "out",
+          "in",
+          "up",
+          "down",
+          "turned",
+          "over",
+          "side",
+          "upright",
+          "gone",
+          "other"
+         ]
         },
         "becomes": {
          "type": "string",
@@ -215,13 +240,14 @@
      "steps"
     ]
    },
-   "tokens": 2600,
+   "tokens": 2800,
    "longest": {
-    "message": 500
+    "message": 500,
+    "parts": 900
    }
   },
   "build": {
-   "prompt": "You build 3D models from simple parts. Build: <<name>> (for the tutorial \"<<title>>\").\n<<color>>Real size in cm: a hand is 18 long, a mug 9 high, a keyboard 45 wide. x is right, y is up, z is towards the viewer. The thing stands on a table: the table is y = 0 and\nthe middle of the thing is x = 0, z = 0. Use 1 to 10 parts, enough that anyone would recognise it.\nBuild only what the name says: a \"mug handle\" is the loose handle without the mug, a \"wheel\" is the wheel without the suitcase.<<others>>\n\nEach part: {id, form, size, at, turn, color, finish}.\n- form: box; cylinder (upright); cone (point up); ball; ring (lying flat); cup (hollow, open at the top);\n  sheet (thin and flat; points gives its outline as [x, z] pairs around its middle); cord (round string, wire or pipe) and\n  ribbon (flat strip: tie, belt, tape), which both run through path, a list of 3 to 10 [x, y, z] points, with thick or width.\n- size: [width x, height y, depth z]. at: [x, y, z] of the part's MIDDLE, so a part that is 4 high on the table has y = 2.\n- turn: degrees about x, y and z; [0, 0, 90] lays an upright cylinder along x.\n- color: real colours like #8a5a2b. finish: wood, metal, plastic, rubber, glass, cloth, paper, leather, food, skin, paint.\nParts that belong together must touch.\n\nExample, a mug: {\"parts\": [{\"id\": \"body\", \"form\": \"cup\", \"size\": [8, 9, 8], \"at\": [0, 4.5, 0], \"turn\": [0, 0, 0], \"color\": \"#d9e2e8\", \"finish\": \"plastic\"},\n{\"id\": \"handle\", \"form\": \"cord\", \"path\": [[4, 7.5, 0], [6.5, 7, 0], [6.5, 3, 0], [4, 2.5, 0]], \"thick\": 1, \"color\": \"#d9e2e8\", \"finish\": \"plastic\"}], \"looks\": []}\n<<looks>>\nAnswer with JSON only, on one line, leaving out what does not apply (turn when it is [0, 0, 0], points, path).",
+   "prompt": "You build 3D models from simple parts. Build: <<name>> (for the tutorial \"<<title>>\").\n<<color>>Real size in cm: a hand is 18 long, a mug 9 high, a keyboard 45 wide. x is right, y is up, z is towards the viewer. The thing stands on a table: the table is y = 0 and\nthe middle of the thing is x = 0, z = 0. Use 1 to 10 parts, enough that anyone would recognise it.\nBuild only what the name says: a \"mug handle\" is the loose handle without the mug, a \"wheel\" is the wheel without the suitcase.<<others>>\n\nEach part: {id, form, size, at, turn, color, finish}. id: what it is, like \"lid\".\n- form: box; cylinder (upright); cone (point up); ball; dome (half a ball, flat side down); capsule (upright, with round ends); ring (lying\n  flat); tube (upright, hollow, open at both ends); cup (hollow, open at the top); screw (head up);\n  sheet (thin and flat; points gives its outline as [x, z] pairs around its middle); cord (round string, wire or pipe) and\n  ribbon (flat strip: tie, belt, tape), which both run through path, a list of 3 to 10 [x, y, z] points, with thick or width.\n- size: [width x, height y, depth z]. at: [x, y, z] of the part's MIDDLE, so a part that is 4 high on the table has y = 2.\n- turn: degrees about x, y and z; [0, 0, 90] lays an upright cylinder along x.\n- color: real colours like #8a5a2b. finish: wood, metal, chrome, brass, plastic, rubber, glass, cloth, paper, leather, food, skin, paint.\n- of: only when one part is made of several pieces: its name, the same for all of them.\nParts that belong together must touch.\n\nExample, a mug: {\"parts\": [{\"id\": \"body\", \"form\": \"cup\", \"size\": [8, 9, 8], \"at\": [0, 4.5, 0], \"turn\": [0, 0, 0], \"color\": \"#d9e2e8\", \"finish\": \"plastic\"},\n{\"id\": \"handle\", \"form\": \"cord\", \"path\": [[4, 7.5, 0], [6.5, 7, 0], [6.5, 3, 0], [4, 2.5, 0]], \"thick\": 1, \"color\": \"#d9e2e8\", \"finish\": \"plastic\"}], \"looks\": []}\n<<looks>>\nAnswer with JSON only, on one line, leaving out what does not apply (turn when it is [0, 0, 0], points, path).",
    "again": "\nYour last answer could not be used: nothing changed, or it was not complete.",
    "schema": {
     "type": "object",
@@ -237,6 +263,10 @@
            "type": "string",
            "maxLength": 24
           },
+          "of": {
+           "type": "string",
+           "maxLength": 24
+          },
           "form": {
            "type": "string",
            "enum": [
@@ -244,8 +274,12 @@
             "cylinder",
             "cone",
             "ball",
+            "dome",
+            "capsule",
             "ring",
+            "tube",
             "cup",
+            "screw",
             "sheet"
            ]
           },
@@ -294,6 +328,8 @@
            "enum": [
             "wood",
             "metal",
+            "chrome",
+            "brass",
             "plastic",
             "rubber",
             "glass",
@@ -319,6 +355,10 @@
          "type": "object",
          "properties": {
           "id": {
+           "type": "string",
+           "maxLength": 24
+          },
+          "of": {
            "type": "string",
            "maxLength": 24
           },
@@ -357,6 +397,8 @@
            "enum": [
             "wood",
             "metal",
+            "chrome",
+            "brass",
             "plastic",
             "rubber",
             "glass",
@@ -411,6 +453,10 @@
          "type": "string",
          "maxLength": 24
         },
+        "of": {
+         "type": "string",
+         "maxLength": 24
+        },
         "form": {
          "type": "string",
          "enum": [
@@ -418,8 +464,12 @@
           "cylinder",
           "cone",
           "ball",
+          "dome",
+          "capsule",
           "ring",
+          "tube",
           "cup",
+          "screw",
           "sheet",
           "cord",
           "ribbon"
@@ -488,6 +538,8 @@
          "enum": [
           "wood",
           "metal",
+          "chrome",
+          "brass",
           "plastic",
           "rubber",
           "glass",

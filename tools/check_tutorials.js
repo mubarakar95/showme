@@ -1,9 +1,11 @@
 // Checks the 3D tutorials in a real browser: node tools/check_tutorials.js [http://localhost:8000]
 // 1. every part, place and state the library's tutorials name exists in the drawn models;
 // 2. every shape survives every action on a spread of targets (a model-written tutorial can ask for any mix).
-// 3. things built from parts, for open requests, go from look to look under every action.
+// 3. things built from parts, for open requests, go from look to look under every action;
+// 4. every ready-made thing (server/showme/things.py) is taken apart and put back, with tools and by hand.
 // Needs the server running and Playwright with Chromium. Takes about a minute.
 const { chromium } = require("playwright");
+const things = JSON.parse(require("child_process").execFileSync("python3", [require("path").join(__dirname, "ready_things.py")], { maxBuffer: 1 << 28 }));
 const base = process.argv[2] || "http://localhost:8000";
 
 async function names() {
@@ -59,10 +61,21 @@ async function built() {
   return { n, bad: Object.entries(bad).map(([k, v]) => `built things: ${k}: ${v.length} times, e.g. ${v.slice(0, 3).join("; ")}`) };
 }
 
+// the ready-made things: hands and tools have to come out near the part, and nothing may break
+async function ready(list) {
+  const { Stage } = await import("/static/tut/stage.js"), bad = {}; let n = 0; const fail = (m, what) => (bad[m] ??= []).push(what);
+  for (const t of list) {
+    let st; try { st = await Stage.create(t); } catch (e) { fail(e.message, t.title); continue; }
+    t.steps.forEach((s, j) => { for (const p of [0.2, 0.6, 0.95]) { n++; try { st.draw(j, p); st.scene.traverse((o) => { if (isNaN(o.position.x + o.quaternion.x)) throw new Error("not a number"); }); if (s.at && !st.m.x.anchors[s.at]?.name) throw new Error("no such part"); } catch (e) { fail(e.message, `${t.title}: ${s.say} at ${p}`); } } });
+    st.dispose();
+  }
+  return { n, bad: Object.entries(bad).map(([k, v]) => `ready-made things: ${k}: ${v.length} times, e.g. ${v.slice(0, 3).join("; ")}`) };
+}
+
 (async () => {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const run = async (f, arg) => { const p = await b.newPage(); await p.goto(`${base}/chat`); return p.evaluate(f, arg); };
-  const [a, ...m] = await Promise.all([run(names), run(mixes, [0, 3]), run(mixes, [1, 3]), run(mixes, [2, 3]), run(built)]);
+  const [a, ...m] = await Promise.all([run(names), run(mixes, [0, 3]), run(mixes, [1, 3]), run(mixes, [2, 3]), run(built), run(ready, things)]);
   await b.close(); const bad = [...a.bad, ...m.flatMap((x) => x.bad)];
   console.log(`${a.n} named parts and states, ${m.reduce((s, x) => s + x.n, 0)} drawn moments: ${bad.length ? bad.length + " problems" : "all fine"}`);
   bad.forEach((x) => console.log(" -", x)); process.exit(bad.length ? 1 : 0);

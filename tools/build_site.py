@@ -24,7 +24,7 @@ from showme import planner, tutor  # noqa: E402
 
 WEB = ROOT / "web"
 WRITER = "https://showme-writer.mubarakar95.workers.dev"          # writer/ on Cloudflare; with "" the website only answers from its library
-PLANNER = ["__init__.py", "planner.py", "folding.py", "tutor.py"]             # what writes a tutorial in the browser (web/site/planner.js)
+PLANNER = ["__init__.py", "planner.py", "moves.py", "things.py", "folding.py", "tutor.py"]             # what writes a tutorial in the browser (web/site/planner.js)
 ENGINE = json.loads((ROOT / "tools" / "engine_files.json").read_text())      # the phone app packs the same (mobile/scripts/sync.mjs)
 UNKNOWN = ("That one isn't in the library. This website only plays the tutorials below; run ShowMe yourself with a language "
            "model connected and it takes any request. These are ready to play now:")

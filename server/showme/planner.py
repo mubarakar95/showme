@@ -2,11 +2,12 @@
 
 Three passes, so that a small free model can do it too:
 
-1. **Plan.** The model writes the steps and names the things in them. Each thing is either one of the library's
-   models or "custom", and says how it looks after the steps that change its form (a flat sheet, folded, a boat).
-2. **Build.** For every custom thing short requests ask for its parts (boxes, balls, cords and ribbons with sizes in cm)
-   and then, one change at a time, for which parts are different afterwards. Paper and cloth are folded exactly
-   (folding.py): the model only says which corner goes where. web/tut/custom.js moves the parts from look to look.
+1. **Plan.** The model writes the steps and names the things in them. A step says which part of its target it is about and
+   what happens to that part, in one word: it comes "off", swings "open", the whole thing is turned "over".
+2. **Build.** Common household things are ready made, with named parts (things.py). For anything else a short request asks for
+   its parts (boxes, balls, cords and ribbons with sizes in cm). Where a part goes when it comes off or opens is worked out
+   exactly (moves.py), and so is how paper and cloth fold (folding.py): the model only says which corner goes where. It is asked
+   for coordinates only when a part changes in some other way. web/tut/custom.js moves the parts from look to look.
 3. **Check.** What the model said is not trusted. A thing drawn with a model that doesn't match its name is built
    instead; a step that changes something's form without saying how gets a look of its own; and a step that still
    can't be acted out truthfully is marked ``words``, and shown as words over a still scene. If too few steps can be
@@ -25,27 +26,33 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 
+from . import things
 from .folding import CORNERS, EDGES, PLACES, Sheet
+from .moves import RESULTS, Body
+from .moves import extent as _extent
 
-MAX_CUSTOM, MAX_PARTS, MAX_LOOKS, MAX_PIECES = 6, 16, 10, 60
-FORMS = ["box", "cylinder", "cone", "ball", "ring", "cup", "sheet", "cord", "ribbon"]
-FINISHES = ["wood", "metal", "plastic", "rubber", "glass", "cloth", "paper", "leather", "food", "skin", "paint"]
+MAX_CUSTOM, MAX_PARTS, MAX_LOOKS, MAX_PIECES = 6, 16, 10, 120
+FORMS = ["box", "cylinder", "cone", "ball", "dome", "capsule", "ring", "tube", "cup", "screw", "sheet", "cord", "ribbon"]       # what the model builds with
+MORE = ["slab", "hex", "coil", "row"]                                                                                         # and what things.py has besides
+FINISHES = ["wood", "metal", "chrome", "brass", "plastic", "rubber", "glass", "cloth", "paper", "leather", "food", "skin", "paint"]
+PIECES = ["tooth", "round"]
+SHINES = ["clear", "foam", "denim", "screen"]
 SCENES = ["kitchen", "table", "floor", "outdoors"]
 
 # The library models a new tutorial may use, and the names each one is right for. Models made for one repair (a tap that
 # comes apart, a cistern, a car's corner) are left out: they would bring their own faults into someone else's tutorial.
 FITS = {
     "round": "tomato apple orange lemon lime onion potato peach plum nectarine grapefruit beetroot mango avocado kiwi fruit",
-    "bread": "bread toast slice sandwich", "egg": "egg", "ginger": "ginger root turmeric", "bottle": "bottle oil vinegar milk sauce syrup shampoo wine",
+    "bread": "bread toast slice sandwich", "egg": "egg", "ginger": "ginger root turmeric", "bottle": "bottle oil vinegar milk sauce syrup shampoo wine alcohol detergent bleach acetone",
     "jar": "jar honey jam jelly marmalade spice paste pickle mayonnaise mustard", "shaker": "shaker salt pepper cinnamon", "bag": "bag cheese crisps rice pasta sugar flour",
     "box": "box carton case", "plate": "plate dish saucer", "bowl": "bowl", "board": "board", "pan": "saucepan pan", "fryingpan": "frying skillet pan wok",
     "pot": "pot casserole", "cup": "cup mug", "jug": "jug pitcher water juice", "kettle": "kettle", "press": "press cafetiere", "spoon": "spoon teaspoon tablespoon",
     "spatula": "spatula turner slice", "knife": "knife", "towel": "towel cloth napkin rag", "stove": "stove hob cooker burner", "sink": "sink basin",
     "screwdriver": "screwdriver", "wrench": "wrench spanner", "hammer": "hammer mallet", "nail": "nail", "pencil": "pencil pen marker", "plunger": "plunger",
-    "sandpaper": "sandpaper", "scraper": "scraper", "brush": "brush paintbrush", "lever": "lever", "glue": "glue adhesive", "pump": "pump", "lamp": "lamp",
+    "sandpaper": "sandpaper", "scraper": "scraper", "brush": "brush paintbrush", "lever": "lever", "glue": "glue adhesive epoxy", "pump": "pump", "lamp": "lamp",
     "bulb": "bulb", "outlet": "outlet socket", "picture": "picture frame", "planter": "planter pot flowerpot", "plant": "plant houseplant", "sack": "sack compost soil",
     "trowel": "trowel", "ladle": "ladle", "whisk": "whisk", "colander": "colander strainer sieve", "pancake": "pancake crepe", "packet": "packet sachet yeast seeds",
-    "dropper": "dropper", "button": "button", "needle": "needle", "spool": "spool thread", "scissors": "scissors shears", "battery": "battery", "tub": "tub margarine butter yoghurt filler",
+    "dropper": "dropper", "button": "button", "needle": "needle", "spool": "spool thread", "scissors": "scissors shears", "battery": "battery", "tub": "tub margarine butter yoghurt filler paint",
 }
 FITS = {k: set(v.split()) | {k} for k, v in FITS.items()}
 POURS = {"bottle", "jar", "bag", "cup", "jug", "kettle", "press", "pan", "pot", "fryingpan", "sack", "packet", "dropper", "ladle", "shaker", "trowel"}
@@ -54,7 +61,7 @@ FLATS = {"plate", "board", "bowl", "pan", "fryingpan", "pot", "cup"}
 HOSTS = FLATS | {"jug", "board", "press", "colander", "planter"}
 BLADES = re.compile(r"knife|blade|cutter|scissor|shears|saw|peeler|scalpel")
 TOOLS = re.compile(r"knife|spoon|spatula|brush|scraper|cloth|sponge|trowel|towel")
-KNOWN_PLACE = re.compile(r"\b(take|get|gather|set|lay|put|place|start|prepare)\b")
+KNOWN_PLACE = re.compile(r"\b(take|get|grab|hold|pick up|gather|set|lay|put|place|start|prepare)\b")
 SPREAD = re.compile(r"\bspread|\bbutter\b|\bsmear|\brub\b|\bbrush|\bpolish|\bgrease\b|\bapply\b")
 # over, under and through: a model that writes words can't work out where a rope runs in a knot, and a wrong one teaches nothing
 KNOTS = re.compile(r"\b(un)?(knot|tie|ty(e|ing)|loop|braid|plait|weav|knit|crochet|lac(e|ing)|thread|tangle|splice|bow)(e?d|s|ing|e|en)?\b")
@@ -66,11 +73,12 @@ FORM = re.compile(r"\b(un)?(fold|tie|ty|knot|wrap|roll|twist|braid|plait|crease|
 
 ACTIONS = {
     "place": "put the held thing on or in the target", "pour": "tip a bottle, jug or pan over the target", "sprinkle": "shake a shaker, jar or packet over the target",
-    "cut": "a knife or scissors on the target", "stir": "a spoon in the target", "wipe": "rub the target with a cloth, brush or sandpaper",
+    "cut": "a knife or scissors on the target", "stir": "a spoon in the target", "spray": "a spray can or spray bottle on the target", "wipe": "rub the target with a cloth, brush or sandpaper",
     "twist": "turn the target, by hand or with a tool (say the direction)", "press": "push down on the target", "insert": "push the held thing into the target",
-    "remove": "take the target off what it is on", "rinse": "hold a thing under the tap", "hit": "hammer a nail", "crack": "break an egg into the target",
+    "remove": "take the target off what it is on", "rinse": "hold a thing under the tap", "hit": "a hammer or mallet on the target", "crack": "break an egg into the target",
     "scoop": "a ladle or spatula moves the second used thing to the target", "flip": "turn the target over", "shake": "shake the held thing",
-    "change": "hands (or a held tool) change the target's form or move one of its parts: fold, tie, wrap, roll, bend, peel, pull, push, slide, open",
+    "open": "a lid, door, drawer or cover of the target",
+    "change": "hands (or a held tool) move a part of the target or change its form: pull, push, slide, close, bend, peel, fold, wrap, roll",
     "heat": "switch the hob on under the target", "wait": "nothing to do until time passes", "check": "look at the target or feel it",
 }
 
@@ -85,20 +93,22 @@ pull. A repair starts by finding the cause, goes on to the fix that usually work
 - title, kind (cooking, repair, craft, other), intro (one sentence: what it covers and how long it takes).
 - scene: where it is done: kitchen, table, floor or outdoors.
 - safety: 0 to 3 short warnings that really matter.
-- objects: every physical thing handled or worked on, at most {max_objects}: {{name, shape, color}}. name: one or two plain words, each different.
+- objects: every separate thing handled or worked on, at most {max_objects}: {{name, shape, color}}. name: one or two plain words, each different.
   shape is one of: {shapes}.
-  Use one of these ONLY if the thing really is that. For anything else use "custom": it is then built from parts.
+  Use one of these ONLY if the thing really is that. For anything else use "custom".
   color is the real colour, like #c0392b.
-  Something worked on while it is on something else is ONE custom object with it: a tie on a shirt collar, a lace in a shoe, a hinge on a door.
-  A piece that has come off, or a new part to fit, is an object of its own.
-- steps: 4 to {max_steps}: {{say, action, uses, target, becomes}}. Every tool and material they name is in objects.
+  What is fixed to a thing or came off it is a PART of it, not an object: the hinges and screws of a door, the wheel of a suitcase, the
+  handle of a mug, the lace of a shoe, dust on a fan. A new part to fit is an object called "new ...".
+- steps: 4 to {max_steps}: {{say, action, uses, target, part, result}}. Every tool and material they name is in objects.
   say: one short instruction, one movement only, but exact: where, which way, how far or how hard, and what to look for. Not "Hit the
   base" but "Tap around the rim of the base until the cylinder drops out". For folding: which edge or corner goes where, one fold at a time.
   action: {actions}.
   uses: names of what the hand holds (at most two; empty if bare hands). target: the name of the object that is acted on.
-  becomes: ONLY when the step changes the form of its target (folded, tied, wrapped, opened, taken apart): one sentence on exactly
-  what the target looks like after it, so that someone could draw it. Leave it out for every other step.
+  part: which part of the target this step is about, in one or two words, such as "battery cover". Always the same word for the same part.
+  result: ONLY if the part, or the whole target, is somewhere else or looks different afterwards: {results}.
+  becomes: ONLY with result "other", or when the target is folded, tied or wrapped: one sentence on exactly what it looks like after it.
   Also: tip (optional), direction (clockwise or anticlockwise, for twist), wait_s (seconds, for wait and heat).
+What has to come off first, comes off in a step of its own, and goes back on in a step of its own near the end.{parts}
 If it is dangerous enough to need a professional (gas, mains electricity, structural work, car brakes), or harmful, set
 refuse to one sentence saying why, and leave objects and steps empty. If it is not a hands-on task, set refuse to say so."""
 
@@ -107,13 +117,15 @@ BUILD = """You build 3D models from simple parts. Build: {name} (for the tutoria
 the middle of the thing is x = 0, z = 0. Use 1 to {max_parts} parts, enough that anyone would recognise it.
 Build only what the name says: a "mug handle" is the loose handle without the mug, a "wheel" is the wheel without the suitcase.{others}
 
-Each part: {{id, form, size, at, turn, color, finish}}.
-- form: box; cylinder (upright); cone (point up); ball; ring (lying flat); cup (hollow, open at the top);
+Each part: {{id, form, size, at, turn, color, finish}}. id: what it is, like "lid".
+- form: box; cylinder (upright); cone (point up); ball; dome (half a ball, flat side down); capsule (upright, with round ends); ring (lying
+  flat); tube (upright, hollow, open at both ends); cup (hollow, open at the top); screw (head up);
   sheet (thin and flat; points gives its outline as [x, z] pairs around its middle); cord (round string, wire or pipe) and
   ribbon (flat strip: tie, belt, tape), which both run through path, a list of 3 to 10 [x, y, z] points, with thick or width.
 - size: [width x, height y, depth z]. at: [x, y, z] of the part's MIDDLE, so a part that is 4 high on the table has y = 2.
 - turn: degrees about x, y and z; [0, 0, 90] lays an upright cylinder along x.
 - color: real colours like #8a5a2b. finish: {finishes}.
+- of: only when one part is made of several pieces: its name, the same for all of them.
 Parts that belong together must touch.
 
 Example, a mug: {{"parts": [{{"id": "body", "form": "cup", "size": [8, 9, 8], "at": [0, 4.5, 0], "turn": [0, 0, 0], "color": "#d9e2e8", "finish": "plastic"}},
@@ -122,9 +134,9 @@ Example, a mug: {{"parts": [{{"id": "body", "form": "cup", "size": [8, 9, 8], "a
 Answer with JSON only, on one line, leaving out what does not apply (turn when it is [0, 0, 0], points, path)."""
 
 LOOKS = """
-It changes during the tutorial, so make each piece that moves on its own a separate part:
+These steps are done to it, so make each piece that moves on its own a separate part{named}:
 {list}
-Give the parts as they are at the START, before any of that."""
+Give all the parts, put together, as they are before any of that."""
 
 CHANGE = """A 3D model of: {name} (tutorial "{title}"). Sizes in cm; x is right, y is up, z is towards the viewer; the table is y = 0.
 "at" is the middle of a part, "turn" is degrees about x, y and z; cords and ribbons run through the points of "path".
@@ -182,13 +194,14 @@ def plan_schema(max_objects: int, max_steps: int) -> dict:
         "refuse": _str(200), "title": _str(60), "kind": {"type": "string", "enum": ["cooking", "repair", "craft", "other"]}, "intro": _str(200),
         "scene": {"type": "string", "enum": SCENES}, "safety": _arr(_str(120), 3),
         "objects": _arr(_obj({"name": _s, "shape": {"type": "string", "enum": ["custom", *FITS]}, "color": _s}, ["name", "shape", "color"]), max_objects),
-        "steps": _arr(_obj({"say": _str(140, 12), "action": {"type": "string", "enum": list(ACTIONS)}, "uses": _arr(_s, 2), "target": _s, "becomes": _str(200), "tip": _str(140),
+        "steps": _arr(_obj({"say": _str(140, 12), "action": {"type": "string", "enum": list(ACTIONS)}, "uses": _arr(_s, 2), "target": _s, "part": _s, "result": {"type": "string", "enum": list(RESULTS)},
+                            "becomes": _str(200), "tip": _str(140),
                             "direction": {"type": "string", "enum": ["clockwise", "anticlockwise"]}, "wait_s": _n},
                            ["say", "action", "uses", "target"]), max_steps)},
         ["title", "kind", "intro", "scene", "safety", "objects", "steps"])
 
 
-_part = {"id": _s, "form": {"type": "string", "enum": FORMS}, "size": _xyz, "at": _xyz, "turn": _xyz, "path": _arr(_xyz, 10), "thick": _n, "width": _n,
+_part = {"id": _s, "of": _s, "form": {"type": "string", "enum": FORMS}, "size": _xyz, "at": _xyz, "turn": _xyz, "path": _arr(_xyz, 10), "thick": _n, "width": _n,
          "points": _arr({"type": "array", "items": _n, "minItems": 2, "maxItems": 2}, 10), "color": _s, "finish": {"type": "string", "enum": FINISHES}}
 _LINES = ["cord", "ribbon"]                       # run through a path; everything else has a size and a place, which a small model leaves out if it may
 _solid = _obj({k: v for k, v in _part.items() if k not in ("path", "thick", "width")} | {"form": {"type": "string", "enum": [f for f in FORMS if f not in _LINES]}},
@@ -216,8 +229,9 @@ def asks() -> dict[str, dict]:
     def ask(prompt, schema, tokens, longest, again=UNUSABLE, **known):
         return {"prompt": prompt.format(**known, **{k: f"<<{k}>>" for k in longest}), "again": again, "schema": schema, "tokens": tokens, "longest": longest}
     return {
-        "plan": ask(PLAN, plan_schema(MAX_OBJECTS, MAX_STEPS), 2600, {"message": 500}, "\nYour last answer stopped too early. Give every step, from the start to the finished result.",
-                    max_objects=MAX_OBJECTS, max_steps=MAX_STEPS, shapes=", ".join(FITS), actions="; ".join(f"{k} ({v})" for k, v in ACTIONS.items())),
+        "plan": ask(PLAN, plan_schema(MAX_OBJECTS, MAX_STEPS), 2800, {"message": 500, "parts": 900}, "\nYour last answer stopped too early. Give every step, from the start to the finished result.",
+                    max_objects=MAX_OBJECTS, max_steps=MAX_STEPS, shapes=", ".join(FITS), actions="; ".join(f"{k} ({v})" for k, v in ACTIONS.items()),
+                    results="; ".join(f"{k} ({v})" for k, v in RESULTS.items())),
         "build": ask(BUILD, BUILD_SCHEMA, 1500, {"name": 40, "title": 80, "color": 60, "others": 400, "looks": 5000}, max_parts=10, finishes=", ".join(FINISHES)),
         "change": ask(CHANGE, CHANGE_SCHEMA, 1500, {"name": 40, "title": 80, "parts": 9000, "say": 200, "shows": 300, "least": 5}),
         "fold": ask(FOLD, FOLD_SCHEMA, 250, {"name": 40, "shape": 20, "w": 4, "d": 4, "before": 2200, "say": 200, "shows": 300}, starts=", ".join([*CORNERS, *EDGES]), ends=", ".join(PLACES)),
@@ -315,6 +329,45 @@ def library_shape(name: str) -> str | None:
     return next((k for k, v in FITS.items() if last & {k}), None) or next((k for k, v in FITS.items() if last & v), None)
 
 
+FIXES = re.compile(r"\b(wrap|put|stretch|slip|loop|secure|attach|fit|stick|fasten|hold|clip|clamp|tape|cover|lay)\b")
+RUBBED = re.compile(r"\b(rub|scrub|brush|polish|coat|apply|spread|smear|scrape|sand|clean|wipe|dab|paint|buff|work)\b")
+IN_USE = re.compile(r"\b(sit|seat|stand|ride|roll it|switch|turn it on|power|start it|height|test|try)\b")
+SEWN = re.compile(r"\b(stitch|sew|hem|darn)")
+BRINGS = re.compile(r"\b(screwdriver|wrench|spanner|pliers|key|drill|hammer|mallet|tweezers|tool|hook)\b")          # what the hand does it with, not what is put there
+
+
+def _part_of(o: dict, s: dict, action: str, part: str | None, uses: list[str], objects: dict) -> str | None:
+    """The part of a built thing that a step is about, as its parts are called."""
+    said = str(s.get("part") or "")
+    if not o.get("thing"):                                    # not built yet: what the model calls it, always the same way
+        name = slug(re.sub(r"\b(the|whole|entire|its)\b", "", said))
+        name = None if not name or name == o["id"] or _words(said) >= _words(o["name"]) else name
+        known = o.setdefault("wanted", [])
+        name = things.match(known, name) or name if name else None
+        if name and name not in known:
+            known.append(name)
+        return name
+    parts, joints = [slug(n) for n in things.names(o["thing"])], things.make(o["thing"])[1]
+    if said and things.FILTH.search(said.lower()) and not part and not LEFTOVER.search(o["name"].lower()):
+        part = _filth(o, said)
+    elif said and _words(said) - _words(o["name"]):
+        part = things.match(parts, said) or part
+    part = part or things.spoken(parts, str(s.get("say") or ""))
+    if action == "twist" and part and (not uses or BRINGS.search(objects[uses[0]]["name"].lower())) and not any(n in joints.get(part, {}) for n in ("turned",)):
+        part = things.fasteners(parts, joints, part) or part                              # "unscrew the cover" is about its screws
+    return part if part != o["thing"] or part in ("door", "gate", "tyre", "shelf", "handle") else None
+
+
+def _under(o: dict, say: str, steps: list[dict]) -> str | None:
+    """What the dirt lies on: the part the sentence names besides it, or the one before."""
+    here = things.spoken([slug(n) for n in things.names(o["thing"])], say) if o.get("thing") else None
+    return here or next((s["at"] for s in reversed(steps) if s["target"] == o["id"] and s.get("at") and s["at"] not in o["dirt"]), None)
+
+
+def sheet_like(name: str) -> bool:
+    return bool(_SHEET.search(name.lower())) and not things.find(name)
+
+
 def _find(ref, objects: dict) -> str | None:
     """The object a step means: by its name, or by the word it shares with one ("the paper" for "sheet of paper")."""
     i = slug(ref)
@@ -325,13 +378,153 @@ def _find(ref, objects: dict) -> str | None:
     return best if best and w & _words(objects[best]["name"]) else None
 
 
-def tidy(plan: dict) -> dict:
-    """The plan with sound references, honest shapes, and a look for every step that changes something's form."""
-    objects, steps = {}, []
+# Library models that are never a part of a bigger thing, however they are called: a "brush" is not the vacuum cleaner's.
+HANDHELD = {"brush", "towel", "knife", "scissors", "spoon", "spatula", "glue", "spool", "needle", "hammer", "nail", "screwdriver", "wrench", "pencil", "sandpaper", "scraper", "bottle", "jar", "jug",
+            "bag", "box", "tub", "dropper", "packet", "pump", "plunger", "shaker", "bowl", "pan", "pot"}
+EITHER = {"mug", "bag", "oven", "plate"}                                                # drawn from parts when it is what gets repaired
+AT_THE_STOVE = {"oven", "microwave", "toaster", "blender", "fridge", "bucket", "funnel"}
+NEW = re.compile(r"\b(new|replacement|spare|fresh)\b")
+LEFTOVER = re.compile(r"\b(old|dried|excess|residue|leftover|dead)\b")
+GROUND = {"table", "floorboards", "wall", "carpet"}
+
+
+def cast(plan: dict, message: str) -> tuple[dict[str, dict], dict[str, tuple]]:
+    """What the plan's names stand for: its things by id, and {name: (thing, part, is it a new one)}. "Bike chain" next to
+    "bicycle" is a part of it, and so is "new cylinder" next to "office chair"."""
+    objects, cooking = {}, plan.get("kind") == "cooking"
     for o in plan.get("objects") or []:
         if isinstance(o, dict) and (oid := slug(o.get("name") or o.get("id"))) and oid not in objects:
             shape, name = str(o.get("shape", "custom")).lower(), str(o.get("name") or oid.replace("_", " "))
-            objects[oid] = {**o, "id": oid, "name": name, "shape": shape if fits(name, shape) else library_shape(name) or "custom", "looks": {}}
+            shape = shape if fits(name, shape) else library_shape(name) or "custom"
+            key = things.find(name)
+            if key and (key not in AT_THE_STOVE if cooking else shape != "custom" and key not in EITHER):
+                key = None
+            objects[oid] = {"id": oid, "name": name, "shape": shape, "color": o.get("color"), "looks": {}, **({"thing": key} if key else {})}
+    about = [] if cooking else things.mentioned(message)
+    steps = [x for x in plan.get("steps") or [] if isinstance(x, dict)]
+    for key in about:                                         # asked about a laptop, and only its fan and its screws are listed
+        loose = [o for o in objects.values() if things.match(things.names(key), o["name"], sure=True)]
+        if not any(o.get("thing") == key for o in objects.values()) and (loose or not objects) and not any(sheet_like(o["name"]) for o in objects.values()):
+            objects = {key: {"id": key, "name": key.replace("_", " "), "shape": "custom", "color": "", "looks": {}, "thing": key}, **objects} if key not in objects else objects
+    def bulk(o):                                              # the thing it is all about: asked for, or worked on most
+        return (about.index(o["thing"]) if o["thing"] in about else 99, -sum(slug(x.get("target")) == o["id"] for x in steps))
+    hosts = sorted((o for o in objects.values() if o.get("thing") and o["thing"] not in things.SMALL and not things.THINGS[o["thing"]]["tool"]), key=bulk)
+    stands = {}
+    for o in objects.values():
+        stands[o["id"]] = (o["id"], None, False)
+        tool = o.get("thing") and things.THINGS[o["thing"]]["tool"] and o["thing"] not in things.SMALL | {"paperclip", "clamp", "swab"}
+        for h in hosts:
+            if h is o:
+                break                                         # only a part of something that matters more
+            parts = things.names(h["thing"])
+            new = bool(NEW.search(o["name"].lower()))
+            if o.get("thing") == h["thing"] and not new:                                  # the same thing under two names
+                part = things.match(parts, o["name"])
+                stands[o["id"]] = (h["id"], slug(part) if part and part != h["thing"].replace("_", " ") else None, False)
+                break
+            if tool or o["shape"] in HANDHELD:
+                continue
+            if part := things.match(parts, o["name"], sure=True) or (o.get("thing") and things.match(parts, o["thing"], sure=True)):
+                stands[o["id"]] = (h["id"], slug(part), new)
+                break
+            if things.FILTH.search(o["name"].lower()):
+                stands[o["id"]] = (h["id"], _filth(h, o["name"]), False)
+                break
+        if o["shape"] in HANDHELD and hosts and LEFTOVER.search(o["name"].lower()) and things.FILTH.search(o["name"].lower()):
+            stands[o["id"]] = (hosts[0]["id"], _filth(hosts[0], o["name"]), False)        # "old glue" is not the glue that is put on
+    for o in list(objects.values()):
+        _, part, _ = stands[o["id"]]
+        if part is None and stands[o["id"]][0] == o["id"] and o.get("thing") in GROUND and o["thing"] not in about:
+            stands[o["id"]] = (None, None, False)                                         # the table it is done on is there anyway
+    return {k: o for k, o in objects.items() if stands[k][0] == k}, stands
+
+
+def _filth(host: dict, name: str) -> str:
+    """The name of some dirt on a thing: one it has, or one that is put on it when it is built (things.dirt)."""
+    own = things.match(things.names(host["thing"]), name, sure=True)
+    if own:
+        return slug(own)
+    kind = slug(things.FILTH.search(name.lower())[1])
+    host.setdefault("dirt", {}).setdefault(kind, None)
+    return kind
+
+
+# What the words of a step say has happened, for when the model doesn't. The first that fits counts.
+_whole = r"(it|the [\w ]+?|your [\w ]+?)"
+SAID = [(r, re.compile(p)) for r, p in [
+    ("", r"\b(in and out|back and forth|up and down|side to side|wiggle|jiggle|test)\b"),
+    ("upright", rf"\bright (way|side) up\b|\bupright\b|\bback (on|onto) (its|the) (feet|wheels|legs|base)\b|\b(turn|flip|stand|roll)\w* {_whole} back\b"),
+    ("side", r"\bon(to)? (its|one) side\b"),
+    ("over", rf"\b(upside[- ]down|face[- ]down|on(to)? (its|the) (back|head|seat|top|saddle|handlebars?))\b|\b(turn|flip|roll|tip)\w* {_whole} over\b|\b(turn|flip) over\b"),
+    ("out", r"\b(pull|slide|draw|ease)\w*\b[\w ]*\b(partly|halfway|part way|slightly|a little)\b[\w ]*\bout\b|\bextend\b"),
+    ("off", (r"^(\w+ly )?(remove|detach|unscrew|disconnect|unclip|unhook|unplug|undo|peel|pry|prise)\b|\b(take|pull|slide|lift|pop|pry|prise|peel|ease|work|knock|tap|hit|twist|snap|come|drop|fall)s?\b[^.;]*?\b"
+            r"(off|free|away|apart|out of|out completely|completely out)\b|\b(take|lift|pull|pop|drop|fall|come|slide)s?\b[\w ]*\bout\b")),
+    ("on", (r"^(\w+ly )?(replace|reattach|refit|reinstall|reinsert|reconnect|attach|install|insert|fit|mount|hang)\b|\b(put|place|set|fit|slide|push|press|snap|clip|screw|slot|thread|loop|hook|align|lower|pop|hold)\b[^.;]*?\b"
+            r"(back|on|onto|into|in place|in position)\b")),
+    ("closed", r"\b(close|shut|zip up|latch)\b"),
+    ("open", r"\b(open|unzip|unfasten|unlatch)\b"),
+    ("in", r"\b(push|slide|press)\w*\b[\w ]*\b(in|inside|home)\b"),
+    ("up", r"\b(lift|raise|pull|slide|move|push)\w*\b[^.;]*\bup(wards?)?\b|^(\w+ly )?(lift|raise)\b"),
+    ("down", r"\b(lower|push|press|pull|slide|move|drop)\w*\b[^.;]*\bdown(wards?)?\b|^(\w+ly )?lower\b"),
+    ("turned", r"\b(turn|twist|rotate|spin|loosen|tighten|crank|wind|adjust)\w*\b"),
+]]
+# What each action can bring about on a thing that is built. The rest is a slip of the model's.
+WHOLE = {"over", "side", "upright"}
+CAN = {"remove": {"off", "gone", "out", "open", "up"}, "open": {"open", "off", "out", "up", "turned"}, "flip": {*WHOLE, "open"}, "twist": {"turned", "off", "on"}, "press": {"in", "closed", "down", "on"},
+       "insert": {"on", "in", "closed", "down"}, "place": {"on", "in", "closed", "down", *WHOLE}, "hit": {"off", "out", "in", "down", "on"}, "wipe": {"gone"}, "spray": {"gone"}, "cut": {"off", "gone", "other"},
+       "change": set(RESULTS)}
+AS_A_RULE = {"remove": "off", "open": "open", "flip": "over", "twist": "turned", "insert": "on"}
+
+
+def result_of(s: dict, action: str, part: str | None, off: bool, dirty: bool) -> str | None:
+    """Which of moves.RESULTS a step brings about, or None. ``off``: the part has been taken off by now."""
+    say, can, given = str(s.get("say") or "").lower(), CAN.get(action, set()), s.get("result")
+    if dirty:
+        return "gone" if action in ("remove", "wipe", "spray", "change", "cut", "press") else None
+    if action == "twist":
+        tight = s.get("direction") == "clockwise" or re.search(r"\b(tighten|screw (it|them|the))\b", say)
+        if off:
+            return "on" if tight or given == "on" else None
+        if re.search(r"\b(unscrew|remove|undo|take)\b|\buntil (it|they|the [\w ]+?) (comes?|drops?|falls?|is|are) (off|out|free|loose enough)", say) or (given == "off" and not re.search(r"\bloosen\b", say)):
+            return "off"
+        return "turned"
+    said = next((r for r, p in SAID if p.search(say)), None)
+    if said == "":
+        return None                                           # tried out, and left as it is
+    if off and "on" in can and said in (None, "on", "in", "down", "closed") and given in (None, "on", "in", "closed", "down") and not RUBBED.search(say):
+        return "on"
+    if given in can and given not in ("other", "gone") and not (given == "on" and said in can and said not in ("on", "closed", "in")):
+        return given
+    if given == "other" and "other" in can and str(s.get("becomes") or "").strip():
+        return "on" if off and said == "on" else "other"
+    if said == "on" and not off and "in" in can and re.search(r"\b(push|slide|press)", say):
+        return "in"
+    if said in can:
+        return said
+    return AS_A_RULE.get(action) if (given is None or given not in can) and not (action == "insert" and RUBBED.search(say)) else None
+
+
+def tidy(plan: dict, message: str = "") -> dict:
+    """The plan with sound references, honest shapes, and a look for every step that changes something's form."""
+    objects, stands = cast(plan, message)
+    names = {k: next((o for o in plan["objects"] if isinstance(o, dict) and slug(o.get("name") or o.get("id")) == k), {}).get("name") or k.replace("_", " ") for k in stands}
+    listed = {k: {"name": str(n)} for k, n in names.items()}
+    built = [o for o in objects.values() if o.get("thing") and not things.THINGS[o["thing"]]["tool"] and o["thing"] not in things.SMALL]
+    off, steps = set(), []                                                                # parts that are off by now
+    for o in built:                                                                       # "the handle broke off my mug": so it is, to begin with
+        lost = re.search(r"\b(off|out|fell|fallen|detached|missing|lost|snapped|separated)\b", message.lower()) and not re.search(r"\b(take|get|pull|remove|keep)", message.lower())
+        if lost and (part := things.spoken(things.names(o["thing"]), message)) and slug(part) != o["thing"]:
+            o["away"] = [slug(part)]
+            off.add((o["id"], slug(part)))
+
+    def meant(ref):
+        """(thing, part, new) for what a step names, which need not be on the list."""
+        if (i := _find(ref, listed)) in stands:
+            return stands[i]
+        for o in built:
+            if ref and (part := things.match(things.names(o["thing"]), ref, sure=True)):
+                return o["id"], slug(part), bool(NEW.search(str(ref).lower()))
+        return i, None, False
     if any(re.search(r"\b(soil|compost|potting|cactus|seedling|seeds?|plants?|bulbs?|herbs?)\b", o["name"].lower()) for o in objects.values()):
         for o in objects.values():                                                        # a pot next to soil is a plant pot
             if o["shape"] == "pot" or (o["shape"] == "custom" and re.search(r"\bpot$", o["name"].lower())):
@@ -344,13 +537,41 @@ def tidy(plan: dict) -> dict:
         if not isinstance(s, dict) or not str(s.get("say") or "").strip():
             continue
         action, say, becomes = s.get("action"), str(s["say"]), str(s.get("becomes") or "").strip()
-        uses = [u for u in dict.fromkeys(_find(x, objects) for x in s.get("uses") or []) if u][:2]
-        target = _find(s.get("target"), objects)
+        held = [m for m in map(meant, s.get("uses") or []) if m[0] in objects]
+        target, part, new = meant(s.get("target"))
+        target = target if target in objects else None
+        brought = False
+        for u, p, fresh in held:                                                          # a part in the hand: it goes where it belongs
+            if p and (target in (None, u) or not objects.get(target, {}).get("thing")) and (target in (None, u) or action not in ("place", "insert")):
+                target, part, new, brought = u, p, fresh, True
+                action = "change" if action in ("place", "insert") and target is None else action
+        uses = list(dict.fromkeys(u for u, p, _ in held if u != target or not p))[:2]
+        if action == "rinse":
+            uses = [u for u in uses if not re.search(r"\bwater\b", objects[u]["name"].lower())] or uses
+            if not (uses and objects[uses[0]]["shape"] != "jug") and target and objects[target]["shape"] != "jug" and not objects[target].get("thing"):
+                uses, target = [target], None                                             # what is rinsed is what is held under the tap
+            elif target and objects[target].get("thing"):
+                action, uses = "pour", [next((k for k, o in objects.items() if o["shape"] == "jug"), "water")]        # too big for that: water is poured over it
+                objects.setdefault("water", {"id": "water", "name": "water", "shape": "jug", "color": "#a9d3e2", "looks": {}})
         if target is None and action not in ("wait", "shake", "rinse"):                   # not said: the thing its words name
             rest = {k: o for k, o in objects.items() if k not in uses} or objects
             target = _find(say, rest) or (next(iter(rest)) if len(rest) == 1 else None)
+            if target is None and (here := next(((o, p) for o in built if (p := things.spoken(things.names(o["thing"]), say))), None)):
+                target, part = here[0]["id"], slug(here[1])
             if target is None and plan.get("kind") == "repair" and action in ("change", "twist", "press", "check") and done and done[-1] not in uses:
                 target = done[-1]                                                         # "loosen the bolt": the one on what is being repaired
+        if target and not uses and action in ("place", "insert") and target not in [o["id"] for o in built] \
+                and (here := next(((o, p) for o in built if (p := things.spoken(things.names(o["thing"]), re.sub(r".*?\b(on|onto|in|into|under|over|to|against|behind|inside|around)\b", "", say, count=1)))), None)):
+            uses, target, part = [target], here[0]["id"], slug(here[1])                   # "place the patch under the hole", and only the patch is named
+        if action == "check" and target and objects[target].get("thing") is None and objects[target]["shape"] in HANDHELD \
+                and (here := next(((o, p) for o in built if (p := things.spoken(things.names(o["thing"]), say))), None)):
+            target, part = here[0]["id"], slug(here[1])
+        if not uses and action in ("wipe", "twist", "hit", "cut", "change") and (m := re.search(r"\b(?:with|using) (?:a|an|the|your)? ?((?:[a-z-]+ ){0,2}?(?:cloth|towel|rag|sponge|brush|toothbrush|hammer|mallet|"
+                                                                                                r"screwdriver|wrench|pliers|hex key|scissors|knife|tweezers|sandpaper))\b", say.lower())):
+            tool = _find(m[1], objects) or slug(m[1])                                     # it says with what, and the list forgot it
+            if tool not in objects:
+                objects[tool] = {"id": tool, "name": m[1], "shape": library_shape(m[1]) or "custom", "color": "", "looks": {}, **({"thing": things.find(m[1])} if not library_shape(m[1]) else {})}
+            uses = [tool] if tool != target else uses
         if target in uses:                                                                # a thing is not used on itself
             uses = [u for u in uses if u != target]
         if action == "cut" and target and objects[target]["shape"] in FOODS and not re.search(r"\bsqueez|\bjuice\b", say.lower()) \
@@ -358,15 +579,21 @@ def tidy(plan: dict) -> dict:
             blade = next((k for k, o in objects.items() if o["shape"] == "knife"), "knife")                 # nobody said with what
             objects.setdefault(blade, {"id": "knife", "name": "knife", "shape": "knife", "color": "", "looks": {}})
             uses = [blade]
+        if uses and objects[uses[0]].get("thing") in ("spray_can", "spray_bottle") and target and action in ("pour", "sprinkle", "shake", "wipe", "change", "press", "spray"):
+            action = "spray"
         if action == "remove" and uses and target and not TOOLS.search(objects[uses[0]]["name"].lower()) and objects[target]["shape"] in HOSTS:
             uses, target = [], uses[0]                                                    # "take the tea bag out of the mug": the bag is what comes off
+        elif action == "remove" and uses and target and not TOOLS.search(objects[uses[0]]["name"].lower()) and not BRINGS.search(objects[uses[0]]["name"].lower()):
+            if not _words(objects[target]["name"]) & _words(re.split(r"\b(?:from|off)\b", say.lower())[0]):
+                target, part = uses[0], None                                              # "take the rubber band off the bag"
+            uses = []
         into = re.search(r"\b(?:in|into|to|onto|on|over)\s+(?:the|a|your)?\s*([a-z ]+)", say.lower())
         host = _find(into[1], objects) if into and action in ("scoop", "pour", "sprinkle", "place") else None
         if host and host != target and target and objects[host]["shape"] in HOSTS and objects[target]["shape"] not in HOSTS - {"jug"}:      # "add sugar to the jug", with the sugar as target
             uses, target = [*(u for u in uses if u != host), target][-1:] if action != "scoop" else [target], host
             action = "sprinkle" if action == "scoop" and objects[uses[0]]["shape"] in POURS else action
         if not uses and target and action in ("place", "insert", "pour", "sprinkle", "scoop"):       # "serve on the plate": what was just made
-            what = _find(say, {k: o for k, o in objects.items() if k != target}) or next((d for d in reversed(done) if d != target), None)
+            what = _find(say, {k: o for k, o in objects.items() if k != target}) or next((d for d in reversed(done) if d != target and objects[d] not in built), None)
             uses = [what] if what else []
         if action in ("pour", "place", "sprinkle") and target and uses and objects[uses[0]]["shape"] == "glue":
             action = "wipe"                                                               # squeezed out along it, nozzle down
@@ -391,11 +618,78 @@ def tidy(plan: dict) -> dict:
         elif action == "place" and (not uses or not target) and KNOWN_PLACE.search(say.lower()) and not re.search(r"\b(together|close|top|join|stack)\b", say.lower()):
             action, uses, target = "check", [], target or uses[0] if uses or target else None      # "take two slices", "lay it flat": a look at the thing
         done += [x for x in (target,) if x and x not in done[-1:] and not BLADES.search(objects[x]["name"])]
-        s = {k: v for k, v in s.items() if k not in ("becomes", "id")} | {"action": action, "uses": uses, "target": target}
+        named = bool(uses) and bool(_words(objects[uses[0]]["name"]) & _words(say))       # the words are about the thing in the hand
+        if action == "change" and target and named and not becomes and FIXES.search(say.lower()) and not BRINGS.search(objects[uses[0]]["name"].lower()) \
+                and objects[uses[0]]["shape"] not in HANDHELD - {"bag", "box"} and not KNOTS.search(say.lower()) and objects[target]["shape"] not in FOODS:
+            action = "place"                                                              # "wrap the rubber band around it"
+        lies = next((v["result"] for v in reversed(objects[target]["looks"].values()) if v["result"] in WHOLE), None) if target else None
+        if lies in ("over", "side") and action in ("press", "check", "change") and IN_USE.search(say.lower()) and not re.search(r"\bupside|\bupright|\bturn\b.*\bover\b", say.lower()):
+            fitted = set(objects[target].get("new", ()))                                  # nobody sits on a chair that is upside down, or without its base
+            gone = [p for t, p in sorted(off) if t == target and p not in objects[target].get("dirt", {})]
+            lacks = [p for p in gone if p not in fitted] + [n for n, on in things.FIXED.get(objects[target].get("thing"), {}).items() if on in fitted & set(gone) and n not in gone]
+            for p in lacks:
+                look = f"step_{len(steps) + 1}"
+                back = f"Put the {p.replace('_', ' ')} back on."
+                objects[target]["looks"][look] = {"say": back, "shows": back, "part": p, "result": "on", "way": 0}
+                steps.append({"say": back, "action": "insert", "uses": [], "target": target, "at": p, "after": {f"{target}.look": look}})
+                off.discard((target, p))
+            look = f"step_{len(steps) + 1}"
+            again = f"Turn the {objects[target]['name'].lower()} the right way up again."
+            objects[target]["looks"][look] = {"say": again, "shows": again, "part": None, "result": "upright", "way": 0}
+            steps.append({"say": again, "action": "flip", "uses": [], "target": target, "after": {f"{target}.look": look}})
+        given, s = s, {k: v for k, v in s.items() if k not in ("becomes", "id", "part", "result", "at", "after")} | {"action": action, "uses": uses, "target": target}
         steps.append(s)
         if target is None:
             continue
         o = objects[target]
+        if o.get("thing") or not (o["shape"] != "custom" and action != "change" or sheet_like(o["name"]) or o["shape"] in FOODS):
+            part = _part_of(o, given, action, part, uses, objects)
+            fresh = NEW.search(str(given.get("part") or "").lower()) or ((m := re.search(r"\b(?:new|replacement|spare|fresh) ((?:[a-z-]+ ?){1,3})", say.lower())) and o.get("thing")
+                                                                       and slug(things.match(things.names(o["thing"]), m[1])) == part)
+            if part and (new or (fresh and action in ("insert", "place", "change", "press", "twist"))):
+                o["new"], part = {*o.get("new", ()), part}, f"new_{part}"
+            dirty = bool(part and (part in o.get("dirt", {}) or (o.get("thing") and things.FILTH.fullmatch(part.split("_")[0]))))
+            if part in o.get("dirt", {}) and not o["dirt"][part]:
+                o["dirt"][part] = _under(o, say, steps)
+            result = "on" if brought and action in ("place", "insert", "change", "press") else result_of(given, action, part, (target, part) in off, dirty)
+            if action == "press" and result in ("down", "in") and o.get("thing") and (target, part) not in off and not {"up", "out"} & set(things.make(o["thing"])[1].get(part, {})):
+                result = None                                                             # pressed where it is: a seat doesn't leave its backrest
+            if uses and action in ("place", "insert") and (named or not part) and result not in WHOLE:
+                result = None                                                             # it is the thing in the hand that goes there
+            elif uses and action in ("place", "insert") and not named and result:
+                action = "change"                                                         # it is only what the hand does it with
+            if uses and SEWN.search(say.lower()) and any(objects[u]["shape"] in ("needle", "spool") for u in uses) and result in (None, "other", "on"):
+                part = part or next((x["at"] for x in reversed(steps[:-1]) if x["target"] == target and x.get("at")), None)
+                action, uses, result = "change", [u for u in uses if objects[u]["shape"] == "needle"][:1], "sewn"
+            elif uses and result is None and action in ("change", "insert", "place", "scoop") and RUBBED.search(say.lower()) and not (action in ("place", "insert") and objects[uses[0]]["shape"] in HOSTS):
+                action = "wipe"
+                uses = [u for u in uses if objects[u]["shape"] != "glue"][:1] or uses[:1]
+            if not part and result in ("off", "on", "in", "out", "up", "down", "gone") and not o.get("thing") and (action in ("remove", "place", "insert") or target in put):
+                result = None                                                             # the whole of it: it is picked up or put down
+            if not o.get("thing") and o["shape"] != "custom" and not (part and result):
+                continue
+            s |= {"action": action, "uses": uses}
+            if action == "change" and result is None and becomes and not o.get("thing"):
+                result = "other"
+            if result in WHOLE:
+                part = None
+            if part:
+                s["at"] = part
+            if result == "off":
+                off.add((target, part))
+            elif result in ("on", "in", "closed"):
+                off.discard((target, part))
+                put.discard(target)
+            put |= set(uses[:1]) if action in ("place", "insert") and result is None else set()
+            if result:
+                look = f"step_{len(steps)}"
+                way = {"anticlockwise": 1, "clockwise": -1}.get(s.get("direction"), 0) or (-1 if re.search(r"\btighten", say.lower()) else 1 if re.search(r"\bloosen|\bunscrew", say.lower()) else 0)
+                o["shape"] = "custom"
+                o["looks"][look] = {"say": say, "shows": (becomes or say)[:300], "part": part, "result": result, "way": way}
+                s["after"] = {f"{target}.look": look}
+            elif action in ("change", "open", "flip") or (action == "remove" and part and target not in put):
+                s["action"] = "check"                                                     # nothing moves for good: a look at the right place
+            continue
         if action == "cut" and o["shape"] in FOODS or action in ("place", "pour", "sprinkle", "stir", "crack", "scoop", "heat", "wait", "rinse", "wipe", "flip", "insert", "hit"):
             put |= set(uses[:1]) if action in ("place", "insert") else set()
             continue                                                                      # acted out without a look
@@ -405,13 +699,19 @@ def tidy(plan: dict) -> dict:
                 or (action == "open" and becomes):
             look = f"step_{len(steps)}"
             o["shape"] = "custom"                                                         # only things built from parts change their look
-            o["looks"][look] = (say, (becomes or say)[:300])
+            o["looks"][look] = {"say": say, "shows": (becomes or say)[:300], "part": None, "result": None, "way": 0}
             s["after"] = {f"{target}.look": look}
     for s in steps:                                                   # a sheet is folded with bare hands ("uses: the plane" is the sheet itself)
         if s.get("after") and sheet_of(objects[s["target"]]):
             s["uses"] = []
     used = [i for s in steps for i in [*s["uses"], s["target"]] if i]
     objects = {k: o for k, o in objects.items() if k in used or k in kept}
+    for o in objects.values():
+        if o.get("thing"):                                                                # drawn from its parts, whatever else it could be drawn as
+            o["shape"] = "custom"
+    main = next((things.THINGS[o["thing"]]["scene"] for o in built if o["id"] in objects), "")
+    if main and not (plan.get("scene") == "outdoors" and main == "floor") and not (plan.get("scene") == "kitchen" and main == "table"):
+        plan = {**plan, "scene": main}
     custom = sorted((k for k, o in objects.items() if o["shape"] == "custom"), key=lambda k: (-bool(objects[k]["looks"]), -used.count(k)))
     return {**plan, "objects": list(objects.values()), "steps": steps, "custom": custom[:MAX_CUSTOM]}
 
@@ -428,16 +728,18 @@ def clean_part(p, full: bool = True) -> dict | None:
     if not isinstance(p, dict) or not slug(p.get("id")):
         return None
     out = {"id": slug(p["id"])}
-    if p.get("form") in FORMS:
+    if slug(p.get("of")):
+        out["of"] = slug(p["of"])
+    if p.get("form") in FORMS or p.get("form") in MORE:
         out["form"] = p["form"]
     for k, lo, hi in (("size", 0.05, 250), ("at", -250, 250), ("turn", -720, 720)):
         if v := _nums(p.get(k), 3, lo, hi):
             out[k] = v
     path = [q for q in (_nums(x, 3, -250, 250) for x in p.get("path") or []) if q]
-    path = [q for i, q in enumerate(path) if i == 0 or q != path[i - 1]][:12]
+    path = [q for i, q in enumerate(path) if i == 0 or q != path[i - 1]][:48]
     if len(path) > 1:
         out["path"] = path
-    points = [q for q in (_nums(x, 2, -250, 250) for x in p.get("points") or []) if q][:12]
+    points = [q for q in (_nums(x, 2, -250, 250) for x in p.get("points") or []) if q][:60]
     if len(points) > 2:
         out["points"] = points
     for k, lo, hi in (("thick", 0.05, 30), ("width", 0.1, 100)):
@@ -445,31 +747,31 @@ def clean_part(p, full: bool = True) -> dict | None:
             out[k] = round(min(hi, max(lo, float(p[k]))), 3)
     if re.fullmatch(r"#[0-9a-fA-F]{6}", str(p.get("color", ""))):
         out["color"] = p["color"]
-    if p.get("finish") in FINISHES:
+    if p.get("finish") in FINISHES or p.get("finish") in SHINES:
         out["finish"] = p["finish"]
+    for k, lo, hi in (("round", 0, 30), ("gap", 0.05, 50), ("taper", 0, 6), ("turns", 1, 30)):               # what things.py uses besides
+        if isinstance(p.get(k), (int, float)) and not isinstance(p[k], bool) and math.isfinite(p[k]):
+            out[k] = round(min(hi, max(lo, p[k])), 3)
+    for k in ("face", "spot"):
+        if v := _nums(p.get(k), 3, -250, 250):
+            out[k] = v
+        elif not full and k in p and p[k] is None:            # no longer
+            out[k] = None
+    for k in ("closed", "smooth"):
+        if p.get(k) is True:
+            out[k] = True
+    hole = [q for q in (_nums(x, 2, -250, 250) for x in p.get("hole") or []) if q][:48] if isinstance(p.get("hole"), list) else []
+    if len(hole) > 2:
+        out["hole"] = hole
+    if p.get("piece") in PIECES:
+        out["piece"] = p["piece"]
     if not full:
         return out
     if out.get("form") == "sheet" and "points" not in out and "size" in out and out["size"][1] > 3 and min(out["size"][0], out["size"][2]) < 1:
         out["form"] = "box"                                   # a sheet lies flat: one given as tall and thin is meant to stand up
-    if out.get("form") in ("cord", "ribbon"):
+    if out.get("form") in ("cord", "ribbon", "row"):
         return out if "path" in out else None
     return out if "form" in out and ("size" in out or "points" in out) else None
-
-
-def _extent(p: dict) -> tuple[list, list]:
-    """Lowest and highest corner of a part, near enough (a turned part is taken as the box round it)."""
-    if p.get("path"):
-        r = p.get("thick", 0.6) / 2 if p.get("form") == "cord" else 0.1
-        return [min(q[i] for q in p["path"]) - r for i in range(3)], [max(q[i] for q in p["path"]) + r for i in range(3)]
-    at = p.get("at", [0, 0, 0])
-    w, h, d = p.get("size", [5, 0.2, 5])
-    if p.get("points"):
-        w, h, d = 2 * max(abs(q[0]) for q in p["points"]), min(h, 3), 2 * max(abs(q[1]) for q in p["points"])
-    x, y, z = (math.radians(a) for a in p.get("turn", [0, 0, 0]))
-    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
-    m = [[cy * cz, -cy * sz, sy], [cx * sz + sx * sy * cz, cx * cz - sx * sy * sz, -sx * cy], [sx * sz - cx * sy * cz, sx * cz + cx * sy * sz, cx * cy]]
-    half = [sum(abs(m[i][j]) * v / 2 for j, v in enumerate((w, h, d))) for i in range(3)]
-    return [at[i] - half[i] for i in range(3)], [at[i] + half[i] for i in range(3)]
 
 
 def _shift(p: dict, by) -> dict:
@@ -501,6 +803,8 @@ def clean_build(d, centred: bool = False) -> dict:
     parts = list({p["id"]: p for p in map(clean_part, (d.get("parts") or d.get("build") or [])[:MAX_PIECES]) if p}.values())
     if not parts:
         raise ValueError("no usable parts")
+    made = d.get("made") is True                              # worked out here (things.py, moves.py): it is where it should be
+    centred = centred or made
     if not centred and not d.get("looks"):
         parts = _join(parts)
     ext = [_extent(p) for p in parts]
@@ -537,21 +841,45 @@ def clean_build(d, centred: bool = False) -> dict:
             if q:
                 q = move(q)
                 below = _extent({**now.get(q["id"], {}), **q})[0][1]
-                if below < -0.02 and "path" in q:
+                if made:
+                    pass
+                elif below < -0.02 and "path" in q:
                     q["path"] = [[a, round(b - below, 3), c] for a, b, c in q["path"]]
                 elif below < -0.02:
                     a, b, c = q.get("at") or now.get(q["id"], {}).get("at", [0, 0, 0])
                     q["at"] = [a, round(b - below, 3), c]                         # nothing sinks into the table
                 change.append(q)
                 now[q["id"]] = {**now.get(q["id"], {}), **q}
+        moves = [m for m in map(clean_move, x.get("move") or []) if m]
         gone = [g for g in map(slug, x.get("gone") or []) if g in now]
         for g in gone:
             now.pop(g)
         if now != before and now:
-            looks[name] = {"change": change, **({"cut": cut} if cut else {}), **({"gone": gone} if gone else {})}
+            looks[name] = {"change": change, **({"cut": cut} if cut else {}), **({"gone": gone} if gone else {}),
+                           **({"move": moves} if moves else {}), **({"back": True} if x.get("back") is True else {}), **({"fade": gone} if gone and x.get("fade") else {})}
         elif not now:
             now = before
-    return {"build": parts, **({"looks": looks} if looks else {})}
+    tool = clean_tool(d.get("tool"))
+    return {"build": parts, **({"looks": looks} if looks else {}), **({"made": True} if made else {}), **({"tool": tool} if tool else {})}
+
+
+def clean_move(m) -> dict | None:
+    """A stiff movement of some parts (moves.py)."""
+    if not isinstance(m, dict) or not isinstance(m.get("ids"), list):
+        return None
+    out = {"ids": [slug(i) for i in m["ids"][:MAX_PIECES]], "about": _nums(m.get("about"), 3, -250, 250), "axis": _nums(m.get("axis"), 3, -1, 1), "by": _nums(m.get("by"), 3, -250, 250)}
+    one = _nums([m.get("deg", 0), m.get("lift", 0)], 2, -720, 720)
+    return {**out, "deg": one[0], **({"lift": one[1]} if one[1] else {})} if one and all(out.values()) else None
+
+
+def clean_tool(t) -> dict | None:
+    """How a thing is held (things.py)."""
+    if not isinstance(t, dict):
+        return None
+    out = {k: v for k in ("grip", "along", "nozzle", "spray") if (v := _nums(t.get(k), 3, -250, 250))}
+    out |= {k: v[0] for k, hi in (("thick", 20), ("tilt", 90)) if (v := _nums([t.get(k)], 1, 0, hi))}
+    out |= {"hold": t["hold"]} if t.get("hold") in ("power", "upright", "pinch", "wide", "flat") else {}
+    return {**out, **({"stands": True} if t.get("stands") is True else {})} if "grip" in out and "hold" in out else None
 
 
 # ---------------------------------------------------------------- what can't be drawn is said, not faked
@@ -579,12 +907,14 @@ def undrawn(s: dict, objects: dict) -> str | None:
         return "nothing to pour from"
     if a == "sprinkle" and not (held and t and held["shape"] in POURS):
         return "nothing to shake it from"
-    if a == "cut" and not (held and t and BLADES.search(held["name"].lower()) and t["shape"] in FOODS):
+    if a == "cut" and not (held and t and (BLADES.search(held["name"].lower()) or held.get("thing") == "saw") and (t["shape"] in FOODS or t.get("build"))):
         return "the cut could not be built"
     if a == "crack" and not (held and held["shape"] == "egg" and t):
         return "there is no egg"
-    if a == "hit" and not (held and held["shape"] == "hammer" and t and t["shape"] == "nail"):
-        return "hammering is only drawn for nails"
+    if a == "hit" and not (held and held["shape"] == "hammer" and t):
+        return "there is no hammer"
+    if a == "spray" and not (held and t and held.get("thing") in ("spray_can", "spray_bottle")):
+        return "nothing to spray with"
     if a == "scoop" and not (len(uses) == 2 and t and held["shape"] in ("ladle", "spatula", "spoon")):
         return "it needs a ladle or a spatula"
     if a in ("wipe", "twist", "press", "flip", "heat", "stir", "check", "remove") and not t:
@@ -607,7 +937,9 @@ _TEE = [(-13, -34), (-5, -34), (0, -31), (5, -34), (13, -34), (30, -24), (24, -1
 def sheet_of(o: dict) -> Sheet | None:
     """A sheet to fold, if that is what this thing is and what is done to it."""
     name, looks = o["name"].lower(), o.get("looks") or {}
-    if not _SHEET.search(name) or 2 * sum(bool(_FOLDS.search(" ".join(v).lower())) for v in looks.values()) < len(looks) or not looks:
+    if o.get("thing") and not (o["thing"] == "shirt" and not any(v["part"] for v in looks.values())):
+        return None
+    if not _SHEET.search(name) or 2 * sum(bool(_FOLDS.search(f"{v['say']} {v['shows']}".lower())) for v in looks.values()) < len(looks) or not looks:
         return None
     cloth = bool(re.search(r"napkin|serviette|cloth|towel|blanket|scarf|bandana|handkerchief|shirt|tee", name))
     if re.search(r"shirt|\btee", name):
@@ -637,7 +969,8 @@ def building(o: dict, title: str, others: list[str] = ()):
     sheet = sheet_of(o)
     if sheet:
         out, done = {"build": sheet.parts(), "looks": {}}, []
-        for name, (say, shows) in looks:
+        for name, look in looks:
+            say, shows = look["say"], look["shows"]
             corners = sheet.outline()
             xs, zs = [c[0] for c in corners], [c[1] for c in corners]
 
@@ -658,33 +991,79 @@ def building(o: dict, title: str, others: list[str] = ()):
             done.append(say)
         return clean_build(out)
 
+    if o.get("thing"):
+        parts, joints, tool = things.make(o["thing"], str(o.get("color") or ""), f"{title} {o['name']} " + " ".join(f"{v['say']} {v['part'] or ''}" for _, v in looks) + " ".join(o.get("dirt", {})))
+        return (yield from acting(o, looks, title, parts, joints, tool))
+    wanted = o.get("wanted") or []
     out = yield from _ask("build", clean_build, name=o["name"], title=title, color=f"Its main colour is {o['color']}. " if o.get("color") else "",
                           others=f" These are built separately, so leave them out: {', '.join(others)}." if others else "",
-                          looks=LOOKS.format(list="\n".join(f"- {say} ({shows})" for _, (say, shows) in looks)) if looks else "")
+                          looks=LOOKS.format(named=f", with these names as id (or as of, if it takes several pieces): {', '.join(wanted)}" if wanted else "", list="\n".join(f"- {v['say']}" for _, v in looks)) if looks or wanted else "")
     if not out:
         return None
-    for name, (say, shows) in looks:
-        now = {p["id"]: p for p in out["build"]}
-        for x in out.get("looks", {}).values():
-            for g in x.get("gone", []):
-                now.pop(g, None)
-            for p in x["change"]:
-                now[p["id"]] = {**now.get(p["id"], {}), **p}
-        if KNOTS.search(f"{say} {shows}".lower()) or (STRINGS.search(o["name"].lower()) and re.search(r"\b(through|under|over|around|behind|cross\w*|tuck\w*)\b", say.lower())):
-            break
+    for p in out["build"]:
+        p.setdefault("of", re.sub(r"_?\d+$", "", p["id"]) or p["id"])
+    return (yield from acting(o, looks, title, out["build"], {}))
 
-        def use(a, name=name, now=now, out=out):
-            new = clean_build({"build": out["build"], "looks": {**out.get("looks", {}), name: a}}, centred=True)
-            if name in new.get("looks", {}) and not differs(now, new["looks"][name]):
-                new["looks"][name]["change"] = enlarged(now, new["looks"][name]["change"])
-                new = clean_build(new, centred=True)
-            return new if name in new.get("looks", {}) and differs(now, new["looks"][name]) else None
-        new = yield from _ask("change", use, name=o["name"], title=title, parts="\n".join(json.dumps(p) for p in now.values()), say=say, shows=shows,
-                              least=f"{1.5 * least(now):.1f}")
+
+def acting(o: dict, looks: list, title: str, parts: list[dict], joints: dict, tool: dict | None = None):
+    """A thing going through what the steps do to it. Where its parts go is worked out; the model is only asked how it looks
+    when something else happens to it. A generator of asks (see _ask)."""
+    joints = dict(joints)
+    parts = [{"of": p["id"], **p} for p in parts]
+    for kind, on in (o.get("dirt") or {}).items():
+        names = list(dict.fromkeys(p["of"] for p in parts))
+        on = on if on in names else max(names, key=lambda n: math.prod(b - a for a, b in zip(*_extent(next(p for p in parts if p["of"] == n)), strict=True)))
+        parts, joints[kind] = parts + things.dirt(parts, on, kind), {"with": on}
+    body = Body(parts, joints)
+    known = {n: n for n in body.names}
+
+    def called(name):
+        """What the built thing calls the part that a step names."""
+        if name and name.startswith("new_") and (old := called(name[4:])):
+            known[name] = body.spare(old)
+        elif name and name not in known:
+            known[name] = things.match(body.names, name)
+        return known.get(name)
+    for v in o.get("wanted") or []:
+        called(v)
+    ready = bool(o.get("thing"))
+    plan = [(name, v, called(v["part"]) or (None if ready or v["result"] in WHOLE else things.spoken(body.names, v["say"]))) for name, v in looks]
+    for part in o.get("away") or []:
+        body.step(part, "off")
+    body.begin([(part or "", v["result"]) for _, v, part in plan if v["result"] and (part or not v["part"])])
+    start = {p["id"]: p for p in body.now()}
+    out, still = {}, []
+    for name, v, part in plan:
+        now, result, say, shows = {p["id"]: p for p in body.now()}, v["result"], v["say"], v["shows"]
+        if (not ready or result in (None, "other")) and (KNOTS.search(f"{say} {shows}".lower()) or (STRINGS.search(o["name"].lower()) and re.search(r"\b(through|under|over|around|behind|cross\w*|tuck\w*)\b", say.lower()))):
+            break
+        if result == "sewn":
+            sewn = things.stitches(body.now(part) if part else body.now(), len(out))
+            out[name] = body.other([sewn], [], part or "") if sewn["path"] else None
+            continue
+        if result and result != "other" and (part or ready or result in WHOLE):
+            look = body.step(part or "", result, v["way"])
+            if look:
+                out[name] = {**look, "change": [{k: x for k, x in p.items() if k == "id" or now.get(p["id"], {}).get(k) != x} | {k: None for k in ("face", "spot") if k in now.get(p["id"], {}) and k not in p} for p in look["change"]]}
+                continue
+            still.append(name)                                # it is there already
+            continue
+        mine = {p["id"]: p for p in body.now(part)} if part else now
+
+        def use(a, name=name, now=now, mine=mine):
+            new = clean_build({"build": list(now.values()), "looks": {name: a}}, centred=True).get("looks", {}).get(name)
+            if new and not differs(mine, new):
+                new["change"] = enlarged(mine, new["change"])
+            return new if new and differs(mine, new) else None
+        shown = "\n".join(json.dumps({k: x for k, x in p.items() if k in ("id", "form", "size", "at", "turn", "path", "thick", "width", "points", "color")}) for p in mine.values())
+        new = yield from _ask("change", use, name=o["name"], title=title, parts=shown, say=say, shows=shows, least=f"{1.5 * least(mine):.1f}")
         if not new:
-            break                                               # what comes later would start from the wrong form
-        out = new
-    return out
+            if not ready:
+                break                                         # what comes later would start from the wrong form
+            continue
+        body.other(new["change"], new.get("gone", []), part or "")
+        out[name] = new
+    return {"build": list(start.values()), "looks": out, "made": True, "still": still, "called": known, **({"tool": tool} if tool else {})}
 
 
 def least(now: dict) -> float:
@@ -726,38 +1105,51 @@ def differs(now: dict, look: dict) -> bool:
 
 def planning(message: str):
     """The model's plan. A generator of asks (see _ask)."""
-    plan = yield {"ask": "plan", "blanks": {"message": message}}
+    about = [f"{k.replace('_', ' ')}: {', '.join(n for n in things.names(k) if not n.startswith('other '))}" for k in things.mentioned(message)[:3]]
+    blanks = {"message": message, "parts": "\nParts that can be drawn, so use these names: " + ". ".join(about) + "." if about else ""}
+    plan = yield {"ask": "plan", "blanks": blanks}
     if isinstance(plan, dict) and not plan.get("refuse") and not plan.get("steps") and not plan.get("objects") and isinstance(plan.get("safety"), list) and plan["safety"]:
         plan["refuse"] = f"I can't help with that one. {plan['safety'][0]}"               # a warning and nothing to do is a no, wherever it is put
     if isinstance(plan, dict) and not str(plan.get("refuse") or "").strip() and len(plan.get("steps") or []) < 3:
-        plan = yield {"ask": "plan", "blanks": {"message": message}, "again": True}
+        plan = yield {"ask": "plan", "blanks": blanks, "again": True}
     return plan
 
 
-def started(plan) -> dict | None:
+def started(plan, message: str = "") -> dict | None:
     """The plan put right and ready to build, or None if it isn't one: a refusal, or nothing at all."""
     if not isinstance(plan, dict) or (str(plan.get("refuse") or "").strip() and not plan.get("steps")):
         return None
-    return tidy({k: v for k, v in plan.items() if k != "refuse"})
+    return tidy({k: v for k, v in plan.items() if k != "refuse"}, message)
 
 
 def finished(t: dict, built: dict[str, dict | None]) -> dict:
     """The tutorial with its things built ({id: what ``building`` made of it}), and what can't be drawn marked."""
     objects = {o["id"]: o for o in t["objects"]}
     for oid, o in objects.items():                            # past the limit nothing was asked for, so it has no looks either
-        if "looks" in o:
-            o.pop("looks")
+        for k in ("looks", "dirt", "new", "wanted", "away"):
+            o.pop(k, None)
         o.update(built.get(oid) or {})
     put = set()                                               # what has been put somewhere, and so can be taken off again
     lost = set()                                              # things that no longer look the way they should by now
     for s in t["steps"]:
+        o = objects.get(s["target"]) or {}
+        if "at" in s:
+            s["at"] = o.get("called", {}).get(s["at"])
+            if not s["at"]:
+                s.pop("at")
+        if s.get("after") and next(iter(s["after"].values())) in o.get("still", ()):       # nothing left to move: a look at it, or the same gesture
+            s.pop("after")
+            s["action"] = s["action"] if s["action"] in ("wipe", "hit", "press", "twist", "spray") else "check"
         its = [i for i in (*s["uses"], s["target"]) if i]
         why = undrawn(s, objects) or ("something in it could not be drawn before" if lost & set(its) else None) \
             or ("nothing in the picture would come off" if s["action"] == "remove" and not s.get("after") and s["target"] not in put else None)
         put |= set(s["uses"][:1]) if s["action"] in ("place", "insert") else set()
         if why:
             s["words"] = why
-            lost |= {k.split(".")[0] for k in s.pop("after", {})}
+            lost |= {k.split(".")[0] for k in s.pop("after", {}) if not objects[k.split(".")[0]].get("thing")}
+    for o in objects.values():
+        for k in ("still", "called", "thing"):
+            o.pop(k, None)
     return {k: v for k, v in t.items() if k != "custom"}
 
 
@@ -781,7 +1173,7 @@ def write(message: str, call=call) -> dict:
         except StopIteration as done:
             return done.value
     plan = run(planning(message), need=True)
-    t = started(plan)
+    t = started(plan, message)
     if t is None:
         return plan
     jobs = _jobs(t)
@@ -805,7 +1197,7 @@ async def awrite(message: str, call, tell=lambda t: None) -> dict:
         except StopIteration as done:
             return done.value
     plan = await run(planning(message), need=True)
-    t = started(plan)
+    t = started(plan, message)
     if t is None:
         return plan
     jobs, built = _jobs(t), {}

@@ -66,14 +66,14 @@ def test_a_sheet_given_as_tall_and_thin_stands_up():
 
 
 def test_a_thing_is_built_without_the_others():
-    """From a sinking office chair: the "new cylinder" came with a seat of its own."""
-    t = planner.started(plan([("office chair", "custom"), ("new cylinder", "custom")], [
-        {"say": "Turn the chair over.", "action": "check", "target": "office chair"}, {"say": "Push it in.", "action": "insert", "uses": ["new cylinder"], "target": "office chair"},
-        {"say": "Sit on it.", "action": "press", "target": "office chair"}], kind="repair"))
+    """The "new cylinder" for a sinking chair came with a seat of its own."""
+    t = planner.started(plan([("kite", "custom"), ("new tail", "custom")], [
+        {"say": "Lay the kite down.", "action": "check", "target": "kite"}, {"say": "Push the tail in.", "action": "insert", "uses": ["new tail"], "target": "kite"},
+        {"say": "Hold it.", "action": "press", "target": "kite"}], kind="repair"))
     asked = {job.send(None)["blanks"]["name"]: job for job in planner._jobs(t).values()}
-    assert set(asked) == {"office chair", "new cylinder"}
-    ask = next(iter(planner.building(t["objects"][1], "x", ["office chair"])))
-    assert "leave them out: office chair." in planner.filled(ask)
+    assert set(asked) == {"kite", "new tail"}
+    ask = next(iter(planner.building(t["objects"][1], "x", ["kite"])))
+    assert "leave them out: kite." in planner.filled(ask)
 
 
 def test_a_warning_with_nothing_to_do_is_a_refusal():
@@ -196,7 +196,7 @@ def test_a_built_thing_changes_one_step_at_a_time():
     r = write(plan([("glasses case", "custom")], [
         {"say": "Lift the lid.", "action": "open", "target": "case", "becomes": "lid up"},
         {"say": "Shut it.", "action": "change", "target": "case", "becomes": "lid down"}]),
-        lambda prompt: CARD if "START" in prompt else {"change": [{"id": "right", "at": [5, 3, 0] if "Lift" in prompt else [5, 0.1, 0]}]})
+        lambda prompt: CARD if "You build" in prompt else {"change": [{"id": "right", "at": [5, 3, 0] if "Lift" in prompt else [5, 0.1, 0]}]})
     looks = r["tutorial"]["objects"][0]["looks"]
     assert looks["step_1"]["change"][0]["at"] == [5, 3, 0] and looks["step_2"]["change"][0]["at"] == [5, 0.1, 0]
     assert not any(s.get("words") for s in r["tutorial"]["steps"])
@@ -205,8 +205,8 @@ def test_a_built_thing_changes_one_step_at_a_time():
 def test_a_move_too_small_to_see_is_enlarged():
     """What a small model made of "gently pull the slider down a little": the right way, by 3 mm."""
     def built(at):
-        return write(plan([("zip", "custom")], [{"say": "Pull the slider down a little.", "action": "change", "target": "zip", "becomes": "a little lower"},
-                                                {"say": "Look at it.", "action": "check", "target": "zip"}]), lambda p: {"parts": CARD["parts"]} if "START" in p else {"change": [{"id": "right", "at": at}]})["tutorial"]
+        return write(plan([("abacus", "custom")], [{"say": "Pull the bead down a little.", "action": "change", "target": "abacus", "becomes": "a little lower"},
+                                                {"say": "Look at it.", "action": "check", "target": "abacus"}]), lambda p: {"parts": CARD["parts"]} if "You build" in p else {"change": [{"id": "right", "at": at}]})["tutorial"]
     t = built([5, 0.1, 0.3])
     assert "words" not in t["steps"][0] and t["objects"][0]["looks"]["step_1"]["change"][0]["at"] == [5, 0.1, 3]      # half as far again as can just be seen
     assert built([5, 0.1, 0])["steps"][0]["words"]                       # no move at all is still no move
@@ -262,16 +262,16 @@ def test_a_folded_flap_lies_on_top_and_a_wing_stands_up():
 
 def test_a_change_nobody_described_gets_a_look_from_its_own_words():
     asked = []
-    write(plan([("drawer", "custom")], [{"say": "Turn the drawer on its side.", "action": "twist", "target": "drawer"},
-                                                  {"say": "Pull it out.", "action": "change", "uses": ["drawer"]}]),
+    write(plan([("crate", "custom")], [{"say": "Turn the crate on its side.", "action": "flip", "target": "crate"},
+                                                  {"say": "Pull the slats out.", "action": "change", "uses": ["crate"]}]),
           lambda prompt: asked.append(prompt) or BLOB)
-    assert "Turn the drawer on its side." in asked[0] and "Pull it out." in asked[0]
+    assert "Turn the crate on its side." in asked[0] and "Pull the slats out." in asked[0]
 
 
 def test_what_cannot_be_drawn_is_said():
-    r = write(plan([("lamp shade", "custom"), ("tray", "custom")], [
-        {"say": "Look at it.", "action": "check", "target": "lamp shade"}, {"say": "Pour the juice.", "action": "pour", "uses": ["tray"], "target": "lamp shade"},
-        {"say": "Heat it.", "action": "heat", "target": "tray"}, {"say": "Put it on the tray.", "action": "place", "uses": ["lamp shade"], "target": "tray"}]), BLOB)
+    r = write(plan([("lamp shade", "custom"), ("easel", "custom")], [
+        {"say": "Look at it.", "action": "check", "target": "lamp shade"}, {"say": "Pour the juice.", "action": "pour", "uses": ["easel"], "target": "lamp shade"},
+        {"say": "Heat it.", "action": "heat", "target": "easel"}, {"say": "Put it on the easel.", "action": "place", "uses": ["lamp shade"], "target": "easel"}]), BLOB)
     assert [bool(s.get("words")) for s in r["tutorial"]["steps"]] == [False, True, True, False] and "steps 2 and 3 are in words only" in r["reply"]
 
 
@@ -280,7 +280,7 @@ def test_a_thing_whose_change_was_not_drawn_is_not_drawn_wrong_later():
     steps = [{"say": "Look at it.", "action": "check", "target": "crate"}, {"say": "Take the lid off.", "action": "change", "target": "crate", "becomes": "no lid"},
              {"say": "Look inside.", "action": "check", "target": "crate"}, {"say": "Pick up the pen.", "action": "check", "target": "pencil"}]
     for answer in ({"change": []}, {"change": [{"id": "a", "at": [0, 3.2, 0]}]}, ValueError("no JSON")):            # nothing, too little to see, no answer
-        r = write(plan([("crate", "custom"), ("pencil", "pencil")], steps), lambda prompt, answer=answer: BLOB if "START" in prompt else answer)
+        r = write(plan([("crate", "custom"), ("pencil", "pencil")], steps), lambda prompt, answer=answer: BLOB if "You build" in prompt else answer)
         assert [bool(s.get("words")) for s in r["tutorial"]["steps"]] == [False, True, True, False]
 
 
@@ -288,7 +288,7 @@ def test_a_thing_whose_change_was_not_drawn_is_not_drawn_wrong_later():
 def test_knots_are_left_to_words(name, say):
     line = {"parts": [{"id": "a", "form": "cord", "path": [[-9, 1, 0], [9, 1, 0]], "thick": 1, "color": "#888888", "finish": "cloth"}]}
     r = write(plan([(name, "custom")], [{"say": "Look.", "action": "check", "target": name}, {"say": say, "action": "change", "target": name, "becomes": "it looks different"}]),
-              lambda prompt: line if "START" in prompt else {"change": [{"id": "a", "path": [[-9, 9, 0], [9, 9, 0]]}]})
+              lambda prompt: line if "You build" in prompt else {"change": [{"id": "a", "path": [[-9, 9, 0], [9, 9, 0]]}]})
     assert [bool(s.get("words")) for s in r["tutorial"]["steps"]] == [False, True]
 
 

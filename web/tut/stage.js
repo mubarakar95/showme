@@ -52,6 +52,10 @@ export class Stage {
     this.m = {}; this.fx = new T.Group(); this.marks = {}; s.add(this.fx);
     this.tl = timeline(tut);
     for (const o of this.tl.objects) { const m = build(o); m.o = o; this.m[o.id] = m; s.add(m.g); m.top = new T.Group(); m.g.add(m.top); }
+    for (const st of this.tl.steps) {                 // a bag that goes over a part of something is large enough for it
+      const m = this.m[st.uses[0]], q = this.m[st.target]?.custom && this.m[st.target].anchors[st.at]; if (st.action !== "place" || m?.o.shape !== "bag" || !q?.size || m.grown) continue;
+      const k = clamp((q.size * 0.85) / m.r, 1, 2.4); m.grown = true; m.g.scale.multiplyScalar(k); for (const c of m.g.children) c.scale.z *= 1.8; m.h *= k; m.r *= k; m.mouth?.multiplyScalar(k); m.grip.p?.multiplyScalar(k);
+    }
     this.layout(); this.room();
     this.right = new Hand(hands[0], "right"); this.left = new Hand(hands[1], "left"); s.add(this.right.root, this.left.root);
     this.arrow = this.makeArrow(); s.add(this.arrow.ring, this.arrow.line);
@@ -76,7 +80,7 @@ export class Stage {
     for (const b of big) {
       const m = b ? this.m[b] : { r: 0.6 }, mine = Object.keys(home).filter((k) => home[k] === (b || undefined)).filter((k) => !this.m[k].o.on);
       const deck = b && m.hole, tools = [], back = [];
-      for (const id of mine) (this.m[id].long || this.m[id].tool || deck || walled || m.view || m.side || m.r > 2.5 ? tools : back).push(id);
+      for (const id of mine) (this.m[id].long || this.m[id].tool || deck || walled || m.view || m.side || m.r > 2.5 || (m.custom && m.h > 1) ? tools : back).push(id);
       const r = m.r; x += r + (pumped.includes(b) ? 2.4 : 0);
       if (pumps.length && b === pumped[0]) this.rest[pumps[0]] = { p: V(x - r - 1.3, 0, 0.6), q: euler(0, 12, 0) };
       if (b && !m.o.on) this.rest[b] = { p: V(x, 0, m.back ? -1.7 : 0), q: euler(0, m.yaw || 0, 0) };
@@ -148,7 +152,12 @@ export class Stage {
   }
   placed(id, where) {                                 // where a thing stands: "rest", "hidden" or "board.main"
     if (!where || where === "rest" || where === "hidden") return pose(this.rest[id]?.p || V(), this.rest[id]?.q || new T.Quaternion());
-    const [t, n = "main"] = where.split("."), a = this.anchor(t, n), m = this.m[id], q = m.wallHung ? new T.Quaternion() : toAxis(a.axis).multiply(euler(0, m.yaw || 0, 0));
+    const [t, n = "main"] = where.split("."), a = this.anchor(t, n), m = this.m[id], part = a.m.custom && a.m.anchors[n]?.name;
+    if (part && a.axis.y < 0.5 && m.h > 0.35 && !m.tool && !m.wallHung) {               // on something that faces the viewer or the floor
+      if (m.o.shape === "bag") return pose(a.m.g.localToWorld(a.m.anchors[n].mid.clone()).add(V(0.08 * a.axis.x, m.base - m.h * 0.5, 0.16 * a.axis.z)), euler(0, m.yaw || 0, 0));      // pulled over it
+      return pose(a.p.clone().addScaledVector(a.axis, a.axis.y < -0.5 ? 0 : 0.05 + m.r * 0.5).add(V(0, m.base - m.h * (a.axis.y < -0.5 ? 1 : 0.5), 0)), euler(0, m.yaw || 0, 0));
+    }
+    const q = m.wallHung ? new T.Quaternion() : toAxis(a.axis).multiply(euler(0, m.yaw || 0, 0));
     return pose(a.p.clone().add(V(0, m.base, 0)).sub((m.placeTip || (m.tool ? m.tip : V())).clone().applyQuaternion(q)), q);
   }
   // what stands on a thing that is carried goes with it
@@ -317,7 +326,7 @@ export class Stage {
 
   // ------------------------------------------------------------ the camera
   shot(i, p, f) {
-    const h = f.focus, m = this.m[f.hostId] || {}, [az, el] = this.tl.steps[i].view || m.view || [-15, m.hole ? 44 : 38];
+    const h = f.focus, m = this.m[f.hostId] || {}, [a0, el] = this.tl.steps[i].view || m.view || [-15, m.hole ? 44 : m.custom && m.h > 1.2 ? 24 : 38], az = f.az ?? a0;
     const far = f.wide, k = seg(p, 0.2, 0.42) * (1 - 0.35 * seg(p, 0.9, 1));
     const c = far.c.clone().lerp(h.c, k), r = lerp(far.r, h.r, k), asp = this.camera.aspect;
     const d = (r * (asp < 1.5 ? 1.5 / asp : 1)) / Math.tan(D(this.camera.fov / 2)), a = D(az + 5 * (p - 0.5)), e = D(f.el ?? el);
@@ -341,7 +350,7 @@ let puffTex = null;
 function puff() { if (puffTex) return puffTex; const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,.8)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (puffTex = new T.CanvasTexture(c)); }
 
 // ------------------------------------------------------------ acting one step out
-const ACTIONS = new Set(["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake", "tie"]);
+const ACTIONS = new Set(["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "spray", "crack", "scoop", "flip", "stitch", "change", "shake", "tie"]);
 // Phases: reach for the thing (0-.14), bring it over (.14-.34), touch (.34-.42), the action (.42-.82),
 // away again (.82-1), unless the step leaves it there.
 class Act {
@@ -351,11 +360,13 @@ class Act {
     if (this.held && (this.held.stand && this.held.big) && this.tm) { this.standing = this.held; this.held = null; }     // a floor pump stays put
     this.stays = this.held && A.place[this.held.id] !== B.place[this.held.id];
     if (this.tm) this.a = S.anchor(st.target, st.at || "main");
+    this.part = this.tm?.custom && this.tm.anchors[st.at]?.name ? this.tm.anchors[st.at] : null;                    // a named part of a built thing
     if (this.a && ["carry", "sprinkle"].includes(st.action) && (B.marks[st.target] || []).some((q) => q.shape === "bread")) this.a.p.x -= 0.6;
     // parts of the target this step changes
     this.change = []; for (const id of Object.keys(A.parts)) for (const [n, v] of Object.entries(A.parts[id])) if (B.parts[id][n] !== v) this.change.push({ id, n, from: B.parts[id][n], to: v, m: S.m[id] });
     this.morphs = this.change.filter((c) => c.m.parts[c.n].morph); this.change = this.change.filter((c) => !c.m.parts[c.n].morph);      // a thing that goes from one look to the next
     this.own = this.change.find((c) => this.a && c.id === st.target && c.n === this.a.part);
+    const mv = this.morphs.find((c) => c.m === this.tm && c.m.custom); this.goes = mv ? mv.m.stiff(mv.from, mv.to) : null;      // moves in one piece: {ids, about, axis, deg, by}
     const h = st.target ? S.host(B.place[st.target]?.includes(".") ? B.place[st.target].split(".")[0] : st.target) : this.held ? this.held.id : Object.keys(S.m)[0]; this.hostId = h;
     this.frame();
   }
@@ -364,29 +375,45 @@ class Act {
     const { S, st } = this, m = this.tm || this.held || S.m[this.hostId], a = this.a || { p: m ? S.rest[m.id].p.clone() : V() }, zoom = st.zoom;      // a step may name nothing at all
     const flat = this.tm?.custom && this.tm.h < 0.3; if (flat && !this.held) this.el = 58;                // paper and cloth: from above
     const small = this.a?.part || (this.tm && !this.tm.big), r = zoom || (this.tm?.custom ? clamp(this.tm.r * (flat ? 1.02 : 1.35) + 0.3, 0.95, 3.8) : small ? Math.max(1.55, (this.tm?.r || 1) * 1.25) : clamp((this.tm?.r || 1) * 1.02, 1.6, 3.3));
-    const c = this.a?.part || st.at ? a.p.clone() : a.p.clone().add(V(0, flat ? 0 : 0.35, 0)); if (this.tm?.hole && !st.at) c.y += 0.2;
-    this.focus = { c, r };
+    const c = this.a?.part || st.at ? a.p.clone() : a.p.clone().add(V(0, flat ? 0 : 0.35, 0)); if (this.tm?.hole && !st.at) c.y += 0.2; if (this.tm?.grown) c.y -= this.tm.h * 0.35;
+    if (this.tm?.custom && !(flat && !this.part)) this.near(c); this.focus = { c, r: this.r0 || r };
     const t = this.held; if (t?.long > 1.2 && t.useYaw === undefined && !t.tilt && !t.swing) { c.addScaledVector(a.axis || UP, 0.55); this.focus.r = Math.max(r, 1.95); }
-    if (st.action === "hit") c.y -= 0.8;
+    if (st.action === "hit" && !this.tm?.custom) c.y -= 0.8;
     if (st.wide && this.tm) { c.copy(this.tm.g.position); c.y += this.tm.h * 0.45; }
     if (this.tm?.hole && (st.at === "plug" || st.at === "bottom")) this.el = 60;
     const pts = [a.p.clone()]; const src = this.held || this.standing; if (src) { const g = src.g.position.clone(); g.y = Math.max(g.y, 0) + Math.min(src.h, 2) / 2; pts.push(g); }
     if (this.tm && this.tm.big) pts.push(this.tm.g.position.clone()); if (st.action === "scoop" && st.uses[1]) pts.push(S.m[st.uses[1]].g.position.clone());
-    const wc = pts.reduce((s, q) => s.add(q), V()).multiplyScalar(1 / pts.length), wr = Math.max(...pts.map((q) => q.distanceTo(wc))) * 0.95 + 1.5; this.wide = { c: wc, r: Math.max(wr, r * 1.12) }; if (this.tm?.look) this.wide = { c: this.tm.g.localToWorld(this.tm.look.c.clone()), r: this.tm.look.r };
+    const wc = pts.reduce((s, q) => s.add(q), V()).multiplyScalar(1 / pts.length), wr = Math.max(...pts.map((q) => q.distanceTo(wc))) * 0.95 + 1.5; this.wide = { c: wc, r: Math.max(wr, r * 1.12) }; if (this.tm?.custom) { const M = this.tm.g.localToWorld(this.tm.mid.clone()), q = src ? M.clone().lerp(pts[1], 0.4) : M; this.wide = { c: q, r: Math.max(this.tm.near * 1.12 + 0.3 + q.distanceTo(M) * 0.6, src ? q.distanceTo(pts[1]) * 0.75 + 0.8 : 0) }; }
+    if (this.tm?.look) this.wide = { c: this.tm.g.localToWorld(this.tm.look.c.clone()), r: this.tm.look.r };
     if (this.standing) { const s = this.standing.g.position; s.set(this.tm.g.position.x - this.tm.r - 1.3, 0, 0.6); this.standing.g.updateMatrixWorld(true); const m2 = s.clone().lerp(a.p, 0.45).add(V(0, 1.7, 0)); this.focus = { c: m2, r: 3.3 }; this.wide = { c: m2.clone(), r: 3.7 }; }
   }
+
+  // a built thing: all of it, or close to the part that is worked on, from the side it faces
+  near(c) {
+    const { tm, a, part, st } = this; if (st.zoom) { this.r0 = st.zoom; return; }
+    if (!part) { c.copy(tm.g.localToWorld(tm.mid.clone())); this.r0 = clamp(tm.near * 1.02 + 0.25, 0.95, 5); return; }
+    this.r0 = clamp(Math.max(part.size * 1.5, tm.near * 0.45) + 0.3, 0.75, tm.near * 1.02 + 0.3); c.copy(a.p); const x = a.axis;
+    if (st.action === "hit" && x.y > 0.7) a.p.copy(tm.over(a.p));
+    if (x.y < 0.8 && !st.view) { this.el = clamp(16 + 30 * x.y, 5, 45); this.az = clamp(T.MathUtils.radToDeg(Math.atan2(x.x, Math.max(x.z, 0.02))), -75, 75) * 0.72 - 12 * (1 - Math.abs(x.x)); this.yaw = Math.abs(this.az + 15) > 14 ? this.az + 15 : 0; }
+  }
+
+  // the hands belong to whoever is looking: when the camera goes round, they come from there too
+  round(v, back) { return this.yaw ? v.applyAxisAngle(UP, D(back ? -this.yaw : this.yaw)) : v; }
+  get facing() { return this.a ? this.round(this.a.axis.clone(), true).z : 0; }
 
   name(id, part) { const o = this.S.m[id].o; return part ? { handle: "tap handle", slot: "valve screw", main: o.name }[part] || part : o.name; }
   label(text, v) { if (text) this.labels.push({ text, v }); }
   floorBelow(s) { for (const m of Object.values(this.S.m)) if (m.hole && Math.abs(s.x - m.g.position.x) < m.hole.x && Math.abs(s.z - m.g.position.z) < m.hole.z) { const w = this.B.parts[m.id].water; return m.g.position.y + (w === "standing" ? -0.72 : -1.4); } return 0.02; }
-  elbow(P, side) { const s = side === "right" ? 1 : -1; if (this.tm?.knot) return this.tm.pinch.low ? V(P.x + 3.9 * s, P.y - 2.0, P.z + 0.5) : V(P.x + 4.2 * s, Math.max(P.y, 0.4) + 1.3, P.z + 1.4); if (s > 0 && this.tm?.floor === "wood") return this.a?.axis.z > 0.8 ? V(P.x + 3.4, P.y - 2.6, P.z + 1.7) : V(P.x + 4, Math.max(P.y, 0.2) + 1.5, P.z + 1.8); if (s < 0 && this.held?.wallHung) return V(P.x - 2.8, P.y - 2.8, P.z + 1.6); if (s < 0 && this.a?.axis.z > 0.8) return V(P.x - 1.4, P.y - 3.6, P.z + 2.2); if (this.st.action === "crack") return V(P.x + 4 * s, P.y + 0.9, P.z + 1.6); if (this.st.action === "pump") return V(P.x + 1.3 * s, P.y + 0.9, P.z + 4.5); return P.y < -0.5 ? V(P.x + 1.5 * s, 3.4, P.z + 2.7) : V(P.x + 3.2 * s, Math.max(P.y, 0.2) + 0.7, P.z + 4.0); }
+  elbow(P, side) { return this.yaw ? this.round(this.reach(P, side).sub(P)).add(P) : this.reach(P, side); }
+  reach(P, side) { const s = side === "right" ? 1 : -1; if (this.tm?.knot) return this.tm.pinch.low ? V(P.x + 3.9 * s, P.y - 2.0, P.z + 0.5) : V(P.x + 4.2 * s, Math.max(P.y, 0.4) + 1.3, P.z + 1.4); if (s > 0 && this.tm?.floor === "wood") return this.facing > 0.8 ? V(P.x + 3.4, P.y - 2.6, P.z + 1.7) : V(P.x + 4, Math.max(P.y, 0.2) + 1.5, P.z + 1.8); if (s < 0 && this.held?.wallHung) return V(P.x - 2.8, P.y - 2.8, P.z + 1.6); if (s < 0 && this.facing > 0.8 && P.y > 1.2) return V(P.x - 1.4, P.y - 3.6, P.z + 2.2); if (s < 0 && this.tm?.custom) return V(P.x - 4, Math.max(P.y, 0.2) + 1.5, P.z + 1.8); if (this.st.action === "crack") return V(P.x + 4 * s, P.y + 0.9, P.z + 1.6); if (this.st.action === "pump") return V(P.x + 1.3 * s, P.y + 0.9, P.z + 4.5); return P.y < -0.5 ? V(P.x + 1.5 * s, 3.4, P.z + 2.7) : V(P.x + 3.2 * s, Math.max(P.y, 0.2) + 0.7, P.z + 4.0); }
 
   // a hand on a thing at pose ps, by its grip; k: 1 closed, 0 open
   hand(side, g, ps, k = 1, twist = 0, about = null) {
     if (!g) return; const H = this.S[side]; H.root.visible = true;
     const q = ps.q, P = (g.p || V()).clone().applyQuaternion(q).add(ps.p), axis = g.axis.clone(); if (g.local) axis.applyQuaternion(q);
-    let arm = g.arm.clone(); if (this.a?.axis.z > 0.8 && g.type === "pinch") { const w = this.held ? seg(this.p, 0.14, 0.34) * (1 - seg(this.p, 0.88, 1)) : 1; arm.lerp(V(0.75, -0.3, 0.7), w); } if (side === "left" && !g.isLeft) { arm.x *= -1; if (!g.local) axis.x *= -1; } if (twist && about) { arm.applyQuaternion(turn(about, twist)); if (!g.local) axis.applyQuaternion(turn(about, twist)); }
-    if (this.tm?.floor === "wood" && this.a?.axis.z > 0.8 && !g.off) { if (g.type === "power") arm = V(0.85, -0.55, 0.2); else if (g.type === "pinch" && side === "right") { arm = V(1, -0.35, 0.45); axis.set(-0.3, -1, 0); } }
+    let arm = g.arm.clone(); if (this.facing > 0.8 && g.type === "pinch") { const w = this.held ? seg(this.p, 0.14, 0.34) * (1 - seg(this.p, 0.88, 1)) : 1; arm.lerp(V(0.75, -0.3, 0.7), w); } if (side === "left" && !g.isLeft) { arm.x *= -1; if (!g.local) axis.x *= -1; } if (twist && about) { arm.applyQuaternion(turn(about, twist)); if (!g.local) axis.applyQuaternion(turn(about, twist)); }
+    if (this.tm?.floor === "wood" && this.facing > 0.8 && !g.off) { if (g.type === "power") arm = V(0.85, -0.55, 0.2); else if (g.type === "pinch" && side === "right") { arm = V(1, -0.35, 0.45); axis.set(-0.3, -1, 0); } }
+    this.round(arm); if (!g.local) this.round(axis);
     if (g.type === "power" && g.local && !g.keep) { const hz = Math.abs(axis.y) < 0.55; if (!hz && axis.y < 0) axis.negate(); if (hz && axis.z > 0.2 && g.flip !== false) axis.negate(); }
     H.pose("rest", g.type === "press" ? "flat" : g.type, k); H.hold({ p: P, axis, arm, type: g.type, r: g.r || 0.05, skew: g.skew || 0 }, this.elbow(P, side)); return P;
   }
@@ -398,8 +425,8 @@ class Act {
 
   // the held thing's pose where it touches the work
   contact(off = V()) {
-    const m = this.held, a = this.a, yaw = m.useYaw !== undefined ? euler(0, m.useYaw, 0) : new T.Quaternion(), lean = m.tilt ? new T.Quaternion().setFromUnitVectors(UP, V(0.45 * Math.sin(D(m.tilt)), Math.cos(D(m.tilt)), (m.grip.type === "pinch" && a.axis.z > 0.8 ? -0.6 : 0.9) * Math.sin(D(m.tilt))).normalize()) : new T.Quaternion();
-    const q = m.wallHung ? new T.Quaternion() : toAxis(a.axis).multiply(lean).multiply(yaw); if (m.wallHung) return pose(a.p.clone().add(off).sub(m.tip.clone()), q);
+    const m = this.held, a = this.a, yaw = m.useYaw !== undefined ? euler(0, m.useYaw, 0) : new T.Quaternion(), lean = m.tilt ? new T.Quaternion().setFromUnitVectors(UP, V(0.45 * Math.sin(D(m.tilt)), Math.cos(D(m.tilt)), (m.grip.type === "pinch" && this.facing > 0.8 ? -0.6 : 0.9) * Math.sin(D(m.tilt))).normalize()) : new T.Quaternion();
+    const q = m.wallHung ? new T.Quaternion() : this.yaw ? turn(UP, this.yaw).multiply(toAxis(this.round(a.axis.clone(), true))).multiply(lean).multiply(yaw) : toAxis(a.axis).multiply(lean).multiply(yaw); if (m.wallHung) return pose(a.p.clone().add(off).sub(m.tip.clone()), q);
     return pose(a.p.clone().add(off).sub(m.tip.clone().applyQuaternion(q)), q);
   }
 
@@ -414,15 +441,18 @@ class Act {
 
   run() {
     const { S, st, p, u, held } = this;
-    const act = !ACTIONS.has(st.action) ? "place" : (st.action === "carry" && (!held || !this.tm)) ? "place" : st.action === "hit" && !(held?.swing && this.tm?.o.shape === "nail") ? "press" : st.action;
+    const act = !ACTIONS.has(st.action) ? "place" : (st.action === "carry" && (!held || !this.tm)) ? "place" : st.action === "hit" && !held?.swing ? "press" : st.action === "spray" && !held?.nozzle ? "check"
+      : this.goes && ["place", "insert", "remove", "open", "flip", "press"].includes(st.action) ? "change" : st.action;
     const fn = this[{ carry: "dump", change: "change_" }[act] || act];
     if (held) this.start = pose(held.g.position, held.g.quaternion);
     if (st.words || (!this.tm && !["wait", "check", "shake"].includes(act))) { this.words(); return; }                   // nothing to do it to
-    this.morphK = st.action === "tie" ? lin(p, 0.2, 0.86) : seg(p, 0.46, 0.8); for (const c of this.morphs) c.m.parts[c.n].morph(c.from, c.to, this.morphK);
+    const g = this.goes, far = g && Math.hypot(...g.by) > 1.5; this.fits = far && this.part && this.tm.refit(this.morphs.find((c) => c.m === this.tm).to);      // back where it belongs: first brought, then done up
+    this.pries = held && act === "change" && g && this.part && !/tweezers|pliers|hook|tongs|magnet|clip/i.test(held.o.name);
+    this.morphK = st.action === "tie" ? lin(p, 0.2, 0.86) : act === "twist" && far ? (this.fits ? seg(p, 0.06, 0.32) : seg(p, 0.84, 0.97)) : act === "hit" && g ? seg(p, 0.72, 0.84) : this.pries ? (this.fits ? seg(p, 0.1, 0.36) : seg(p, 0.66, 0.92)) : seg(p, 0.46, 0.8); for (const c of this.morphs) c.m.parts[c.n].morph(c.from, c.to, this.morphK);
     fn.call(this);
-    if (this.turned && this.tm?.custom && !this.morphs.length) this.tm.spin(st.at, this.turned);
+    if (this.turned && this.tm?.custom && !(held && !this.part) && (!this.morphs.length || far) && (!far || (p > 0.34 && p < 0.85))) this.tm.spin(st.at, this.turned);
     if (st.food && !st.halve && S.m[st.food].o.name && this.B.place[st.food] !== "hidden") this.label(S.m[st.food].o.name, this.tm.g.localToWorld(V(0.1, (this.tm.area?.y || 0) + 0.3, 0)));
-    else if (this.tm) { const part = st.at && st.at !== "main" ? st.at : null, v = S.anchor(st.target, st.at || "main").p; const txt = st.label || (part && this.tm.anchors[part]?.part ? this.name(st.target, part) : this.tm.o.name); this.label(txt, v); }
+    else if (this.tm) { const part = st.at && st.at !== "main" ? st.at : null, v = S.anchor(st.target, st.at || "main").p; const txt = st.label || (part && this.tm.anchors[part]?.part ? this.name(st.target, part) : this.part?.name || this.tm.o.name); this.label(txt, v); }
     if (held) this.label(held.o.name, held.g.localToWorld(held.wallHung ? V(0, -1.35, 0.05) : held.pin?.clone() || (held.long ? held.tip.clone().lerp(held.grip.p, 0.55) : V(0, held.h * 0.6, 0))));
     if (st.action === "stitch") for (const l of this.labels) l.v.y = Math.max(l.v.y, this.a.p.y);
     if (this.hide) { this.labels = this.labels.filter((l) => l.text === held.o.name); this.labels.unshift({ text: S.m[this.hide].o.name, v: S.m[this.hide].g.localToWorld(V(0, S.m[this.hide].h * 0.5, 0)) }); }
@@ -446,7 +476,7 @@ class Act {
     else { const last = during(1); if (end) ps = mixPose(last, end, seg(p, 0.82, 0.88)); else { const home = S.placed(held.id, this.B.place[held.id]); ps = p < 0.88 ? mixPose(last, over, seg(p, 0.82, 0.88)) : mixPose(over, s, seg(p, 0.88, 1), lift); } }
     S.set(held.id, ps); held.g.visible = true; S.riders(held.id);
     const open = end ? 1 - seg(p, 0.86, 0.92) : 1, away = end ? seg(p, 0.88, 1) : 0, come = 1 - seg(p, 0, 0.12), k = Math.min(seg(p, 0.06, 0.14), open);
-    const from = pose(ps.p.clone().add(V(0.6, 0.9, 2.8).multiplyScalar(Math.max(come, away))), ps.q);
+    const from = pose(ps.p.clone().add(this.round(V(0.6, 0.9, 2.8)).multiplyScalar(Math.max(come, away))), ps.q);
     if (come < 0.98 && away < 0.98) { this.hand("right", g, from, k, this.wrist || 0, this.wristAxis); if (held.grip2 && !this.st.one) this.hand("left", { ...held.grip2, isLeft: true }, from, k); }
     return ps;
   }
@@ -455,7 +485,7 @@ class Act {
   // a bare hand on an anchor
   bare(ps, g, p0 = 0.3, p1 = 0.88, side = "right", tw = 0) {
     const { p } = this, come = 1 - seg(p, p0 - 0.2, p0), away = seg(p, p1, p1 + 0.1), d = Math.max(come, away); if (d > 0.98) return;
-    this.hand(side, g, pose(ps.p.clone().add(V(side === "right" ? 0.7 : -0.7, 0.9, 2.6).multiplyScalar(d)), ps.q), Math.min(seg(p, p0 - 0.04, p0 + 0.03), 1 - seg(p, p1 - 0.03, p1 + 0.03)), tw, this.a?.axis);
+    this.hand(side, g, pose(ps.p.clone().add(this.round(V(side === "right" ? 0.7 : -0.7, 0.9, 2.6)).multiplyScalar(d)), ps.q), Math.min(seg(p, p0 - 0.04, p0 + 0.03), 1 - seg(p, p1 - 0.03, p1 + 0.03)), tw, this.a?.axis);
   }
   gripAt() { const a = this.a, g = a.grip || { type: "point", arm: V(0.5, 0.55, 0.8), axis: V(-1, 0, 0.1), r: 0.02 }; return { ...g, p: g.off?.clone() || V() }; }
 
@@ -482,13 +512,17 @@ class Act {
     const { S, p, held, tm } = this, c = this.morphs.find((x) => x.m === tm) || this.morphs[0]; if (!c) return this.check();
     const k = this.morphK, mv = c.m.movers(c.from, c.to), at = (m, v) => c.m.g.localToWorld(m.at(v)); if (!mv.length) return this.check();
     const a0 = at(mv[0], 0), a1 = at(mv[0], 1), now = at(mv[0], k), way = a1.clone().sub(a0), far = way.length();
-    this.focus.c.lerp(a0.clone().lerp(a1, 0.5), 0.35); this.focus.r = Math.max(this.focus.r, far * 0.8 + 0.5); this.a = { ...this.a, p: now, axis: UP.clone(), grip: null };
-    if (held) { const q = () => this.contact(); this.carry(this.above(1), q(), q); }
+    this.focus.c.lerp(a0.clone().lerp(a1, 0.5), 0.35); this.focus.r = Math.max(this.focus.r, far * 0.8 + 0.5); const ax = this.part && this.goes ? this.a.axis.clone() : UP.clone(); this.a = { ...this.a, p: now, axis: ax, grip: null };
+    if (mv[0].whole) { this.focus.c.copy(c.m.g.localToWorld(c.m.mid.clone())); this.focus.r = c.m.near * 1.15 + 0.5; }
+    if (this.pries) {           // the tool loosens it (or holds it, once it is back), the other hand takes it away
+      const a = this.fits ? a1 : a0; this.a.p = a; const q = this.contact(), w = (v) => pose(q.p.clone().add(V(0, 0.02 * Math.sin(v * 40), 0)), turn(V(0, 0, 1), 5 * Math.sin(v * 30) * (1 - seg(v, 0.6, 0.8))).multiply(q.q)); this.carry(this.above(1), q, w); this.a.p = now;
+      this.bare(pose(now, new T.Quaternion()), { type: "pinch", r: 0.04, arm: V(0.6, 0.6, 0.8), axis: V(-1, 0, 0.1), p: V() }, this.fits ? 0.14 : 0.6, this.fits ? 0.5 : 0.95, "left");
+    } else if (held) { const q = () => this.contact(); this.carry(this.above(1), q(), q); }
     else {
       const g = { type: "pinch", r: 0.03, arm: V(0.6, 0.6, 0.8), axis: V(-1, 0, 0.1), p: V() };
       // each hand takes its own side, so that no arm lies across the work: two parts at once if two move, else the other holds it still
       const mid = c.m.g.position.x, two = mv.slice(1).find((m) => m.far > 0.5 * mv[0].far && Math.abs(at(m, 0).x - a0.x) > 0.35 && (at(m, 1).x - a1.x) * (at(m, 0).x - a0.x) > -0.1);
-      const side = (two ? a0.x < at(two, 0).x : a0.x < mid - 0.25) ? "left" : "right", other = side === "left" ? "right" : "left"; this.bare(pose(now, new T.Quaternion()), g, 0.34, 0.88, side);
+      const side = (two ? a0.x < at(two, 0).x : (this.tm.custom ? (a0.x + a1.x) / 2 : a0.x) < mid - 0.25) ? "left" : "right", other = side === "left" ? "right" : "left"; this.bare(pose(now, new T.Quaternion()), g, 0.34, 0.88, side);
       if (two) this.bare(pose(at(two, k), new T.Quaternion()), g, 0.34, 0.88, other);
       else if (c.m.r > 0.5) { const e = c.m.g.localToWorld(V(c.m.r * (other === "left" ? -0.62 : 0.62), Math.max(0.03, c.m.h * 0.5), 0.35)); if (e.distanceTo(now) > 0.6 && e.distanceTo(a1) > 0.6) this.bare(pose(e, new T.Quaternion()), { type: "point", r: 0.02, arm: V(0.6, 0.55, 0.75), axis: V(-1, 0, 0.1), p: V() }, 0.34, 0.88, other); }
     }
@@ -543,7 +577,7 @@ class Act {
     for (let k = 0; k < N; k++) { const v = (this.p * 7 + r()) % 1, a = r() * 6.283, R = (0.08 + 0.3 * v) * Math.sqrt(r()); d.position.set(m.x + R * Math.cos(a), lerp(m.y, y1, v * v * 0.8 + v * 0.2), m.z + R * Math.sin(a)); d.rotation.set(a, v * 6, a * 2); d.updateMatrix(); im.setMatrixAt(k, d.matrix); } this.S.fx.add(im);
   }
   cut() {
-    if (this.held?.blades) return this.snip();
+    if (this.held?.blades) return this.snip(); if (this.tm?.custom && !this.st.food && this.held) return this.slit();
     const { S, held, a, p, u } = this; if (!held) return this.check(); const id = this.st.food, f = id && S.m[id], n = 6, bread = this.st.halve;
     const W = f?.food === "egg" ? 0.24 : 0.34, cx = bread ? a.p.x : lerp(a.p.x + W, a.p.x - W + 0.02, Math.floor(u * n) / n), y = a.p.y + 0.02, stroke = (u * n) % 1;
     const c = this.contact(V(cx - a.p.x, 0, 0)), top = bread ? 0.62 : f ? f.h * 0.92 : 0.5, chop = (v) => { const s = (v * n) % 1, h = bread ? lerp(top, 0.02, seg(v, 0.05, 0.9)) : lerp(top, 0, seg(s, 0.1, 0.8)) + 0.25 * seg(s, 0.88, 1); return pose(c.p.clone().add(V(0, h, 0.32 * Math.sin((bread ? v * 26 : s * 9)))), c.q); };
@@ -567,13 +601,14 @@ class Act {
     if (this.p > 0.36 && this.p < 0.88) { const top = held.g.position.y + held.h * 0.8, keep = this.floorBelow.bind(this); this.floorBelow = () => top; const r = rng(3); for (let k = 0; k < 22; k++) { const v = (this.p * 9 + r()) % 1, an = r() * 6.283, R = 0.35 + v * 0.55; S.fx.add(mesh(new T.SphereGeometry(0.028, 8, 6), mat.liquid("#d4edf4", 0.8), [s.x + R * Math.cos(an), top + 0.18 * Math.sin(v * 3.1) - v * v * 0.9, s.z + R * Math.sin(an)], [0, 0, 0], false)); } }
   }
   wipe() {
-    const { held, a, p, u, tm } = this; if (!held) return this.press(); const big = tm.big && !this.st.at ? Math.min(1.1, tm.r * 0.5) : clamp(tm.r * 0.45, 0.18, 0.5), fd = tm.food, s1 = V(1, 0, 0), s2 = a.axis.clone().cross(s1).normalize();
+    const { held, a, p, u, tm } = this; if (!held) return this.press(); const big = this.part ? clamp(this.part.size * 0.6, 0.1, 0.6) : tm.big && !this.st.at ? Math.min(1.1, (tm.custom ? tm.near : tm.r) * 0.5) : clamp(tm.r * 0.45, 0.18, 0.5), fd = tm.food, s1 = Math.abs(a.axis.x) > 0.8 ? V(0, 0, 1) : V(1, 0, 0), s2 = a.axis.clone().cross(s1).normalize();
     const at = (v) => { const c = this.contact(); return pose(c.p.clone().addScaledVector(s1, big * Math.sin(v * Math.PI * 6)).addScaledVector(s2, big * 0.6 * Math.sin(v * Math.PI * 4)).add(V(0, fd ? -0.12 * Math.sin(v * Math.PI * 6) ** 2 : 0, 0)), c.q); };
     this.carry(this.above(1), at(0), at); this.markK = lin(u, 0, 0.9); this.others(lin(u, 0.35, 0.65));
     if (tm.parts.crater && this.B.parts[tm.id].crater === "yes" && p > 0.42 && p < 0.84) this.fall(a.p.clone().add(V(0, -0.1, 0.08)), a.p.y - 1.5, "#ece7dc", "grain");
     if (fd) this.bare(pose(tm.g.position.clone().add(V(-0.36, 0.3, 0.05)), new T.Quaternion()), { type: "claw", r: 0.32, arm: V(0.8, 0.1, 0.8), axis: V(0, 1, 0), p: V() }, 0.3, 0.9, "left");
   }
   twist() {
+    if (this.goes && !this.morphFar()) this.a.fixed = true;                                            // a knob goes a quarter of the way round, once
     const { S, st, held, p, u, own } = this, dir = st.direction === "anticlockwise" ? 1 : -1, n = this.a.fixed ? 1 : 3, D1 = this.a.fixed ? 90 : 78, s = (u * n) % 1, k = Math.min(n, Math.floor(u * n) + (u < 1 ? seg(s, 0, 0.68) : 0)), grip = u >= 1 ? 0 : lerp(0, 1, seg(s, 0, 0.68)) - seg(s, 0.72, 1), turned = dir * D1 * k, hd = dir * (D1 * (this.a.fixed ? k : grip) - (this.a.fixed ? 0 : 34)) * (p > 0.42 && p < 0.82 ? 1 : seg(p, 0.3, 0.42) * (1 - seg(p, 0.82, 0.86)));
     this.turned = turned; const m = this.tm, fixed = this.a.fixed, c = own, part = this.a.part && m.parts[this.a.part].o, off = c && ["off", "out", "none"].includes(c.to) && !fixed, on = c && !off && !fixed;
     const ax0 = on ? m.anchors[this.a.name].axis.clone().applyQuaternion(S.partPose(m, c.n, c.to).q).applyQuaternion(m.g.quaternion).normalize() : this.a.axis.clone(), rise = m.o.shape === "door" ? 0.34 : 0.42; let carryK = 0; this.riseAxis = ax0; if (this.a.part && m.parts[this.a.part].still) return this.nuts(dir);
@@ -617,7 +652,7 @@ class Act {
       this.bare(pose(S.anchor(st.target, n2[0]).p, new T.Quaternion()), { ...n2[1].grip, p: V() }, 0.54, 0.94, "left"); }
     if (!own) this.others(seg(p, 0.6, 0.8), 0.6);
     if (held && !held.tool) {       // the held thing comes out of the target
-      const hid = this.B.place[held.id] === "hidden", s = hid ? S.placed(held.id, `${st.target}.${st.at || "main"}`) : this.start, out = this.stays && this.A.place[held.id] !== "hidden" ? S.placed(held.id, this.A.place[held.id]) : S.placed(held.id, "rest"), k = seg(p, 0.4, 0.86), ps = mixPose(s, out, k, 1.1); if (hid) held.g.scale.setScalar(lerp(1.6, 1, k)); S.set(held.id, ps); held.g.visible = !hid || p > 0.4; this.bare(ps, { ...held.grip, p: (held.grip.p || V()).clone().multiplyScalar(held.g.scale.x) }, 0.34, 0.9); this.focus.c.lerp(out.p, 0.35); this.focus.r = Math.max(this.focus.r, 3.9);
+      const hid = this.B.place[held.id] === "hidden", s = hid ? S.placed(held.id, `${st.target}.${st.at || "main"}`) : this.start, out = this.stays && this.A.place[held.id] !== "hidden" ? S.placed(held.id, this.A.place[held.id]) : S.placed(held.id, "rest"), k = seg(p, 0.4, 0.86), ps = mixPose(s, out, k, 1.1); if (hid) held.g.scale.setScalar(lerp(1.6, 1, k)); S.set(held.id, ps); S.riders(held.id); held.g.visible = !hid || p > 0.4; this.bare(ps, { ...held.grip, p: (held.grip.p || V()).clone().multiplyScalar(held.g.scale.x) }, 0.34, 0.9); this.focus.c.lerp(out.p, 0.35); this.focus.r = Math.max(this.focus.r, 3.9);
     } else if (held) { const c = this.contact(), pry = (v) => { const q = turn(V(0.5, 0, -1), 16 * Math.sin(Math.min(v, 0.7) * 13) * seg(v, 0.05, 0.2)).multiply(c.q); return pose(a.p.clone().sub(held.tip.clone().applyQuaternion(q)), q); }; this.a = a; this.carry(this.above(1.1), c, pry); }
     else { const n = S.anchor(st.target, st.at || "main"); this.bare(pose(own ? n.p : a.p.clone().addScaledVector(ax, 0.6 * seg(u, 0.2, 0.8)), new T.Quaternion()), this.gripAt(), 0.36, 0.9); if (own && n.grip2) this.bare(pose(n.p, new T.Quaternion()), { ...n.grip2, p: n.grip2.off.clone() }, 0.36, 0.9, "left"); }
     const ad = held?.tool ? UP : ax; this.arrow("line", a.p.clone().addScaledVector(ad, 0.75), ad, 1, 1, seg(p, 0.3, 0.42) * (1 - seg(p, 0.66, 0.74)));
@@ -652,7 +687,24 @@ class Act {
     for (const s of ["right", "left"]) { const g = pm.anchors.rod.grip, P = r.o.localToWorld(V(s === "right" ? 0.42 : -0.42, 0.22, 0)); this.bare(pose(P, new T.Quaternion()), { ...g, p: V() }, 0.34, 0.86, s); }
     this.others(lin(u, 0, 1)); this.swell = this.change.find((c) => c.n === "air"); this.arrow("line", r.o.localToWorld(V(0, 1.7, 0)), V(0, -1, 0), 0.95, 1, seg(p, 0.34, 0.42) * (1 - seg(p, 0.8, 0.86)));
   }
+  morphFar() { return Math.hypot(...this.goes.by) > 1.5; }
+  // a hammer on anything that is no nail: it stays where it is, unless the last blow frees it
+  knock() {
+    const { S, held, p, u, tm } = this, n = 4, c = this.contact(), s = (u * n) % 1;
+    const sw = (v) => { const s = (v * n) % 1, ang = v >= 1 ? 0 : s < 0.32 ? 46 * ease(s / 0.32) : s < 0.42 ? 46 * (1 - (s - 0.32) / 0.1) : 8 * Math.sin((s - 0.42) * 5), piv = held.swing.clone().applyQuaternion(c.q).add(c.p), q = turn(V(1, 0, 0).applyQuaternion(c.q), ang); return pose(c.p.clone().sub(piv).applyQuaternion(q).add(piv), q.multiply(c.q)); };
+    this.carry(this.above(1.3), c, sw); this.focus.r = Math.max(this.focus.r, 1.5); if (tm.near > 0.9) { const M = tm.g.localToWorld(tm.mid.clone()), side = M.clone().add(V(-tm.near * 0.45, 0, 0.3)); if (side.distanceTo(this.a.p) > 0.7) this.bare(pose(side, new T.Quaternion()), { type: "claw", r: 0.2, arm: V(0.7, 0.3, 0.9), axis: V(0, 1, 0), p: V() }, 0.3, 0.9, "left"); }
+    if (p > 0.42 && p < 0.82 && s > 0.4 && s < 0.72) { const k = lin(s, 0.4, 0.72), m = new T.Mesh(new T.TorusGeometry(0.1 + 0.28 * k, 0.012, 8, 40), new T.MeshBasicMaterial({ color: BLUE, transparent: true, opacity: 0.9 * (1 - k), toneMapped: false })); m.position.copy(this.a.p).addScaledVector(this.a.axis, 0.03); m.quaternion.copy(toAxis(this.a.axis)).multiply(euler(90, 0, 0)); S.fx.add(m); }
+  }
+  // a can or a bottle held a hand's width away, with its mist on the target
+  spray() {
+    const { S, held, p, u, a, part } = this, wide = part ? clamp(part.size * 0.5, 0.06, 0.4) : clamp((this.tm.near || this.tm.r) * 0.35, 0.1, 0.6), from = a.axis.clone().add(V(0.95, 0.35, 0.35)).normalize().multiplyScalar(1.05);
+    const at = (v) => { const t = a.p.clone().add(V(wide * Math.sin(v * 9), 0, 0)), n = t.clone().add(from), q = new T.Quaternion().setFromUnitVectors(held.nozzle.dir, from.clone().negate().normalize()); return pose(n.sub(held.nozzle.p.clone().applyQuaternion(q)), q); };
+    this.focus.c.add(from.clone().multiplyScalar(0.45)); this.focus.r = Math.max(this.focus.r, 1.7); const c = at(0); this.carry(pose(c.p.clone().add(V(0.7, 0.7, 0.4)), new T.Quaternion()), c, at); this.others(this.u);
+    if (p < 0.43 || p > 0.81) return; const n = held.g.localToWorld(held.nozzle.p.clone()), t = a.p.clone().add(V(wide * Math.sin(u * 9), 0, 0)), r = rng(11);
+    for (let k = 0; k < 34; k++) { const v = (p * 14 + r()) % 1, s = new T.Sprite(new T.SpriteMaterial({ map: puff(), color: "#eef6fa", transparent: true, opacity: 0.55 * (1 - 0.55 * v), depthWrite: false })), w = 0.2 * v; s.position.lerpVectors(n, t, v).add(V((r() - 0.5) * w, (r() - 0.5) * w, (r() - 0.5) * w)); s.scale.setScalar(0.07 + 0.3 * v); S.fx.add(s); }
+  }
   hit() {
+    if (this.tm.o.shape !== "nail") return this.knock();
     const { S, held, tm, p, u, a, st } = this, n = 4, s = (u * n) % 1, dep = Math.min(1, (Math.floor(u * n) + (s > 0.42 ? 1 : 0)) / n), nail = tm, from = S.placed(nail.id, this.B.place[nail.id]), to = S.placed(nail.id, this.A.place[nail.id]); if (p >= 0.42) S.set(nail.id, mixPose(from, to, u >= 1 ? 1 : dep)); this.a = S.anchor(nail.id, "main"); const c = this.contact();
     const sw = (v) => { const s = (v * n) % 1, ang = v >= 1 ? 0 : s < 0.32 ? 46 * ease(s / 0.32) : s < 0.42 ? 46 * (1 - (s - 0.32) / 0.1) : 8 * Math.sin((s - 0.42) * 5), piv = held.swing.clone().applyQuaternion(c.q).add(c.p), q = turn(V(1, 0, 0), ang); return pose(c.p.clone().sub(piv).applyQuaternion(q).add(piv), q.multiply(c.q)); };
     this.carry(this.above(1.3), c, sw); if (u < 0.3) this.bare(pose(nail.g.localToWorld(V(0, 0.2, 0)), new T.Quaternion()), { type: "pinch", r: 0.02, arm: V(0.45, -0.75, 0.5), axis: V(0, 0.2, 1), p: V() }, 0.3, 0.5, "left");
@@ -702,6 +754,11 @@ class Act {
     const up = !wind && s >= 0.5 && p > 0.42 && p < 0.82, g0 = held.grip; if (up) held.grip = { ...g0, p: V(0, 0.12, 0) }; this.carry(pose(P.clone().add(V(0, 1.1, 0.1)), new T.Quaternion()), pt(0), pt); held.grip = g0;
     for (const c of this.change) this.slide(c, /thread|tail/.test(c.n) ? (p > 0.42 ? 1 : 0) : lin(u, 0.35, 0.8), 0); this.needle = held; if (wind) this.arrow("ring", P.clone().add(V(0, 0.02, 0)), UP, 0.55, st.direction === "clockwise" ? -1 : 1, seg(p, 0.3, 0.4) * (1 - seg(p, 0.8, 0.86)));
     else this.arrow("line", P.clone().add(V(-0.42, up ? 0.15 : 0.62, 0)), up ? UP : V(0, -1, 0), 0.5, 1, seg(p, 0.36, 0.42) * (1 - seg(p, 0.8, 0.86)));
+  }
+  // a blade drawn along the place that is cut
+  slit() {
+    const { a, u, tm, part } = this, L = clamp((part ? part.size : tm.near) * 0.5, 0.12, 0.6), s1 = Math.abs(a.axis.x) > 0.8 ? V(0, 0, 1) : V(1, 0, 0), at = (v) => { const c = this.contact(); return pose(c.p.clone().addScaledVector(s1, L * Math.cos(v * Math.PI * 4)).addScaledVector(a.axis, 0.04 * (v > 0.98 ? 1 : 0)), c.q); };
+    this.carry(this.above(1), at(0), at); this.others(u);
   }
   // scissors: two snips
   snip() {
