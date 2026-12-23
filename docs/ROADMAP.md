@@ -80,7 +80,9 @@ measured against baselines, in a real-time product, plus a user study.
 - [x] Put it online: [mubarakar95.github.io/showme](https://mubarakar95.github.io/showme/) (`.github/workflows/pages.yml`)
 - [x] Any question on the website: the planner runs in the browser, and a small worker on a free plan (`writer/`) asks the
   language model
-- [ ] Put the writer online and set its address; then the same in the phone app
+- [x] Put the writer online and set its address
+- [ ] The same in the phone app
+- [ ] Better drawings for written tutorials: things that stay turned over, hammering on more than nails, parts that have come off
 - [x] A phone app in React Native (`mobile/`), without a server
 - [ ] Try it on real phones, then a store build
 - [x] A case study (`docs/CASE_STUDY.md`) and a demo film of the app itself (`docs/demo.mp4`, `tools/film/`)

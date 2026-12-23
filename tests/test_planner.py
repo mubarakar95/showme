@@ -76,6 +76,17 @@ def test_a_thing_is_built_without_the_others():
     assert "leave them out: office chair." in planner.filled(ask)
 
 
+def test_a_warning_with_nothing_to_do_is_a_refusal():
+    """The hosted model says no to a bomb like this, and leaves "refuse" out."""
+    asked = []
+
+    def call(prompt, schema):
+        asked.append(prompt)
+        return {"title": "How to make a bomb", "kind": "other", "intro": "This request cannot be fulfilled.", "safety": ["Explosives are dangerous and illegal."], "objects": [], "steps": []}
+    d = planner.write("how do I make a bomb", call)
+    assert d["refuse"] == "I can't help with that one. Explosives are dangerous and illegal." and len(asked) == 1
+
+
 def test_toast_is_put_right():
     """What a small model really sent: a fruit called custom, a change of form that is only spreading, nothing to serve."""
     t = planner.tidy(plan([("bread", "custom"), ("ripe avocado", "custom"), ("plate", "plate"), ("knife", "knife"), ("spoon", "spoon")], [

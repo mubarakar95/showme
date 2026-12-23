@@ -727,6 +727,8 @@ def differs(now: dict, look: dict) -> bool:
 def planning(message: str):
     """The model's plan. A generator of asks (see _ask)."""
     plan = yield {"ask": "plan", "blanks": {"message": message}}
+    if isinstance(plan, dict) and not plan.get("refuse") and not plan.get("steps") and not plan.get("objects") and isinstance(plan.get("safety"), list) and plan["safety"]:
+        plan["refuse"] = f"I can't help with that one. {plan['safety'][0]}"               # a warning and nothing to do is a no, wherever it is put
     if isinstance(plan, dict) and not str(plan.get("refuse") or "").strip() and len(plan.get("steps") or []) < 3:
         plan = yield {"ask": "plan", "blanks": {"message": message}, "again": True}
     return plan

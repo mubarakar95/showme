@@ -203,6 +203,11 @@ Cloudflare worker, [`writer/`](../writer/README.md), on a free plan with no key 
 blanks, so it can't be used as a general chatbot. The steps can be read as soon as they are planned, while the things in them are still
 being drawn. It is switched on by its address, `WRITER` in `tools/build_site.py`; without one, the website plays the library.
 
+Tried on 23 December 2026 with seven answers to six repair questions (office chair, zip, mug handle, shower head, cupboard hinge, drawer): 19 to
+40 seconds each, with 41 of 47 steps acted out and the other 6 in words. Acted out doesn't mean drawn well: the things are rough,
+and a picture can miss the point of a step (a mug that has lost its handle was drawn with one). The free plan's daily allowance is enough for
+very roughly 100 to 200 answers for all visitors together; after that the page says so until midnight UTC.
+
 ### Demo without a camera
 
 ```bash
