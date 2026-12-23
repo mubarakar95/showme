@@ -51,13 +51,13 @@ def _attach_boxes(lines: list[ReadLine], page_bgr: np.ndarray) -> list[list[int]
     return out
 
 
-def _clear_of_writing(text: str, at: list[int], boxes: list[list[int]], below: list[int]) -> list[int]:
-    """Where a note covers no writing: where it was meant to go, else further right, else ``below``."""
+def _clear_of_writing(text: str, at: list[int], boxes: list[list[int]], *below: list[int]) -> list[int]:
+    """Where a note covers no writing: where it was meant to go, else further right, else the first free place in ``below``."""
     w, h = 19 * len(text) + 30, 60                 # as the page draws it (web/app.js)
     def free(x, y):
         return x + w < PAGE_W and not any(x < b[2] + 10 and x + w > b[0] - 10 and y - h // 2 < b[3] and y + h // 2 > b[1] for b in boxes)
     right = max((b[2] for b in boxes if b[1] < at[1] + h // 2 and b[3] > at[1] - h // 2), default=0) + 40
-    return next((p for p in (at, [right, at[1]], below) if free(*p)), at)
+    return next((p for p in (at, [right, at[1]], *below) if free(*p)), below[-1])
 
 
 def plan_overlay(texts: list[str], boxes: list[list[int]], hint: int = NUDGE) -> tuple[dict, Review]:
@@ -87,17 +87,23 @@ def plan_overlay(texts: list[str], boxes: list[list[int]], hint: int = NUDGE) ->
         items.append(ins.circle([bad[0] - pad, bad[1] - pad, bad[2] + pad, bad[3] + pad], "error"))
         fix = rv.fix
         say = "Check this line: it doesn't follow from the one above."
+        # No room beside it: right under the circle, or under everything when there are more lines below.
+        under = bad[3] + pad + 20
+        if any(b[1] < under + int(1.3 * line_h) and b[3] > under for b in boxes):
+            under = max(b[3] for b in boxes) + pad + 20
         side_x = bad[2] + pad + 40
         fits_right = side_x + 0.45 * ink_size * len(fix.write if fix else "") < PAGE_W - 30
         if hint >= NUDGE and fix:
             say = f"Something's off here. Hint: {fix.say.lower()}."
-            note_at = [side_x, bad[1] - pad - int(0.6 * line_h)] if fits_right else [bad[0], bad[1] - pad - 8]
-            note_at = _clear_of_writing(fix.say, note_at, boxes, [side_x, bad[3] + int(0.9 * line_h)])
-            items.append(ins.note(fix.say, note_at, target=[bad[2] + pad, (bad[1] + bad[3]) // 2], tone="error"))
+            last_place = [bad[0], under + 30 + (0 if fits_right or hint < SHOW else int(1.5 * line_h))]      # below the line written there
+            note_at = _clear_of_writing(fix.say, [side_x, bad[1] - pad - int(0.6 * line_h)], boxes, [side_x, bad[3] + int(0.9 * line_h)], last_place)
+            middle = (bad[1] + bad[3]) // 2           # from below, the line to the circle runs up the margin; right under it, none is needed
+            target = [bad[2] + pad, middle] if note_at != last_place else None if under == bad[3] + pad + 20 else [bad[0] - pad - 14, middle]
+            items.append(ins.note(fix.say, note_at, target=target, tone="error"))
         if hint >= SHOW and fix:
             # The corrected line in ghost ink beside the wrong one (never on top
             # of the student's later lines).
-            at = [side_x, bad[3]] if fits_right else [bad[0], bad[3] + int(0.9 * line_h)]
+            at = [side_x, bad[3]] if fits_right else [bad[0], under + int(1.1 * line_h)]
             items.append(ins.ghost_ink(fix.write, at, ink_size, "hint"))
             say = f"{fix.say}. It should be {fix.write}."
         state = "error"
@@ -158,7 +164,8 @@ class HomeworkSession:
     busy: bool = False
     error: str = ""
     ink: np.ndarray | None = None      # of the page looked at last
-    _fingerprint: np.ndarray | None = None
+    _fingerprint: np.ndarray | None = None      # of the ink that was read last
+    _glimpse: np.ndarray | None = None          # of the ink in the last keyframe
     _lock: threading.Lock = field(default_factory=threading.Lock)
     timings: dict = field(default_factory=dict)
 
@@ -213,7 +220,7 @@ class HomeworkSession:
                     s = min(PAGE_W / w, PAGE_H / h)
                     corners, flat = np.array([[0, 0], [PAGE_W, 0], [PAGE_W, PAGE_H], [0, PAGE_H]]) / s, fit_page(image_bgr)
                 reply["page"] = {"corners": (corners / [w, h]).round(5).tolist(), "size": [PAGE_W, PAGE_H]}
-                self._fingerprint = None
+                self._fingerprint = self.reading = None        # a photo starts a new drawing, the same one again too
             if flat is None and corners is not None:
                 flat = rectify(image_bgr, corners)
         new = False
@@ -221,6 +228,10 @@ class HomeworkSession:
             self.ink = ink_mask(flat)
             fp = ink_fingerprint(flat, self.ink)
             new = ink_changed(self._fingerprint, fp)
+            if kind == "keyframe":                    # still being written: read it once two looks agree
+                writing, self._glimpse = new and ink_changed(self._glimpse, fp), fp
+                reply["writing"] = writing
+                new = new and not writing
             if new:
                 self._fingerprint = fp
                 self.busy = reply["busy"] = True
@@ -233,10 +244,12 @@ class HomeworkSession:
         boxes = _attach_boxes(lines, flat)
         texts = checkable_texts(lines)
         with self._lock:
+            old, self.error = self.reading, ""
+            if old and self.overlay and old.texts == texts and np.abs(np.array(old.boxes) - np.array(boxes)).max(initial=0) < 20:
+                return                                # read again and nothing new: the drawing stays as it is
             self.reading = Reading(texts, boxes, time.time())
             self.overlay, _ = plan_overlay(texts, boxes, self.hint)
             self.version += 1
-            self.error = ""
         self.timings["plan_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
     def _read(self, flat: np.ndarray) -> None:

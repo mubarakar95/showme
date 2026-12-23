@@ -143,6 +143,7 @@ function onReply(r) {
   rtt = 0.8 * rtt + 0.2 * (performance.now() - sentAt);
   if ("want_keyframe" in r) wantKeyframe = r.want_keyframe;
   const isKeyReply = !("want_keyframe" in r);
+  if (r.writing) lastKeyframe = performance.now() - KEYFRAME_EVERY_MS / 2;      // look again soon
   if (r.page) {
     // Corners describe the frame we sent half a round trip ago; estimate each
     // corner's velocity so tick() can project the overlay to "now".

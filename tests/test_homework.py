@@ -5,9 +5,10 @@ import cv2
 import pytest
 from fastapi.testclient import TestClient
 
-from showme.homework import MARKS, NUDGE, SHOW, plan_overlay
+from showme.homework import MARKS, NUDGE, SHOW, HomeworkSession, plan_overlay
+from showme.recognize.base import ReadLine
 from showme.recognize.gemini import parse_response
-from showme.synth import make_scene, render_page
+from showme.synth import default_corners, make_scene, place_on_desk, render_page
 
 WRONG = ["2x + 3 = 11", "2x = 14", "x = 7"]
 
@@ -154,3 +155,41 @@ def test_the_next_step_stays_on_the_page(texts, right):
     note = next(i for i in plan_overlay(texts, boxes, SHOW)[0]["items"] if i["type"] == "note")
     (x, y), w = note["at"], 19 * len(note["text"]) + 30
     assert x > 0 and x + w < 1000 and not any(x < b[2] and x + w > b[0] and y - 30 < b[3] and y + 30 > b[1] for b in boxes)
+
+
+@pytest.mark.parametrize("hint", [NUDGE, SHOW])
+@pytest.mark.parametrize("right,later", [(420, 0), (660, 0), (660, 1), (800, 2)])
+def test_a_correction_covers_no_writing(hint, right, later):
+    texts = ["3x+5=20", "3x=25", "x=5", "x=5"][:2 + later]
+    boxes = [[165, 130 + 150 * i, right, 222 + 150 * i] for i in range(len(texts))]
+    items = {i["type"]: i for i in plan_overlay(texts, boxes, hint)[0]["items"]}
+    note, spots = items["note"], []
+    x, y = note["at"]
+    spots.append([x, y - 30, x + 19 * len(note["text"]) + 30, y + 30])
+    if hint == SHOW:
+        ink = items["ghost_ink"]
+        x, y = ink["at"]
+        spots.append([x, y - int(0.65 * ink["size"]), x + int(0.45 * ink["size"] * len(ink["text"])), y])
+    for i, s in enumerate(spots):
+        assert s[0] > 0 and s[2] < 1000
+        assert not any(s[0] < o[2] and s[2] > o[0] and s[1] < o[3] and s[3] > o[1] for o in boxes + spots[:i])
+
+
+def test_a_line_is_read_once_it_is_finished():
+    lines = ["2x + 3 = 11", "2x = 14"]
+    session = HomeworkSession(recognizer=None)
+    frames = [place_on_desk(render_page(lines[:n], seed=3)[0], default_corners((1280, 1280)), (1280, 1280)) for n in (1, 2, 2)]
+    looks = [session.look(f, "keyframe") for f in frames]
+    assert [r["writing"] for r, _ in looks] == [True, True, False]
+    assert [flat is not None for _, flat in looks] == [False, False, True]
+
+
+def test_reading_the_same_page_again_keeps_the_drawing():
+    session, box = HomeworkSession(recognizer=None), [170, 200, 420, 240]
+    flat = render_page(["2x + 3 = 11"], seed=3)[0]
+    session.take([ReadLine("2x+3=11", box, 0.9)], flat)
+    before = session.version, session.overlay
+    session.take([ReadLine("2x+3=11", [b + 4 for b in box], 0.9)], flat)
+    assert (session.version, session.overlay) == before
+    session.take([ReadLine("2x+3=11", [b + 60 for b in box], 0.9)], flat)
+    assert session.version == before[0] + 1

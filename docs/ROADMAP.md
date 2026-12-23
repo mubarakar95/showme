@@ -80,7 +80,7 @@ measured against baselines, in a real-time product, plus a user study.
 - [ ] Put it online (GitHub Pages, `.github/workflows/pages.yml`)
 - [x] A phone app in React Native (`mobile/`), without a server
 - [ ] Try it on real phones, then a store build
-- [ ] Paper-style write-up, a 2-minute demo video
+- [x] A case study (`docs/CASE_STUDY.md`) and a demo film of the app itself (`docs/demo.mp4`, `tools/film/`)
 
 ## Infra notes
 - Hugging Face is not reachable from the current build container. It's needed in Phase 2 and 3 for model weights.
