@@ -196,7 +196,7 @@ export class Stage {
         for (let i = 0; i < Math.ceil(N * a); i++) {
           let x, z, y = top + 0.045, tilt = 0;
           if (bread) { x = -0.62 + (i % 2 ? 0.26 : -0.24) * (i < 4 ? 1 : 0.1); z = -0.27 + Math.floor(i / 2) * 0.26; y += 0.012 * i; }
-          else if (plate) { const an = (i / 5) * Math.PI * 2 + 0.3, R = i === 5 ? 0 : A.rx * 0.62 * (pool ? 0.9 : 1); x = R * Math.cos(an); z = R * Math.sin(an); y += i === 5 ? 0.05 : 0; }
+          else if (plate) { const an = (i / 5) * Math.PI * 2 + 0.3, R = i === 5 ? 0 : A.rx * 0.62 * (pool ? 0.9 : 1); x = R * Math.cos(an); z = R * Math.sin(an); y += i === 5 ? 0.05 : 0; if (A.foot) { x *= 0.42; z *= 0.42; y += 0.12 + 0.05 * i; tilt = 12; } }
           else { x = 0.98 - i * 0.27; z = 0.12 + 0.05 * Math.sin(i * 2.3); tilt = 14; y += 0.05; }
           const sl = this.slice(q.color, q.round, q.egg); sl.scale.setScalar(q.egg ? 0.52 * (i % 5 ? 1 : 0.86) : (bread ? 0.62 : plate && q.round ? 0.92 : 1) * small); sl.position.set(x, y, z); sl.rotation.set(0, i * 1.3, D(-tilt)); G.add(sl); spots.push([x, z, 0.38 * small, y + 0.05]);
         }
@@ -535,6 +535,7 @@ class Act {
     this.bare(lh, { type: "claw", r: 0.3, arm: V(0.75, 0.25, 0.9), axis: V(-1, 0.05, 0.4), p: V() }, 0.34, 0.84, "left");
   }
   stir() {
+    for (const [id, w] of Object.entries(this.A.place)) if (w === "hidden" && this.B.place[id] !== "hidden") { const n = this.S.m[id], k = 1 - seg(this.p, 0.45, 0.75); n.g.visible = k > 0.02; n.g.scale.multiplyScalar(Math.max(k, 0.02)); }      // mashed in
     const { S, a, p, u } = this; let h = this.held; const y = (this.tm.area?.low || 0.1), R = (this.tm.area?.rx || 0.6) * 0.5;
     if (!h) return this.check(); const pt = (v) => { const an = v * Math.PI * 6; const c = this.contact(); return pose(c.p.clone().add(V(R * Math.cos(an), this.tm.g.position.y + y + 0.08 - a.p.y, R * Math.sin(an))), c.q); };
     const over = pose(pt(0).p.clone().add(V(0, 1.7, 0)), pt(0).q); this.carry(over, pt(0), pt); this.markK = lin(u, 0.1, 0.9); if (this.B.hot) this.steam = { id: this.tm.id, k: 1 };

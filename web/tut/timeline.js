@@ -25,12 +25,20 @@ export function speck(o) {
 // A model says "cut the avocado" and "lay it on the toast"; the scene thinks in hosts: the slices are on the board, the
 // toast is on the plate. This follows where each thing has got to and points every step at the right place.
 function settle(steps, objects, add) {
-  const O = () => Object.fromEntries(objects.map((o) => [o.id, o])), where = {}, sliced = {}, melted = {}, on = {};
+  const O = () => Object.fromEntries(objects.map((o) => [o.id, o])), where = {}, sliced = {}, melted = {}, on = {}, potted = {};
   // bread that gets something on it is served on a plate from the start: the plate knows how to show toppings and halves
   const made = (b) => { const id = add({ id: "_plate_" + b.id, name: b.name, shape: "plate" }); return O()[id]; };
   for (const b of objects.filter((x) => x.shape === "bread")) if (steps.some((s) => !s.words && s.target === b.id && ["place", "scoop", "wipe", "sprinkle", "pour", "carry", "cut"].includes(s.action))) {
     const p = objects.find((x) => x.shape === "plate" && !x.pre) || made(b);
     p.pre = [{ type: "item", shape: "bread", of: b.id, color: b.color || COLOURS.bread }]; b.start = "hidden"; melted[b.id] = p.id;
+  }
+  // what gets hot stands on a hob, which is what the hand switches on; one ring, so one vessel
+  const VESSELS = new Set(["pan", "fryingpan", "pot", "kettle"]), hotOne = objects.find((x) => VESSELS.has(x.shape) && steps.some((s) => !s.words && s.action === "heat" && s.target === x.id));
+  if (hotOne) {
+    const hob = objects.find((x) => x.shape === "stove") || (add({ id: "_stove", name: "hob", shape: "stove" }), O()._stove);
+    if (hob && !steps.some((s) => s.uses[0] === hotOne.id && s.target === hob.id)) hotOne.on = `${hob.id}.main`;
+    for (const s of steps) if (!s.words && s.action === "heat" && s.target === hotOne.id) s.target = hob.id;
+    let on = false; for (const s of steps) { if (s.words) continue; if (s.target === hob.id && s.action === "heat") on = true; else if (on && s.uses[0] === hotOne.id) { s.hot = false; on = false; } }      // off once it is lifted
   }
   // a jug that something is poured into before anything comes out of it starts empty
   for (const j of objects.filter((x) => x.shape === "jug")) { const s = steps.find((x) => x.target === j.id || x.uses.includes(j.id)); if (s?.target === j.id && ["pour", "sprinkle", "place"].includes(s.action)) j.empty = true; }
@@ -51,6 +59,7 @@ function settle(steps, objects, add) {
     if (t && !look) s.target = t = sliced[t] || melted[t] || t;
     if (s.action === "place" && sliced[h]) { if (sliced[h] === (melted[t] || t) || !HOLDS.has(o[melted[t] || t]?.shape)) { s.action = "check"; s.uses = []; s.target = sliced[h]; } else { s.action = "carry"; s.uses = [sliced[h]]; for (const k of Object.keys(sliced)) if (sliced[k] === sliced[h] && k !== h) sliced[k] = t; sliced[h] = t; } continue; }
     if (s.action === "remove" && !s.uses.length && where[t] && !look) { s.uses = [t]; s.target = where[t]; s.after = { ...s.after, [t]: "rest" }; delete where[t]; continue; }
+    if (s.action === "pour" && T?.shape === "planter" && ["sack", "bag"].includes(H?.shape)) s.after = { [`${t}.soil`]: potted[t] ? "full" : "low", ...s.after }, potted[t] = true;
     if (["place", "insert"].includes(s.action) && H && t) {
       if (H.shape === "bread" && HOLDS.has(o[t]?.shape)) { melted[h] = t; continue; }
       where[h] = t; (on[t] ||= []).push(h); s.nth = on[t].length - 1;
@@ -115,9 +124,14 @@ export function timeline(tut) {
         q.from = q.level; q.level = Math.max(0.2, q.level * 0.8); if (!s.after) marks[t].push({ type: "pool", color: q.color, level: 0.3 }); break; }
       case "crack": if (h && t) { marks[t].push({ type: "egg" }); place[h] = "hidden"; } break;
       case "stir": case "wait": case "heat": {
+        const cut = t && tut.source === "model" && s.action === "stir" && /mash|blend|pur[eé]e|crush/i.test(s.say) ? marks[t].filter((m) => m.type === "slices") : [];
+        if (cut.length) {                  // mashed: the slices, and what was put in with them, become one soft heap
+          const flesh1 = (m) => (typeof m.round === "string" ? m.round.split("/")[0] : m.color); let c = flesh1(cut[0]); cut.slice(1).forEach((m) => { c = mix(c, flesh1(m), 0.25); });
+          marks[t] = marks[t].filter((m) => !cut.includes(m)).concat({ type: "heap", color: c }); for (const [k, v] of Object.entries(place)) if (v.startsWith(t + ".")) place[k] = "hidden";
+        }
         const p = t && pool(t); if (t) marks[t].forEach((m) => { if (m.type === "egg" && s.action === "wait") m.cooked = 1; });
         if (p) { p.was = p.color; delete p.from; const sp = marks[t].filter((m) => m.type === "specks" && m.kind !== "pasta"); for (const m of sp) p.color = mix(p.color, m.color, lum(m.color) > 600 ? 0.06 : 0.72); marks[t] = marks[t].filter((m) => !sp.includes(m)); }
-        if (p && s.action === "stir" && marks[t].some((m) => m.type === "heap")) { p.color = "#ecd9a6"; marks[t] = marks[t].filter((m) => m.type !== "heap" && m.type !== "egg"); }
+        if (p && !cut.length && s.action === "stir" && marks[t].some((m) => m.type === "heap")) { p.color = "#ecd9a6"; marks[t] = marks[t].filter((m) => m.type !== "heap" && m.type !== "egg"); }
         if (s.hot) hot = true; break; }
     }
     // a pan taken off the heat to pour from ends up back where it was

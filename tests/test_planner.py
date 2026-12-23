@@ -74,6 +74,58 @@ def test_adding_to_a_jug_goes_into_the_jug():
     assert [(s["action"], s["uses"], s["target"]) for s in t["steps"]] == [("sprinkle", ["sugar"], "pitcher"), ("pour", ["water"], "pitcher"), ("pour", ["pitcher"], "glass")]
 
 
+def test_taking_a_thing_out_moves_the_thing():
+    out = {"say": "Remove the tea bag from the mug.", "action": "remove", "uses": ["tea bag"], "target": "mug"}
+    t = write(plan([("mug", "cup"), ("tea bag", "bag")], [{"say": "Put the tea bag in the mug.", "action": "place", "uses": ["tea bag"], "target": "mug"},
+                                                          {"say": "Look at the mug.", "action": "check", "target": "mug"}, out]), BLOB)["tutorial"]
+    assert (t["steps"][2]["uses"], t["steps"][2]["target"]) == ([], "tea_bag") and not any(s.get("words") for s in t["steps"])
+
+
+def test_a_cactus_goes_into_the_pot_the_soil_went_into():
+    t = write(plan([("cactus", "custom"), ("pot", "pot"), ("soil", "sack")], [
+        {"say": "Pour soil into the pot.", "action": "pour", "uses": ["soil"], "target": "pot"}, {"say": "Remove the cactus from its container.", "action": "remove", "target": "cactus"},
+        {"say": "Place the cactus in the soil.", "action": "place", "uses": ["cactus"], "target": "soil"}, {"say": "Cover the roots with soil.", "action": "pour", "uses": ["soil"], "target": "cactus"}]), BLOB)["tutorial"]
+    assert next(o for o in t["objects"] if o["id"] == "pot")["shape"] == "planter"
+    assert [s["target"] for s in t["steps"]] == ["pot", "cactus", "pot", "pot"] and [bool(s.get("words")) for s in t["steps"]] == [False, True, False, False]
+
+
+def test_a_cut_brings_its_own_knife():
+    t = write(plan([("avocado", "round"), ("lemon", "round"), ("bowl", "bowl")], [
+        {"say": "Cut the avocado.", "action": "cut", "target": "avocado"}, {"say": "Scoop it into the bowl.", "action": "scoop", "uses": ["avocado"], "target": "bowl"},
+        {"say": "Squeeze the lemon.", "action": "cut", "target": "lemon"}]))["tutorial"]
+    assert t["steps"][0]["uses"] == ["knife"] and "knife" in [o["id"] for o in t["objects"]]
+    assert t["steps"][1]["action"] == "place" and [bool(s.get("words")) for s in t["steps"]] == [False, False, True]       # squeezing is not cutting
+
+
+def test_a_drop_of_soap_is_not_the_whole_bottle():
+    objects = {"soap": {"name": "soap", "shape": "bottle"}, "brush": {"name": "brush", "shape": "brush"}}
+    step = {"action": "place", "uses": ["soap"], "target": "brush"}
+    assert planner.undrawn({**step, "say": "Apply a drop of soap to the bristles."}, objects) and planner.undrawn({**step, "say": "Lay the soap on the brush."}, objects) is None
+
+
+def test_a_dipped_brush_does_not_stay_in_the_water():
+    t = write(plan([("brush", "brush"), ("water", "jug"), ("soap", "bottle")], [
+        {"say": "Dip the brush into the water.", "action": "insert", "uses": ["brush"], "target": "water"},
+        {"say": "Apply a drop of soap to the bristles.", "action": "place", "uses": ["soap"], "target": "brush"},
+        {"say": "Scrub the bristles.", "action": "wipe", "target": "brush"}]))["tutorial"]
+    assert t["steps"][1]["target"] == "brush" and [bool(s.get("words")) for s in t["steps"]] == [False, True, False]
+
+
+def test_names_that_would_mislead():
+    assert planner.library_shape("tea bag") is None and not planner.fits("tea bag", "bag") and planner.fits("bag of rice", "bag")
+    assert planner.library_shape("plant pot") == "planter" and not planner.fits("flower pot", "pot") and planner.fits("Frying pan", "fryingpan")
+
+
+def test_a_plan_that_stops_too_early_is_asked_for_again():
+    asked = []
+
+    def call(prompt, schema):
+        asked.append(prompt)
+        say = [{"say": f"Wipe the board {i}.", "action": "wipe", "uses": ["cloth"], "target": "board"} for i in range(4 if len(asked) > 1 else 1)]
+        return plan([("cloth", "towel"), ("board", "board")], say)
+    assert len(planner.write("wipe a board", call=call)["steps"]) == 4 and len(asked) == 2 and "too early" in asked[1]
+
+
 def test_library_models_with_their_own_faults_are_not_offered():
     offered = set(planner.FITS)
     assert offered <= set(tutor.SHAPES)
@@ -190,6 +242,16 @@ def test_built_things_are_put_on_the_table_at_a_sane_size():
     assert planner.clean_build(b) == b                                       # checking twice changes nothing
     with pytest.raises(ValueError):
         planner.clean_build({"parts": [{"id": "x", "form": "box", "size": [float("nan"), 1, 1]}]})
+
+
+def test_parts_hanging_in_the_air_are_joined_up():
+    """The arms of the cactus a small model built."""
+    def box(i, at, size):
+        return {"id": i, "form": "box", "size": size, "at": at, "color": "#228833"}
+    b = planner.clean_build({"parts": [box("stem", [0, 6, 0], [4, 12, 4]), box("arm", [8, 9, 0], [3, 3, 3]), box("hand", [12, 9, 0], [2, 2, 2]), box("stone", [20, 1, 0], [2, 2, 2])]})
+    x = {p["id"]: p["at"][0] - b["build"][0]["at"][0] for p in b["build"]}
+    assert 3.2 < x["arm"] < 3.5 and x["hand"] < 6 and x["stone"] == 20          # the stone lies on the table: it may lie apart
+    assert planner.clean_build(b) == b
 
 
 def test_a_look_never_sinks_into_the_table_and_must_change_something():

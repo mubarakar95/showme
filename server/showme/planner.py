@@ -78,7 +78,7 @@ ACTIONS = {
 PLAN = """You write short, practical how-to tutorials that a program acts out in 3D, on a table seen from the front.
 The user asked: {message!r}
 
-Think of what really happens, in order, then answer with JSON on one line:
+Think of what really happens, in order, then answer with JSON:
 - title, kind (cooking, repair, craft, other), intro (one sentence: what it covers and how long it takes).
 - scene: where it is done: kitchen, table, floor or outdoors.
 - safety: 0 to 3 short warnings that really matter.
@@ -155,8 +155,8 @@ Fold up the bottom third: {{"folds": [{{"from": "bottom edge", "to": "two thirds
 Fold the pointed tip down a little: {{"folds": [{{"from": "top edge", "to": "a third of the way in"}}]}}
 Fold one wing of a paper plane down, when it is folded in half with the crease on the left: {{"folds": [{{"from": "right edge", "to": "left edge", "layer": "top", "stands": true}}]}}"""
 
-def _str(n: int) -> dict:                 # capped: a small model can lose its way in a text that may go on for ever
-    return {"type": "string", "maxLength": n}
+def _str(n: int, least: int = 0) -> dict:                 # capped: a small model can lose its way in a text that may go on for ever
+    return {"type": "string", "maxLength": n, **({"minLength": least} if least else {})}
 
 
 _s, _n = _str(24), {"type": "number"}
@@ -176,7 +176,7 @@ def plan_schema(max_objects: int, max_steps: int) -> dict:
         "refuse": _str(200), "title": _str(60), "kind": {"type": "string", "enum": ["cooking", "repair", "craft", "other"]}, "intro": _str(200),
         "scene": {"type": "string", "enum": SCENES}, "safety": _arr(_str(120), 3),
         "objects": _arr(_obj({"name": _s, "shape": {"type": "string", "enum": ["custom", *FITS]}, "color": _s}, ["name", "shape", "color"]), max_objects),
-        "steps": _arr(_obj({"say": _str(140), "action": {"type": "string", "enum": list(ACTIONS)}, "uses": _arr(_s, 2), "target": _s, "becomes": _str(200), "tip": _str(140),
+        "steps": _arr(_obj({"say": _str(140, 12), "action": {"type": "string", "enum": list(ACTIONS)}, "uses": _arr(_s, 2), "target": _s, "becomes": _str(200), "tip": _str(140),
                             "direction": {"type": "string", "enum": ["clockwise", "anticlockwise"]}, "wait_s": _n},
                            ["say", "action", "uses", "target"]), max_steps)},
         ["title", "kind", "intro", "scene", "safety", "objects", "steps"])
@@ -204,7 +204,7 @@ def _gemini(prompt: str, schema: dict) -> str:
 
     def up(s):                       # Gemini's schema dialect: type names in capitals
         return {k: v.upper() if k == "type" and isinstance(v, str) else {n: up(x) for n, x in v.items()} if k == "properties" else up(v) if isinstance(v, dict) else v
-                for k, v in s.items() if k != "maxLength"}
+                for k, v in s.items() if k not in ("maxLength", "minLength")}
     r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", timeout=90,
                    headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
                    json={"contents": [{"parts": [{"text": prompt}]}],
@@ -250,13 +250,22 @@ def _words(s: str) -> set[str]:
     return w | {x[:-1] for x in w if x.endswith("s")} | {x[:-2] for x in w if x.endswith("es")}
 
 
+# names whose last word would mislead
+ODD = [(r"\btea ?bags?\b|\btea ?pot|\b(hand|bin|sleeping|sand)[ -]?bag|\bglue stick|\blip ?brush|\bcup ?cake|\begg ?(box|carton)|\bpancake mix", None),
+       (r"\b(plant|flower) ?pot", "planter"), (r"\b(frying|saute) ?pan|\bskillet", "fryingpan"), (r"\bwatering can", "jug")]
+
+
 def fits(name: str, shape: str) -> bool:
     """Is this library model a fair picture of a thing with this name? "Shirt collar" is no "box"; "olive oil" is a "bottle"."""
-    return bool(_words(name) & FITS.get(shape, set()))
+    odd = [s for pat, s in ODD if re.search(pat, name.lower())]
+    return shape in odd if odd else bool(_words(name) & FITS.get(shape, set()))
 
 
 def library_shape(name: str) -> str | None:
     """The library model for a name, going by its last word: "ripe avocado" is a round fruit, "avocado oil" is a bottle."""
+    for pat, shape in ODD:
+        if re.search(pat, name.lower()):
+            return shape
     words = re.findall(r"[a-z]+", re.sub(r"\b(of|for|with|in)\b.*", "", name.lower()))
     last = _words(words[-1]) if words else set()
     return next((k for k, v in FITS.items() if last & {k}), None) or next((k for k, v in FITS.items() if last & v), None)
@@ -279,6 +288,12 @@ def tidy(plan: dict) -> dict:
         if isinstance(o, dict) and (oid := slug(o.get("name") or o.get("id"))) and oid not in objects:
             shape, name = str(o.get("shape", "custom")).lower(), str(o.get("name") or oid.replace("_", " "))
             objects[oid] = {**o, "id": oid, "name": name, "shape": shape if fits(name, shape) else library_shape(name) or "custom", "looks": {}}
+    if any(re.search(r"\b(soil|compost|potting|cactus|seedling|seeds?|plants?|bulbs?|herbs?)\b", o["name"].lower()) for o in objects.values()):
+        for o in objects.values():                                                        # a pot next to soil is a plant pot
+            if o["shape"] == "pot" or (o["shape"] == "custom" and re.search(r"\bpot$", o["name"].lower())):
+                o["shape"] = "planter"
+    put: set[str] = set()
+    inside: dict[str, str] = {}                                                           # what was poured or put in where: later steps on it mean the pot
     kept: set[str] = set()                                                                # the jar the butter came from stays in the picture
     done = []                                                                             # what has been worked on, latest last
     for s in plan.get("steps") or []:
@@ -292,6 +307,13 @@ def tidy(plan: dict) -> dict:
             target = _find(say, rest) or (next(iter(rest)) if len(rest) == 1 else None)
         if target in uses:                                                                # a thing is not used on itself
             uses = [u for u in uses if u != target]
+        if action == "cut" and target and objects[target]["shape"] in FOODS and not re.search(r"\bsqueez|\bjuice\b", say.lower()) \
+                and not any(BLADES.search(objects[u]["name"].lower()) for u in uses):
+            blade = next((k for k, o in objects.items() if o["shape"] == "knife"), "knife")                 # nobody said with what
+            objects.setdefault(blade, {"id": "knife", "name": "knife", "shape": "knife", "color": "", "looks": {}})
+            uses = [blade]
+        if action == "remove" and uses and target and not TOOLS.search(objects[uses[0]]["name"].lower()) and objects[target]["shape"] in HOSTS:
+            uses, target = [], uses[0]                                                    # "take the tea bag out of the mug": the bag is what comes off
         into = re.search(r"\b(?:in|into|to|onto|on|over)\s+(?:the|a|your)?\s*([a-z ]+)", say.lower())
         host = _find(into[1], objects) if into and action in ("scoop", "pour", "sprinkle", "place") else None
         if host and host != target and target and objects[host]["shape"] in HOSTS and objects[target]["shape"] not in HOSTS - {"jug"}:      # "add sugar to the jug", with the sugar as target
@@ -300,6 +322,13 @@ def tidy(plan: dict) -> dict:
         if not uses and target and action in ("place", "insert", "pour", "sprinkle", "scoop"):       # "serve on the plate": what was just made
             what = _find(say, {k: o for k, o in objects.items() if k != target}) or next((d for d in reversed(done) if d != target), None)
             uses = [what] if what else []
+        if action == "scoop" and len(uses) == 1 and not TOOLS.search(objects[uses[0]]["name"].lower()) and objects[uses[0]]["shape"] != "ladle":
+            action = "place"
+        if target in inside and action in ("place", "insert", "pour", "sprinkle", "press", "stir") and inside[target] not in uses:
+            target = inside[target]
+        if action in ("pour", "sprinkle", "place", "insert") and uses and target and objects[target]["shape"] in HOSTS \
+                and not TOOLS.search(objects[uses[0]]["name"].lower()):                    # a brush dipped in water comes out again
+            inside[uses[0]] = target
         tool = next((u for u in uses if TOOLS.search(objects[u]["name"].lower())), None)
         if action in ("change", "scoop", "place", "wipe") and tool and SPREAD.search(say.lower()) and target and objects[target]["shape"] != "custom":
             kept |= set(uses)
@@ -313,7 +342,10 @@ def tidy(plan: dict) -> dict:
             continue
         o = objects[target]
         if action == "cut" and o["shape"] in FOODS or action in ("place", "pour", "sprinkle", "stir", "crack", "scoop", "heat", "wait", "rinse", "wipe", "flip", "insert", "hit"):
+            put |= set(uses[:1]) if action in ("place", "insert") else set()
             continue                                                                      # acted out without a look
+        if action == "remove" and (target in put or not becomes):
+            continue                                                                      # it comes off what it was put on, or its words have to do
         if action == "change" or (o["shape"] == "custom" and (becomes and action != "check" or action != "check" and FORM.search(say.lower()))) \
                 or (action == "open" and becomes):
             look = f"step_{len(steps)}"
@@ -383,6 +415,28 @@ def _extent(p: dict) -> tuple[list, list]:
     return [at[i] - half[i] for i in range(3)], [at[i] + half[i] for i in range(3)]
 
 
+def _shift(p: dict, by) -> dict:
+    move = {k: [round(a + b, 3) for a, b in zip(p.get(k, [0, 0, 0]), by, strict=True)] for k in ("at",)}
+    return {**p, **move, **({"path": [[round(a + b, 3) for a, b in zip(q, by, strict=True)] for q in p["path"]]} if "path" in p else {})}
+
+
+def _join(parts: list[dict]) -> list[dict]:
+    """A part hanging in the air, touching nothing, is moved until it touches the rest."""
+    def gap(p, q):                                                    # how far p has to go, along each axis, to meet q
+        (a, b), (c, d) = _extent(p), _extent(q)
+        return [c[i] - b[i] if b[i] < c[i] else d[i] - a[i] if a[i] > d[i] else 0.0 for i in range(3)]
+    left = sorted(parts, key=lambda p: -math.prod(b - a for a, b in zip(*_extent(p), strict=True)))
+    fixed = [left.pop(0)]
+    floor = min(_extent(p)[0][1] for p in parts)
+    while left:
+        p, q = min(((p, q) for p in left for q in fixed), key=lambda x: math.hypot(*gap(*x)))
+        left.remove(p)
+        g = gap(p, q)
+        fixed.append(_shift(p, [x + math.copysign(0.2, x) if x else 0 for x in g]) if math.hypot(*g) > 0.3 and _extent(p)[0][1] > floor + 0.5 else p)
+    by = {p["id"]: p for p in fixed}
+    return [by[p["id"]] for p in parts]
+
+
 def clean_build(d, centred: bool = False) -> dict:
     """{"build": parts, "looks": {name: {change, gone}}} from a model's answer: on the table, in the middle, a size that fits
     the scene. Looks that change nothing are dropped, so a step can't claim a change that isn't there."""
@@ -390,6 +444,8 @@ def clean_build(d, centred: bool = False) -> dict:
     parts = list({p["id"]: p for p in map(clean_part, (d.get("parts") or d.get("build") or [])[:MAX_PIECES]) if p}.values())
     if not parts:
         raise ValueError("no usable parts")
+    if not centred and not d.get("looks"):
+        parts = _join(parts)
     ext = [_extent(p) for p in parts]
     lo, hi = [min(e[0][i] for e in ext) for i in range(3)], [max(e[1][i] for e in ext) for i in range(3)]
     size = max(hi[i] - lo[i] for i in range(3))
@@ -460,6 +516,8 @@ def undrawn(s: dict, objects: dict) -> str | None:
         return "nothing says what changes"
     if a in ("place", "insert") and not (held and t):
         return "it needs two things"
+    if a in ("place", "insert") and t["shape"] not in HOSTS and re.search(r"\b(apply|squirt|dab|smear|drops? of|a (bit|little|blob|drop) of)\b", str(s.get("say", "")).lower()):
+        return "only some of it goes on, not the whole thing"
     if a == "pour" and not (held and t and (held["shape"] in POURS or any(p.get("form") == "cup" for p in held.get("build") or []))):
         return "nothing to pour from"
     if a == "sprinkle" and not (held and t and held["shape"] in POURS):
@@ -595,8 +653,10 @@ def write(message: str, call=call, max_objects: int = 10, max_steps: int = 10) -
     """A whole tutorial for a request, ready for tutor.validate(). ``call(prompt, schema)`` asks the model."""
     shapes = ", ".join(k for k in FITS)
     actions = "; ".join(f"{k} ({v})" for k, v in ACTIONS.items())
-    plan = call(PLAN.format(message=message, max_objects=max_objects, max_steps=max_steps, shapes=shapes, actions=actions),
-                plan_schema(max_objects, max_steps))
+    prompt = PLAN.format(message=message, max_objects=max_objects, max_steps=max_steps, shapes=shapes, actions=actions)
+    plan = call(prompt, plan_schema(max_objects, max_steps))
+    if isinstance(plan, dict) and not str(plan.get("refuse") or "").strip() and len(plan.get("steps") or []) < 3:
+        plan = call(prompt + "\nYour last answer stopped too early. Give every step, from the start to the finished result.", plan_schema(max_objects, max_steps))
     if not isinstance(plan, dict) or (str(plan.get("refuse") or "").strip() and not plan.get("steps")):
         return plan
     plan.pop("refuse", None)
