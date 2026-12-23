@@ -8529,6 +8529,167 @@
       ]
      }
     }
+   },
+   "ec3b": {
+    "total": {
+     "steps": 40,
+     "recognised": 11,
+     "planted": 9,
+     "caught": 2,
+     "false_alarms": 44
+    },
+    "recordings": {
+     "12_16": {
+      "steps_recognised": 1,
+      "steps": 9,
+      "per_step": {
+       "rinse": false,
+       "dry": false,
+       "slice": false,
+       "place": false,
+       "pepper": false,
+       "garnish": true,
+       "salt": false,
+       "cheese": false,
+       "oil": false
+      },
+      "mistakes_caught": {},
+      "false_alarms": 16,
+      "false_alarm_kinds": [
+       "early",
+       "early",
+       "early",
+       "early",
+       "early",
+       "early",
+       "early",
+       "early",
+       "early",
+       "early",
+       "early",
+       "missing",
+       "missing",
+       "order",
+       "order",
+       "order"
+      ]
+     },
+     "12_2": {
+      "steps_recognised": 3,
+      "steps": 9,
+      "per_step": {
+       "rinse": true,
+       "dry": false,
+       "slice": true,
+       "place": true,
+       "cheese": false,
+       "salt": false,
+       "pepper": false,
+       "garnish": false,
+       "oil": false
+      },
+      "mistakes_caught": {},
+      "false_alarms": 15,
+      "false_alarm_kinds": [
+       "early",
+       "early",
+       "early",
+       "early",
+       "early",
+       "missing",
+       "missing",
+       "missing",
+       "missing",
+       "missing",
+       "missing",
+       "order",
+       "order",
+       "order",
+       "skipped"
+      ]
+     },
+     "12_26": {
+      "steps_recognised": 4,
+      "steps": 8,
+      "per_step": {
+       "rinse": true,
+       "dry": true,
+       "slice": true,
+       "place": false,
+       "cheese": true,
+       "salt": false,
+       "garnish": false,
+       "pepper": false
+      },
+      "mistakes_caught": {
+       "skip:oil": true
+      },
+      "false_alarms": 5,
+      "false_alarm_kinds": [
+       "missing",
+       "missing",
+       "missing",
+       "missing",
+       "missing"
+      ]
+     },
+     "12_41": {
+      "steps_recognised": 2,
+      "steps": 9,
+      "per_step": {
+       "rinse": true,
+       "dry": true,
+       "slice": false,
+       "pepper": false,
+       "cheese": false,
+       "salt": false,
+       "garnish": false,
+       "place": false,
+       "oil": false
+      },
+      "mistakes_caught": {
+       "order:pepper": false,
+       "order:cheese": true,
+       "order:salt": false,
+       "order:garnish": false
+      },
+      "false_alarms": 5,
+      "false_alarm_kinds": [
+       "missing",
+       "missing",
+       "missing",
+       "missing",
+       "missing"
+      ]
+     },
+     "12_43": {
+      "steps_recognised": 1,
+      "steps": 5,
+      "per_step": {
+       "rinse": true,
+       "dry": false,
+       "slice": false,
+       "place": false,
+       "pepper": false
+      },
+      "mistakes_caught": {
+       "skip:garnish": false,
+       "skip:salt": false,
+       "skip:cheese": false,
+       "skip:oil": false
+      },
+      "false_alarms": 3,
+      "false_alarm_kinds": [
+       "missing",
+       "missing",
+       "missing"
+      ]
+     }
+    }
+   },
+   "wrong_time": {
+    "ec4": 7,
+    "ec3b": 11
    }
   }
  }

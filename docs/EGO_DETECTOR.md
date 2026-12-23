@@ -413,6 +413,10 @@ Epoch 11 is chosen, by one object out of 376 over the third head with new thresh
 validation comes from the thresholds, not the training. The later checkpoints find more in frames and lose the hand:
 the two goals still pull against each other.
 
+One part of the rule was loosely worded: it allowed the fourth head its own thresholds "if its held oil or frame tomato
+needs them". They were used because its held oil is lower (56% against 66%). Read strictly, with oil 0.10 only, it finds
+62.0% and the third head with new thresholds would have been chosen. Test does not favour that reading.
+
 **On test**, both, though only validation decided:
 
 | | Third head | Third head, own thresholds | **Fourth head (default)** |
@@ -424,13 +428,14 @@ the two goals still pull against each other.
 | Hand crops: crops right (n = 514) | **52.5%** | 52.1% | 51.0% |
 | Hand crops: held object right | 42.0% | **44.6%** | 42.9% |
 | Hand crops: "nothing held" right | **75.3%** | 68.5% | 68.5% |
-| End to end with contact: steps recognised | 11/40 | pending | 11/40 |
-| Steps credited at the wrong time | 6 | pending | 7 |
-| False alarms | 40 | pending | 37 |
-| Mistakes caught | 1/9 | pending | 2/9 |
+| End to end with contact: steps recognised | 11/40 | 11/40 | 11/40 |
+| Steps credited at the wrong time | **6** | 11 | 7 |
+| False alarms | 40 | 44 | **37** |
+| Mistakes caught | 1/9 | **2/9** | **2/9** |
 
 Whole-frame naming is back above the first head (55%) and close to the second (58%), with fewer wrong names than the
-third. The training does add something the thresholds do not: fewer misnamed objects and more cheese. The hand
+third. The training does add something the thresholds do not: fewer misnamed objects, more cheese, and end to end fewer steps at the wrong time (7 against 11) and
+fewer false alarms (37 against 44). The hand
 pays a little: an empty hand, or one holding something else, is given a recipe object more often (68.5% right, from
 75.3%).
 
