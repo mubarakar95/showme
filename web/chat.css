@@ -44,6 +44,10 @@ body.chat { overflow: auto; display: flex; flex-direction: column; min-height: 1
 .tut-stage canvas, .tut-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .tut-stage svg { pointer-events: none; font-family: Inter, system-ui, sans-serif; }
 .tut-load { position: absolute; inset: 0; display: grid; place-items: center; color: #4c4a44; font-weight: 600; }
+.tut-words { display: none; position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); padding: 8px 16px; border-radius: 10px;
+  background: rgba(15, 18, 26, 0.88); color: #f5c46b; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.words .tut-words { display: block; }
+.words canvas { filter: saturate(0.55) brightness(0.8); }
 .tag { fill: rgba(15, 18, 26, 0.88); }
 .tag.tool { fill: var(--hint); }
 .name { fill: #fff; font-weight: 600; text-anchor: middle; }

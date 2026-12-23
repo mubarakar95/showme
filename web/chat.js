@@ -29,6 +29,7 @@ async function ask(text) {
   input.value = "";
   add("user", text);
   const wait = add("bot", "Working out the steps", "thinking");
+  const slow = setTimeout(() => { wait.firstChild.textContent = "This one isn't in the library, so a language model is writing it. That can take a few minutes"; }, 4000);
   wait.scrollIntoView({ behavior: "smooth", block: "end" });
   let r;
   try {
@@ -38,7 +39,7 @@ async function ask(text) {
   } catch (e) {
     r = { reply: "I couldn't reach the server. Is it still running?", suggestions: [] };
   }
-  wait.remove();
+  clearTimeout(slow); wait.remove();
   const m = add("bot", r.reply, r.refused ? "refused" : "");
   if (r.tutorial) {
     const host = document.createElement("div"); m.appendChild(host);

@@ -4,7 +4,7 @@
 import * as T from "../vendor/three.bundle.js";
 import { build, V, euler, tex, mat, mesh, rng, canvasTex } from "./models.js";
 import { Hand, loadHands } from "./hand.js";
-import { timeline } from "./timeline.js";
+import { timeline, flesh } from "./timeline.js";
 
 const tutPumps = (S) => S.tl.objects.filter((o) => S.m[o.id].stand).map((o) => o.id);
 
@@ -101,8 +101,8 @@ export class Stage {
   }
 
   room() {
-    const s = this.scene, wet = Object.values(this.m).filter((m) => m.hole), cooking = this.t.kind === "cooking" || wet.length > 0;
-    const walls = Object.values(this.m).filter((m) => m.back), fl = Object.values(this.m).find((m) => m.floor)?.floor, x0 = fl ? -40 : -16, x1 = this.width + (fl ? 40 : 16), front = fl ? 40 : 4.3, back = walls.length ? -1.7 : fl === "road" ? -34 : -5.2, sh = new T.Shape();
+    const s = this.scene, wet = Object.values(this.m).filter((m) => m.hole), cooking = this.t.kind === "cooking" || this.t.scene === "kitchen" || wet.length > 0;
+    const walls = Object.values(this.m).filter((m) => m.back), fl = Object.values(this.m).find((m) => m.floor)?.floor || { floor: "wood", outdoors: "road" }[this.t.scene], x0 = fl ? -40 : -16, x1 = this.width + (fl ? 40 : 16), front = fl ? 40 : 4.3, back = walls.length ? -1.7 : fl === "road" ? -34 : -5.2, sh = new T.Shape();
     sh.moveTo(x0, -front); sh.lineTo(x1, -front); sh.lineTo(x1, -back); sh.lineTo(x0, -back); sh.closePath();
     for (const m of wet) { const c = this.rest[m.id].p, h = new T.Path(), w = m.hole.x, z = m.hole.z; for (let i = 0; i <= 64; i++) { const t = (i / 64) * Math.PI * 2, cx = Math.cos(t), sy = Math.sin(t), X = c.x + w * Math.sign(cx) * Math.abs(cx) ** (2 / 7), Y = -c.z + z * Math.sign(sy) * Math.abs(sy) ** (2 / 7); i ? h.lineTo(X, Y) : h.moveTo(X, Y); } sh.holes.push(h); }
     const g = new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false, curveSegments: 4 }); g.rotateX(-Math.PI / 2); g.translate(0, -0.4, 0);
@@ -138,8 +138,9 @@ export class Stage {
       const rel = o.parent.matrixWorld.clone().invert().multiply(m.g.matrixWorld).multiply(new T.Matrix4().compose(s.p, s.q, V(1, 1, 1))), p = V(), q = new T.Quaternion(); rel.decompose(p, q, V()); return { p, q, s: 1, hide: false, world: true };
     }
     return { p: s.p.clone(), q: s.q.clone(), s: s.s || 1, hide: !!s.hide }; }
-  anchor(id, name) {                                  // an anchor in the scene's frame, as things stand right now
-    const m = this.m[id], a = m.anchors[name] || m.anchors.main, o = a.part ? m.parts[a.part].o : m.g;
+  anchor(id, where) {                                 // an anchor in the scene's frame, as things stand right now
+    const [name, off] = (where || "main").split("@"), m = this.m[id], b = m.anchors[name] || m.anchors.main;      // "main@40,-20": beside it, in hundredths
+    const a = off ? { ...b, p: b.p.clone().add(V(off.split(",")[0] / 100, 0, off.split(",")[1] / 100)) } : b, o = a.part ? m.parts[a.part].o : m.g;
     o.updateWorldMatrix(true, false);
     const q = o.getWorldQuaternion(new T.Quaternion());
     const turned = a.fixed ? m.g.getWorldQuaternion(new T.Quaternion()) : q;
@@ -159,7 +160,7 @@ export class Stage {
     const st = this.tl.states[i + which];
     for (const id of Object.keys(this.m)) {
       const m = this.m[id]; m.g.visible = st.place[id] !== "hidden"; m.g.scale.setScalar(m.scale0 ??= m.g.scale.x);
-      for (const [n, part] of Object.entries(m.parts)) { const ps = this.partPose(m, n, st.parts[id][n]); part.o.position.copy(ps.p); part.o.quaternion.copy(ps.q); part.o.scale.setScalar(ps.s); part.o.visible = !ps.hide; }
+      for (const [n, part] of Object.entries(m.parts)) { const ps = this.partPose(m, n, st.parts[id][n]); part.o.position.copy(ps.p); part.o.quaternion.copy(ps.q); part.o.scale.setScalar(ps.s); part.o.visible = !ps.hide; part.morph?.(st.parts[id][n], st.parts[id][n], 0); }
       if (m.load) m.load.visible = true;
       if (m.o.shape === "plunger") m.g.children[0].scale.setScalar(1);
       if (this.at !== i && m.food) m.g.traverse((o) => { if (o.isMesh && !Array.isArray(o.material)) o.material.clippingPlanes = null; });
@@ -217,6 +218,9 @@ export class Stage {
           d.position.set(x, y, z); d.rotation.set(r() * 0.5, r() * 6.283, r() * 0.5); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, c.clone().offsetHSL(0, 0, (r() - 0.5) * 0.12));
         }
         G.add(im);
+      } else if (q.type === "spread") {                  // butter, jam, mashed avocado: a soft layer on the bread, or in the middle of a plate
+        const sh = new T.Shape(), X = bread ? (q.other ? 0.62 : -0.62) : 0, R = (bread ? 0.46 : A.rx * 0.6) * (0.25 + 0.75 * a); for (let i = 0; i <= 72; i++) { const an = (i / 72) * 6.2832, e = R * (1 / Math.max(Math.abs(Math.cos(an)), Math.abs(Math.sin(an))) ** (bread ? 0.7 : 0)) * (1 + 0.05 * Math.sin(an * 5 + 1) + 0.03 * Math.sin(an * 9)); i ? sh.lineTo(e * Math.cos(an), e * Math.sin(an)) : sh.moveTo(e, 0); }
+        const g = new T.ExtrudeGeometry(sh, { depth: 0.015, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.025, bevelSegments: 4 }).rotateX(-Math.PI / 2); if (a > 0.03) G.add(mesh(g, new T.MeshPhysicalMaterial({ color: q.color, roughness: 0.45, clearcoat: 0.5 }), [X, top + 0.02, 0])); spots.push([X, 0, R, top + 0.06]); if (!q.other) top += bread ? 0.045 : 0;
       } else if (q.type === "drizzle") {
         const pts = []; for (let i = 0; i <= 90; i++) { const u = i / 90, z = lerp(-0.62, 0.62, u) * A.rz * 1.15, w = Math.sqrt(Math.max(0, 1 - (z / A.rz) ** 2 * 0.72)), x = A.rx * 0.95 * w * Math.sin(u * 34); let y = top + 0.02; for (const [sx, sz, sr, sy] of spots) if ((x - sx) ** 2 + (z - sz) ** 2 < sr * sr) y = Math.max(y, sy + 0.012); pts.push(V(x, y, z)); }
         const cut = pts.slice(0, Math.max(3, Math.ceil(pts.length * a))); G.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cut), cut.length * 3, 0.026, 8), new T.MeshPhysicalMaterial({ color: q.color, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.85 }), [0, 0, 0], [0, 0, 0], false));
@@ -232,6 +236,7 @@ export class Stage {
     m.level = pool ? level : top;
   }
   slice(color, round, egg = 0) {
+    if (typeof round === "string") return this.fruit(color, round);
     const t = canvasTex("slice" + color + round + egg, 256, 256, (x, w, h) => {
       const c = new T.Color(color), css = (k) => "#" + c.clone().lerp(new T.Color(k > 0 ? "#ffffff" : "#000000"), Math.abs(k)).getHexString(); x.fillStyle = css(0); x.fillRect(0, 0, w, h);
       if (egg) { const g = x.createRadialGradient(128, 128, 10, 128, 128, 66); g.addColorStop(0, "#f7b733"); g.addColorStop(0.8, "#f2a51f"); g.addColorStop(1, "#dba23c"); x.fillStyle = g; x.beginPath(); x.arc(128, 128, 66, 0, 7); x.fill(); return; }
@@ -242,6 +247,16 @@ export class Stage {
     });
     const g = new T.CylinderGeometry(0.4, 0.4, 0.085, 48), side = new T.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 0.7 }), face = new T.MeshPhysicalMaterial({ map: t, roughness: 0.28, clearcoat: 0.6 });
     return mesh(g, [side, face, face]);
+  }
+  // a slice of a fruit or vegetable that is no tomato: its own flesh, in rings or segments, with its peel round it
+  fruit(color, flesh) {
+    const [inside, kind] = flesh.split("/"), t = canvasTex("fruit" + color + flesh, 256, 256, (x, w, h) => {
+      const c = new T.Color(inside), css = (k) => "#" + c.clone().lerp(new T.Color(k > 0 ? "#ffffff" : "#000000"), Math.abs(k)).getHexString(); x.fillStyle = css(0); x.fillRect(0, 0, w, h);
+      if (kind === "segments") { x.fillStyle = "#f6efdc"; x.beginPath(); x.arc(128, 128, 118, 0, 7); x.fill(); for (let k = 0; k < 9; k++) { x.save(); x.translate(128, 128); x.rotate((k * 6.2832) / 9); x.fillStyle = css(0); x.beginPath(); x.moveTo(0, -12); x.lineTo(-33, -92); x.quadraticCurveTo(0, -116, 33, -92); x.closePath(); x.fill(); x.restore(); } }
+      else if (kind === "rings") { x.strokeStyle = css(-0.16); x.lineWidth = 4; for (let r = 18; r < 126; r += 17) { x.beginPath(); x.arc(128, 128, r, 0, 7); x.stroke(); } }
+      else { const g = x.createRadialGradient(128, 128, 20, 128, 128, 128); g.addColorStop(0, css(0.35)); g.addColorStop(0.7, css(0.1)); g.addColorStop(1, css(-0.18)); x.fillStyle = g; x.fillRect(0, 0, w, h); if (kind === "pit") { x.fillStyle = css(-0.22); x.beginPath(); x.arc(128, 128, 34, 0, 7); x.fill(); } }
+    });
+    const face = new T.MeshPhysicalMaterial({ map: t, roughness: 0.4, clearcoat: 0.4 }); return mesh(new T.CylinderGeometry(0.4, 0.4, 0.085, 48), [new T.MeshPhysicalMaterial({ color, roughness: 0.4 }), face, face]);
   }
   sandwich(q, s) {
     const G = new T.Group(), pl = [new T.Plane(V(s, 0, 0), 0)], clip = (m) => { m.clippingPlanes = pl; m.side = T.DoubleSide; return m; };
@@ -321,7 +336,7 @@ let puffTex = null;
 function puff() { if (puffTex) return puffTex; const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,.8)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (puffTex = new T.CanvasTexture(c)); }
 
 // ------------------------------------------------------------ acting one step out
-const ACTIONS = new Set(["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch"]);
+const ACTIONS = new Set(["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake"]);
 // Phases: reach for the thing (0-.14), bring it over (.14-.34), touch (.34-.42), the action (.42-.82),
 // away again (.82-1), unless the step leaves it there.
 class Act {
@@ -334,6 +349,7 @@ class Act {
     if (this.a && ["carry", "sprinkle"].includes(st.action) && (B.marks[st.target] || []).some((q) => q.shape === "bread")) this.a.p.x -= 0.6;
     // parts of the target this step changes
     this.change = []; for (const id of Object.keys(A.parts)) for (const [n, v] of Object.entries(A.parts[id])) if (B.parts[id][n] !== v) this.change.push({ id, n, from: B.parts[id][n], to: v, m: S.m[id] });
+    this.morphs = this.change.filter((c) => c.m.parts[c.n].morph); this.change = this.change.filter((c) => !c.m.parts[c.n].morph);      // a thing that goes from one look to the next
     this.own = this.change.find((c) => this.a && c.id === st.target && c.n === this.a.part);
     const h = st.target ? S.host(B.place[st.target]?.includes(".") ? B.place[st.target].split(".")[0] : st.target) : this.held ? this.held.id : Object.keys(S.m)[0]; this.hostId = h;
     this.frame();
@@ -341,8 +357,9 @@ class Act {
 
   frame() {
     const { S, st } = this, m = this.tm || this.held, a = this.a || { p: S.rest[m.id].p.clone() }, zoom = st.zoom;
-    const small = this.a?.part || (this.tm && !this.tm.big), r = zoom || (small ? Math.max(1.55, (this.tm?.r || 1) * 1.25) : clamp((this.tm?.r || 1) * 1.02, 1.6, 3.3));
-    const c = this.a?.part || st.at ? a.p.clone() : a.p.clone().add(V(0, 0.35, 0)); if (this.tm?.hole && !st.at) c.y += 0.2;
+    const flat = this.tm?.custom && this.tm.h < 0.3; if (flat && !this.held) this.el = 58;                // paper and cloth: from above
+    const small = this.a?.part || (this.tm && !this.tm.big), r = zoom || (this.tm?.custom ? clamp(this.tm.r * (flat ? 1.02 : 1.35) + 0.3, 0.95, 3.8) : small ? Math.max(1.55, (this.tm?.r || 1) * 1.25) : clamp((this.tm?.r || 1) * 1.02, 1.6, 3.3));
+    const c = this.a?.part || st.at ? a.p.clone() : a.p.clone().add(V(0, flat ? 0 : 0.35, 0)); if (this.tm?.hole && !st.at) c.y += 0.2;
     this.focus = { c, r };
     const t = this.held; if (t?.long > 1.2 && t.useYaw === undefined && !t.tilt && !t.swing) { c.addScaledVector(a.axis || UP, 0.55); this.focus.r = Math.max(r, 1.95); }
     if (st.action === "hit") c.y -= 0.8;
@@ -393,9 +410,12 @@ class Act {
   run() {
     const { S, st, p, u, held } = this;
     const act = !ACTIONS.has(st.action) ? "place" : (st.action === "carry" && (!held || !this.tm)) ? "place" : st.action === "hit" && !(held?.swing && this.tm?.o.shape === "nail") ? "press" : st.action;
-    const fn = this[act === "carry" ? "dump" : act];
+    const fn = this[{ carry: "dump", change: "change_" }[act] || act];
     if (held) this.start = pose(held.g.position, held.g.quaternion);
+    if (st.words) { this.words(); return; }
+    this.morphK = seg(p, 0.46, 0.8); for (const c of this.morphs) c.m.parts[c.n].morph(c.from, c.to, this.morphK);
     fn.call(this);
+    if (this.turned && this.tm?.custom && !this.morphs.length) this.tm.spin(st.at, this.turned);
     if (st.food && !st.halve && S.m[st.food].o.name && this.B.place[st.food] !== "hidden") this.label(S.m[st.food].o.name, this.tm.g.localToWorld(V(0.1, (this.tm.area?.y || 0) + 0.3, 0)));
     else if (this.tm) { const part = st.at && st.at !== "main" ? st.at : null, v = S.anchor(st.target, st.at || "main").p; const txt = st.label || (part && this.tm.anchors[part]?.part ? this.name(st.target, part) : this.tm.o.name); this.label(txt, v); }
     if (held) this.label(held.o.name, held.g.localToWorld(held.wallHung ? V(0, -1.35, 0.05) : held.pin?.clone() || (held.long ? held.tip.clone().lerp(held.grip.p, 0.55) : V(0, held.h * 0.6, 0))));
@@ -434,6 +454,32 @@ class Act {
   gripAt() { const a = this.a, g = a.grip || { type: "point", arm: V(0.5, 0.55, 0.8), axis: V(-1, 0, 0.1), r: 0.02 }; return { ...g, p: g.off?.clone() || V() }; }
 
   // ------------------------------------------------------------ actions
+  // nothing is acted out: things stand as the step finds them, and the words do the work
+  words() {
+    const S = this.S; this.markK = 0; for (const id of Object.keys(S.m)) S.food(id, this.B.marks[id] || [], 1);
+    if (this.tm) this.label(this.tm.o.name, S.anchor(this.st.target, "main").p); this.focus = { ...this.wide };
+  }
+  // the thing goes from one look to the next, with the hands (or the held tool) on the parts that move most
+  change_() {
+    const { S, p, held, tm } = this, c = this.morphs.find((x) => x.m === tm) || this.morphs[0]; if (!c) return this.check();
+    const k = this.morphK, mv = c.m.movers(c.from, c.to), at = (m, v) => c.m.g.localToWorld(m.at(v)); if (!mv.length) return this.check();
+    const a0 = at(mv[0], 0), a1 = at(mv[0], 1), now = at(mv[0], k), way = a1.clone().sub(a0), far = way.length();
+    this.focus.c.lerp(a0.clone().lerp(a1, 0.5), 0.35); this.focus.r = Math.max(this.focus.r, far * 0.8 + 0.5); this.a = { ...this.a, p: now, axis: UP.clone(), grip: null };
+    if (held) { const q = () => this.contact(); this.carry(this.above(1), q(), q); }
+    else {
+      const g = { type: "pinch", r: 0.03, arm: V(0.6, 0.6, 0.8), axis: V(-1, 0, 0.1), p: V() };
+      // each hand takes its own side, so that no arm lies across the work: two parts at once if two move, else the other holds it still
+      const mid = c.m.g.position.x, two = mv.slice(1).find((m) => m.far > 0.5 * mv[0].far && Math.abs(at(m, 0).x - a0.x) > 0.35 && (at(m, 1).x - a1.x) * (at(m, 0).x - a0.x) > -0.1);
+      const side = (two ? a0.x < at(two, 0).x : a0.x < mid - 0.25) ? "left" : "right", other = side === "left" ? "right" : "left"; this.bare(pose(now, new T.Quaternion()), g, 0.34, 0.88, side);
+      if (two) this.bare(pose(at(two, k), new T.Quaternion()), g, 0.34, 0.88, other);
+      else if (c.m.r > 0.5) { const e = c.m.g.localToWorld(V(c.m.r * (other === "left" ? -0.62 : 0.62), Math.max(0.03, c.m.h * 0.5), 0.35)); if (e.distanceTo(now) > 0.6 && e.distanceTo(a1) > 0.6) this.bare(pose(e, new T.Quaternion()), { type: "point", r: 0.02, arm: V(0.6, 0.55, 0.75), axis: V(-1, 0, 0.1), p: V() }, 0.34, 0.88, other); }
+    }
+    this.others(k); if (far > 0.3) this.arrow("line", a0.clone().add(V(0, 0.18, 0)), way, clamp(far, 0.5, 1.1), 1, seg(p, 0.28, 0.36) * (1 - seg(p, 0.55, 0.64)));
+  }
+  shake() {
+    const { held, p } = this; if (!held) return this.check(); const c = pose((this.tm ? this.a.p.clone().add(V(0, 0.9, 0)) : this.start.p.clone().add(V(0, 1.2, 0.3))), this.start.q), w = (v) => pose(c.p.clone().add(V(0.05 * Math.sin(v * 44), 0.16 * Math.sin(v * 38), 0)), turn(V(0, 0, 1), 9 * Math.sin(v * 38)).multiply(c.q));
+    if (!this.tm) { this.focus.c.copy(c.p).add(V(0, held.h * 0.4, 0)); this.focus.r = Math.max(this.focus.r, held.h * 0.8 + 0.9); } this.others(this.u); this.carry(c, c, w);
+  }
   place() {
     const { S, st, held, p } = this; if (!held) return this.tm ? (this.own ? this.fit() : this.check()) : null;
     const end = this.stays && this.A.place[held.id] !== "hidden" ? S.placed(held.id, this.A.place[held.id]) : this.contact(), up = pose(end.p.clone().add(V(0, 1.1, held.wallHung ? 0.5 : 0)), end.q);
@@ -454,6 +500,7 @@ class Act {
   pour() {
     const { held, a, p, S } = this; if (!held) return this.check(); if (!held.mouth) return this.place();
     const wideMouth = Math.hypot(held.mouth.x, held.mouth.z) > 0.2, deg = wideMouth ? 52 : 108, y0 = this.surface(), lip = V(a.p.x + (held.drip ? 0 : 0.18), y0 + (held.drip ? 0.3 : this.tm.r < 0.8 ? 0.75 : 1.0), a.p.z);
+    if (this.tm.o.empty || (this.tm.custom && this.tm.area)) lip.y = Math.max(lip.y, this.tm.g.position.y + this.tm.h + 0.12);       // over the rim of something tall
     const side = pose(V(lip.x + held.r + 0.75, lip.y - held.h * (wideMouth ? 0.62 : 0.35), lip.z + 0.15), new T.Quaternion()); side.p.y = Math.max(side.p.y, this.tm.big ? this.tm.g.position.y + this.tm.h + 0.15 : 0.7);
     const tip = (k) => { const q = turn(V(0, 0, 1), deg * k); return mixPose(side, pose(lip.clone().sub(held.mouth.clone().applyQuaternion(q)), q), ease(k)); };
     this.carry(side, tip(0.25), (u) => tip(lerp(0.25, 1, seg(u, 0, 0.22)) * (1 - seg(u, 0.84, 1))));
@@ -483,7 +530,7 @@ class Act {
     const W = f?.food === "egg" ? 0.24 : 0.34, cx = bread ? a.p.x : lerp(a.p.x + W, a.p.x - W + 0.02, Math.floor(u * n) / n), y = a.p.y + 0.02, stroke = (u * n) % 1;
     const c = this.contact(V(cx - a.p.x, 0, 0)), top = bread ? 0.62 : f ? f.h * 0.92 : 0.5, chop = (v) => { const s = (v * n) % 1, h = bread ? lerp(top, 0.02, seg(v, 0.05, 0.9)) : lerp(top, 0, seg(s, 0.1, 0.8)) + 0.25 * seg(s, 0.88, 1); return pose(c.p.clone().add(V(0, h, 0.32 * Math.sin((bread ? v * 26 : s * 9)))), c.q); };
     this.carry(pose(c.p.clone().add(V(0, 1.5, 0.2)), c.q), chop(0), chop); this.markK = u;
-    if (f) { f.g.visible = u < 0.985 && p < 0.83; if (u > 0) { const pl = new T.Plane(V(-1, 0, 0), cx + 0.01); f.g.traverse((o) => { if (o.isMesh) { o.material.side = T.DoubleSide; o.material.clippingPlanes = [pl]; } }); const R = Math.sqrt(Math.max(0, 0.44 ** 2 - (cx - a.p.x) ** 2)); if ((f.food === "round" || f.food === "egg") && f.g.visible) { const egg = f.food === "egg", e = 0.195 * Math.sqrt(Math.max(0, 1 - ((cx - a.p.x) / 0.3) ** 2)), s = S.slice(egg ? "#fbf8f1" : f.o.color || "#cf2f25", true, egg ? 1 : 0); if (egg) s.scale.set(e / 0.4, 0.05, e / 0.4); else s.scale.set(R / 0.4, 0.2, R / 0.42); s.rotation.set(0, 0, D(90)); s.position.set(cx, f.g.position.y + (egg ? 0 : 0.36), f.g.position.z); S.fx.add(s); } } else f.g.traverse((o) => { if (o.isMesh) o.material.clippingPlanes = null; }); }
+    if (f) { f.g.visible = u < 0.985 && p < 0.83; if (u > 0) { const pl = new T.Plane(V(-1, 0, 0), cx + 0.01); f.g.traverse((o) => { if (o.isMesh) { o.material.side = T.DoubleSide; o.material.clippingPlanes = [pl]; } }); const R = Math.sqrt(Math.max(0, 0.44 ** 2 - (cx - a.p.x) ** 2)); if ((f.food === "round" || f.food === "egg") && f.g.visible) { const egg = f.food === "egg", e = 0.195 * Math.sqrt(Math.max(0, 1 - ((cx - a.p.x) / 0.3) ** 2)), s = S.slice(egg ? "#fbf8f1" : f.o.color || "#cf2f25", egg ? true : flesh(f.o), egg ? 1 : 0); if (egg) s.scale.set(e / 0.4, 0.05, e / 0.4); else s.scale.set(R / 0.4, 0.2, R / 0.42); s.rotation.set(0, 0, D(90)); s.position.set(cx, f.g.position.y + (egg ? 0 : 0.36), f.g.position.z); S.fx.add(s); } } else f.g.traverse((o) => { if (o.isMesh) o.material.clippingPlanes = null; }); }
     const lh = pose(V(a.p.x - (bread ? 0.75 : 0.2) - 0.12 * u, a.p.y + (bread ? 0.35 : 0.34) , a.p.z + 0.06), new T.Quaternion());
     this.bare(lh, { type: "claw", r: 0.3, arm: V(0.75, 0.25, 0.9), axis: V(-1, 0.05, 0.4), p: V() }, 0.34, 0.84, "left");
   }
@@ -509,7 +556,7 @@ class Act {
   }
   twist() {
     const { S, st, held, p, u, own } = this, dir = st.direction === "anticlockwise" ? 1 : -1, n = this.a.fixed ? 1 : 3, D1 = this.a.fixed ? 90 : 78, s = (u * n) % 1, k = Math.min(n, Math.floor(u * n) + (u < 1 ? seg(s, 0, 0.68) : 0)), grip = u >= 1 ? 0 : lerp(0, 1, seg(s, 0, 0.68)) - seg(s, 0.72, 1), turned = dir * D1 * k, hd = dir * (D1 * (this.a.fixed ? k : grip) - (this.a.fixed ? 0 : 34)) * (p > 0.42 && p < 0.82 ? 1 : seg(p, 0.3, 0.42) * (1 - seg(p, 0.82, 0.86)));
-    const m = this.tm, fixed = this.a.fixed, c = own, part = this.a.part && m.parts[this.a.part].o, off = c && ["off", "out", "none"].includes(c.to) && !fixed, on = c && !off && !fixed;
+    this.turned = turned; const m = this.tm, fixed = this.a.fixed, c = own, part = this.a.part && m.parts[this.a.part].o, off = c && ["off", "out", "none"].includes(c.to) && !fixed, on = c && !off && !fixed;
     const ax0 = on ? m.anchors[this.a.name].axis.clone().applyQuaternion(S.partPose(m, c.n, c.to).q).applyQuaternion(m.g.quaternion).normalize() : this.a.axis.clone(), rise = m.o.shape === "door" ? 0.34 : 0.42; let carryK = 0; this.riseAxis = ax0; if (this.a.part && m.parts[this.a.part].still) return this.nuts(dir);
     if (c && fixed) this.slide(c, lin(k / n, 0, 1), 0);
     else if (off) { carryK = held ? seg(p, 0.86, 1) : seg(p, 0.82, 0.95); this.slide(c, carryK, 1.2, carryK ? 0 : turned, carryK ? rise * (1 - carryK) : rise * (k / n)); }

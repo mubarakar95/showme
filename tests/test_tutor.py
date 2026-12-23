@@ -126,6 +126,7 @@ def test_model_refusal_and_failure():
 
 def test_chat_endpoint(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("SHOWME_LLM_URL", raising=False)
     c = TestClient(app)
     assert c.get("/chat").status_code == 200
     items = c.get("/api/tutorials").json()
@@ -133,4 +134,4 @@ def test_chat_endpoint(monkeypatch):
     r = c.post("/api/chat", json={"message": "my tap is dripping"}).json()
     assert r["tutorial"]["kind"] == "repair" and len(r["tutorial"]["steps"]) == 13
     r = c.post("/api/chat", json={"message": "how do I knit a scarf"}).json()      # no model on this server
-    assert r["tutorial"] is None and "GEMINI_API_KEY" in r["reply"] and r["suggestions"]
+    assert r["tutorial"] is None and "no language model" in r["reply"] and r["suggestions"]

@@ -19,7 +19,7 @@ class Player {
     host.innerHTML = `
       <div class="tut-head"><div class="tut-kind"></div><h3></h3><p class="tut-intro"></p></div>
       <div class="tut-safety" hidden></div>
-      <div class="tut-stage" tabindex="0"><canvas></canvas><svg aria-hidden="true"></svg><div class="tut-load">Setting the scene…</div></div>
+      <div class="tut-stage" tabindex="0"><canvas></canvas><svg aria-hidden="true"></svg><div class="tut-load">Setting the scene…</div><div class="tut-words">Not drawn: follow the words for this step</div></div>
       <div class="tut-caption" aria-live="polite"><div class="tut-n"></div><div class="tut-say"></div><div class="tut-tip"></div></div>
       <div class="tut-controls">
         <button class="prev" title="Previous step" aria-label="Previous step">◀</button><button class="play"></button>
@@ -40,7 +40,7 @@ class Player {
     }
     if (tut.source === "model") {
       const n = document.createElement("span"); n.className = "note";
-      n.textContent = "Written by a language model: check each step against your own situation."; q(".tut-foot").appendChild(n);
+      n.textContent = `Written by a language model${tut.plain ? "" : " and drawn as simple sketches"}: check each step against your own situation.`; q(".tut-foot").appendChild(n);
     }
     this.canvas = q("canvas"); this.ctx = this.canvas.getContext("2d"); this.svg = q("svg");
     this.dots = tut.steps.map((s, k) => {
@@ -52,6 +52,7 @@ class Player {
     q(".play").onclick = q(".tut-stage").onclick = () => (this.playing ? this.pause() : this.play());
     q(".tut-stage").onkeydown = (e) => { const f = { ArrowLeft: () => this.go(this.i - 1), ArrowRight: () => this.go(this.i + 1), " ": () => (this.playing ? this.pause() : this.play()) }[e.key]; if (f) { e.preventDefault(); f(); } };
     players.forEach((o) => o.pause()); players.push(this);
+    if (tut.plain) { this.list(); this.ready = Promise.resolve(); return; }          // too little of it can be drawn
     this.button(); this.go(0);
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; }).observe(q(".tut-stage"));
     new ResizeObserver(() => this.stage && !this.playing && this.draw()).observe(q(".tut-stage"));
@@ -66,17 +67,20 @@ class Player {
       this.stage = await Stage.create(this.t);
       this.q(".tut-load").remove(); this.draw(); requestAnimationFrame((n) => this.frame(n));
     } catch (e) {                                    // words still work without a picture
-      console.error(e); this.pause();
-      const list = document.createElement("ol"); list.className = "tut-list";
-      for (const s of this.t.steps) { const li = document.createElement("li"); li.textContent = s.say; list.appendChild(li); }
-      this.q(".tut-stage").replaceWith(list); this.q(".tut-controls").remove(); this.q(".tut-caption").remove();
+      console.error(e); this.list();
     }
+  }
+  list() {
+    this.playing = false; const list = document.createElement("ol"); list.className = "tut-list";
+    for (const s of this.t.steps) { const li = document.createElement("li"); li.textContent = s.say; if (s.tip) { const t = document.createElement("div"); t.className = "tut-tip"; t.textContent = s.tip; li.appendChild(t); } list.appendChild(li); }
+    this.q(".tut-stage").replaceWith(list); this.q(".tut-controls").remove(); this.q(".tut-caption").remove();
   }
 
   go(k) {
     const n = this.t.steps.length; this.i = clamp(k, 0, n - 1); this.p = 0; this.plays = 0; this.last = null; this.done = false;
     const st = this.t.steps[this.i];
     this.q(".tut-n").textContent = `Step ${this.i + 1} of ${n}`; this.q(".tut-say").textContent = st.say; this.q(".tut-tip").textContent = st.tip || "";
+    this.q(".tut-stage").classList.toggle("words", !!st.words);
     this.dots.forEach((d, j) => { d.className = "dot" + (j < this.i ? " done" : j === this.i ? " on" : ""); });
     if (!this.playing) { this.p = 0.6; if (this.stage) this.draw(); }        // paused: show the step in the middle of its action
   }

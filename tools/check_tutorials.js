@@ -1,6 +1,7 @@
 // Checks the 3D tutorials in a real browser: node tools/check_tutorials.js [http://localhost:8000]
 // 1. every part, place and state the library's tutorials name exists in the drawn models;
 // 2. every shape survives every action on a spread of targets (a model-written tutorial can ask for any mix).
+// 3. things built from parts, for open requests, go from look to look under every action.
 // Needs the server running and Playwright with Chromium. Takes about a minute.
 const { chromium } = require("playwright");
 const base = process.argv[2] || "http://localhost:8000";
@@ -24,25 +25,44 @@ async function names() {
 
 async function mixes([k, of]) {
   const { Stage } = await import("/static/tut/stage.js"), { SHAPES } = await import("/static/tut/models.js");
-  const actions = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch"];
+  const actions = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake"];
   const targets = ["pan", "plate", "board", "bowl", "cup", "sink", "tap", "wheel", "wall", "lamp", "planter", "stove", "box", "outlet", "bottle", "tube", "toilet", "door", "car", "fabric", "remote", "colander"];
   const n0 = targets.length, bad = {}; let n = 0; const fail = (e, what) => (bad[e.message] ??= []).push(what);
-  for (let i = k; i < SHAPES.length; i += of) for (const t of [targets[i % n0], targets[(i * 7 + 3) % n0], targets[(i * 5 + 9) % n0]]) {
+  for (let i = k; i < SHAPES.length; i += of) for (const [t, source] of [[targets[i % n0]], [targets[(i * 7 + 3) % n0]], [targets[(i * 5 + 9) % n0]], [targets[(i * 3 + 1) % n0], "model"], [["bread", "round"][i % 2], "model"]]) {
     const steps = [...actions.map((a) => ({ say: a, action: a, uses: ["x"], target: "y" })), ...actions.map((a) => ({ say: a, action: a, uses: [], target: "y" })), { say: "x", action: "check", uses: ["x"], target: null }];
     for (let b = 0; b < steps.length; b += 13) {
-      const tut = { kind: "repair", objects: [{ id: "x", name: "thing", shape: SHAPES[i], color: "#aa3322" }, { id: "y", name: "target", shape: t, color: "" }], steps: steps.slice(b, b + 13) };
-      let st; try { st = await Stage.create(tut); } catch (e) { fail(e, `${SHAPES[i]} on ${t}`); continue; }
-      tut.steps.forEach((s, j) => { for (const p of [0.05, 0.3, 0.6, 0.95]) { n++; try { st.draw(j, p); st.scene.traverse((o) => { if (isNaN(o.position.x + o.quaternion.x)) throw new Error("not a number"); }); } catch (e) { fail(e, `${SHAPES[i]} ${s.action} ${t} ${p}`); } } });
+      const tut = { kind: "repair", source, objects: [{ id: "x", name: "thing", shape: SHAPES[i], color: "#aa3322" }, { id: "y", name: "target", shape: t, color: "" }], steps: steps.slice(b, b + 13) };
+      let st; try { st = await Stage.create(tut); } catch (e) { fail(e, `${SHAPES[i]} on ${t} ${source || ""}`); continue; }
+      tut.steps.forEach((s, j) => { for (const p of [0.05, 0.3, 0.6, 0.95]) { n++; try { st.draw(j, p); st.scene.traverse((o) => { if (isNaN(o.position.x + o.quaternion.x)) throw new Error("not a number"); }); } catch (e) { fail(e, `${SHAPES[i]} ${s.action} ${t} ${source || ""} ${p}`); } } });
       st.dispose();
     }
   }
   return { n, bad: Object.entries(bad).map(([k, v]) => `${k}: ${v.length} times, e.g. ${v.slice(0, 3).join("; ")}`) };
 }
 
+// a thing built from parts, in every form, going from look to look with every action, bare-handed and with a tool
+async function built() {
+  const { Stage } = await import("/static/tut/stage.js"), bad = {}; let n = 0;
+  const forms = [["box", [8, 3, 6]], ["cylinder", [5, 12, 5]], ["cone", [6, 8, 6]], ["ball", [7, 7, 7]], ["ring", [9, 2, 9]], ["cup", [8, 9, 8]], ["sheet", [20, 0.1, 15]], ["cord", null], ["ribbon", null]];
+  const actions = ["place", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "scoop", "flip", "change", "shake"];
+  for (const [f, size] of forms) for (const finish of ["wood", "glass", "cloth"]) {
+    const line = { path: [[-10, 1, 0], [0, 6, 4], [10, 1, 0]], thick: 1, width: 4 }, p = { id: "p", form: f, color: "#aa5533", finish, ...(size ? { size, at: [0, size[1] / 2, 0], turn: [0, 0, 0] } : line) };
+    const looks = { moved: { change: [size ? { id: "p", at: [6, size[1] / 2 + 3, 2], turn: [0, 30, 180] } : { id: "p", path: [[-4, 1, 0], [0, 2, 9], [3, 9, 0]] }, { id: "new", form: "ball", size: [3, 3, 3], at: [0, 9, 0], color: "#ffffff" }] }, less: { gone: ["new"], change: [] } };
+    const mk = (id) => ({ id, name: id, shape: "custom", build: [p], looks }), S = [];
+    for (const a of actions) { S.push({ say: a, action: a, uses: ["y"], target: "x" }, { say: a, action: a, uses: ["knife"], target: "x", after: { "x.look": "moved" } }, { say: a, action: a, uses: [], target: "x", after: { "x.look": "less" } }, { say: a, action: a, uses: ["x"], target: "plate" }); }
+    S.push({ say: "w", action: "change", uses: [], target: "x", words: "no" });
+    for (let b = 0; b < S.length; b += 14) {
+      const tut = { kind: "craft", scene: ["table", "kitchen", "floor", "outdoors"][n % 4], source: "model", objects: [mk("x"), mk("y"), { id: "knife", name: "knife", shape: "knife" }, { id: "plate", name: "plate", shape: "plate" }], steps: S.slice(b, b + 14) };
+      try { const st = await Stage.create(tut); tut.steps.forEach((s, j) => { for (const q of [0.3, 0.6, 0.95]) { n++; try { st.draw(j, q); st.scene.traverse((o) => { if (isNaN(o.position.x + o.quaternion.x)) throw new Error("not a number"); }); } catch (e) { (bad[e.message] ??= []).push(`${f} ${s.action} ${q}`); } } }); st.dispose(); } catch (e) { (bad[e.message] ??= []).push(f); }
+    }
+  }
+  return { n, bad: Object.entries(bad).map(([k, v]) => `built things: ${k}: ${v.length} times, e.g. ${v.slice(0, 3).join("; ")}`) };
+}
+
 (async () => {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const run = async (f, arg) => { const p = await b.newPage(); await p.goto(`${base}/chat`); return p.evaluate(f, arg); };
-  const [a, ...m] = await Promise.all([run(names), run(mixes, [0, 3]), run(mixes, [1, 3]), run(mixes, [2, 3])]);
+  const [a, ...m] = await Promise.all([run(names), run(mixes, [0, 3]), run(mixes, [1, 3]), run(mixes, [2, 3]), run(built)]);
   await b.close(); const bad = [...a.bad, ...m.flatMap((x) => x.bad)];
   console.log(`${a.n} named parts and states, ${m.reduce((s, x) => s + x.n, 0)} drawn moments: ${bad.length ? bad.length + " problems" : "all fine"}`);
   bad.forEach((x) => console.log(" -", x)); process.exit(bad.length ? 1 : 0);

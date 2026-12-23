@@ -26,6 +26,7 @@ screwdriver, undoes the hidden screw and lifts the handle off, while the camera 
 labels name it. Whatever a step does stays done: the cap lies on the worktop, the slices sit on the plate, the tea
 turns the pan brown. There are 22 in the library: 11 repairs, 8 recipes and 3 other jobs (sewing on a
 button, growing basil, repotting a plant). Three of the recipes can also be followed live on the camera.
+Connect a language model, a free one on your own computer or Gemini, and it takes [any request](#any-request).
 
 ![One step from each of the 22 tutorials](docs/img/chat-tutorial.png)
 
@@ -158,28 +159,52 @@ Open http://localhost:8000/chat. Answers come from a library first: the cooking 
 - cooking: boiled egg, fried egg, pancakes, pasta, French press;
 - other: sewing on a button, growing basil from seed, repotting a plant.
 
-A request the library doesn't
-cover goes to a language model (`GEMINI_API_KEY`). It writes the same format, which `server/showme/tutor.py` checks
-before anything is drawn:
-- shapes and actions come from fixed lists, and anything unknown becomes a plain one;
-- a step may only use the objects the tutorial lists;
-- steps and objects are capped.
+A request the library doesn't cover goes to a language model, if one is connected: see [Any request](#any-request).
 
 Work on gas, mains electricity, brakes and the like gets a refusal and a pointer to a professional. That check
-runs before the library or the model is asked, and the model is told to refuse such work too. Without a key the
-chat offers the library. `&loops=1` plays each step once instead of twice.
+runs before the library or the model is asked, and the model is told to refuse such work too. Without a model
+the chat offers the library. `&loops=1` plays each step once instead of twice.
 
 The drawings are a live 3D scene (three.js), not video, so a new tutorial needs only a JSON file:
 - `web/tut/models.js` and `models-more.js` build 78 objects in code, some with parts that come off (a tap's cap, screw, handle, headgear
   and washer), and marks where each is gripped and worked on;
+- `web/tut/custom.js` builds everything else from parts, for open requests;
 - `web/tut/hand.js` poses a rigged hand round whatever it holds;
 - `web/tut/timeline.js` works out what every step leaves behind, so any step can be shown on its own;
-- `web/tut/stage.js` lays out the scene and acts out 22 actions; `web/tutorial.js` is the player and its labels.
+- `web/tut/stage.js` lays out the scene and acts out 24 actions; `web/tutorial.js` is the player and its labels.
 
 A browser without WebGL gets the steps as a list. In a tutorial's JSON, `at` says which part a step works on and
 `after` what it changes, for example `"at": "cap", "after": {"tap.cap": "off"}`. With the server running,
 `node tools/check_tutorials.js` checks those names and tries every object with every action. Third-party files and
 their licences are listed in `web/vendor/README.md`.
+
+### Any request
+
+Connect a language model and the chat answers requests that aren't in the library. Either works:
+
+```bash
+# a free model on your own computer, no key: Ollama, LM Studio, llama.cpp or anything else with an OpenAI-style API
+export SHOWME_LLM_URL=http://localhost:11434/v1 SHOWME_LLM_MODEL=<a model you have pulled>
+# or Gemini (takes priority when both are set)
+export GEMINI_API_KEY=...
+```
+
+`server/showme/planner.py` makes a tutorial in three passes:
+1. **Plan.** The model writes the steps and names the things in them. A thing the library has a model for uses it, if the
+   name fits: a "shirt collar" can't pass as a box.
+2. **Build.** Anything else is built from simple parts (boxes, balls, rings, cups, cords, ribbons, sheets) with sizes in
+   cm, and then changed one step at a time, so that a tie crosses, a lid lifts, a string goes round. Paper and cloth are
+   folded exactly (`server/showme/folding.py`): the model only says which corner goes where, and the crease and the
+   layers are worked out from that.
+3. **Check.** A step that can't be acted out truthfully (pouring from something that doesn't pour, a change nobody
+   described) is marked "Not drawn" and shown as words. If that is more than half of them, the answer is a plain list.
+
+What to expect: the drawings are simple sketches, less detailed than the library's, and only as right as the model.
+Knots and anything threaded over and under are left to words: a language model can't work out where a rope runs.
+
+![Six steps from answers a small free model wrote](docs/img/open-requests.jpg)
+
+`SHOWME_LLM_KEY` is sent if your server needs one, and `SHOWME_LLM_TIMEOUT` (seconds, default 900) limits each call.
 
 ### Demo without a camera
 
@@ -200,7 +225,7 @@ python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes
 ## Tests
 
 ```bash
-pytest -q        # 124 tests: chat tutorials, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
+pytest -q        # 155 tests: chat tutorials, open requests and folding, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
 ```
 
 ## Status
@@ -213,6 +238,6 @@ Built and verified:
 - Step checking and hints for linear equations, quadratics and expressions.
 
 Not yet verified:
-- **Gemini.** The code and response parsing are tested, but it hasn't been run against the live API. The benchmark's Gemini and routed rows need a key, and so do chat tutorials outside the library (their checks are tested with a stand-in model).
+- **Gemini.** The code and response parsing are tested, but it hasn't been run against the live API. The benchmark's Gemini and routed rows need a key; so do open chat requests with Gemini, which are tested with a stand-in and with a small free model.
 - **Live phone footage** with shadows, curled pages and hands in the way. Still photos from one student are tested so far.
 - **Cooking on real footage.** Scored on CaptainCook4D head-camera videos: 12 of 40 steps recognised at best, with 37 false alarms ([docs/REAL_VIDEO.md](docs/REAL_VIDEO.md), [docs/EGO_DETECTOR.md](docs/EGO_DETECTOR.md)). Not yet tried with a fixed phone in a real kitchen, the setup the app is designed for.

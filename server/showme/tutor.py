@@ -6,7 +6,7 @@ here touches pixels. Where a tutorial comes from, in order:
 
 1. the library: the cooking recipes in recipes/ (converted, and playable live on the camera with /cook) and the
    hand-written tutorials in tutorials/;
-2. a language model (Gemini, with GEMINI_API_KEY), asked for this exact format and then checked by ``validate``:
+2. a language model (planner.py), whose answer is put right there and then checked by ``validate``:
    unknown shapes and actions fall back to plain ones, steps may only use the objects listed, lengths are capped;
 3. otherwise, a reply that lists what the library has.
 
@@ -16,9 +16,10 @@ the library or the model would have answered.
 from __future__ import annotations
 
 import json
-import os
 import re
 from pathlib import Path
+
+from . import planner
 
 ROOT = Path(__file__).resolve().parents[2]
 TUTORIALS = ROOT / "tutorials"
@@ -32,13 +33,13 @@ SHAPES = ["round", "tomato", "bread", "egg", "ginger", "bottle", "jar", "shaker"
           "dropper", "fabric", "button", "pincushion", "needle", "spool", "scissors", "flapper", "toilet", "door", "wedge",
           "sticks", "carwheel", "brace", "jack", "car", "battery", "remote"]
 ACTIONS = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove",
-           "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch"]
+           "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake"]
 KINDS = ["cooking", "repair", "craft", "other"]
 MAX_STEPS, MAX_OBJECTS = 14, 12
 
 # Work where a wrong step can kill or burn the house down: no animation, a pointer to a professional instead.
 HAZARDS = [r"\bgas\b", r"\bboiler\b", r"\bfuse ?box\b", r"\bbreaker (panel|box)\b", r"\bconsumer unit\b",
-           r"\brewir", r"\bmains\b", r"\bwiring\b",
+           r"\brewir\w*", r"\bmains\b", r"\bwiring\b",
            r"\b(install|replac|wir|fit|mov|add|fix|repair|chang)\w*\b.*\b(socket|outlet|light switch|ceiling light|light fitting|spur)",
            r"\bairbag", r"\bbrake (line|caliper|fluid)", r"\bmicrowave\b.*\b(open|repair|capacitor)",
            r"\bcapacitor\b", r"\bcarbon monoxide\b", r"\bchimney\b", r"\basbestos\b"]
@@ -89,9 +90,16 @@ def validate(d: dict) -> dict:
         ids.add(oid)
         shape = str(o.get("shape", "")).lower()
         color = str(o.get("color", ""))
+        built = {}
+        if shape == "custom":                 # built from parts (web/tut/custom.js)
+            try:
+                built = planner.clean_build(o)
+            except ValueError:
+                pass
         objects.append({"id": oid, "name": _text(o.get("name") or oid.replace("_", " "), 40),
-                        "shape": shape if shape in SHAPES else "block",
+                        "shape": shape if shape in SHAPES or built else "block",
                         "color": color if re.fullmatch(r"#[0-9a-fA-F]{6}", color) else "",
+                        **built,
                         **({"on": o["on"]} if _ref(o.get("on")) else {}),
                         **({"start": o["start"]} if _ref(o.get("start")) else {}),
                         **({"parts": _refs(o["parts"])} if _refs(o.get("parts")) else {})})
@@ -126,6 +134,8 @@ def validate(d: dict) -> dict:
         for flag in ("drain", "bubbles", "nohand", "wide"):
             if s.get(flag) is True:
                 step[flag] = True
+        if s.get("words"):                # it can't be acted out truthfully: the words, over a still scene
+            step["words"] = _text(s["words"], 80)
         view = s.get("view")              # where the camera looks from: degrees round, degrees up
         if isinstance(view, list) and len(view) == 2 and all(isinstance(v, (int, float)) and abs(v) <= 80 for v in view):
             step["view"] = [float(v) for v in view]
@@ -138,6 +148,8 @@ def validate(d: dict) -> dict:
     out = {"title": _text(d.get("title") or "Tutorial", 80), "kind": kind if kind in KINDS else "other",
            "intro": _text(d.get("intro"), 240), "safety": [_text(x, 160) for x in (d.get("safety") or [])[:4] if x],
            "objects": objects, "steps": steps, "live": d.get("live") or None, "source": d.get("source", "model")}
+    if d.get("scene") in planner.SCENES:
+        out["scene"] = d["scene"]
     if d.get("tags"):
         out["tags"] = [_text(t, 30).lower() for t in d["tags"][:12]]
     return out
@@ -215,67 +227,11 @@ def match(message: str, items: list[dict]) -> dict | None:
     return best if best_score[0] > 0.5 else None
 
 
-# ---------------------------------------------------------------- the model
-
-PROMPT = """You write short, practical step-by-step tutorials that a web page turns into simple animations.
-The user asked: {message!r}
-
-Answer with JSON only, in this format:
-- title: a short title ("Fix a dripping tap").
-- kind: one of cooking, repair, craft, other.
-- intro: one sentence on what this covers and how long it takes.
-- safety: 0 to 3 short warnings that really matter for this task (switch off, unplug, sharp blade, hot oil).
-- objects: at most {max_objects} things the user handles, each {{id, name, shape, color}}. shape is one of:
-  {shapes}. Pick the closest; "round" is for fruit, vegetables and balls, "block" for anything else.
-  color is a hex colour like #c0392b that looks like the real thing.
-- steps: at most {max_steps}, in order, each {{id, say, action, uses, target, tip, direction, wait_s}}:
-  say is one short imperative sentence; action is one of {actions};
-  uses is the ids of at most two objects held in the hand (often one, empty for wait/heat/check);
-  target is the id of the object acted on or put somewhere (or null); tip is optional, one short sentence;
-  direction ("clockwise" or "anticlockwise") only for twist; wait_s only for wait or heat, in seconds.
-Every id in uses and target must be one of the objects' ids. Keep it to what a careful beginner can do safely.
-If the task needs a qualified professional (gas, mains electricity, structural work, car brakes), set
-refuse to a one-sentence reason and leave steps empty."""
-
-SCHEMA = {"type": "OBJECT", "properties": {
-    "title": {"type": "STRING"}, "kind": {"type": "STRING", "enum": KINDS}, "intro": {"type": "STRING"},
-    "refuse": {"type": "STRING"}, "safety": {"type": "ARRAY", "items": {"type": "STRING"}},
-    "objects": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
-        "id": {"type": "STRING"}, "name": {"type": "STRING"}, "shape": {"type": "STRING", "enum": SHAPES},
-        "color": {"type": "STRING"}}, "required": ["id", "name", "shape"]}},
-    "steps": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
-        "id": {"type": "STRING"}, "say": {"type": "STRING"}, "action": {"type": "STRING", "enum": ACTIONS},
-        "uses": {"type": "ARRAY", "items": {"type": "STRING"}}, "target": {"type": "STRING", "nullable": True},
-        "tip": {"type": "STRING"}, "direction": {"type": "STRING", "enum": ["clockwise", "anticlockwise"]},
-        "wait_s": {"type": "NUMBER"}}, "required": ["id", "say", "action"]}}},
-    "required": ["title", "kind", "objects", "steps"]}
-
-
-def ask_gemini(message: str, timeout: float = 40.0) -> dict:
-    import httpx
-    key = os.environ.get("GEMINI_API_KEY", "")
-    if not key:
-        raise RuntimeError("no GEMINI_API_KEY")
-    model = os.environ.get("SHOWME_GEMINI_MODEL", "gemini-flash-latest")
-    prompt = PROMPT.format(message=message[:500], max_objects=MAX_OBJECTS, max_steps=MAX_STEPS,
-                           shapes=", ".join(SHAPES), actions=", ".join(ACTIONS))
-    body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA, "temperature": 0.4}}
-    r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", json=body,
-                   headers={"x-goog-api-key": key}, timeout=timeout)
-    r.raise_for_status()
-    return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-
-
-def model_name() -> str | None:
-    return "gemini" if os.environ.get("GEMINI_API_KEY") else None
-
-
 # ---------------------------------------------------------------- the chat turn
 
 def reply(message: str, ask=None) -> dict:
     """One chat turn: {"reply": text, "tutorial": tutorial or None, "suggestions": [titles]}.
-    ``ask`` is the model call (default: Gemini when a key is set)."""
+    ``ask`` writes a tutorial the library doesn't have (default: planner.write, when a model is connected)."""
     message = _text(message, 500)
     items = library()
     titles = [t["title"] for t in items]
@@ -291,10 +247,10 @@ def reply(message: str, ask=None) -> dict:
         live = " You can also follow it live on your camera." if t.get("live") else ""
         return {"reply": f"Here's how: {t['title'].lower()}, in {len(t['steps'])} steps.{live}", "tutorial": t,
                 "suggestions": []}
-    ask = ask or (ask_gemini if model_name() else None)
+    ask = ask or (planner.write if planner.backend() else None)
     if ask is None:
-        return {"reply": "I can't write new tutorials yet: the language model isn't connected on this server "
-                         "(it needs GEMINI_API_KEY). These are ready to play now:", "tutorial": None,
+        return {"reply": "I can't write new tutorials yet: no language model is connected on this server "
+                         "(see \"Any request\" in the README). These are ready to play now:", "tutorial": None,
                 "suggestions": titles}
     try:
         d = ask(message)
@@ -302,12 +258,19 @@ def reply(message: str, ask=None) -> dict:
         return {"reply": f"I couldn't write that one just now ({type(e).__name__}). Try again, or pick one of these:",
                 "tutorial": None, "suggestions": titles}
     if isinstance(d, dict) and d.get("refuse"):
-        return {"reply": _text(d["refuse"], 300) + " Please use a qualified professional.", "tutorial": None,
-                "suggestions": titles, "refused": True}
+        return {"reply": _text(d["refuse"], 300), "tutorial": None, "suggestions": titles, "refused": True}
     try:
         t = validate({**d, "source": "model", "live": None})
     except ValueError:
         return {"reply": "I couldn't turn that into steps. Could you say it another way?", "tutorial": None,
                 "suggestions": titles}
-    return {"reply": f"Here's how: {t['title'].lower()}, in {len(t['steps'])} steps. Written by a language model, "
-                     "so check each step against your own situation.", "tutorial": t, "suggestions": []}
+    n, words = len(t["steps"]), [i + 1 for i, s in enumerate(t["steps"]) if s.get("words")]
+    check = "A language model wrote it, so check each step against your own situation."
+    if 2 * len(words) > n:                    # mostly undrawable: a list is clearer than a scene that shows little
+        t["plain"] = True
+        return {"reply": f"Here's how: {t['title'].lower()}, in {n} steps. I can't draw this one well enough to help, so it's in "
+                         f"words only. {check}", "tutorial": t, "suggestions": []}
+    which = f"step {words[0]} is" if len(words) == 1 else f"steps {', '.join(map(str, words[:-1]))} and {words[-1]} are" if words else ""
+    drawn = f"I couldn't draw every step: {which} in words only. " if words else ""
+    return {"reply": f"Here's how: {t['title'].lower()}, in {n} steps. The drawings are simple sketches. {drawn}{check}",
+            "tutorial": t, "suggestions": []}

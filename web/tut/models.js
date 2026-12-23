@@ -8,6 +8,7 @@
 //   area     {y, rx, rz}: where food or liquid sits; mouth: where it pours from
 import * as T from "../vendor/three.bundle.js";
 import { more } from "./models-more.js";
+import { custom } from "./custom.js";
 
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const UP = V(0, 1, 0), D = T.MathUtils.degToRad;
@@ -246,7 +247,7 @@ M.jug = (o) => {
   const pts = [[0, 0], [0.48, 0], [0.54, 0.05], [0.56, 0.6], [0.5, 1.25], [0.54, 1.55]], g = lathe(pts, 72), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) if (p.getY(i) > 1.4 && p.getX(i) < -0.4) p.setX(i, p.getX(i) - 0.16);
   g.computeVertexNormals();
-  return { g: group(mesh(lathe([[0, 0.05], [0.49, 0.05], [0.51, 0.6], [0.465, 1.1], [0, 1.1]]), mat.liquid("#a9d3e3", 0.55)), mesh(g, mat.glass("#e3f2f6", 0.26)), mesh(tube([[0.5, 1.3, 0], [0.85, 1.32, 0], [0.98, 0.95, 0], [0.86, 0.5, 0], [0.53, 0.42, 0]], 0.065, 44, 14), mat.glass("#cfe6ee", 0.5))), r: 0.7, h: 1.55, grip: { type: "power", p: V(0.95, 0.9, 0), axis: V(0, 1, 0), local: true, arm: V(0.6, 0.1, 0.9), r: 0.08 }, mouth: V(-0.68, 1.55, 0), anchors: { main: { p: V(0, 1.4, 0) } }, liquid: "#a9d3e3" };
+  return { ...(o.empty && { area: { y: 1.25, low: 0.06, rx: 0.47, rz: 0.47, deep: true } }), g: group(o.empty ? group() : mesh(lathe([[0, 0.05], [0.49, 0.05], [0.51, 0.6], [0.465, 1.1], [0, 1.1]]), mat.liquid("#a9d3e3", 0.55)), mesh(g, mat.glass("#e3f2f6", 0.26)), mesh(tube([[0.5, 1.3, 0], [0.85, 1.32, 0], [0.98, 0.95, 0], [0.86, 0.5, 0], [0.53, 0.42, 0]], 0.065, 44, 14), mat.glass("#cfe6ee", 0.5))), r: 0.7, h: 1.55, grip: { type: "power", p: V(0.95, 0.9, 0), axis: V(0, 1, 0), local: true, arm: V(0.6, 0.1, 0.9), r: 0.08 }, mouth: V(-0.68, 1.55, 0), anchors: { main: { p: V(0, 1.4, 0) } }, liquid: "#a9d3e3" };
 };
 M.kettle = (o) => {
   const m = mat.steel(o.color || "#c9ccd0", 0.16);
@@ -454,7 +455,7 @@ more({ M, V, D, UP, euler, rng, canvasTex, tex, mat, phys, mesh, lathe, cyl, box
 
 export const SHAPES = Object.keys(M);
 export function build(o) {
-  const f = M[o.shape] || M.block, m = f(o); m.id = o.id; m.parts ||= {}; m.anchors ||= { main: { p: V(0, m.h, 0) } }; m.tip ||= V(); m.base ||= 0; m.grip ||= { ...OVER(0.3), p: V(0, m.h * 0.6, 0) };
+  const m = o.shape === "custom" && o.build?.length ? custom(o, { mat, grips: { PINCH, ROUND, OVER } }) : (M[o.shape] || M.block)(o); m.id = o.id; m.parts ||= {}; m.anchors ||= { main: { p: V(0, m.h, 0) } }; m.tip ||= V(); m.base ||= 0; m.grip ||= { ...OVER(0.3), p: V(0, m.h * 0.6, 0) };
   for (const [k, v] of Object.entries(o.parts || {})) if (m.parts[k]?.states[v]) m.parts[k].now = v;
   for (const p of Object.values(m.parts)) if (!p.o.parent) m.g.add(p.o);
   for (const a of Object.values(m.anchors)) a.axis ||= V(0, 1, 0);
