@@ -471,7 +471,7 @@ class Act {
     const k = this.morphK, all = (x) => tm.parts[c.n].hands(c.from, c.to, x), at = (x) => 0.2 + 0.66 * x, now = all(k); this.a = { ...this.a, axis: UP.clone(), grip: null };
     for (const side of ["right", "left"]) {
       const l = now[side]; if (!l?.length) continue; let q = l[0].p, i = l.findIndex((h) => k <= h.to), open = 1; if (i < 0) i = l.length - 1; const h = l[i]; q = h.p;
-      if (k < h.from) { const b = all(h.from)[side][i].p; if (i) { const a = all(l[i - 1].to)[side][i - 1].p, x = seg(k, l[i - 1].to, h.from); q = a.lerp(b, x).add(V(0, 0.5, side === "left" ? 0 : 0).multiplyScalar(Math.sin(Math.PI * x))); q.x += (side === "right" ? 0.8 : -0.8) * Math.sin(Math.PI * x); open = 1 - Math.sin(Math.PI * x); } else q = b; }
+      if (k < h.from) { const b = all(h.from)[side][i].p; if (i) { const a = all(l[i - 1].to)[side][i - 1].p, x = seg(k, l[i - 1].to, h.from); q = a.lerp(b, x).add(V(0, 0.5, side === "left" ? 0 : 0).multiplyScalar(Math.sin(Math.PI * x))); q.x += (side === "right" ? h.wide : -h.wide) * Math.sin(Math.PI * x); open = 1 - Math.sin(Math.PI * x); } else q = b; }
       else if (k > h.to) q = all(h.to)[side][i].p;
       const p0 = Math.max(0.17, at(l[0].from) - 0.02), p1 = Math.min(0.88, at(l[l.length - 1].to)), come = 1 - seg(p, p0 - 0.16, p0), away = seg(p, p1, p1 + 0.1), d = Math.max(come, away); if (d > 0.98) continue;
       const P = tm.g.localToWorld(q.clone()).add(V(side === "right" ? 2.6 : -2.6, tm.pinch.low ? -0.8 : 0.9, 0.7).multiplyScalar(d)); this.hand(side, { ...tm.pinch, p: V() }, pose(P, new T.Quaternion()), Math.min(open, seg(p, p0 - 0.04, p0 + 0.02), 1 - seg(p, p1 - 0.01, p1 + 0.04)));

@@ -202,7 +202,7 @@ const TIE = {
     "crossed>behind": (k) => ({ narrow: slimmer(0), wide: through([wide(A1()), wide([...T1(0), R1(0), nb(-0.9, -4.6, -1.3, [0, 0, -1], 5), ...hang(-0.2, -7, -1.7, [0, 0, -1])]), wide(A2())], k), hold: { right: [["wide", 33, 0.62, 1]], left: [["wide", 32, 0, 0.36]] } }),
     "behind>front": (k) => ({ narrow: slimmer(0), wide: through([wide(A2()), wide([...T1(0), R1(0), B1(0), nb(3.9, -4.6, 0.6, [1, 0, 0], 4), ...hang(6.4, -7, 1.4, [1, 0, 0], 1)]), wide([...T1(0), R1(0), B1(0), S1(0), nb(1.0, -4.4, 2.6, [0, 0, 1], 5), ...hang(0.4, -7, 3.4)]), wide(A3())], k), hold: { right: [["wide", 36, 0, 0.5]], left: [["wide", 38, 0.7, 1]] } }),
     "front>up": (k) => ({ narrow: slimmer(0), wide: k < 0.25 ? blend(wide(A3()), up4(0), ease(k / 0.25)) : k < 0.95 ? up4(ease((k - 0.25) / 0.7)) : blend(up4(1), drape(), ease((k - 0.95) / 0.05)), hold: { right: [["wide", WIDE - 3, 0.62, 1]], left: [["wide", WIDE - 3, 0, 0.44]] } }),
-    "up>down": (k) => ({ narrow: slimmer(0), wide: k < 0.42 ? through([drape(), lift(), down5(0)], k / 0.42) : k < 0.95 ? down5(ease((k - 0.42) / 0.53)) : blend(down5(1), tight(0), ease((k - 0.95) / 0.05)), hold: { right: [["wide", WIDE - 3, 0, 1]] } }),
+    "up>down": (k) => ({ narrow: slimmer(0), wide: k < 0.42 ? through([drape(), lift(), down5(0)], k / 0.42) : k < 0.95 ? down5(ease((k - 0.42) / 0.53)) : blend(down5(1), tight(0), ease((k - 0.95) / 0.05)), hold: { right: [["wide", WIDE - 3, 0, 0.3], ["wide", WIDE - 3, 0.64, 1, 2.3]] } }),       // lets go while the end goes through, so the band can be seen
     "down>done": (k) => ({ narrow: slimmer(ease(k)), wide: tight(ease(k)), hold: { right: [["wide", "knot", 0, 0.75]], left: [["narrow", 31, 0, 1]] } }),
   },
 };
@@ -222,7 +222,7 @@ function moment(name, from, to, k) {
 }
 export const util = { sub, add, len, dot, unit, mix };
 
-// where a hand holds, in cm: a place along the line, the far end of the loop, or the knot of a tie
+// where a hand holds, in cm: a place along the line, the far end of the loop, or the knot of a tie.  A hold is [line, place, from, to, how far aside the hand goes on its way there]
 export function heldAt(name, F, [id, where]) {
   const l = F[id], L = KNOTS[name].strands[id].len || KNOTS[name].len, at = (cm) => l[Math.max(0, Math.min(l.length - 1, Math.round((cm / L) * (l.length - 1))))].slice(0, 3);
   if (where === "knot") { const p = at(26.5); return [p[0] + 2.9, p[1] + 0.3, p[2] - 0.7]; } if (where !== "loop") return at(where);

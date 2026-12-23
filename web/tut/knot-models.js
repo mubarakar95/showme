@@ -26,7 +26,7 @@ export function knots({ M, V, D, canvasTex, tex, mat, phys, mesh, lathe, cyl, tu
     const S = Object.fromEntries(states.map((s) => [s, at(0, 0, 0)])), o = new T.Group(); G.add(o); o.position.copy(off); let was = "";
     const pt = part(o, S, "loose"); for (const s of Object.values(S)) s.p.copy(off);
     pt.morph = (from, to, k) => { const key = `${from}>${to}@${k.toFixed(4)}`; if (key === was) return; was = key; draw(o, frame(name, from, to, Math.max(1e-6, clamp(k, 0, 1)))); };
-    pt.hands = (from, to, k) => { k = clamp(k, 0, 1); const F = frame(name, from, to, Math.max(1e-6, k)), out = {}; for (const [h, l] of Object.entries(F.hold || {})) out[h] = l.map((x) => ({ p: V(...heldAt(name, F, x)).multiplyScalar(0.1).add(off), from: x[2], to: x[3], strand: x })); return out; };
+    pt.hands = (from, to, k) => { k = clamp(k, 0, 1); const F = frame(name, from, to, Math.max(1e-6, k)), out = {}; for (const [h, l] of Object.entries(F.hold || {})) out[h] = l.map((x) => ({ p: V(...heldAt(name, F, x)).multiplyScalar(0.1).add(off), from: x[2], to: x[3], wide: x[4] ?? 0.8, strand: x })); return out; };
     return pt;
   };
 
