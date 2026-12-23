@@ -1,0 +1,36 @@
+{
+ "title": "Tie a Windsor knot",
+ "kind": "other",
+ "tags": [
+  "tie",
+  "windsor",
+  "full windsor",
+  "double windsor",
+  "necktie",
+  "knot",
+  "wide"
+ ],
+ "not_for": [
+  "bow tie", "bowtie", "half windsor", "half-windsor", "four in hand", "four-in-hand", "pratt", "kelvin", "shoe", "lace", "rope", "untie", "clean", "wash", "iron", "chair"
+ ],
+ "intro": "The full Windsor: a wide, even knot for a spread collar. The picture works like a mirror: its right is your right. About three minutes.",
+ "safety": [
+  "Never pull the knot tight against your throat: leave room for a finger."
+ ],
+ "objects": [
+  {"id": "tie", "name": "tie", "shape": "windsor", "color": "#23406e"}
+ ],
+ "steps": [
+  {"id": "hang", "say": "Turn your collar up and hang the tie round your neck, the wide end on your right and very low: this knot uses a lot of tie.", "action": "tie", "uses": [], "target": "tie", "at": "length", "zoom": 5.2, "label": "wide end", "tip": "The narrow end should stop a little below your chest. Only the wide end moves from here on."},
+  {"id": "cross", "say": "Lay the wide end across the front of the narrow one, to the left.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "crossed"}, "zoom": 1.55, "label": "over the front"},
+  {"id": "up", "say": "Bring it up behind the crossing and out over the top, between the tie and your collar.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "up"}, "zoom": 1.55, "label": "up behind"},
+  {"id": "right", "say": "Pull it down to the right.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "right"}, "zoom": 1.55, "label": "down to the right"},
+  {"id": "behind", "say": "Take it behind the knot, over to the left.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "behind"}, "zoom": 1.55, "label": "behind"},
+  {"id": "through", "say": "Lift it up in front, drop it down behind through the neck loop, and pull it out on the right.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "through"}, "zoom": 1.7, "label": "over the top and down", "tip": "Now both sides of the neck loop have one turn round them. That is what makes the knot even."},
+  {"id": "front", "say": "Lay it flat across the front, from right to left.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "front"}, "zoom": 1.55, "label": "across the front"},
+  {"id": "over", "say": "Push it up behind once more and out over the top.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "over"}, "zoom": 1.55, "label": "up behind again"},
+  {"id": "down", "say": "Tuck it down through the band you just made across the front, and pull it all the way.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "down"}, "zoom": 1.55, "label": "through the front band"},
+  {"id": "tight", "say": "Hold the narrow end and slide the knot up to your collar.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "done"}, "zoom": 1.55, "label": "Windsor knot"},
+  {"id": "collar", "say": "Fold your collar down over the tie.", "action": "tie", "uses": [], "target": "tie", "at": "collar", "after": {"tie.collar": "down"}, "zoom": 1.5, "label": "collar", "tip": "The wide end should reach your belt. If it does not, start again with it hanging lower."}
+ ]
+}

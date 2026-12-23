@@ -4,14 +4,14 @@ import { FREE, add, blend, clamp, cut, dense, ease, even, len, lengthOf, lerp, m
 // ------------------------------------------------------------ two moves that every tie is made of
 const piece = (d, a, b) => cut(cut(d, b).reverse(), b - a).reverse();
 const onto = (head, q) => [...dense([...head, q[0], q[Math.min(q.length - 1, 10)]], head.length), ...q];          // points, then a line that is already smooth
-const lay = (c, total, n) => even(dense(c), total, n);
+export const lay = (c, total, n) => even(dense(c), total, n);
 const OVER = [nb(0, -1.6, 3.4, [0, 0, 1], 4.5), nb(0, -5, 3.8, [0, 0, 1], 7), nb(0, -20, 3.5, [0, 0, 1]), nb(0, -80, 3, [0, 0, 1])];
 const shift = (p, o) => [p[0] + o[0], p[1] + o[1], p[2] + o[2], ...p.slice(3)];
 // The end goes up behind and out over the top: it hangs on the left in a J whose short side grows until the tip is up through the loop.
 //   head   the way so far;  side, mid   the last bend on the left, and the first point behind;  way   up behind and over the top
-//   o      how far all that lies from where it lies in the four-in-hand
-function rise({ head, side, mid, way, total, n = 161, o = [0, 0, 0], over = OVER }) {
-  const O = (q) => [q[0] + o[0], q[1] + o[1], q[2] + o[2]], c = Array.from({ length: 27 }, (_, i) => nb(-3.9 + o[0], -60 + i * 2, 0.6 + o[2], [1, 0, 0], 6));
+//   o      how far all that lies from where it lies in the four-in-hand;  deep  how far down it may hang
+export function rise({ head, side, mid, way, total, n = 161, o = [0, 0, 0], over = OVER, deep = 60 }) {
+  const O = (q) => [q[0] + o[0], q[1] + o[1], q[2] + o[2]], c = Array.from({ length: deep / 2 - 3 }, (_, i) => nb(-3.9 + o[0], -deep + i * 2, 0.6 + o[2], [1, 0, 0], 6));
   const RISE = dense([...c, shift(nb(-3.8, -5.2, -1.3, [0.97, 0, -0.25], 2.2), o), shift(nb(-2.8, -3.4, -1.8, [0.3, 0, -0.95], 2.1), o), ...way(), ...over]); let l = 0; const ROSE = RISE.map((p, i) => (l += i ? len(sub(p, RISE[i - 1])) : 0));
   const rose = (y) => { y += o[1]; const i = RISE.findIndex((p) => p[1] > y); return ROSE[i - 1] + ((y - RISE[i - 1][1]) / (RISE[i][1] - RISE[i - 1][1])) * (ROSE[i] - ROSE[i - 1]); }, ENTER = rose(-2.4);
   const jay = (h, tip) => {                                      // h: how far it hangs;  tip: how far up the other side it is (null: just turned up)
@@ -22,15 +22,15 @@ function rise({ head, side, mid, way, total, n = 161, o = [0, 0, 0], over = OVER
     const w = ease(part(h, 5, 9)), p2 = mix(mix(p1, p3, 0.5), P([-5.7, y + h * 0.3, 1.1], [-1, 0, 0], FREE, f), w);
     return onto([...head().slice(0, -1), p0, ...(h > 0.5 ? [p1] : []), ...(h > 5 ? [p2] : []), p3], piece(RISE, a, Math.max(a + 0.3, tip ?? a + 0.3)));
   };
-  const START = (() => { let lo = 5, hi = 50; for (let i = 0; i < 24; i++) { const h = (lo + hi) / 2; if (lengthOf(jay(h)) < total) lo = h; else hi = h; } return rose(-2.5 - lo) + 0.3; })();
-  const END = (() => { let lo = START, hi = START + 90; for (let i = 0; i < 24; i++) { const t = (lo + hi) / 2; if (lengthOf(jay(0, t)) < total) lo = t; else hi = t; } return lo; })();
+  const START = (() => { let lo = 5, hi = deep - 10; for (let i = 0; i < 24; i++) { const h = (lo + hi) / 2; if (lengthOf(jay(h)) < total) lo = h; else hi = h; } return rose(-2.5 - lo) + 0.3; })();
+  const END = (() => { let lo = START, hi = START + deep * 1.5; for (let i = 0; i < 24; i++) { const t = (lo + hi) / 2; if (lengthOf(jay(0, t)) < total) lo = t; else hi = t; } return lo; })();
   return { at: (k) => { const lie = (h) => jay(h, lerp(START, END, k)); return lay(lie(slack(lie, total, total)), total, n); } };
 }
 // The end goes down through something: the slack stands up in an arch at `from` and is drawn in.
-//   D  the way the arch stands up;  O  from its near side to its far side
-function dive({ head, track, from, total, n = 161, D = unit([0, 0.62, 0.78]), O = unit([0, -0.78, 0.62]) }) {
+//   D  the way the arch stands up;  O  from its near side to its far side;  top  how the good side faces up there
+export function dive({ head, track, from, total, n = 161, D = unit([0, 0.62, 0.78]), O = unit([0, -0.78, 0.62]), top = [[0, 1, 0], [0, 0.3, 1]] }) {
   const t = dense(track()), L = lengthOf(t), nD = [-O[0], -O[1], -O[2]];
-  const P = (d, o, m, w) => nb(...add(add(from, D, d), O, o), m, w), arch = (h) => { const o = clamp(h / 3); return h > 1 ? [P(h * 0.5, -0.75 * o, nD, 5), P(h, -0.6 * o, [0, 1, 0], 7), P(h, 0.6 * o, [0, 0.3, 1], 7), P(h * 0.5, 0.75 * o, O.map((x) => x), 5)] : []; };
+  const P = (d, o, m, w) => nb(...add(add(from, D, d), O, o), m, w), arch = (h) => { const o = clamp(h / 3); return h > 1 ? [P(h * 0.5, -0.75 * o, nD, 5), P(h, -0.6 * o, top[0], 7), P(h, 0.6 * o, top[1], 7), P(h * 0.5, 0.75 * o, O.map((x) => x), 5)] : []; };
   return (k) => { const q = cut(t, lerp(1, L, k)), lie = (h) => onto([...head(), ...arch(h)], q); return lay(lie(slack(lie, total, total)), total, n); };
 }
 

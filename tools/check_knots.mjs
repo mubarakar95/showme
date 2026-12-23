@@ -42,7 +42,19 @@ const times = (p, q) => { const o = {}; for (const [a, x] of Object.entries(p)) 
 // from the tables
 const RIGHT3 = { 1: 1, 3: 1, 4: -1 }, FIGURE8 = { "-2": 1, "-1": -1, 0: 1, 1: -1, 2: 1 }, NONE = { 0: 1 }, both = (n, p) => [[text(p), n], [text(flip(p)), n]];
 const NAMES = new Map([[text(NONE), "no knot"], ...both("trefoil", RIGHT3), ...both("figure eight", FIGURE8), ...both("granny", times(RIGHT3, RIGHT3)), [text(times(RIGHT3, flip(RIGHT3))), "reef"], ...both("5_1", { 2: 1, 4: 1, 5: -1, 6: 1, 7: -1 }), ...both("6_3", { "-3": -1, "-2": 2, "-1": -2, 0: 3, 1: -2, 2: 2, 3: -1 }), ...both("5_2", { 1: 1, 2: -1, 3: 2, 4: -1, 5: 1, 6: -1 })]);
-const which = (c) => { const j = text(jones(c)); return NAMES.get(j) || `unknown: ${j}`; };
+const pierce = (p, q, a, b, c) => { const e1 = sub(b, a), e2 = sub(c, a), d = sub(q, p), h = crossp(d, e2), z = dot(e1, h); if (Math.abs(z) < 1e-10) return false; const s = sub(p, a), u = dot(s, h) / z; if (u < 0 || u > 1) return false; const k = crossp(s, e1), v = dot(d, k) / z; if (v < 0 || u + v > 1) return false; const t = dot(e2, k) / z; return t >= 0 && t <= 1; };
+// a corner may be cut off when nothing goes through the triangle it leaves: that cannot change the knot, and leaves far less to work out
+function plain(c) {
+  for (let n = 0; n !== c.length; ) {
+    n = c.length;
+    for (let i = 0; i < c.length && c.length > 4; i++) {
+      const m = c.length, a = c[(i + m - 1) % m], b = c[i], e = c[(i + 1) % m], of = (p) => p === a || p === b || p === e;
+      if (!c.some((p, j) => { const q = c[(j + 1) % m]; return !of(p) && !of(q) && pierce(p, q, a, b, e); })) { c = c.filter((p) => p !== b); i--; }
+    }
+  }
+  return c;
+}
+const which = (c) => { const j = text(jones(plain(c))); return NAMES.get(j) || `one without a name here, ${j}`; };
 // two lines that start side by side, joined behind their starts and, far off, at their ends
 function closed(a, b, back) {
   const R = 90, far = (p) => { const u = unit(p.slice(0, 3)); return u.map((x) => x * R); }, e = far(a[a.length - 1]), f = far(b[b.length - 1]), arc = [];
@@ -60,7 +72,6 @@ function cords(F, ids, skip) {                                    // the closest
   const all = []; let w = [9]; for (const id of ids) F[id].forEach((p, i) => i && all.push([id, i, F[id][i - 1], p]));
   for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) { const A = all[a], B = all[b]; if (A[0] === B[0] && B[1] - A[1] < skip) continue; const g = sub(A[2], B[2]); if (dot(g, g) > 4) continue; const d = near(A[2], A[3], B[2], B[3]); if (d < w[0]) w = [d, `${A[0]} ${A[1]} / ${B[0]} ${B[1]}`]; } return w;
 }
-const pierce = (p, q, a, b, c) => { const e1 = sub(b, a), e2 = sub(c, a), d = sub(q, p), h = crossp(d, e2), z = dot(e1, h); if (Math.abs(z) < 1e-10) return false; const s = sub(p, a), u = dot(s, h) / z; if (u < 0 || u > 1) return false; const k = crossp(s, e1), v = dot(d, k) / z; if (v < 0 || u + v > 1) return false; const t = dot(e2, k) / z; return t >= 0 && t <= 1; };
 function cloth(name, F, ids) {                                    // where one bit of cloth goes through another
   const Q = []; for (const id of ids) { const r = ribbon(name, id, F[id]); for (let i = 1; i < r.length; i++) { const v = [r[i - 1][0], r[i - 1][1], r[i][0], r[i][1]].map((x) => x.slice(0, 3)); Q.push({ id, i, v, lo: [0, 1, 2].map((k) => Math.min(...v.map((x) => x[k]))), hi: [0, 1, 2].map((k) => Math.max(...v.map((x) => x[k]))) }); } }
   const hits = []; for (let a = 0; a < Q.length; a++) for (let b = 0; b < Q.length; b++) {
@@ -107,6 +118,13 @@ if (!only || only === "tie") {
   // Written out as a plain line round a straight one, that must be the same knot.
   const plain = which(closed([[-5, 6, -4], [-1, 0, 0], [0, -3, 0], [0, -30, 0]], [[5, 6, -4], [2, 0, 1], [-2, -2, 1], [-2, -2, -1], [2, -3, -1], [2, -3, 2], [-2, -3, 2], [-3, -3, 0], [-1, 0, -3], [0, 3, -3], [0, 3, 1], [0, 0, 1.5], [0, -5, 1.5], [0, -30, 1.5]], nape));
   expect("tie, before it goes through", T("front"), "no knot"); expect("four-in-hand as published, Li Ro Li Co T", plain, "trefoil"); expect("tie, done", T("done"), plain);
+}
+if (!only || only === "windsor") {
+  const nape = [[-5, 9, -12], [0, 10, -14], [5, 9, -12]].reverse(), T = (st) => { const F = frame("windsor", st, st, 0); return which(closed(F.narrow, F.wide, nape)); };
+  // Published as Li Co Ri Lo Ci Ro Li Co T. As a plain line: in front to the left; up behind and out over the middle; down in front to the right; behind to the left; up in front and in over the middle; out behind on the right; in front to the left; up behind and out; through.
+  const sides = (last) => which(closed([[-5, 6, -4], [-1, 0, 0], [0, -3, 0], [0, -30, 0]], [[5, 6, -4], [2, 0, 1], [-2, -2, 1], [-2.5, -2, -1], [0, 2, -1], [0, 2.4, 0.6], [0.3, 1, 2], [3, -2, 2], [3, -2.5, -2], [-3, -2.5, -2], [-3, -2, 3], [-0.4, 2, 3], [-0.3, 2.6, 0.3], [-0.2, 2, -3], [3.5, -1.5, -3], [3.5, -1.5, 5], [-3.5, -1.5, 5], [-3.5, -1.5, -4], [0, 2, -4], [0, 3.4, 0], ...last], nape));
+  const plain = sides([[0, 2, 4], [0, -5, 4], [0, -30, 4]]);
+  expect("windsor, the end over the band and not through it", sides([[0, 2, 6], [0, -5, 6], [0, -30, 6]]), T("over")); expect("windsor, done, against Li Co Ri Lo Ci Ro Li Co T", T("done"), plain); expect("windsor, before it is pulled tight", T("down"), plain);
 }
 if (!only || only === "bowline") {
   // a braid of three strings, closed into a ring: 6_3 as it stands in the tables

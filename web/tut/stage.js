@@ -372,7 +372,7 @@ class Act {
     if (this.tm?.hole && (st.at === "plug" || st.at === "bottom")) this.el = 60;
     const pts = [a.p.clone()]; const src = this.held || this.standing; if (src) { const g = src.g.position.clone(); g.y = Math.max(g.y, 0) + Math.min(src.h, 2) / 2; pts.push(g); }
     if (this.tm && this.tm.big) pts.push(this.tm.g.position.clone()); if (st.action === "scoop" && st.uses[1]) pts.push(S.m[st.uses[1]].g.position.clone());
-    const wc = pts.reduce((s, q) => s.add(q), V()).multiplyScalar(1 / pts.length), wr = Math.max(...pts.map((q) => q.distanceTo(wc))) * 0.95 + 1.5; this.wide = { c: wc, r: Math.max(wr, r * 1.12) };
+    const wc = pts.reduce((s, q) => s.add(q), V()).multiplyScalar(1 / pts.length), wr = Math.max(...pts.map((q) => q.distanceTo(wc))) * 0.95 + 1.5; this.wide = { c: wc, r: Math.max(wr, r * 1.12) }; if (this.tm?.look) this.wide = { c: this.tm.g.localToWorld(this.tm.look.c.clone()), r: this.tm.look.r };
     if (this.standing) { const s = this.standing.g.position; s.set(this.tm.g.position.x - this.tm.r - 1.3, 0, 0.6); this.standing.g.updateMatrixWorld(true); const m2 = s.clone().lerp(a.p, 0.45).add(V(0, 1.7, 0)); this.focus = { c: m2, r: 3.3 }; this.wide = { c: m2.clone(), r: 3.7 }; }
   }
 

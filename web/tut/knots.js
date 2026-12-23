@@ -11,6 +11,7 @@
 import { RAD, add, blend, clamp, cross, cut, dense, dot, ease, even, FREE, len, lengthOf, lerp, mix, nb, part, slack, sub, through, unit } from "./lines.js";
 import { BOWLINE } from "./knots-more.js";
 import { TIE } from "./knots-ties.js";
+import { WINDSOR } from "./windsor.js";
 
 // ------------------------------------------------------------ a shoelace bow
 // The shoe's last pair of holes is at x = -2.2 and 2.2. y is up from the shoe, z towards whoever wears it. "left" is the
@@ -100,7 +101,7 @@ const BOW = {
   },
 };
 
-export const KNOTS = { bow: BOW, tie: TIE, bowline: BOWLINE };
+export const KNOTS = { bow: BOW, tie: TIE, bowline: BOWLINE, windsor: WINDSOR };
 
 // One moment on the way from one stage to the next. A stage on its own is frame(knot, stage, stage, 0).
 const kept = new Map();                                          // the last few, as the hands ask for the same moment again
@@ -118,7 +119,7 @@ export const util = { sub, add, len, dot, unit, mix };
 // where a hand holds, in cm: a place along the line, the far end of the loop, or the knot of a tie.  A hold is [line, place, from, to, how far aside the hand goes on its way there]
 export function heldAt(name, F, [id, where]) {
   const l = F[id], L = KNOTS[name].strands[id].len || KNOTS[name].len, at = (cm) => l[Math.max(0, Math.min(l.length - 1, Math.round((cm / L) * (l.length - 1))))].slice(0, 3);
-  if (where === "knot") { const p = at(26.5); return [p[0] + 2.9, p[1] + 0.3, p[2] - 0.7]; } if (where !== "loop") return at(where);
+  if (where === "knot") { const p = at(KNOTS[name].knotAt ?? 26.5); return [p[0] + 2.9, p[1] + 0.3, p[2] - 0.7]; } if (where !== "loop") return at(where);
   let b = 40, best = -1; for (let i = 40; i < 150; i++) { const g = len(sub(l[i], [0, 1.5, 1])); if (g > best && i < l.length - 60) { best = g; b = i; } } return l[b].slice(0, 3);
 }
 

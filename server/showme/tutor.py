@@ -31,7 +31,7 @@ SHAPES = ["round", "tomato", "bread", "egg", "ginger", "bottle", "jar", "shaker"
           "sandpaper", "scraper", "brush", "ring", "washer", "lever", "pump", "wheel", "tube", "patch", "glue", "lamp",
           "bulb", "outlet", "wall", "picture", "planter", "plant", "trowel", "ladle", "whisk", "colander", "pancake", "packet",
           "dropper", "fabric", "button", "pincushion", "needle", "spool", "scissors", "flapper", "toilet", "door", "wedge",
-          "sticks", "carwheel", "brace", "jack", "car", "battery", "remote", "shoe", "necktie", "mooring"]
+          "sticks", "carwheel", "brace", "jack", "car", "battery", "remote", "shoe", "necktie", "mooring", "windsor"]
 ACTIONS = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove",
            "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake", "tie"]
 KINDS = ["cooking", "repair", "craft", "other"]

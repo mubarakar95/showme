@@ -86,8 +86,9 @@ export function knots({ M, V, D, canvasTex, tex, mat, phys, mesh, lathe, cyl, tu
   };
 
   // ---------------- a shirt and tie on a dress form, seen as in a mirror
-  M.necktie = (o) => {
-    const G = new T.Group(), UPY = 50, off = V(0, UPY / 10, 0), body = new T.Group(); body.position.copy(off); G.add(body);
+  M.windsor = (o) => M.necktie(o, "windsor", 86);
+  M.necktie = (o, knot = "tie", UPY = 50) => {          // UPY: the throat's height above the ground, so that the tie can hang free, cm
+    const G = new T.Group(), off = V(0, UPY / 10, 0), body = new T.Group(); body.position.copy(off); G.add(body);
     const col = o.color || "#7c1f33", c2 = "#e4c98a", silk = canvasTex("silk" + col, 512, 512, (x, w, h) => { x.fillStyle = col; x.fillRect(0, 0, w, h); x.lineWidth = 26; for (let i = -512; i < 1024; i += 128) { x.strokeStyle = c2; x.lineWidth = 15; x.beginPath(); x.moveTo(i - 64, -64); x.lineTo(i + 576, 576); x.stroke(); x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 5; x.beginPath(); x.moveTo(i - 38, -64); x.lineTo(i + 602, 576); x.stroke(); } for (let i = 0; i < h; i += 4) { x.fillStyle = "rgba(255,255,255,.05)"; x.fillRect(0, i, w, 2); } });
     const front = phys({ map: silk, roughness: 0.5, sheen: 1, sheenRoughness: 0.4, sheenColor: new T.Color("#ffffff").multiplyScalar(0.25), side: T.FrontSide }), back = phys({ color: new T.Color(col).lerp(new T.Color("#39405c"), 0.75), roughness: 0.75 });
     const shirt = phys({ map: canvasTex("poplin", 256, 256, (x, w, h) => { x.fillStyle = "#dfe8f1"; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(110,140,180,.20)"; for (let i = 0; i < w; i += 32) x.fillRect(i, 0, 5, h); for (let i = 0; i < h; i += 4) { x.fillStyle = "rgba(255,255,255,.25)"; x.fillRect(0, i, w, 1); } }, 14, 1), roughness: 0.85, side: T.DoubleSide }), plain = phys({ color: "#e6edf4", roughness: 0.85, side: T.DoubleSide }), linen = phys({ map: tex.weave("#d9c7a8", null, 6, 6), roughness: 0.95, side: T.DoubleSide }), wood = phys({ map: tex.wood("#8a5a34", "#4a2c16"), roughness: 0.4, clearcoat: 0.4 });
@@ -95,7 +96,7 @@ export function knots({ M, V, D, canvasTex, tex, mat, phys, mesh, lathe, cyl, tu
     const B = table([[-39, 14.2, 8.0, -11], [-30, 14.4, 8.2, -11.1], [-18, 16.6, 8.5, -11.2], [-8, 18.4, 8.5, -11.1], [-3, 18.0, 8.2, -10.8], [0, 15.4, 7.7, -10.4], [2.2, 11.0, 7.0, -9.9], [4, 7.2, 6.3, -9.3], [6, 5.7, 5.7, -9.0], [13, 5.3, 5.3, -9.0]]), skin = (y0, y1) => (u, v) => { const y = lerp(y0, y1, v), [w, d, c] = B(y), a = u * Math.PI * 2, e = lerp(0.8, 1, smooth((y + 2) / 5)), sg = Math.sign; return [w * sg(Math.sin(a)) * Math.abs(Math.sin(a)) ** e, y, c - d * sg(Math.cos(a)) * Math.abs(Math.cos(a)) ** e]; };
     body.add(mesh(sheet(skin(-39, 4.6), 120, 60), shirt), mesh(sheet(skin(4, 13), 72, 20), linen), mesh(lathe([[0, 0], [0.5, 0.01], [0.54, 0.08], [0.4, 0.16], [0, 0.2]], 48), wood, [0, 1.29, -0.9]), mesh(new T.SphereGeometry(0.16, 32, 20), wood, [0, 1.56, -0.9]));
     body.add(mesh(sheet((u, v) => { const [w, d, c] = B(-39), a = u * Math.PI * 2; return [w * v * Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.8, -39, c - d * v * Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.8]; }, 72, 4), plain));
-    G.add(mesh(cyl(0.13, 0.13, 1.1, 28), wood, [0, 0.62, -1.1]), mesh(lathe([[0, 0], [1.05, 0], [1.08, 0.06], [0.9, 0.12], [0.25, 0.2], [0.16, 0.34], [0, 0.34]], 64), wood, [0, 0, -1.1]));
+    const pole = UPY / 10 - 3.9; G.add(mesh(cyl(0.13, 0.13, pole, 28), wood, [0, 0.07 + pole / 2, -1.1]), mesh(lathe([[0, 0], [1.05, 0], [1.08, 0.06], [0.9, 0.12], [0.25, 0.2], [0.16, 0.34], [0, 0.34]], 64), wood, [0, 0, -1.1]));
     // the buttoned front, sleeves' seams, buttons
     const chest = (x, y) => { const [w, d, c] = B(y), q = clamp(Math.abs(x) / w, 0, 1); return c + d * (1 - q ** (2 / 0.8)) ** (0.4) ; };
     body.add(mesh(sheet((u, v) => { const x = lerp(-1.6, 1.6, u), y = lerp(-39, 3.2, v); return [x, y, chest(x, y) + 0.1 - 0.12 * Math.abs(u - 0.5) ** 6 * 64]; }, 8, 60), plain)); for (let y = -4; y > -38; y -= 8) body.add(mesh(cyl(0.055, 0.055, 0.025, 24), mat.gloss("#fbfaf5"), [0, y / 10, (chest(0, y) + 0.22) / 10], [90, 0, 0]));
@@ -119,12 +120,13 @@ export function knots({ M, V, D, canvasTex, tex, mat, phys, mesh, lathe, cyl, tu
     const N = 6, draw = (g, F) => {
       g.traverse((x) => x.isMesh && x.geometry.dispose()); g.clear();
       for (const id of ["narrow", "wide"]) {
-        const rb = ribbon("tie", id, F[id]), n = rb.length, L = KNOTS.tie.strands[id].len;
+        const rb = ribbon(knot, id, F[id]), n = rb.length, L = KNOTS[knot].strands[id].len;
         for (const sd of [1, -1]) g.add(mesh(sheet((u, v) => { const [a, b, f] = rb[Math.round(u * (n - 1))], c = 2 * v - 1, w = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), t = Math.min(0.15, w * 0.1) * sd * (1 - c ** 4); return [lerp(a[0], b[0], v) + f[0] * t, lerp(a[1], b[1], v) + f[1] * t, lerp(a[2], b[2], v) + f[2] * t]; }, n - 1, N, sd > 0), sd > 0 ? front : back));
         for (const m of g.children.slice(-2, -1)) { const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) { const [a, b] = rb[Math.floor(i / (N + 1))], w = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); uv.setXY(i, ((i % (N + 1)) / N - 0.5) * w * 0.075, (Math.floor(i / (N + 1)) / (n - 1)) * L * -0.075); } }
       }
     };
-    const pt = knotted("tie", G, draw, off), pinch = { ...strip, arm: V(0.95, -0.3, 0.12), low: true };
-    return { g: G, big: true, r: 2.2, h: 6.5, view: [10, 6], knot: "tie", pinch, parts: { knot: pt, collar: cp }, grip: OVER(0.4), anchors: { main: { p: V(0, 4.6, 0) }, knot: { p: V(0, 4.75, 0.1) }, collar: { p: V(0, 5.3, 0) }, ends: { p: V(0, 3.4, 0.05) } } };
+    const pt = knotted(knot, G, draw, off), pinch = { ...strip, arm: V(0.95, -0.3, 0.12), low: true };
+    const y = (v) => V(0, UPY / 10 + v, 0);
+    return { g: G, big: true, r: 2.2, h: UPY / 10 + 1.5, view: [10, 6], knot, pinch, parts: { knot: pt, collar: cp }, grip: OVER(0.4), look: UPY > 50 ? { c: y(-1.5), r: 3.1 } : null, anchors: { length: { p: y(-3.3) }, main: { p: y(-0.4) }, knot: { p: y(-0.25).setZ(0.1) }, collar: { p: y(0.3) }, ends: { p: y(-1.6).setZ(0.05) } } };
   };
 }
