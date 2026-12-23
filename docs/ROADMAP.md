@@ -77,7 +77,7 @@ measured against baselines, in a real-time product, plus a user study.
 - [ ] Release the visual-instruction benchmark and models on Hugging Face
 - [x] A website that needs no server: the tutorials, and the homework checker running in the visitor's browser
   (`tools/build_site.py`), right on 99.0% of the 200 benchmark pages against the server's 99.5%
-- [ ] Put it online (GitHub Pages, `.github/workflows/pages.yml`)
+- [x] Put it online: [mubarakar95.github.io/showme](https://mubarakar95.github.io/showme/) (`.github/workflows/pages.yml`)
 - [x] A phone app in React Native (`mobile/`), without a server
 - [ ] Try it on real phones, then a store build
 - [x] A case study (`docs/CASE_STUDY.md`) and a demo film of the app itself (`docs/demo.mp4`, `tools/film/`)

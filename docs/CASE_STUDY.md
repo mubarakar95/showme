@@ -83,5 +83,5 @@ that tells a reef knot from the granny that comes undone.
 
 ## Where to look
 
-[Model card](MODEL_CARD.md) · [Real handwriting](REAL_HANDWRITING.md) · [Real video, and why it failed](REAL_VIDEO.md) ·
+[Try it](https://mubarakar95.github.io/showme/) · [Model card](MODEL_CARD.md) · [Real handwriting](REAL_HANDWRITING.md) · [Real video, and why it failed](REAL_VIDEO.md) ·
 [Head-camera detector](EGO_DETECTOR.md) · [How everything runs](GUIDE.md) · [Roadmap](ROADMAP.md)

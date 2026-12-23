@@ -24,6 +24,7 @@ const ctx = canvas.getContext("2d");
 $("#start-btn").addEventListener("click", startCamera);
 $("#write-btn").addEventListener("click", startPad);
 $("#photo-btn").addEventListener("click", () => $("#photo-file").click());
+document.querySelectorAll("#start button").forEach((b) => { b.disabled = false; });      // off in the page until here, so that no early click is lost
 $("#photo-file").addEventListener("change", (e) => { if (e.target.files[0]) startPhoto(e.target.files[0]); e.target.value = ""; });
 document.querySelectorAll("#pad-tools button").forEach((b) => b.addEventListener("click", () => {
   if (b.dataset.pad === "back") leave(); else pad?.[b.dataset.pad]?.();
