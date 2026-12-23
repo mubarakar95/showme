@@ -4,7 +4,7 @@
 // holds (a reef knot, slipped) from the one that comes undone (a granny).
 //
 //   node tools/check_knots.mjs [moments per stage] [knot] [stage it ends in]
-import { KNOTS, frame, ribbon, util, LACE } from "../web/tut/knots.js";
+import { KNOTS, frame, ribbon, util } from "../web/tut/knots.js";
 const { sub, add, len, dot, unit } = util, N = +(process.argv[2] || 40), only = process.argv[3], stage = process.argv[4], bad = [], say = (x) => bad.push(x);
 const crossp = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], c01 = (x) => Math.max(0, Math.min(1, x));
 
@@ -41,7 +41,7 @@ const text = (p) => Object.entries(p).map(([e, k]) => [+e, k]).sort((a, b) => a[
 const times = (p, q) => { const o = {}; for (const [a, x] of Object.entries(p)) for (const [b, y] of Object.entries(q)) o[+a + +b] = (o[+a + +b] || 0) + x * y; for (const e of Object.keys(o)) if (!o[e]) delete o[e]; return o; };
 // from the tables
 const RIGHT3 = { 1: 1, 3: 1, 4: -1 }, FIGURE8 = { "-2": 1, "-1": -1, 0: 1, 1: -1, 2: 1 }, NONE = { 0: 1 }, both = (n, p) => [[text(p), n], [text(flip(p)), n]];
-const NAMES = new Map([[text(NONE), "no knot"], ...both("trefoil", RIGHT3), ...both("figure eight", FIGURE8), ...both("granny", times(RIGHT3, RIGHT3)), [text(times(RIGHT3, flip(RIGHT3))), "reef"], ...both("5_1", { 2: 1, 4: 1, 5: -1, 6: 1, 7: -1 }), ...both("5_2", { 1: 1, 2: -1, 3: 2, 4: -1, 5: 1, 6: -1 })]);
+const NAMES = new Map([[text(NONE), "no knot"], ...both("trefoil", RIGHT3), ...both("figure eight", FIGURE8), ...both("granny", times(RIGHT3, RIGHT3)), [text(times(RIGHT3, flip(RIGHT3))), "reef"], ...both("5_1", { 2: 1, 4: 1, 5: -1, 6: 1, 7: -1 }), ...both("6_3", { "-3": -1, "-2": 2, "-1": -2, 0: 3, 1: -2, 2: 2, 3: -1 }), ...both("5_2", { 1: 1, 2: -1, 3: 2, 4: -1, 5: 1, 6: -1 })]);
 const which = (c) => { const j = text(jones(c)); return NAMES.get(j) || `unknown: ${j}`; };
 // two lines that start side by side, joined behind their starts and, far off, at their ends
 function closed(a, b, back) {
@@ -56,9 +56,9 @@ function near(p1, q1, p2, q2) {
   const d1 = sub(q1, p1), d2 = sub(q2, p2), r = sub(p1, p2), a = dot(d1, d1), e = dot(d2, d2), f = dot(d2, r), c = dot(d1, r), b = dot(d1, d2), D = a * e - b * b; let s = D > 1e-9 ? c01((b * f - c * e) / D) : 0, t = (b * s + f) / e;
   if (t < 0) { t = 0; s = c01(-c / a); } else if (t > 1) { t = 1; s = c01((b - c) / a); } return len(sub(add(p1, d1, s), add(p2, d2, t)));
 }
-function cords(F, ids) {                                          // the closest two bits come; bits of one lace less than 1.6 cm apart along it do not count
+function cords(F, ids, skip) {                                    // the closest two bits come; bits of one lace less than 4 thicknesses apart along it do not count
   const all = []; let w = [9]; for (const id of ids) F[id].forEach((p, i) => i && all.push([id, i, F[id][i - 1], p]));
-  for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) { const A = all[a], B = all[b]; if (A[0] === B[0] && B[1] - A[1] < 8) continue; const g = sub(A[2], B[2]); if (dot(g, g) > 1) continue; const d = near(A[2], A[3], B[2], B[3]); if (d < w[0]) w = [d, `${A[0]} ${A[1]} / ${B[0]} ${B[1]}`]; } return w;
+  for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) { const A = all[a], B = all[b]; if (A[0] === B[0] && B[1] - A[1] < skip) continue; const g = sub(A[2], B[2]); if (dot(g, g) > 4) continue; const d = near(A[2], A[3], B[2], B[3]); if (d < w[0]) w = [d, `${A[0]} ${A[1]} / ${B[0]} ${B[1]}`]; } return w;
 }
 const pierce = (p, q, a, b, c) => { const e1 = sub(b, a), e2 = sub(c, a), d = sub(q, p), h = crossp(d, e2), z = dot(e1, h); if (Math.abs(z) < 1e-10) return false; const s = sub(p, a), u = dot(s, h) / z; if (u < 0 || u > 1) return false; const k = crossp(s, e1), v = dot(d, k) / z; if (v < 0 || u + v > 1) return false; const t = dot(e2, k) / z; return t >= 0 && t <= 1; };
 function cloth(name, F, ids) {                                    // where one bit of cloth goes through another
@@ -71,20 +71,20 @@ function cloth(name, F, ids) {                                    // where one b
 
 for (const [name, K] of Object.entries(KNOTS)) {
   if (only && name !== only) continue;
-  const ids = Object.keys(K.strands), rope = !!K.strands[ids[0]].radius; let closest = [9], stretch = 0; const steps = [];
+  const ids = Object.keys(K.strands), rope = 2 * K.strands[ids[0]].radius || 0; let closest = [9], stretch = 0; const steps = [];
   const L0 = Object.fromEntries(ids.map((id) => [id, K.strands[id].len || K.len]));
   for (let i = 1; i < K.states.length; i++) {
     const [a, b] = [K.states[i - 1], K.states[i]], hit = []; if (stage && b !== stage) continue; let step = 0;
     for (let j = 0; j <= N; j++) {
       const k = j / N, F = j === N ? K.at[`${a}>${b}`](1) : frame(name, a, b, k || 1e-9), at = `${name} ${a}>${b} ${k.toFixed(2)}`;
       for (const id of ids) { const l = F[id].reduce((s, p, x) => (x ? s + len(sub(p, F[id][x - 1])) : 0), 0) / L0[id] - 1; if (Math.abs(l) > Math.abs(stretch)) stretch = l; if (F[id].some((p) => p.some((x) => !Number.isFinite(x)))) say(`${at}: ${id} has no place`); }
-      if (rope) { const w = cords(F, ids); if (w[0] < closest[0]) closest = [...w, at]; if (w[0] < LACE * 2 * 0.8) hit.push(`${k.toFixed(2)} ${w[1]} ${w[0].toFixed(2)}`); } else { const h = cloth(name, F, ids); if (h.length) hit.push(`${k.toFixed(2)} (${h.length}) ${h[0].join(" ")}`); }
+      if (rope) { const w = cords(F, ids, Math.ceil((4 * rope) / (L0[ids[0]] / (F[ids[0]].length - 1)))); if (w[0] < closest[0]) closest = [...w, at]; if (w[0] < rope * 0.8) hit.push(`${k.toFixed(2)} ${w[1]} ${w[0].toFixed(2)}`); } else { const h = cloth(name, F, ids); if (h.length) hit.push(`${k.toFixed(2)} (${h.length}) ${h[0].join(" ")}`); }
     }
     for (let j = 0; j < 200; j++) { const F = frame(name, a, b, j / 200 || 1e-9), G = j === 199 ? frame(name, b, b, 0) : frame(name, a, b, (j + 1) / 200); for (const id of ids) step = Math.max(step, ...F[id].map((p, x) => len(sub(G[id][x], p)))); }
     if (hit.length) say(`${name} ${a}>${b}: passes through at ${hit.length} moments: ${hit.slice(0, 6).join(" | ")}`); if (step > 5) say(`${name} ${a}>${b}: jumps ${step.toFixed(1)} cm`); steps.push(step.toFixed(1));
   }
   if (Math.abs(stretch) > 0.03) say(`${name}: stretches by ${(stretch * 100).toFixed(1)}%`);
-  console.log(`${name}: ${(K.states.length - 1) * (N + 1)} moments, length within ${(Math.abs(stretch) * 100).toFixed(1)}%${rope ? `, closest ${closest[0] > 1 ? "over 1" : closest[0].toFixed(2)} cm (a lace is ${LACE * 2} thick)` : ""}, longest move in 1/200 of a stage ${steps.join(" ")} cm`);
+  console.log(`${name}: ${(K.states.length - 1) * (N + 1)} moments, length within ${(Math.abs(stretch) * 100).toFixed(1)}%${rope ? `, closest ${closest[0].toFixed(2)} cm (it is ${rope} thick)` : ""}, longest move in 1/200 of a stage ${steps.join(" ")} cm`);
 }
 // the reader itself, on curves whose knots are in every book
 const expect = (what, got, want) => { console.log(`${what}: ${got}`); if (got !== want) say(`${what}: ${got}, and it should be ${want}`); };
@@ -107,5 +107,14 @@ if (!only || only === "tie") {
   // Written out as a plain line round a straight one, that must be the same knot.
   const plain = which(closed([[-5, 6, -4], [-1, 0, 0], [0, -3, 0], [0, -30, 0]], [[5, 6, -4], [2, 0, 1], [-2, -2, 1], [-2, -2, -1], [2, -3, -1], [2, -3, 2], [-2, -3, 2], [-3, -3, 0], [-1, 0, -3], [0, 3, -3], [0, 3, 1], [0, 0, 1.5], [0, -5, 1.5], [0, -30, 1.5]], nape));
   expect("tie, before it goes through", T("front"), "no knot"); expect("four-in-hand as published, Li Ro Li Co T", plain, "trefoil"); expect("tie, done", T("done"), plain);
+}
+if (!only || only === "bowline") {
+  // a braid of three strings, closed into a ring: 6_3 as it stands in the tables
+  const braid = (word) => { const at = [0, 1, 2], way = at.map(() => []); word.forEach((g, i) => { const j = Math.abs(g) - 1, up = at.indexOf(j), lo = at.indexOf(j + 1); for (let k = 0; k < 8; k++) at.forEach((r, s) => { const t = k / 8, m = s === up ? j + t : s === lo ? j + 1 - t : r, h = (s === up ? 1 : s === lo ? -1 : 0) * Math.sign(g) * Math.sin(Math.PI * t), a = ((i + t) / word.length) * 2 * Math.PI; way[s].push([(3 + m) * Math.cos(a), (3 + m) * Math.sin(a), h]); }); at[up] = j + 1; at[lo] = j; }); const c = []; let s = 0; do { c.push(...way[s]); s = at[s]; } while (s); return c; };
+  expect("textbook 6_3, a braid", which(braid([1, 1, -2, 1, -2, -2])), "6_3");
+  // The bowline in words: a small loop, the end up through it, behind the long part, down through it again. Written out as a plain line; h: is the side that goes to the post on top?
+  const plain = (h) => which([[0, 12, 0], [0, 4, 0], [-1.6, 2, 0], [0, 0, 0], [1.6, 2, 0], [0.3, 4.4, h], [-3, 5, h], [-5, 0, 0], [-4, -8, 0], [3, -8, 0], [1, -2, -1.5], [0.7, 1.6, -1.5], [0.8, 2.2, 1.6], [2, 6, 1.6], [2, 7, -1.5], [-2, 7, -1.5], [-2, 6, 3], [-0.6, 2.4, 3], [-0.5, 2, -1.5], [-0.5, -3, -1.5], [-0.5, -4, 30], [0, 30, 30]].flatMap((p, i, a) => { const q = a[(i + 1) % a.length]; return [0, 0.25, 0.5, 0.75].map((k) => util.mix(p, q, k).map((x, j) => x + 1e-4 * Math.sin(i * 3.1 + j + k))); }));
+  const F = frame("bowline", "done", "done", 0).rope, e = F[F.length - 1];
+  expect("bowline in words, as a plain line", plain(1), "6_3"); expect("the same with the small loop the wrong way over", plain(-1), "trefoil"); expect("bowline, done", which([...F, [e[0], 30, e[2] - 1], [0, 30, -60], [0, 20, -80]]), "6_3");
 }
 if (bad.length) { console.log(`\n${bad.length} problems:`); for (const b of bad) console.log(" - " + b); process.exit(1); } console.log("all fine");

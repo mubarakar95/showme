@@ -1,4 +1,4 @@
-// The things with a knot in them: a trainer with its laces, and a shirt with a tie on a dress form. Their `knot` part is drawn
+// The things with a knot in them: a trainer with its laces, a rope round a post, and a shirt with a tie on a dress form. Their `knot` part is drawn
 // from the exact lines in knots.js; knots.js works in cm, a model in tenths of a metre.
 import * as T from "../vendor/three.bundle.js";
 import { KNOTS, frame, ribbon, heldAt, LACE } from "./knots.js";
@@ -68,6 +68,21 @@ export function knots({ M, V, D, canvasTex, tex, mat, phys, mesh, lathe, cyl, tu
     const off = V(0, TOP / 10, 0), pt = knotted("bow", G, draw, off), pinch = { ...strip, arm: V(0.95, 0.4, 0.2) };
     G.scale.setScalar(1.35); G.position.set(0, 0, 0);
     return { g: G, big: true, r: 1.9, h: 1.15, view: [-6, 54], knot: "bow", pinch, parts: { knot: pt }, grip: OVER(0.4), anchors: { main: { p: V(0, 0.8, 0) }, knot: { p: V(0, 0.9, 0.08) }, laces: { p: V(0, 0.75, 0.5) } } };
+  };
+
+  // ---------------- a rope round a post, seen from above: it comes from the far side, its free end (red) is on the right
+  M.mooring = (o) => {
+    const G = new T.Group(), R = KNOTS.bowline.strands.rope.radius / 10, col = o.color || "#e2cfa4";
+    const lay = (c) => canvasTex("rope" + c, 128, 128, (x, w, h) => {          // three strands, twisted
+      const im = x.createImageData(w, h), q = new T.Color(c).convertLinearToSRGB(); for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const a = ((i + j) / w * 3) % 1, d = Math.sin(Math.PI * a) ** 0.6, f = 0.94 + 0.12 * (((i * 3 - j * 5 + 1024) % 11) / 11), v = (0.32 + 0.72 * d) * f, k = 4 * (j * w + i); im.data[k] = Math.min(255, q.r * 255 * v); im.data[k + 1] = Math.min(255, q.g * 255 * v * (0.97 + 0.03 * d)); im.data[k + 2] = Math.min(255, q.b * 255 * v * (0.9 + 0.1 * d)); im.data[k + 3] = 255; } x.putImageData(im, 0, 0); }, KNOTS.bowline.len / 3.4, 1);
+    const hemp = phys({ map: lay(col), roughness: 0.9 }), tape = phys({ color: "#d0342c", roughness: 0.45, clearcoat: 0.3 }), wood = phys({ map: tex.wood("#9a6a40", "#55341b"), roughness: 0.6 }), brass = phys({ color: "#c9a35a", metalness: 0.9, roughness: 0.3 });
+    G.add(mesh(cyl(0.24, 0.24, 0.92, 64), wood, [0, 0, 1.25]), mesh(lathe([[0, 0], [0.3, 0], [0.33, 0.03], [0.33, 0.1], [0.27, 0.16], [0, 0.17]], 64), wood, [0, 0.92, 1.25]), mesh(lathe([[0.24, 0], [0.255, 0.01], [0.255, 0.05], [0.24, 0.06]], 64), brass, [0, 0.8, 1.25]));
+    const draw = (g, F) => {
+      g.traverse((x) => x.isMesh && x.geometry.dispose()); g.clear(); const p = F.rope.map((q) => V(q[0] / 10, q[1] / 10, q[2] / 10)), n = p.length, c = new T.CatmullRomCurve3(p), e = new T.CatmullRomCurve3(p.slice(-6));
+      g.add(mesh(new T.TubeGeometry(c, n * 3, R, 16), hemp), mesh(new T.TubeGeometry(e, 16, R + 0.003, 16), tape)); const end = mesh(new T.SphereGeometry(R + 0.003, 20, 12), tape, p[n - 1].toArray()); end.scale.setScalar(1); g.add(end);
+    };
+    const pt = knotted("bowline", G, draw, V());
+    return { g: G, big: true, r: 2.2, h: 1.1, view: [0, 60], knot: "bowline", pinch: { ...strip, arm: V(0.8, 0.3, 0.75) }, parts: { knot: pt }, grip: OVER(0.4), anchors: { main: { p: V(0.2, 0.1, 0.2) }, knot: { p: V(0.1, 0.1, -0.25) }, post: { p: V(0, 1.0, 1.25) } } };
   };
 
   // ---------------- a shirt and tie on a dress form, seen as in a mirror

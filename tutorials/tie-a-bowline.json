@@ -1,0 +1,32 @@
+{
+ "title": "Tie a bowline",
+ "kind": "other",
+ "tags": [
+  "tie",
+  "bowline",
+  "rope",
+  "knot",
+  "loop",
+  "boat",
+  "mooring",
+  "post"
+ ],
+ "not_for": [
+  "bow tie", "bowtie", "necktie", "a tie", "my tie", "shoe", "lace", "windsor", "reef", "square knot", "slip knot", "slipknot", "clove", "hitch", "figure eight", "figure-eight", "splice", "noose", "climb", "untie", "ladder"
+ ],
+ "intro": "A loop that never slips and still comes undone easily after a hard pull. Here it goes round a post. About a minute.",
+ "safety": [
+  "Don't trust your weight to a knot you have just learned: have someone who knows it check it first."
+ ],
+ "objects": [
+  {"id": "rope", "name": "rope", "shape": "mooring", "color": "#e2cfa4"}
+ ],
+ "steps": [
+  {"id": "round", "say": "Pass the rope round the post, with the free end on your right. Leave about 60 cm to work with.", "action": "tie", "uses": [], "target": "rope", "at": "main", "zoom": 1.9, "label": "free end", "tip": "The free end is red here. The other end runs away from you, to the boat or whatever you are tying up."},
+  {"id": "hole", "say": "Make a small loop in the long part. The side that goes to the post lies on top.", "action": "tie", "uses": [], "target": "rope", "at": "knot", "after": {"rope.knot": "hole"}, "zoom": 1.45, "label": "small loop", "tip": "This is the step that goes wrong most often. With the other side on top, the knot falls apart."},
+  {"id": "up", "say": "Bring the red end up through the small loop from underneath.", "action": "tie", "uses": [], "target": "rope", "at": "knot", "after": {"rope.knot": "up"}, "zoom": 1.35, "label": "up through the loop"},
+  {"id": "behind", "say": "Take it round behind the long part, from right to left.", "action": "tie", "uses": [], "target": "rope", "at": "knot", "after": {"rope.knot": "round"}, "zoom": 1.25, "label": "round behind"},
+  {"id": "down", "say": "Put it back down through the small loop, next to where it came up.", "action": "tie", "uses": [], "target": "rope", "at": "knot", "after": {"rope.knot": "down"}, "zoom": 1.25, "label": "back down"},
+  {"id": "tight", "say": "Hold the red end against the side of the big loop and pull the long part tight.", "action": "tie", "uses": [], "target": "rope", "at": "knot", "after": {"rope.knot": "done"}, "zoom": 1.45, "label": "bowline", "tip": "Leave the red end at least a hand long. If it ends up outside the big loop, tie it again: inside is safer."}
+ ]
+}
