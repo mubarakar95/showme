@@ -1,0 +1,13 @@
+[
+ "__init__.py",
+ "browser.py",
+ "homework.py",
+ "instructions.py",
+ "reasoning/*.py",
+ "vision/*.py",
+ "recognize/__init__.py",
+ "recognize/base.py",
+ "recognize/local.py",
+ "ocr/__init__.py",
+ "ocr/data.py"
+]

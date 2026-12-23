@@ -146,3 +146,11 @@ def test_the_hint_covers_no_writing():
     note = next(i for i in ov["items"] if i["type"] == "note")
     (x, y), w = note["at"], 19 * len(note["text"]) + 30
     assert x + w < 1000 and not any(x < b[2] and x + w > b[0] and y - 30 < b[3] and y + 30 > b[1] for b in boxes)
+
+
+@pytest.mark.parametrize("texts,right", [(["2x+3=11"], 420), (["2x+3=11"], 760), (["5x-4=2x+8"], 900), (["2x+3=11", "2x=8"], 700)])
+def test_the_next_step_stays_on_the_page(texts, right):
+    boxes = [[100, 80 + 110 * i, right, 150 + 110 * i] for i in range(len(texts))]
+    note = next(i for i in plan_overlay(texts, boxes, SHOW)[0]["items"] if i["type"] == "note")
+    (x, y), w = note["at"], 19 * len(note["text"]) + 30
+    assert x > 0 and x + w < 1000 and not any(x < b[2] and x + w > b[0] and y - 30 < b[3] and y + 30 > b[1] for b in boxes)

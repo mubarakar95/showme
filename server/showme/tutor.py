@@ -43,8 +43,8 @@ HAZARDS = [r"\bgas\b", r"\bboiler\b", r"\bfuse ?box\b", r"\bbreaker (panel|box)\
            r"\b(install|replac|wir|fit|mov|add|fix|repair|chang)\w*\b.*\b(socket|outlet|light switch|ceiling light|light fitting|spur)",
            r"\bairbag", r"\bbrake (line|caliper|fluid)", r"\bmicrowave\b.*\b(open|repair|capacitor)",
            r"\bcapacitor\b", r"\bcarbon monoxide\b", r"\bchimney\b", r"\basbestos\b"]
-REFUSAL = ("I won't animate that one: {what} can injure or kill if a step goes wrong, and a drawing can't check "
-           "your work. Please use a qualified professional. I can show you something else, though.")
+REFUSAL = ("I won't animate that one. A job like this (“{what}”) can injure or kill if a step goes wrong, and a drawing "
+           "can't check your work. Please use a qualified professional. I can show you something else, though.")
 
 
 def hazard(message: str) -> str | None:
@@ -252,7 +252,7 @@ def reply(message: str, ask=None) -> dict:
                 "suggestions": titles}
     bad = hazard(message)
     if bad:
-        return {"reply": REFUSAL.format(what=f"work on {bad}" if not bad.startswith("work") else bad),
+        return {"reply": REFUSAL.format(what=bad),
                 "tutorial": None, "suggestions": titles, "refused": True}
     ask = ask or (planner.write if planner.backend() else None)
     t = match(message, items, strict=ask is not None)

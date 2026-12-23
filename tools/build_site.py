@@ -23,8 +23,7 @@ sys.path.insert(0, str(ROOT / "server"))
 from showme import tutor  # noqa: E402
 
 WEB = ROOT / "web"
-ENGINE = ["__init__.py", "browser.py", "homework.py", "instructions.py", "reasoning/*.py", "vision/*.py",
-          "recognize/__init__.py", "recognize/base.py", "recognize/local.py", "ocr/__init__.py", "ocr/data.py"]
+ENGINE = json.loads((ROOT / "tools" / "engine_files.json").read_text())      # the phone app packs the same (mobile/scripts/sync.mjs)
 UNKNOWN = ("That one isn't in the library. This website only plays the tutorials below; run ShowMe yourself with a language "
            "model connected and it takes any request. These are ready to play now:")
 
@@ -83,7 +82,11 @@ def build(out: Path, cdn: str | None = None) -> Path:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out", nargs="?", default=str(ROOT / "site"))
+    ap.add_argument("--library", metavar="FILE", help="only write library.json there: the phone app keeps it as mobile/src/shared/library.json")
     ap.add_argument("--cdn", help="where Pyodide and ONNX Runtime Web are, instead of cdn.jsdelivr.net")
     a = ap.parse_args()
+    if a.library:
+        Path(a.library).write_text(json.dumps(library(), ensure_ascii=False, separators=(",", ":")) + "\n")
+        raise SystemExit
     d = build(Path(a.out), a.cdn)
     print(f"{d}: {sum(f.stat().st_size for f in d.rglob('*') if f.is_file()) / 1e6:.1f} MB in {sum(f.is_file() for f in d.rglob('*'))} files")

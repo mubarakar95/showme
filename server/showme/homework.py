@@ -75,7 +75,6 @@ def plan_overlay(texts: list[str], boxes: list[list[int]], hint: int = NUDGE) ->
     pitch = int(np.median(gaps)) if gaps else int(2.4 * line_h)
     # Boxes are tight ink bounds (about cap height); a font size is ~1.6x that.
     ink_size = max(40, int(line_h * 1.6))
-    margin_x = PAGE_W - 40
 
     unclear = [r.index for r in rv.lines if r.status == "unreadable" and r.index < len(boxes)]
     for i in unclear:
@@ -112,8 +111,10 @@ def plan_overlay(texts: list[str], boxes: list[list[int]], hint: int = NUDGE) ->
         nxt = rv.next
         at = [last[0], last[1] + pitch + (last[3] - last[1])]  # baseline of the next line
         if hint >= NUDGE:
-            items.append(ins.note(f"Next: {nxt.say}", [min(last[2] + 70, margin_x - 300), (last[1] + last[3]) // 2],
-                                  target=[last[2] + 10, (last[1] + last[3]) // 2]))
+            text, beside = f"Next: {nxt.say}", [last[2] + 70, (last[1] + last[3]) // 2]
+            under = [max(20, min(last[0], PAGE_W - 19 * len(text) - 40)), at[1] + line_h]      # below where that line goes
+            note_at = _clear_of_writing(text, beside, boxes, under)
+            items.append(ins.note(text, note_at, target=[last[2] + 10, beside[1]] if note_at != under else None))
             # Point at where the next line goes.
             items.append(ins.arrow([last[0] - 60, at[1] - 50], [last[0] - 12, at[1] - int(0.35 * line_h)]))
         if hint >= SHOW:

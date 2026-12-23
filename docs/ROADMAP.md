@@ -78,6 +78,8 @@ measured against baselines, in a real-time product, plus a user study.
 - [x] A website that needs no server: the tutorials, and the homework checker running in the visitor's browser
   (`tools/build_site.py`), right on 99.0% of the 200 benchmark pages against the server's 99.5%
 - [ ] Put it online (GitHub Pages, `.github/workflows/pages.yml`)
+- [x] A phone app in React Native (`mobile/`), without a server
+- [ ] Try it on real phones, then a store build
 - [ ] Paper-style write-up, a 2-minute demo video
 
 ## Infra notes

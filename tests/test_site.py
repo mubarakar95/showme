@@ -130,3 +130,8 @@ def test_long_runs_is_opencvs_opening(size):
             w, h = (a, b) if rng.random() < 0.5 else (b, a)
             m[y:y + h, x:x + w] = 255
         assert (_long_runs(m, *size) == cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, size))).all()
+
+
+def test_the_phone_app_has_todays_library():
+    """mobile/src/shared/library.json is made by: python tools/build_site.py --library mobile/src/shared/library.json"""
+    assert json.loads((ROOT / "mobile/src/shared/library.json").read_text()) == json.loads(json.dumps(build_site.library()))

@@ -6,7 +6,7 @@ export function answer(message, lib) {
   if (!message) return { reply: lib.replies.empty, tutorial: null, suggestions: titles };
   for (const p of lib.hazards) {
     const bad = low.match(new RegExp(p))?.[0].trim();
-    if (bad) return { reply: lib.replies.refusal.replace("{what}", bad.startsWith("work") ? bad : `work on ${bad}`), tutorial: null, suggestions: titles, refused: true };
+    if (bad) return { reply: lib.replies.refusal.replace("{what}", bad), tutorial: null, suggestions: titles, refused: true };
   }
   const t = match(low, lib);
   if (!t) return { reply: lib.replies.unknown, tutorial: null, suggestions: titles };

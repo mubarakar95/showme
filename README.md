@@ -267,6 +267,18 @@ On the 200 benchmark pages, sent as photos ([docs/SITE_BENCHMARK.json](docs/SITE
 
 199 of the 200 pages were read the same. `.github/workflows/pages.yml` publishes the site to GitHub Pages when started by hand.
 
+### The phone app
+
+```bash
+cd mobile && npm install && npx expo start
+```
+
+A React Native app (Expo, TypeScript) for iPhone and Android: the tutorials with native controls, timers and speech, and the
+maths checker with a writing pad, camera and photos. It works without a server. See [mobile/README.md](mobile/README.md); it
+has been checked in a browser at phone size, not yet on a real phone.
+
+![The phone app: library, tutorial, writing pad, photo](docs/img/mobile-app.jpg)
+
 ## Train and benchmark the reader
 
 ```bash
@@ -279,7 +291,7 @@ python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes
 ## Tests
 
 ```bash
-pytest -q        # 182 tests: the website, chat tutorials, open requests, folding and knots, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
+pytest -q        # 187 tests: the website, chat tutorials, open requests, folding and knots, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
 ```
 
 ## Status
