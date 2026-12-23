@@ -40,6 +40,7 @@ function settle(steps, objects, add) {
     for (const s of steps) if (!s.words && s.action === "heat" && s.target === hotOne.id) s.target = hob.id;
     let on = false; for (const s of steps) { if (s.words) continue; if (s.target === hob.id && s.action === "heat") on = true; else if (on && s.uses[0] === hotOne.id) { s.hot = false; on = false; } }      // off once it is lifted
   }
+  for (const x of objects) if (x.shape === "round" && typeof flesh(x) === "string") x.plain = true;
   // a jug that something is poured into before anything comes out of it starts empty
   for (const j of objects.filter((x) => x.shape === "jug")) { const s = steps.find((x) => x.target === j.id || x.uses.includes(j.id)); if (s?.target === j.id && ["pour", "sprinkle", "place"].includes(s.action)) j.empty = true; }
   const named = (s, not) => { const w = s.say.toLowerCase(); return objects.find((x) => !not.includes(x.id) && x.shape !== "bread" && !HOLDS.has(x.shape) && (x.name || "").toLowerCase().split(/\W+/).some((n) => n.length > 2 && !["the", "jar", "slice", "knife", "spoon"].includes(n) && w.includes(n))); };
@@ -57,7 +58,11 @@ function settle(steps, objects, add) {
       s.food = t; s.target = HOLDS.has(o[where[t]]?.shape) ? where[t] : objects.find((x) => x.shape === "board")?.id || add({ id: "_board", name: "chopping board", shape: "board" }); sliced[t] = s.target; delete where[t]; continue;
     }
     if (t && !look) s.target = t = sliced[t] || melted[t] || t;
-    if (s.action === "place" && sliced[h]) { if (sliced[h] === (melted[t] || t) || !HOLDS.has(o[melted[t] || t]?.shape)) { s.action = "check"; s.uses = []; s.target = sliced[h]; } else { s.action = "carry"; s.uses = [sliced[h]]; for (const k of Object.keys(sliced)) if (sliced[k] === sliced[h] && k !== h) sliced[k] = t; sliced[h] = t; } continue; }
+    if (s.action === "place" && sliced[h]) { if (sliced[h] === (melted[t] || t) || !HOLDS.has(o[melted[t] || t]?.shape)) { s.action = "check"; s.uses = []; s.target = sliced[h]; } else {
+      const from = sliced[h]; s.only = s.uses.filter((k) => sliced[k] === from);          // only what the step names leaves the board
+      s.uses.slice(1).forEach((k, i) => { if (!sliced[k] && o[k] && !HOLDS.has(o[k].shape) && (FOODS.has(o[k].shape) || o[k].shape === "custom")) { s.after = { ...s.after, [k]: `${t}.main@${i ? -25 : 25},0` }; where[k] = t; } });
+      s.action = "carry"; s.uses = [from]; for (const k of s.only) sliced[k] = t;
+    } continue; }
     if (s.action === "remove" && !s.uses.length && where[t] && !look) { s.uses = [t]; s.target = where[t]; s.after = { ...s.after, [t]: "rest" }; delete where[t]; continue; }
     if (s.action === "pour" && T?.shape === "planter" && ["sack", "bag"].includes(H?.shape)) s.after = { [`${t}.soil`]: potted[t] ? "full" : "low", ...s.after }, potted[t] = true;
     if (["place", "insert"].includes(s.action) && H && t) {
@@ -107,8 +112,8 @@ export function timeline(tut) {
         else if (s.action === "place" || !models[h].tool || tut.source === "model") place[h] = tut.source === "model" ? beside(s, h, t) : `${t}.${s.at || "main"}`; } break;
       case "cut":
         if (s.halve && marks[t]?.some((m) => m.shape === "bread")) { const b = marks[t].find((m) => m.shape === "bread"); marks[t] = [{ type: "halves", color: b.color, fill: marks[t].filter((m) => m !== b).map((m) => m.color) }]; }
-        else if (s.food) { place[s.food] = "hidden"; marks[t].push({ type: "slices", color: O[s.food].shape === "ginger" ? "#ecd9a0" : col(O[s.food]), round: O[s.food].shape !== "ginger" && flesh(O[s.food]), ...(O[s.food].shape === "egg" && { egg: 1, color: "#fbf8f1" }) }); } break;
-      case "carry": if (h && into) { marks[t].push(...marks[h].filter((m) => !m.oil)); marks[h] = marks[h].filter((m) => m.oil); } break;
+        else if (s.food) { place[s.food] = "hidden"; marks[t].push({ type: "slices", ...(tut.source === "model" && { of: s.food }), color: O[s.food].shape === "ginger" ? "#ecd9a0" : col(O[s.food]), round: O[s.food].shape !== "ginger" && flesh(O[s.food]), ...(O[s.food].shape === "egg" && { egg: 1, color: "#fbf8f1" }) }); } break;
+      case "carry": if (h && into) { const stays = (m) => m.oil || (s.only && m.of && !s.only.includes(m.of)); marks[t].push(...marks[h].filter((m) => !stays(m))); marks[h] = marks[h].filter(stays); } break;
       case "pour": if (h && T?.shape === "sink") { marks[h] = marks[h].filter((m) => m.type !== "pool"); break; }
         if (h && T?.shape === "colander") { marks[t].push(...marks[h].filter((m) => m.type !== "pool")); marks[h] = []; break; }
         if (h && into) {

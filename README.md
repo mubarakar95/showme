@@ -193,7 +193,7 @@ export GEMINI_API_KEY=...
 1. **Plan.** The model writes the steps and names the things in them. A thing the library has a model for uses it, if the
    name fits: a "shirt collar" can't pass as a box.
 2. **Build.** Anything else is built from simple parts (boxes, balls, rings, cups, cords, ribbons, sheets) with sizes in
-   cm, and then changed one step at a time, so that a tie crosses, a lid lifts, a string goes round. Paper and cloth are
+   cm, and then changed one step at a time, so that a lid lifts or a flap opens. Paper and cloth are
    folded exactly (`server/showme/folding.py`): the model only says which corner goes where, and the crease and the
    layers are worked out from that.
 3. **Check.** A step that can't be acted out truthfully (pouring from something that doesn't pour, a change nobody
@@ -203,6 +203,20 @@ What to expect: the drawings are simple sketches, less detailed than the library
 Knots and anything threaded over and under are left to words: a language model can't work out where a rope runs.
 
 ![Six steps from answers a small free model wrote](docs/img/open-requests.jpg)
+
+A small free model on a 4-core CPU takes 1 to 4 minutes per answer. Six requests it had never been tried on, sent through the running app:
+
+| Request | Result |
+|---|---|
+| Fold a towel | 4 of 4 steps drawn, correctly |
+| Make a fruit salad | 6 of 7 drawn; the banana is a yellow block, and the wrong fruit went in the bowl (fixed since) |
+| Make a paper envelope | 3 of 3 drawn as written, but the model's folds don't make a usable envelope |
+| Clean my glasses | words only: the model couldn't build glasses |
+| Hang a picture | answered from the library |
+| Make a grilled cheese sandwich | wrongly answered with the library's cheese sandwich (fixed since: it goes to the model) |
+
+So folding and simple cooking work with a small model; for shapes and know-how a larger one should do better. Gemini is
+supported but has not been run live yet.
 
 `SHOWME_LLM_KEY` is sent if your server needs one, and `SHOWME_LLM_TIMEOUT` (seconds, default 900) limits each call.
 
@@ -225,7 +239,7 @@ python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes
 ## Tests
 
 ```bash
-pytest -q        # 163 tests: chat tutorials, open requests and folding, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
+pytest -q        # 164 tests: chat tutorials, open requests and folding, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
 ```
 
 ## Status

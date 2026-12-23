@@ -182,7 +182,7 @@ export class Stage {
     const n = marks.length, amount = (j) => (fresh !== null && (Array.isArray(fresh) ? fresh[j] : j >= fresh) ? k : 1);
     let level = low, pool = false;
     marks.forEach((q, j) => { if (q.type === "pool") { level = lerp(low, A.y, q.level * (q.from !== undefined && fresh !== null ? lerp(q.from / q.level, 1, k) : amount(j))); pool = true; } });
-    let top = pool ? level : low, bread = false; const spots = [];
+    let top = pool ? level : low, bread = false; const spots = [], cuts = marks.filter((q) => q.type === "slices" && q.of);
     marks.forEach((q, j) => {
       const a = amount(j);
       if (q.type === "pool") {
@@ -192,12 +192,13 @@ export class Stage {
         for (let b = 0; b < 2; b++) { const it = build({ id: "b", shape: "bread", color: q.color }).slices[0]; it.position.set(b ? 0.62 : -0.62, top, b ? 0.1 : -0.05); it.rotation.y = b ? 0.12 : -0.08; it.scale.setScalar(0.92); G.add(it); }
         bread = true; top += 0.13;
       } else if (q.type === "slices") {
-        const N = 6, small = q.round ? 1 : 0.55, plate = A.rx === A.rz && !bread;
+        const layer = q.of ? cuts.indexOf(q) : 0, back = q.of ? cuts.length - 1 - layer : 0;      // several foods: rows on a board, layers in a bowl
+        const N = 6, small = (q.round ? 1 : 0.55) * (back && A.rx !== A.rz ? 0.8 : 1), plate = A.rx === A.rz && !bread;
         for (let i = 0; i < Math.ceil(N * a); i++) {
           let x, z, y = top + 0.045, tilt = 0;
           if (bread) { x = -0.62 + (i % 2 ? 0.26 : -0.24) * (i < 4 ? 1 : 0.1); z = -0.27 + Math.floor(i / 2) * 0.26; y += 0.012 * i; }
-          else if (plate) { const an = (i / 5) * Math.PI * 2 + 0.3, R = i === 5 ? 0 : A.rx * 0.62 * (pool ? 0.9 : 1); x = R * Math.cos(an); z = R * Math.sin(an); y += i === 5 ? 0.05 : 0; if (A.foot) { x *= 0.42; z *= 0.42; y += 0.12 + 0.05 * i; tilt = 12; } }
-          else { x = 0.98 - i * 0.27; z = 0.12 + 0.05 * Math.sin(i * 2.3); tilt = 14; y += 0.05; }
+          else if (plate) { const an = (i / 5) * Math.PI * 2 + 0.3 + layer * 0.63, R = i === 5 ? 0 : A.rx * 0.62 * (pool ? 0.9 : 1); x = R * Math.cos(an); z = R * Math.sin(an); y += i === 5 ? 0.05 : 0; if (A.foot) { x *= 0.42; z *= 0.42; y += 0.12 + 0.05 * i; tilt = 12; } y += layer * 0.09; }
+          else { x = 0.98 - i * 0.27; z = 0.12 + 0.05 * Math.sin(i * 2.3) - 0.62 * back; tilt = 14; y += 0.05; }
           const sl = this.slice(q.color, q.round, q.egg); sl.scale.setScalar(q.egg ? 0.52 * (i % 5 ? 1 : 0.86) : (bread ? 0.62 : plate && q.round ? 0.92 : 1) * small); sl.position.set(x, y, z); sl.rotation.set(0, i * 1.3, D(-tilt)); G.add(sl); spots.push([x, z, 0.38 * small, y + 0.05]);
         }
       } else if (q.type === "heap") {
@@ -491,11 +492,11 @@ class Act {
     this.others(seg(p, 0.45, 0.6)); this.arrow("line", end.p.clone().add(V(0, held.h + 0.95, 0)), V(0, -1, 0), 0.9, 1, seg(p, 0.2, 0.3) * (1 - seg(p, 0.42, 0.5)));
   }
   dump() {      // tips what is on the held thing onto the target
-    const { held, a } = this, hang = pose(a.p.clone().add(V(0.9 + (held.r || 1) * 0.55, 1.35, 0.1)), held.g.quaternion.clone()), mouth = held.mouth || V(-held.r, held.h, 0);
+    const { held, a, st } = this, hang = pose(a.p.clone().add(V(0.9 + (held.r || 1) * 0.55, 1.35, 0.1)), held.g.quaternion.clone()), mouth = held.mouth || V(-held.r, held.h, 0);
     const tip = (k) => { const q = turn(V(0, 0, 1), 58 * k).multiply(euler(0, 0, 0)), m = a.p.clone().add(V(0.25, 0.75, 0)); return mixPose(hang, pose(m.sub(mouth.clone().applyQuaternion(q)), q), k); };
     this.focus.r = Math.max(this.focus.r, 2.35); this.focus.c.add(V(0.35, 0.45, 0));
     this.markK = seg(this.p, 0.5, 0.72); this.carry(hang, tip(0.2), (u) => tip(lerp(0.2, 1, seg(u, 0, 0.35)) * (1 - seg(u, 0.85, 1))));
-    const marks = this.B.marks[held.id] || [], sl = marks.find((q) => q.type === "slices"); if (sl && this.u > 0.12 && this.u < 0.75) for (let k = 0; k < 4; k++) { const v = clamp((this.u - 0.14 - k * 0.12) / 0.2, 0, 1); if (v <= 0 || v >= 1) continue; const s = this.S.slice(sl.color, sl.round); s.scale.setScalar(sl.round ? 0.9 : 0.5); const from = held.g.localToWorld(mouth.clone()); s.position.copy(from).lerp(a.p.clone().add(V(0.2 * k - 0.3, 0.1, 0.1 * k)), v); s.rotation.set(v * 2, 0, v * 3); this.S.fx.add(s); }
+    const marks = this.B.marks[held.id] || [], sl = marks.find((q) => q.type === "slices" && !(st.only && q.of && !st.only.includes(q.of))); if (sl && this.u > 0.12 && this.u < 0.75) for (let k = 0; k < 4; k++) { const v = clamp((this.u - 0.14 - k * 0.12) / 0.2, 0, 1); if (v <= 0 || v >= 1) continue; const s = this.S.slice(sl.color, sl.round); s.scale.setScalar(sl.round ? 0.9 : 0.5); const from = held.g.localToWorld(mouth.clone()); s.position.copy(from).lerp(a.p.clone().add(V(0.2 * k - 0.3, 0.1, 0.1 * k)), v); s.rotation.set(v * 2, 0, v * 3); this.S.fx.add(s); }
   }
   pour() {
     const { held, a, p, S } = this; if (!held) return this.check(); if (!held.mouth) return this.place();

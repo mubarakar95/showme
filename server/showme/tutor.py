@@ -211,9 +211,14 @@ def _words(s: str) -> set[str]:
     return {w.rstrip("s") for w in re.findall(r"[a-z]+", s.lower()) if w not in STOP and len(w) > 1}
 
 
-def match(message: str, items: list[dict]) -> dict | None:
+PLAIN = {"quick", "easy", "simple", "simply", "good", "perfect", "classic", "basic", "homemade", "nice", "proper", "properly", "home", "myself", "cook", "cooking", "prepare",
+         "recipe", "step", "tutorial", "learn", "tell", "need", "would", "like", "should", "right", "quickly", "easily", "beginner", "people", "tasty", "delicious", "fresh", "cup"}
+
+
+def match(message: str, items: list[dict], strict: bool = False) -> dict | None:
     """The library tutorial the request is about, if one clearly is: more than half of the request's own words are
-    in its title and tags ("my tap is dripping"; not "change a bike chain" for the puncture repair, or "scramble an egg" for frying one)."""
+    in its title and tags ("my tap is dripping"; not "change a bike chain" for the puncture repair, or "scramble an egg" for frying one).
+    ``strict``, when a model could write the rest: a recipe has to cover every word, as grilled cheese is not a cheese sandwich."""
     asked = _words(message)
     if not asked:
         return None
@@ -222,6 +227,8 @@ def match(message: str, items: list[dict]) -> dict | None:
         title = _words(t["title"])
         known = title | _words(" ".join(t.get("tags", [])))
         score = (len(asked & known) / len(asked), len(asked & title))      # equally good: the one whose title says it
+        if strict and t["kind"] == "cooking" and asked - known - {w.rstrip("s") for w in PLAIN}:
+            continue
         if score > best_score:
             best, best_score = t, score
     return best if best_score[0] > 0.5 else None
@@ -242,12 +249,12 @@ def reply(message: str, ask=None) -> dict:
     if bad:
         return {"reply": REFUSAL.format(what=f"work on {bad}" if not bad.startswith("work") else bad),
                 "tutorial": None, "suggestions": titles, "refused": True}
-    t = match(message, items)
+    ask = ask or (planner.write if planner.backend() else None)
+    t = match(message, items, strict=ask is not None)
     if t:
         live = " You can also follow it live on your camera." if t.get("live") else ""
         return {"reply": f"Here's how: {t['title'].lower()}, in {len(t['steps'])} steps.{live}", "tutorial": t,
                 "suggestions": []}
-    ask = ask or (planner.write if planner.backend() else None)
     if ask is None:
         return {"reply": "I can't write new tutorials yet: no language model is connected on this server "
                          "(see \"Any request\" in the README). These are ready to play now:", "tutorial": None,

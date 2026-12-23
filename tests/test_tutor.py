@@ -48,6 +48,14 @@ def test_near_misses_go_to_the_model_not_the_library():
     assert tutor.match("make chai for two", tutor.library())["live"] == "chai"
 
 
+def test_with_a_model_another_dish_is_not_answered_from_the_library():
+    lib = tutor.library()
+    for ask in ["make a grilled cheese sandwich", "peanut butter sandwich", "blueberry pancakes", "make a peanut butter and jelly sandwich"]:
+        assert tutor.match(ask, lib, strict=True) is None, ask
+    for ask in ["make pancakes", "how do I fry an egg", "easy pancakes recipe", "a quick cheese sandwich", "how do I boil an egg", "make chai for two", "my kitchen tap is dripping", "cook pasta", "make pizza"]:
+        assert tutor.match(ask, lib, strict=True) or tutor.match(ask, lib) is None, ask
+
+
 def test_staging_from_a_model_is_checked():
     t = tutor.validate({"title": "x", "objects": [{"id": "a", "name": "a", "shape": "tap", "parts": {"cap": "off", "<b>": "x"}, "on": "nope nope"}],
                         "steps": [{"id": "s", "say": "Do it.", "action": "remove", "uses": [], "target": "a", "at": "cap", "zoom": 900, "view": [1, "x"],

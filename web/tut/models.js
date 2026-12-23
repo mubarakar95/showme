@@ -139,7 +139,8 @@ M.tomato = M.round = (o) => {
   g.translate(0, 0.345, 0); g.computeVertexNormals();
   const body = mesh(g, phys({ color: c, roughness: 0.24, clearcoat: 0.8, clearcoatRoughness: 0.18, sheen: 0.2, sheenColor: new T.Color("#ff7a4d") }));
   const G = group(body), green = phys({ color: "#4d7a2c", roughness: 0.7, side: T.DoubleSide });
-  if (red) {
+  if (o.plain) G.add(mesh(tube([[0, 0.6, 0], [0.01, 0.7, 0.01], [0.04, 0.77, 0.02]], 0.018, 10, 8), phys({ color: "#5b4027", roughness: 0.8 })));      // an apple or an onion has no green star
+  else if (red) {
     for (let k = 0; k < 6; k++) G.add(mesh(tube([[0, 0.63, 0], [0.1, 0.66, 0], [0.2, 0.655, 0.02], [0.27, 0.6, 0.05]], 0.016, 14, 6), green, [0, 0, 0], [0, k * 60 + 10, 0]));
     G.add(mesh(tube([[0, 0.61, 0], [0.01, 0.72, 0.01], [0.05, 0.8, 0.02]], 0.026, 10, 8), green));
   }
