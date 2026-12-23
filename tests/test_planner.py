@@ -47,6 +47,14 @@ def test_a_step_that_names_no_object_means_the_one_in_its_words():
     assert [s["target"] for s in t["steps"]] == ["sheet_of_paper"] * 2 and t["steps"][1]["uses"] == ["pencil"]
 
 
+def test_a_repair_step_that_names_no_object_means_what_is_being_repaired():
+    """From a sinking office chair: neither the bolt nor the cylinder was in the list of things."""
+    t = planner.tidy(plan([("chair", "custom"), ("wrench", "wrench")], [
+        {"say": "Look under the seat.", "action": "check", "target": "chair"}, {"say": "Loosen the bolt.", "action": "twist", "uses": ["wrench"], "target": "bolt"},
+        {"say": "Raise the cylinder.", "action": "change", "target": "cylinder", "becomes": "higher"}], kind="repair"))
+    assert [s["target"] for s in t["steps"]] == ["chair"] * 3 and t["steps"][2]["after"]
+
+
 def test_toast_is_put_right():
     """What a small model really sent: a fruit called custom, a change of form that is only spreading, nothing to serve."""
     t = planner.tidy(plan([("bread", "custom"), ("ripe avocado", "custom"), ("plate", "plate"), ("knife", "knife"), ("spoon", "spoon")], [

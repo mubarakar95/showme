@@ -361,7 +361,7 @@ class Act {
   }
 
   frame() {
-    const { S, st } = this, m = this.tm || this.held, a = this.a || { p: S.rest[m.id].p.clone() }, zoom = st.zoom;
+    const { S, st } = this, m = this.tm || this.held || S.m[this.hostId], a = this.a || { p: m ? S.rest[m.id].p.clone() : V() }, zoom = st.zoom;      // a step may name nothing at all
     const flat = this.tm?.custom && this.tm.h < 0.3; if (flat && !this.held) this.el = 58;                // paper and cloth: from above
     const small = this.a?.part || (this.tm && !this.tm.big), r = zoom || (this.tm?.custom ? clamp(this.tm.r * (flat ? 1.02 : 1.35) + 0.3, 0.95, 3.8) : small ? Math.max(1.55, (this.tm?.r || 1) * 1.25) : clamp((this.tm?.r || 1) * 1.02, 1.6, 3.3));
     const c = this.a?.part || st.at ? a.p.clone() : a.p.clone().add(V(0, flat ? 0 : 0.35, 0)); if (this.tm?.hole && !st.at) c.y += 0.2;
@@ -417,7 +417,7 @@ class Act {
     const act = !ACTIONS.has(st.action) ? "place" : (st.action === "carry" && (!held || !this.tm)) ? "place" : st.action === "hit" && !(held?.swing && this.tm?.o.shape === "nail") ? "press" : st.action;
     const fn = this[{ carry: "dump", change: "change_" }[act] || act];
     if (held) this.start = pose(held.g.position, held.g.quaternion);
-    if (st.words) { this.words(); return; }
+    if (st.words || (!this.tm && !["wait", "check", "shake"].includes(act))) { this.words(); return; }                   // nothing to do it to
     this.morphK = st.action === "tie" ? lin(p, 0.2, 0.86) : seg(p, 0.46, 0.8); for (const c of this.morphs) c.m.parts[c.n].morph(c.from, c.to, this.morphK);
     fn.call(this);
     if (this.turned && this.tm?.custom && !this.morphs.length) this.tm.spin(st.at, this.turned);

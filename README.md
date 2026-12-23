@@ -61,7 +61,7 @@ The phone app: `cd mobile && npm install && npx expo start`. It has been checked
 phone. Cooking, training and everything else: [the guide](docs/GUIDE.md).
 
 ```bash
-pytest -q                                            # 204 tests
+pytest -q                                            # 205 tests
 ```
 
 ## Where things are

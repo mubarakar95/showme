@@ -346,6 +346,8 @@ def tidy(plan: dict) -> dict:
         if target is None and action not in ("wait", "shake", "rinse"):                   # not said: the thing its words name
             rest = {k: o for k, o in objects.items() if k not in uses} or objects
             target = _find(say, rest) or (next(iter(rest)) if len(rest) == 1 else None)
+            if target is None and plan.get("kind") == "repair" and action in ("change", "twist", "press", "check") and done and done[-1] not in uses:
+                target = done[-1]                                                         # "loosen the bolt": the one on what is being repaired
         if target in uses:                                                                # a thing is not used on itself
             uses = [u for u in uses if u != target]
         if action == "cut" and target and objects[target]["shape"] in FOODS and not re.search(r"\bsqueez|\bjuice\b", say.lower()) \

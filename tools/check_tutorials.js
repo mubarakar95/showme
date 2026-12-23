@@ -29,7 +29,7 @@ async function mixes([k, of]) {
   const targets = ["pan", "plate", "board", "bowl", "cup", "sink", "tap", "wheel", "wall", "lamp", "planter", "stove", "box", "outlet", "bottle", "tube", "toilet", "door", "car", "fabric", "remote", "colander"];
   const n0 = targets.length, bad = {}; let n = 0; const fail = (e, what) => (bad[e.message] ??= []).push(what);
   for (let i = k; i < SHAPES.length; i += of) for (const [t, source] of [[targets[i % n0]], [targets[(i * 7 + 3) % n0]], [targets[(i * 5 + 9) % n0]], [targets[(i * 3 + 1) % n0], "model"], [["bread", "round"][i % 2], "model"]]) {
-    const steps = [...actions.map((a) => ({ say: a, action: a, uses: ["x"], target: "y" })), ...actions.map((a) => ({ say: a, action: a, uses: [], target: "y" })), { say: "x", action: "check", uses: ["x"], target: null }];
+    const steps = [...actions.map((a) => ({ say: a, action: a, uses: ["x"], target: "y" })), ...actions.map((a) => ({ say: a, action: a, uses: [], target: "y" })), ...actions.flatMap((a) => [{ say: a, action: a, uses: ["x"], target: null }, { say: a, action: a, uses: [], target: null, words: "no" }, { say: a, action: a, uses: [], target: null }])];
     for (let b = 0; b < steps.length; b += 13) {
       const tut = { kind: "repair", source, objects: [{ id: "x", name: "thing", shape: SHAPES[i], color: "#aa3322" }, { id: "y", name: "target", shape: t, color: "" }], steps: steps.slice(b, b + 13) };
       let st; try { st = await Stage.create(tut); } catch (e) { fail(e, `${SHAPES[i]} on ${t} ${source || ""}`); continue; }
