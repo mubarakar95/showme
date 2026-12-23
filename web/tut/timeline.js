@@ -51,6 +51,7 @@ function settle(steps, objects, add) {
     if (look) s.nofood = true;
     if (melted[t] && s.action === "cut") { s.target = melted[t]; s.halve = s.nofood = true; continue; }
     if (melted[t] && s.action === "wipe") { const f = named(s, [h, t]); if (f) { const cut = f.shape === "round" && flesh(f); s.spread = typeof cut === "string" ? cut.split("/")[0] : f.color || COLOURS[f.shape]; s.mash = !!sliced[f.id]; s.at = /second|other/i.test(s.say) ? "main@62,0" : "main@-62,0"; } }
+    if (melted[h] && s.action === "place" && ["pan", "fryingpan"].includes(T?.shape)) { s.action = "carry"; s.uses = [melted[h]]; s.close = true; melted[h] = t; continue; }      // the sandwich goes into the pan, closed
     if (melted[h]) { s.action = "check"; s.uses = []; s.target = melted[h]; continue; }
     if (s.action === "scoop" && sliced[s.uses[1]] && t) { s.action = "place"; s.uses = [s.uses[1]]; h = s.uses[0]; }
     if (s.action === "cut" && T && FOODS.has(T.shape) && !look) {
@@ -113,7 +114,8 @@ export function timeline(tut) {
       case "cut":
         if (s.halve && marks[t]?.some((m) => m.shape === "bread")) { const b = marks[t].find((m) => m.shape === "bread"); marks[t] = [{ type: "halves", color: b.color, fill: marks[t].filter((m) => m !== b).map((m) => m.color) }]; }
         else if (s.food) { place[s.food] = "hidden"; marks[t].push({ type: "slices", ...(tut.source === "model" && { of: s.food }), color: O[s.food].shape === "ginger" ? "#ecd9a0" : col(O[s.food]), round: O[s.food].shape !== "ginger" && flesh(O[s.food]), ...(O[s.food].shape === "egg" && { egg: 1, color: "#fbf8f1" }) }); } break;
-      case "carry": if (h && into) { const stays = (m) => m.oil || (s.only && m.of && !s.only.includes(m.of)); marks[t].push(...marks[h].filter((m) => !stays(m))); marks[h] = marks[h].filter(stays); } break;
+      case "carry": if (h && into) { const stays = (m) => m.oil || (s.only && m.of && !s.only.includes(m.of)); marks[t].push(...marks[h].filter((m) => !stays(m))); marks[h] = marks[h].filter(stays);
+        if (s.close) { const all = marks[t], b = all.find((m) => m.shape === "bread"), top = all.filter((m) => m !== b && !["pool", "drizzle"].includes(m.type)); marks[t] = all.filter((m) => m.type === "pool").concat({ type: "whole", color: b?.color || COLOURS.bread, fill: top.map((m) => m.color) }); } } break;
       case "pour": if (h && T?.shape === "sink") { marks[h] = marks[h].filter((m) => m.type !== "pool"); break; }
         if (h && T?.shape === "colander") { marks[t].push(...marks[h].filter((m) => m.type !== "pool")); marks[h] = []; break; }
         if (h && into) {
@@ -127,8 +129,10 @@ export function timeline(tut) {
       case "scoop": {                      // a tool takes a thing, or some of a vessel's liquid, to the target
         const from = s.uses[1], q = from && pool(from); if (!q || !into) { if (from && t && !(from in (s.after || {})) && !models[from].big) place[from] = `${t}.${s.at || "main"}`; break; }
         q.from = q.level; q.level = Math.max(0.2, q.level * 0.8); if (!s.after) marks[t].push({ type: "pool", color: q.color, level: 0.3 }); break; }
+      case "flip": if (t) marks[t] = marks[t].map((m) => (m.type === "whole" ? { ...m, brown: [m.brown?.[1] || 0, m.brown?.[0] || 0] } : m)); break;
       case "crack": if (h && t) { marks[t].push({ type: "egg" }); place[h] = "hidden"; } break;
       case "stir": case "wait": case "heat": {
+        if (t && s.action === "wait") marks[t] = marks[t].map((m) => (m.type === "whole" ? { ...m, brown: [1, m.brown?.[1] || 0] } : m));      // the side in the pan turns golden
         const cut = t && tut.source === "model" && s.action === "stir" && /mash|blend|pur[eé]e|crush/i.test(s.say) ? marks[t].filter((m) => m.type === "slices") : [];
         if (cut.length) {                  // mashed: the slices, and what was put in with them, become one soft heap
           const flesh1 = (m) => (typeof m.round === "string" ? m.round.split("/")[0] : m.color); let c = flesh1(cut[0]); cut.slice(1).forEach((m) => { c = mix(c, flesh1(m), 0.25); });

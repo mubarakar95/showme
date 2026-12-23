@@ -159,7 +159,7 @@ export class Stage {
   state(i, which = 0) {
     const st = this.tl.states[i + which];
     for (const id of Object.keys(this.m)) {
-      const m = this.m[id]; m.g.visible = st.place[id] !== "hidden"; m.g.scale.setScalar(m.scale0 ??= m.g.scale.x);
+      const m = this.m[id]; m.g.visible = st.place[id] !== "hidden"; m.g.scale.setScalar(m.scale0 ??= m.g.scale.x); m.top.position.set(0, 0, 0); m.top.quaternion.identity();
       for (const [n, part] of Object.entries(m.parts)) { const ps = this.partPose(m, n, st.parts[id][n]); part.o.position.copy(ps.p); part.o.quaternion.copy(ps.q); part.o.scale.setScalar(ps.s); part.o.visible = !ps.hide; part.morph?.(st.parts[id][n], st.parts[id][n], 0); }
       if (m.load) m.load.visible = true;
       if (m.o.shape === "plunger") m.g.children[0].scale.setScalar(1);
@@ -230,6 +230,10 @@ export class Stage {
         const cooked = q.cooked ? 1 : 0, wh = new T.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.025, bevelSegments: 5, curveSegments: 40 }); wh.rotateX(-Math.PI / 2);
         G.add(mesh(wh, new T.MeshPhysicalMaterial({ color: cooked ? "#fbf8f0" : "#f1efe2", transparent: !cooked, opacity: cooked ? 1 : 0.62, roughness: 0.3, clearcoat: 0.7 }), [0, top + 0.03, 0]));
         const y = mesh(new T.SphereGeometry(0.23, 40, 24, 0, 6.2832, 0, 1.5), new T.MeshPhysicalMaterial({ color: "#f3a11a", roughness: 0.18, clearcoat: 1 }), [0.04, top + 0.06, 0.02]); y.scale.y = 0.62; G.add(y);
+      } else if (q.type === "whole") {                   // a closed sandwich in the pan
+        const w = new T.Group(), fill = q.fill || [], sl = (y, n) => { const b = build({ id: "x", shape: "bread", color: q.color }).slices[0]; if (q.brown?.[n]) { const tint = (m) => { const c = m.clone(); c.color.multiply(new T.Color("#d08a45")); return c; }; b.material = Array.isArray(b.material) ? b.material.map(tint) : tint(b.material); } b.position.y = y; b.scale.set(1.05 * a, 1, 1.05 * a); w.add(b); };
+        sl(0, 0); fill.forEach((f, i) => { const d = mesh(new T.CylinderGeometry(0.5 * a, 0.5 * a, 0.06, 40), mat.gloss(f), [0, 0.17 + i * 0.06, 0]); d.scale.z = 0.92; w.add(d); }); sl(0.15 + fill.length * 0.06, 1);
+        w.position.y = low; G.add(w); m.whole = 0.17 + fill.length * 0.03 + low;
       } else if (q.type === "halves") {
         for (const s of [-1, 1]) { const h = this.sandwich(q, s); h.position.set(s * lerp(0.0, 0.26, a), low, 0); h.rotation.y = s * -0.14 * a; G.add(h); }
       }
@@ -428,6 +432,7 @@ class Act {
     for (const id of Object.keys(S.m)) {
       const b = this.B.marks[id] || [], a = this.A.marks[id] || []; if (JSON.stringify(a) === JSON.stringify(b)) { S.food(id, b, 1); continue; }
       const k = this.markK ?? seg(p, 0.5, 0.82), grow = a.length >= b.length, kind = (q) => [q.type, q.seed, q.kind, q.shape, q.of].join(), same = a.map((q) => !b.some((r) => kind(r) === kind(q)));
+      if (b.some((q) => q.type === "whole") && st.action === "flip") { S.food(id, b, 1); continue; }      // turned over by the flip itself
       if (st.halve) S.food(id, p < 0.3 ? b : a, seg(p, 0.83, 0.92), 0);
       else if (!grow) S.food(id, k > 0.55 ? a : b, 1); else if (k > 0.01) S.food(id, a, k, same); else S.food(id, b, 1);
     }
@@ -673,6 +678,7 @@ class Act {
     const { S, st, held, p, u, tm } = this; if (!tm) return this.place(); const own = this.change.find((c) => c.id === tm.id), o = own ? own.m.parts[own.n].o : null, k = seg(u, 0.32, 0.72), y = 0.95 * Math.sin(Math.PI * k);
     if (held) { const c = this.contact(V(0, -tm.h, 0)), out = pose(c.p.clone().add(V(0.6, 0.04, 0.75)), c.q), lift = (v) => { const g = seg(v, 0, 0.18), t = 0.55 * seg(v, 0.18, 0.4) * (1 - seg(v, 0.55, 0.85)); const m = mixPose(out, c, g); return pose(m.p.clone().add(V(0.15 * t, t, 0.1 * t)), turn(V(0, 0, 1), 38 * t).multiply(m.q)); }; this.carry(this.above(1.1), out, (v) => lift(v)); }
     if (own) { const a = S.partPose(tm, own.n, own.from); o.position.copy(a.p).add(V(-0.12 * Math.sin(Math.PI * k), y, 0)); o.quaternion.copy(turn(V(0, 0, 1), 180 * k)).multiply(a.q); o.updateMatrixWorld(true); }
+    else if ((this.B.marks[tm.id] || []).some((q) => q.type === "whole")) { const r = turn(V(0, 0, 1), 180 * k), c = V(0, tm.whole || 0.2, 0); tm.top.quaternion.copy(r); tm.top.position.copy(c).sub(c.clone().applyQuaternion(r)).add(V(0, y, 0)); tm.top.updateMatrixWorld(true); }
     else if (tm !== held && !tm.big) { tm.g.position.y += y; tm.g.quaternion.premultiply(turn(V(0, 0, 1), 360 * k)); tm.g.updateMatrixWorld(true); }
     const n = this.a.p.clone().add(V(-0.95, 0.9, 0)); this.arrow("ring", n.add(V(0.95, -0.1, 0)), V(0, 0, 1), 0.95, 1, seg(p, 0.36, 0.44) * (1 - seg(p, 0.72, 0.8)));
   }

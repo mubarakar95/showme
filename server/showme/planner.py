@@ -330,6 +330,13 @@ def tidy(plan: dict) -> dict:
                 and not TOOLS.search(objects[uses[0]]["name"].lower()):                    # a brush dipped in water comes out again
             inside[uses[0]] = target
         tool = next((u for u in uses if TOOLS.search(objects[u]["name"].lower())), None)
+        if target and objects[target]["shape"] == "bread" and action in ("place", "pour", "scoop", "sprinkle") and uses and not tool:
+            if objects[uses[0]]["shape"] in ("tub", "jar") or SPREAD.search(say.lower()):                    # spread, and nobody said with what
+                tool = next((k for k, o in objects.items() if o["shape"] == "knife"), "knife")
+                objects.setdefault(tool, {"id": "knife", "name": "knife", "shape": "knife", "color": "", "looks": {}})
+                say = s["say"] if SPREAD.search(say.lower()) else f"spread: {say}"
+            elif objects[uses[0]]["shape"] in ("bag", "sack", "packet", "shaker"):
+                action = "sprinkle"                                                       # the cheese, not the bag it comes in
         if action in ("change", "scoop", "place", "wipe") and tool and SPREAD.search(say.lower()) and target and objects[target]["shape"] != "custom":
             kept |= set(uses)
             action, becomes, uses = "wipe", "", [tool]                                    # butter on bread: rubbed on with the knife, the bread stays bread

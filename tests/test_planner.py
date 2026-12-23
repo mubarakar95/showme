@@ -111,6 +111,14 @@ def test_a_dipped_brush_does_not_stay_in_the_water():
     assert t["steps"][1]["target"] == "brush" and [bool(s.get("words")) for s in t["steps"]] == [False, True, False]
 
 
+def test_a_tub_or_a_bag_never_lands_on_the_bread():
+    t = write(plan([("bread", "bread"), ("cheese", "bag"), ("butter", "tub"), ("pan", "fryingpan")], [
+        {"say": "Spread butter on the bread.", "action": "place", "uses": ["butter"], "target": "bread"},
+        {"say": "Place cheese between the slices.", "action": "place", "uses": ["cheese"], "target": "bread"},
+        {"say": "Place the sandwich in the pan.", "action": "place", "uses": ["bread"], "target": "pan"}]))["tutorial"]
+    assert [(s["action"], s["uses"], s["target"]) for s in t["steps"]] == [("wipe", ["knife"], "bread"), ("sprinkle", ["cheese"], "bread"), ("place", ["bread"], "pan")]
+
+
 def test_names_that_would_mislead():
     assert planner.library_shape("tea bag") is None and not planner.fits("tea bag", "bag") and planner.fits("bag of rice", "bag")
     assert planner.library_shape("plant pot") == "planter" and not planner.fits("flower pot", "pot") and planner.fits("Frying pan", "fryingpan")

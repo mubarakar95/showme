@@ -202,7 +202,7 @@ export GEMINI_API_KEY=...
 What to expect: the drawings are simple sketches, less detailed than the library's, and only as right as the model.
 Knots and anything threaded over and under are left to words: a language model can't work out where a rope runs.
 
-![Six steps from answers a small free model wrote](docs/img/open-requests.jpg)
+![Six steps from answers a small free model wrote, after the fixes below](docs/img/open-requests.jpg)
 
 A small free model on a 4-core CPU takes 1 to 4 minutes per answer. Six requests it had never been tried on, sent through the running app:
 
@@ -213,7 +213,7 @@ A small free model on a 4-core CPU takes 1 to 4 minutes per answer. Six requests
 | Make a paper envelope | 3 of 3 drawn as written, but the model's folds don't make a usable envelope |
 | Clean my glasses | words only: the model couldn't build glasses |
 | Hang a picture | answered from the library |
-| Make a grilled cheese sandwich | wrongly answered with the library's cheese sandwich (fixed since: it goes to the model) |
+| Make a grilled cheese sandwich | wrongly answered with the library's cheese sandwich; since fixed, the model writes it and 7 of 8 steps are drawn |
 
 So folding and simple cooking work with a small model; for shapes and know-how a larger one should do better. Gemini is
 supported but has not been run live yet.
@@ -239,7 +239,7 @@ python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes
 ## Tests
 
 ```bash
-pytest -q        # 164 tests: chat tutorials, open requests and folding, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
+pytest -q        # 165 tests: chat tutorials, open requests and folding, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
 ```
 
 ## Status
