@@ -28,9 +28,9 @@ from torch import nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "server"))
 from showme.ocr.compose import compose  # noqa: E402
-from showme.ocr.data import CHAR_TO_ID, HEIGHT, augment, decode_ids, encode, prepare_crop, render_strokes  # noqa: E402
+from showme.ocr.data import CHAR_TO_ID, HEIGHT, augment, decode_ids, encode, greedy_decode, prepare_crop, render_strokes  # noqa: E402
 from showme.ocr.metrics import cer  # noqa: E402
-from showme.ocr.model import CRNN, greedy_decode  # noqa: E402
+from showme.ocr.model import CRNN  # noqa: E402
 from showme.ocr.problems import to_plain, worked  # noqa: E402
 from showme.ocr.style import compose_bitmap, cut_glyphs, extract_lines, style_strokes  # noqa: E402
 

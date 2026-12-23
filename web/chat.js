@@ -1,5 +1,6 @@
 // ShowMe chat: ask how to do something; the answer comes back as an animated tutorial (tutorial.js).
-import { TutorialPlayer } from "/static/tutorial.js";
+import { chat, titles } from "./api.js";
+import { TutorialPlayer } from "./tutorial.js";
 
 const log = document.getElementById("log"), form = document.getElementById("ask"), input = document.getElementById("q");
 const params = new URLSearchParams(location.search);
@@ -33,9 +34,7 @@ async function ask(text) {
   wait.scrollIntoView({ behavior: "smooth", block: "end" });
   let r;
   try {
-    const res = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ message: text }) });
-    r = await res.json();
+    r = await chat(text);
   } catch (e) {
     r = { reply: "I couldn't reach the server. Is it still running?", suggestions: [] };
   }
@@ -51,8 +50,6 @@ async function ask(text) {
 
 form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
 
-fetch("/api/tutorials").then((r) => r.json()).then((items) => {
-  chips(document.getElementById("starters"), items.map((t) => t.title));
-}).catch(() => {});
+titles().then((all) => chips(document.getElementById("starters"), all)).catch(() => {});
 
 if (params.get("q")) ask(params.get("q"));

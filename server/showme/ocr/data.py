@@ -75,6 +75,24 @@ def decode_ids(ids) -> str:
     return "".join(CHARS[i - 1] for i in ids if i > 0)
 
 
+def greedy_decode(logp) -> list[tuple[list[int], list[float]]]:
+    """Best path: collapse repeats, drop blanks. Returns ids and the
+    probability of each emitted character (for confidence)."""
+    lp = logp if isinstance(logp, np.ndarray) else logp.detach().cpu().numpy()
+    out = []
+    for seq in lp:
+        best = seq.argmax(-1)
+        probs = np.exp(seq.max(-1))
+        ids, conf, prev = [], [], 0
+        for t, k in enumerate(best):
+            if k != prev and k != 0:
+                ids.append(int(k))
+                conf.append(float(probs[t]))
+            prev = k
+        out.append((ids, conf))
+    return out
+
+
 @dataclass
 class InkSample:
     strokes: list[np.ndarray]  # each (n, 2) float32, x/y in ink units (y down)

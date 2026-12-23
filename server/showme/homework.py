@@ -15,11 +15,13 @@ import numpy as np
 from . import instructions as ins
 from .reasoning.steps import Review, review
 from .recognize.base import ReadLine, Recognizer
-from .vision.lines import find_lines, ink_changed, ink_fingerprint
-from .vision.page import PAGE_H, PAGE_W, PageTracker, detect_page, rectify
+from .vision.lines import find_lines, ink_changed, ink_fingerprint, ink_mask
+from .vision.page import PAGE_H, PAGE_W, PageTracker, detect_page, fit_page, is_whole_frame, rectify
 
 # Hint levels: how much the coach gives away.
 MARKS, NUDGE, SHOW = 0, 1, 2
+
+KINDS = ["frame", "keyframe", "page", "photo"]      # what a picture from the page is; its place is the first byte of the message
 
 # Lines read with less confidence than this are treated as unclear: ShowMe
 # asks for them to be rewritten instead of judging them. Chosen on held-out
@@ -35,7 +37,7 @@ def checkable_texts(lines: list[ReadLine]) -> list[str]:
 
 def _attach_boxes(lines: list[ReadLine], page_bgr: np.ndarray) -> list[list[int]]:
     """Use the recogniser's boxes; fill gaps from our own line finder."""
-    found = [b.as_list() for b in find_lines(page_bgr)]
+    found = [] if all(line.box for line in lines) else [b.as_list() for b in find_lines(page_bgr)]
     out = []
     for i, line in enumerate(lines):
         if line.box:
@@ -47,6 +49,15 @@ def _attach_boxes(lines: list[ReadLine], page_bgr: np.ndarray) -> list[list[int]
             gap = max(60, int(1.6 * (prev[3] - prev[1])))
             out.append([prev[0], prev[1] + gap, prev[2], prev[3] + gap])
     return out
+
+
+def _clear_of_writing(text: str, at: list[int], boxes: list[list[int]], below: list[int]) -> list[int]:
+    """Where a note covers no writing: where it was meant to go, else further right, else ``below``."""
+    w, h = 19 * len(text) + 30, 60                 # as the page draws it (web/app.js)
+    def free(x, y):
+        return x + w < PAGE_W and not any(x < b[2] + 10 and x + w > b[0] - 10 and y - h // 2 < b[3] and y + h // 2 > b[1] for b in boxes)
+    right = max((b[2] for b in boxes if b[1] < at[1] + h // 2 and b[3] > at[1] - h // 2), default=0) + 40
+    return next((p for p in (at, [right, at[1]], below) if free(*p)), at)
 
 
 def plan_overlay(texts: list[str], boxes: list[list[int]], hint: int = NUDGE) -> tuple[dict, Review]:
@@ -82,6 +93,7 @@ def plan_overlay(texts: list[str], boxes: list[list[int]], hint: int = NUDGE) ->
         if hint >= NUDGE and fix:
             say = f"Something's off here. Hint: {fix.say.lower()}."
             note_at = [side_x, bad[1] - pad - int(0.6 * line_h)] if fits_right else [bad[0], bad[1] - pad - 8]
+            note_at = _clear_of_writing(fix.say, note_at, boxes, [side_x, bad[3] + int(0.9 * line_h)])
             items.append(ins.note(fix.say, note_at, target=[bad[2] + pad, (bad[1] + bad[3]) // 2], tone="error"))
         if hint >= SHOW and fix:
             # The corrected line in ghost ink beside the wrong one (never on top
@@ -144,6 +156,7 @@ class HomeworkSession:
     version: int = 0
     busy: bool = False
     error: str = ""
+    ink: np.ndarray | None = None      # of the page looked at last
     _fingerprint: np.ndarray | None = None
     _lock: threading.Lock = field(default_factory=threading.Lock)
     timings: dict = field(default_factory=dict)
@@ -156,47 +169,82 @@ class HomeworkSession:
                 self.version += 1
 
     def on_frame(self, frame_bgr: np.ndarray, keyframe: bool = False) -> dict:
-        """Fast loop. Small frames keep the page tracked; full-resolution
-        keyframes (sent by the client about once a second while the page is
-        steady) are the only ones read, because handwriting in a small frame
-        is too few pixels tall to recognise."""
-        t0 = time.perf_counter()
-        h, w = frame_bgr.shape[:2]
-        if keyframe:
-            corners = detect_page(frame_bgr)
-            reply: dict = {"page": None, "stable": True, "busy": self.busy, "version": self.version}
-            if corners is not None and not self.busy:
-                flat = rectify(frame_bgr, corners)
-                fp = ink_fingerprint(flat)
-                if ink_changed(self._fingerprint, fp):
-                    self._fingerprint = fp
-                    self.busy = True
-                    reply["busy"] = True
-                    threading.Thread(target=self._read, args=(flat,), daemon=True).start()
-            self.timings["keyframe_ms"] = round((time.perf_counter() - t0) * 1000, 1)
-            return reply
-        st = self.tracker.update(frame_bgr)
-        self.timings["track_ms"] = round((time.perf_counter() - t0) * 1000, 1)
-        reply = {"page": None, "stable": st.stable, "busy": self.busy, "version": self.version,
-                 "want_keyframe": bool(st.stable and not self.busy)}
-        if st.corners is not None:
-            reply["page"] = {"corners": (st.corners / [w, h]).round(5).tolist(), "size": [PAGE_W, PAGE_H]}
+        """One camera frame. New ink is read in a background thread, so the page stays tracked meanwhile."""
+        reply, flat = self.look(frame_bgr, "keyframe" if keyframe else "frame")
+        if flat is not None:
+            threading.Thread(target=self._read, args=(flat,), daemon=True).start()
         return reply
+
+    def on_still(self, image_bgr: np.ndarray, kind: str) -> dict:
+        """A page written on the screen, or a photo: read before answering, as nothing moves."""
+        reply, flat = self.look(image_bgr, kind)
+        if flat is not None:
+            self._read(flat)
+            reply.update(busy=False, version=self.version)
+        return reply
+
+    def look(self, image_bgr: np.ndarray, kind: str) -> tuple[dict, np.ndarray | None]:
+        """The fast loop. Returns the reply, and the flattened page when there is something new to read.
+
+        frame     a small camera frame: keeps the page tracked
+        keyframe  a full-resolution frame, sent about once a second while the page is steady. Only these are read,
+                  because handwriting in a small frame is too few pixels tall to recognise
+        page      a page that is flat already: written on the screen
+        photo     one still picture of a page"""
+        t0 = time.perf_counter()
+        h, w = image_bgr.shape[:2]
+        if kind == "frame":
+            st = self.tracker.update(image_bgr)
+            self.timings["track_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+            reply = {"page": None, "stable": st.stable, "busy": self.busy, "version": self.version,
+                     "want_keyframe": bool(st.stable and not self.busy)}
+            if st.corners is not None:
+                reply["page"] = {"corners": (st.corners / [w, h]).round(5).tolist(), "size": [PAGE_W, PAGE_H]}
+            return reply, None
+        flat, corners = None, None
+        reply = {"page": None, "stable": True, "busy": self.busy, "version": self.version}
+        if kind == "page":
+            flat = image_bgr
+        else:
+            corners = detect_page(image_bgr)
+            if kind == "photo":
+                if corners is None or is_whole_frame(corners, image_bgr.shape):      # a close-up: the photo is the page
+                    s = min(PAGE_W / w, PAGE_H / h)
+                    corners, flat = np.array([[0, 0], [PAGE_W, 0], [PAGE_W, PAGE_H], [0, PAGE_H]]) / s, fit_page(image_bgr)
+                reply["page"] = {"corners": (corners / [w, h]).round(5).tolist(), "size": [PAGE_W, PAGE_H]}
+                self._fingerprint = None
+            if flat is None and corners is not None:
+                flat = rectify(image_bgr, corners)
+        new = False
+        if flat is not None and not self.busy:
+            self.ink = ink_mask(flat)
+            fp = ink_fingerprint(flat, self.ink)
+            new = ink_changed(self._fingerprint, fp)
+            if new:
+                self._fingerprint = fp
+                self.busy = reply["busy"] = True
+        self.timings["keyframe_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        return reply, flat if new else None
+
+    def take(self, lines: list[ReadLine], flat: np.ndarray) -> None:
+        """What was read becomes the guidance."""
+        t0 = time.perf_counter()
+        boxes = _attach_boxes(lines, flat)
+        texts = checkable_texts(lines)
+        with self._lock:
+            self.reading = Reading(texts, boxes, time.time())
+            self.overlay, _ = plan_overlay(texts, boxes, self.hint)
+            self.version += 1
+            self.error = ""
+        self.timings["plan_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
     def _read(self, flat: np.ndarray) -> None:
         t0 = time.perf_counter()
         try:
             lines = self.recognizer.read(flat)
-            t1 = time.perf_counter()
-            boxes = _attach_boxes(lines, flat)
-            texts = checkable_texts(lines)
-            with self._lock:
-                self.reading = Reading(texts, boxes, time.time())
-                self.overlay, _ = plan_overlay(texts, boxes, self.hint)
-                self.version += 1
-                self.error = ""
-            self.timings.update(read_ms=round((t1 - t0) * 1000), plan_ms=round((time.perf_counter() - t1) * 1000, 1),
+            self.timings.update(read_ms=round((time.perf_counter() - t0) * 1000),
                                 reader=getattr(self.recognizer, "last_route", self.recognizer.name))
+            self.take(lines, flat)
         except Exception as exc:  # network, quota, bad response
             self.error = f"{type(exc).__name__}: {exc}"[:300]
             self._fingerprint = None  # try again on the next steady frame

@@ -119,3 +119,30 @@ def test_low_confidence_lines_are_asked_to_be_rewritten_not_judged():
     assert ov["state"] == "unclear"
     assert "line 2" in ov["say"]
     assert types(ov) == ["highlight"]  # no guidance built on an unreadable line
+
+
+def test_a_written_page_and_a_photo_are_answered_at_once(client):
+    """The writing pad and a photo: one message, one answer; and more help without sending the page again."""
+    scene = make_scene(WRONG[:2], seed=9)
+    with client.websocket_connect("/ws") as ws:
+        ws.receive_text()
+        ws.send_bytes(b"\x02" + cv2.imencode(".jpg", scene.page)[1].tobytes())
+        reply = json.loads(ws.receive_text())
+        assert reply["overlay"]["state"] == "error" and reply["page"] is None
+        ws.send_text(json.dumps({"hint": SHOW}))
+        reply = json.loads(ws.receive_text())
+        assert reply["hint"] == SHOW and "ghost_ink" in [i["type"] for i in reply["overlay"]["items"]]
+        ws.send_bytes(b"\x03" + cv2.imencode(".jpg", scene.frame)[1].tobytes())
+        reply = json.loads(ws.receive_text())
+        assert reply["overlay"]["state"] == "error" and len(reply["page"]["corners"]) == 4
+        ws.send_bytes(b"\x03" + cv2.imencode(".jpg", scene.page[:, :900])[1].tobytes())      # a close-up without the page's edges
+        x1, y1 = json.loads(ws.receive_text())["page"]["corners"][2]
+        assert x1 > 0.99 and y1 > 0.99
+
+
+def test_the_hint_covers_no_writing():
+    boxes = [[100, 80, 460, 150], [100, 190, 340, 260], [100, 300, 220, 370]]
+    ov, _ = plan_overlay(["3x+5=20", "3x=25", "x=5"], boxes, SHOW)
+    note = next(i for i in ov["items"] if i["type"] == "note")
+    (x, y), w = note["at"], 19 * len(note["text"]) + 30
+    assert x + w < 1000 and not any(x < b[2] and x + w > b[0] and y - 30 < b[3] and y + 30 > b[1] for b in boxes)

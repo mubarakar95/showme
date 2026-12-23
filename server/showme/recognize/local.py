@@ -9,8 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..ocr.data import HEIGHT, decode_ids, prepare_crop
-from ..ocr.model import greedy_decode
+from ..ocr.data import HEIGHT, decode_ids, greedy_decode, prepare_crop
 from ..reasoning.mathparse import ParseError, parse_line
 from ..vision.lines import line_ink
 from .base import ReadLine, Recognizer
@@ -41,29 +40,38 @@ class LocalRecognizer:
         self.session = ort.InferenceSession(str(model_path), opts, providers=["CPUExecutionProvider"])
         self.last_ms = 0.0
 
-    def read_crops(self, crops: list[np.ndarray]) -> list[tuple[str, float]]:
-        """Read prepared line images. Returns (text, confidence) per crop."""
-        if not crops:
-            return []
+    @staticmethod
+    def batch(crops: list[np.ndarray]) -> np.ndarray:
+        """Prepared line images as one model input, padded to the widest."""
         w = max(c.shape[1] for c in crops)
         w = int(np.ceil(w / 4) * 4)
         x = np.zeros((len(crops), 1, HEIGHT, w), np.float32)
         for i, c in enumerate(crops):
             x[i, 0, :, : c.shape[1]] = c / 255.0
-        (logp,) = self.session.run(None, {"image": x})
-        out = []
-        for ids, conf in greedy_decode(logp):
-            out.append((decode_ids(ids), float(min(conf)) if conf else 0.0))
-        return out
+        return x
+
+    @staticmethod
+    def decode(logp: np.ndarray) -> list[tuple[str, float]]:
+        return [(decode_ids(ids), float(min(conf)) if conf else 0.0) for ids, conf in greedy_decode(logp)]
+
+    def read_crops(self, crops: list[np.ndarray]) -> list[tuple[str, float]]:
+        """Read prepared line images. Returns (text, confidence) per crop."""
+        return self.decode(self.session.run(None, {"image": self.batch(crops)})[0]) if crops else []
+
+    @staticmethod
+    def crops(page_bgr: np.ndarray, ink: np.ndarray | None = None) -> tuple[list[list[int]], list[np.ndarray]]:
+        """The lines on a page: their boxes, and their prepared images."""
+        found = line_ink(page_bgr, ink=ink)
+        return [b.as_list() for b, _ in found], [prepare_crop(m[b.y0:b.y1, b.x0:b.x1]) for b, m in found]
+
+    @staticmethod
+    def lines(boxes: list[list[int]], reads: list[tuple[str, float]]) -> list[ReadLine]:
+        return [ReadLine(to_maths(raw), b, conf) for b, (raw, conf) in zip(boxes, reads)]
 
     def read(self, page_bgr: np.ndarray) -> list[ReadLine]:
         t0 = time.perf_counter()
-        found = line_ink(page_bgr)
-        boxes = [b for b, _ in found]
-        crops = [prepare_crop(m[b.y0:b.y1, b.x0:b.x1]) for b, m in found]
-        lines = []
-        for b, (raw, conf) in zip(boxes, self.read_crops(crops)):
-            lines.append(ReadLine(to_maths(raw), b.as_list(), conf))
+        boxes, crops = self.crops(page_bgr)
+        lines = self.lines(boxes, self.read_crops(crops))
         self.last_ms = (time.perf_counter() - t0) * 1000
         return lines
 

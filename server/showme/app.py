@@ -18,7 +18,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .homework import HomeworkSession
+from .homework import KINDS, HomeworkSession
 from .recognize.base import OracleRecognizer, Recognizer
 
 WEB = Path(__file__).resolve().parents[2] / "web"
@@ -71,16 +71,20 @@ async def ws(sock: WebSocket) -> None:
                 ctl = json.loads(msg["text"])
                 if "hint" in ctl:
                     session.set_hint(ctl["hint"])
+                    if session.version != sent_version and session.overlay is not None:      # no frame may follow to carry it
+                        await sock.send_text(json.dumps({"hint": session.hint, "version": session.version, "overlay": session.overlay}))
+                        sent_version = session.version
                 continue
             data = msg.get("bytes")
             if not data or len(data) > MAX_FRAME_BYTES:
                 continue
-            # First byte: 0 = small tracking frame, 1 = full-resolution keyframe.
-            keyframe = data[0] == 1
             frame = cv2.imdecode(np.frombuffer(data[1:], np.uint8), cv2.IMREAD_COLOR)
             if frame is None:
                 continue
-            reply = await asyncio.to_thread(session.on_frame, frame, keyframe)
+            # First byte: 0 = small tracking frame, 1 = full-resolution keyframe, 2 = a page written on the screen, 3 = a photo.
+            kind = data[0] if data[0] < len(KINDS) else 0
+            reply = await asyncio.to_thread(session.on_frame, frame, kind == 1) if kind < 2 else \
+                await asyncio.to_thread(session.on_still, frame, KINDS[kind])
             if session.version != sent_version and session.overlay is not None:
                 reply["overlay"] = session.overlay
                 sent_version = session.version

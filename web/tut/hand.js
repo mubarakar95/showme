@@ -23,7 +23,7 @@ export const POSES = {
 };
 
 let loaded = null;
-export function loadHands(base = "/static/vendor/") {
+export function loadHands(base = new URL("../vendor/", import.meta.url).href) {
   const l = new T.GLTFLoader();
   loaded = loaded || Promise.all([l.loadAsync(base + "hand-right.glb"), l.loadAsync(base + "hand-left.glb")]);
   return loaded;

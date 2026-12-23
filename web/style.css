@@ -16,6 +16,15 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 #overlay-host { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.25s; opacity: 0; }
 #overlay { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: visible; }
 
+#photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+#pad { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); border-radius: 10px; cursor: crosshair; touch-action: none;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+#pad-tools { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; white-space: nowrap; }
+#pad-tools button { padding: 8px 14px; font-size: 14px; background: #1f2533; }
+#pad-tools button[data-pad="example"] { background: var(--hint); }
+#pad-tools.photo button:not([data-pad="back"]) { display: none; }
+[hidden] { display: none !important; }
+
 /* ---------- start panel */
 .panel {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
@@ -31,6 +40,11 @@ button {
   padding: 12px 22px; border-radius: 12px;
 }
 
+.panel h1 a, .brand a { color: inherit; text-decoration: none; }
+.panel .private { margin: 0; font-size: 13px; }
+button.quiet { background: #1f2533; }
+.ways { display: grid; gap: 10px; }
+
 /* ---------- bottom bar */
 #bar {
   position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
@@ -44,17 +58,18 @@ button {
 #status[data-kind="error"] .dot, #status[data-kind="err"] .dot { background: var(--error); }
 #status[data-kind="solved"] .dot, #status[data-kind="next"] .dot { background: var(--ok); }
 @keyframes pulse { 50% { opacity: 0.3; } }
-#say { color: var(--muted); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#say { color: var(--text); font-size: 15px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .controls { display: flex; align-items: center; gap: 14px; }
 .seg { display: flex; background: rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 3px; }
 .seg button { background: transparent; color: var(--muted); padding: 7px 12px; border-radius: 8px; font-size: 14px; }
 .seg button[aria-checked="true"] { background: var(--hint); color: white; }
 .toggle { color: var(--muted); font-size: 14px; display: flex; gap: 6px; align-items: center; }
 #hud { color: #6b7385; font-size: 12px; }
+@media (max-width: 1240px) { #hud { display: none; } }
 @media (max-width: 760px) {
   #bar { grid-template-columns: 1fr; gap: 8px; }
-  #say { white-space: normal; }
-  #hud { display: none; }
+  #pad-tools { gap: 5px; }
+  #pad-tools button { padding: 7px 9px; font-size: 13px; }
 }
 
 /* ---------- overlay primitives (page coordinates: 1000 x 1414) */
@@ -71,7 +86,7 @@ button {
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .hl { opacity: 0.18; }
 .ghost { font-family: Caveat, "Segoe Print", "Comic Sans MS", cursive; font-weight: 700; opacity: 0.62; }
-.note-text { font-family: Inter, system-ui, sans-serif; font-size: 34px; font-weight: 600; fill: white; }
+.note-text { font-family: Inter, system-ui, sans-serif; font-size: 34px; font-weight: 600; fill: white; stroke: none; }
 .note-bg { fill: currentColor; opacity: 0.92; }
 .note { animation: pop 0.35s ease-out; transform-box: fill-box; }
 @keyframes pop { from { opacity: 0; } }

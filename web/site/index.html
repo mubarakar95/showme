@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ShowMe: AI that draws the next step</title>
+  <meta name="description" content="Ask how to do something and watch it acted out in 3D, or write maths and have every line checked. Runs in your browser." />
+  <meta property="og:title" content="ShowMe: AI that draws the next step" />
+  <meta property="og:description" content="Ask how to do something and watch it acted out in 3D, or write maths and have every line checked. Runs in your browser." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/style.css" />
+  <link rel="stylesheet" href="static/site.css" />
+</head>
+<body class="site">
+  <header>
+    <a class="brand" href="./">Show<span>Me</span></a>
+    <a class="code" href="https://github.com/mubarakar95/showme">Code on GitHub</a>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Most AI tells you what to do. This one <em>draws</em> it.</h1>
+      <p>Two things to try. Both run in your browser: no account, no app, and nothing you write leaves your device.</p>
+    </section>
+
+    <section class="ways">
+      <a class="way" href="ask.html">
+        <video src="static/media/ask.mp4" poster="static/media/ask.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+        <h2>Ask how</h2>
+        <p>Fix a dripping tap, flip a pancake, tie a bow tie. Pick one of 27 jobs and watch hands do it in 3D, one step at a time.</p>
+        <span class="go">Ask for something</span>
+      </a>
+      <a class="way" href="homework.html">
+        <video src="static/media/homework.mp4" poster="static/media/homework.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+        <h2>Check my working</h2>
+        <p>Solve an equation by hand, on the screen or on paper in front of your camera. It circles the first wrong line and writes the right one beside it.</p>
+        <span class="go">Write an equation</span>
+      </a>
+    </section>
+
+    <section class="how">
+      <h2>What is underneath</h2>
+      <dl>
+        <div><dt>Its own handwriting reader</dt><dd>A network of 1.2 million parameters, trained for this on an ordinary computer. It is a 5 MB download and reads a page in a fraction of a second, on your device.</dd></div>
+        <div><dt>Algebra that is exact</dt><dd>Each line is checked by a computer algebra system, not guessed by a language model.</dd></div>
+        <div><dt>Knots that are real knots</dt><dd>The shoelace bow, the ties and the bowline are followed as lines of fixed length and proved to be the right knot by their mathematics.</dd></div>
+      </dl>
+    </section>
+
+    <section class="how">
+      <h2>How well it works</h2>
+      <table>
+        <tr><th>99%</th><td>of 200 test pages got the right verdict from the checker on this site. The pages are generated from real people's handwritten letters and photographed by simulation.</td></tr>
+        <tr><th>57%</th><td>of lines read exactly on one student's real photos, for problems the reader had never seen, after learning that student's hand from 10 photos. It was 9.5% before.</td></tr>
+        <tr><th>12 of 40</th><td>steps recognised, at best, on real cooking video. The live cooking coach is in the project but isn't good enough yet, so it isn't on this page.</td></tr>
+      </table>
+      <p>The methods and data, and what didn't work, are in the <a href="https://github.com/mubarakar95/showme#results">write-up</a>.</p>
+    </section>
+  </main>
+  <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("video").forEach((v) => { v.autoplay = false; v.pause(); });</script>
+</body>
+</html>

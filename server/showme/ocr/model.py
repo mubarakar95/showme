@@ -41,23 +41,3 @@ class CRNN(nn.Module):
         f = self.conv(x).squeeze(2).transpose(1, 2)  # (B, T, 256)
         f, _ = self.rnn(f)
         return self.head(f).log_softmax(-1)
-
-
-def greedy_decode(logp) -> list[tuple[list[int], list[float]]]:
-    """Best path: collapse repeats, drop blanks. Returns ids and the
-    probability of each emitted character (for confidence)."""
-    import numpy as np
-
-    lp = logp if isinstance(logp, np.ndarray) else logp.detach().cpu().numpy()
-    out = []
-    for seq in lp:
-        best = seq.argmax(-1)
-        probs = np.exp(seq.max(-1))
-        ids, conf, prev = [], [], 0
-        for t, k in enumerate(best):
-            if k != prev and k != 0:
-                ids.append(int(k))
-                conf.append(float(probs[t]))
-            prev = k
-        out.append((ids, conf))
-    return out

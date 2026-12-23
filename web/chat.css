@@ -77,4 +77,6 @@ body.chat { overflow: auto; display: flex; flex-direction: column; min-height: 1
 .tut-foot:empty { display: none; }
 .tut-foot .live { color: #fff; background: var(--ok); padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 600; }
 .tut-foot .note { color: var(--muted); }
-@media (max-width: 600px) { .tut-say { font-size: 17px; } #q { width: 100%; } }
+#send { white-space: nowrap; }
+.toplink { white-space: nowrap; }
+@media (max-width: 600px) { .brand small { display: none; } .tut-say { font-size: 17px; } #q { width: 100%; } }

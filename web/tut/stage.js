@@ -26,7 +26,7 @@ async function setup() {
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.localClippingEnabled = true;
     renderer.domElement.className = "tut-canvas";
   }
-  if (!env) { env = new T.EXRLoader().loadAsync("/static/vendor/room.exr"); }
+  if (!env) { env = new T.EXRLoader().loadAsync(new URL("../vendor/room.exr", import.meta.url).href); }
   const [e, hands] = await Promise.all([env, loadHands()]);
   if (!e.userData.grey) {                                // take most of the room's brown out, so steel looks like steel
     const d = e.image.data, H = T.DataUtils; e.userData.grey = true;

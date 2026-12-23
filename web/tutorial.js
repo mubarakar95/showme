@@ -62,7 +62,7 @@ class Player {
   async load() {
     try {
       if (!webgl()) throw new Error("no WebGL");
-      stage3d ??= import("/static/tut/stage.js");
+      stage3d ??= import("./tut/stage.js");
       const { Stage } = await stage3d;
       this.stage = await Stage.create(this.t);
       this.q(".tut-load").remove(); this.draw(); requestAnimationFrame((n) => this.frame(n));

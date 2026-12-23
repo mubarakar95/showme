@@ -75,7 +75,10 @@ measured against baselines, in a real-time product, plus a user study.
 ## Phase 4: evidence
 - [ ] User study (10–15 people): voice-only guidance vs ShowMe, measuring time and errors per task
 - [ ] Release the visual-instruction benchmark and models on Hugging Face
-- [ ] Paper-style write-up, a 2-minute demo video, a live link
+- [x] A website that needs no server: the tutorials, and the homework checker running in the visitor's browser
+  (`tools/build_site.py`), right on 99.0% of the 200 benchmark pages against the server's 99.5%
+- [ ] Put it online (GitHub Pages, `.github/workflows/pages.yml`)
+- [ ] Paper-style write-up, a 2-minute demo video
 
 ## Infra notes
 - Hugging Face is not reachable from the current build container. It's needed in Phase 2 and 3 for model weights.

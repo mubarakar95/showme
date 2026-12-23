@@ -10,3 +10,4 @@ data/
 models/yoloe-*.pt
 models/hand_landmarker.task
 models/mobileclip_blt.ts
+/site/

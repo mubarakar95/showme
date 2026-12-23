@@ -123,7 +123,8 @@ export GEMINI_API_KEY=...            # optional: fallback for lines the local mo
 cd server && uvicorn showme.app:app --port 8000
 ```
 
-Open http://localhost:8000, allow the camera, and hold a page of working under it.
+Open http://localhost:8000 and write an equation on the screen, open a photo of your working, or allow the camera and hold
+a page under it.
 On a phone the camera needs HTTPS: run uvicorn with `--ssl-keyfile/--ssl-certfile`, or use a tunnel.
 
 `SHOWME_RECOGNIZER=oracle` switches to a test stand-in that returns a fixed script (`SHOWME_ORACLE="2x + 3 = 11|2x = 14|x = 7"`).
@@ -245,6 +246,27 @@ python tools/make_demo_video.py demo.mjpeg
 chromium --use-fake-device-for-media-stream --use-file-for-fake-video-capture=demo.mjpeg http://localhost:8000
 ```
 
+### The website: no server
+
+```bash
+python tools/build_site.py site
+python -m http.server -d site 8080
+```
+
+The same app as plain files for any static host: the 27 tutorials, and the homework checker running in the visitor's
+browser. The checker is the server's own Python (Pyodide), with the handwriting reader in ONNX Runtime Web, so what people
+write and what their camera sees stays on their device. The first visit downloads about 25 MB from a public CDN and took
+about 11 seconds to be ready here, with a fast connection. Open requests and the cooking coach need the server.
+
+On the 200 benchmark pages, sent as photos ([docs/SITE_BENCHMARK.json](docs/SITE_BENCHMARK.json), `tools/bench_site.py`):
+
+| | Correct verdict | Lines exact | Median time per photo |
+|---|---|---|---|
+| Server | 99.5% | 99.7% | 92 ms |
+| **In the browser** | **99.0%** | 99.5% | 296 ms |
+
+199 of the 200 pages were read the same. `.github/workflows/pages.yml` publishes the site to GitHub Pages when started by hand.
+
 ## Train and benchmark the reader
 
 ```bash
@@ -257,7 +279,7 @@ python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes
 ## Tests
 
 ```bash
-pytest -q        # 171 tests: chat tutorials, open requests, folding and knots, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
+pytest -q        # 182 tests: the website, chat tutorials, open requests, folding and knots, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
 ```
 
 ## Status

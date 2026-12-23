@@ -1,4 +1,4 @@
-// ShowMe web client: camera -> server (fast + slow loop) -> SVG overlay pinned
+// ShowMe web client: camera, photo or writing pad -> server (fast + slow loop) -> SVG overlay pinned
 // to the paper with a perspective transform.
 "use strict";
 
@@ -8,6 +8,7 @@ const NS = "http://www.w3.org/2000/svg";
 const SEND_WIDTH = 640;          // frames are downscaled before sending
 const PAGE = [1000, 1414];
 
+let mode = "camera", pad = null, waiting = null;       // waiting: a still page to send as soon as the last one is answered
 let ws, hint = 1, overlay = null, lastVersion = -1;
 let target = null, shown = null;  // page corners (normalised): target from server, shown = smoothed
 let prev = null, prevAt = 0, vel = null, targetAt = 0;  // for motion prediction
@@ -20,32 +21,91 @@ const ctx = canvas.getContext("2d");
 
 // ---------------------------------------------------------------- startup
 
-$("#start-btn").addEventListener("click", start);
+$("#start-btn").addEventListener("click", startCamera);
+$("#write-btn").addEventListener("click", startPad);
+$("#photo-btn").addEventListener("click", () => $("#photo-file").click());
+$("#photo-file").addEventListener("change", (e) => { if (e.target.files[0]) startPhoto(e.target.files[0]); e.target.value = ""; });
+document.querySelectorAll("#pad-tools button").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.pad === "back") leave(); else pad?.[b.dataset.pad]?.();
+}));
 document.querySelectorAll(".seg button").forEach((b) =>
   b.addEventListener("click", () => setHint(+b.dataset.hint)));
 
-async function start() {
+async function startCamera() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
     });
     video.srcObject = stream;
+    begin("camera");
     await video.play();
   } catch (e) {
+    if (mode === "camera") leave();
     $("#start-err").textContent = "Camera unavailable: " + e.message;
     return;
   }
-  $("#start").hidden = true;
-  $("#bar").hidden = false;
-  connect();
-  requestAnimationFrame(tick);
+}
+
+// The same page serves three ways in; what differs is the surface the drawings are pinned to.
+function begin(how) {
+  mode = how;
+  $("#start").hidden = true; $("#bar").hidden = false; $("#start-err").textContent = ""; $("#say").textContent = "";
+  $("#video").hidden = how !== "camera"; $("#photo").hidden = how !== "photo"; $("#pad").hidden = how !== "pad";
+  $("#pad-tools").hidden = how === "camera"; $("#pad-tools").classList.toggle("photo", how === "photo");
+  overlay = null; layer.replaceChildren(); target = shown = prev = vel = null; host.style.opacity = 0;
+  if (!ws) connect(); else status(READY[how], "wait");
+  if (!tick.on) { tick.on = true; requestAnimationFrame(tick); }
+}
+
+function leave() {
+  video.srcObject?.getTracks().forEach((t) => t.stop());
+  video.srcObject = null; pad?.stop();
+  mode = ""; target = shown = null; host.style.opacity = 0;
+  $("#start").hidden = false; $("#bar").hidden = $("#pad-tools").hidden = $("#video").hidden = $("#photo").hidden = $("#pad").hidden = true;
+}
+
+const READY = { camera: "Looking for your page…", photo: "Reading the photo…", pad: "Write a line" };
+
+function startPad() {
+  begin("pad");
+  pad ??= new Pad($("#pad"), (page) => sendStill(page, 2));
+  pad.start();
+}
+
+async function startPhoto(file) {
+  let img;
+  try { img = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch { $("#start-err").textContent = "That file isn't a picture I can open."; return; }
+  const c = $("#photo"), k = Math.min(1, 2000 / Math.max(img.width, img.height));
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  begin("photo");
+  sendStill(c, 3);
+}
+
+// A page that doesn't move: sent once, whenever it has changed. Only the latest one matters.
+function sendStill(surface, kind) {
+  if (!ws || ws.readyState !== 1 || inFlight) { waiting = [surface, kind]; return; }
+  waiting = null; inFlight = true; sentAt = performance.now();
+  status("Reading your working…", "busy");
+  surface.toBlob((blob) => post(blob, kind), "image/jpeg", 0.92);
+}
+
+function post(blob, kind) {
+  if (!blob || ws.readyState !== 1) { inFlight = false; return; }
+  blob.arrayBuffer().then((buf) => {
+    const msg = new Uint8Array(buf.byteLength + 1);
+    msg[0] = kind;
+    msg.set(new Uint8Array(buf), 1);
+    ws.send(msg);
+  });
 }
 
 function connect() {
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  ws = new WebSocket(`${proto}://${location.host}/ws`);
+  // On the website there is no server: the same code runs in a worker (site/local.js), which answers like a socket.
+  ws = window.localSocket ? window.localSocket(status) : new WebSocket(`${proto}://${location.host}/ws`);
   ws.binaryType = "arraybuffer";
-  ws.onopen = () => { setHint(hint); status("Looking for your page…", "wait"); };
+  ws.onopen = () => { setHint(hint); status(READY[mode] || "Ready", "wait"); if (waiting) sendStill(...waiting); };
   ws.onmessage = (ev) => onReply(JSON.parse(ev.data));
   ws.onclose = () => { status("Disconnected. Reconnecting…", "err"); inFlight = false; setTimeout(connect, 1500); };
 }
@@ -60,7 +120,7 @@ function setHint(level) {
 // ---------------------------------------------------------------- fast loop
 
 function sendFrame() {
-  if (!ws || ws.readyState !== 1 || inFlight || !video.videoWidth) return;
+  if (mode !== "camera" || !ws || ws.readyState !== 1 || inFlight || !video.videoWidth) return;
   // Small frames for tracking; a full-resolution keyframe when the server is
   // ready to read, because handwriting needs pixels.
   const now = performance.now();
@@ -73,19 +133,12 @@ function sendFrame() {
   inFlight = true;
   sentAt = now;
   if (key) { lastKeyframe = now; wantKeyframe = false; }
-  canvas.toBlob((blob) => {
-    if (!blob || ws.readyState !== 1) { inFlight = false; return; }
-    blob.arrayBuffer().then((buf) => {
-      const msg = new Uint8Array(buf.byteLength + 1);
-      msg[0] = key ? 1 : 0;
-      msg.set(new Uint8Array(buf), 1);
-      ws.send(msg);
-    });
-  }, "image/jpeg", key ? 0.9 : 0.72);
+  canvas.toBlob((blob) => post(blob, key ? 1 : 0), "image/jpeg", key ? 0.9 : 0.72);
 }
 
 function onReply(r) {
   if (r.hello) return;
+  if ("hint" in r) { show(r); return; }          // the same page, with more or less help
   inFlight = false;
   rtt = 0.8 * rtt + 0.2 * (performance.now() - sentAt);
   if ("want_keyframe" in r) wantKeyframe = r.want_keyframe;
@@ -103,16 +156,25 @@ function onReply(r) {
     target = r.page.corners; targetAt = now; lostAt = 0;
   }
   else if (!isKeyReply && !lostAt) lostAt = performance.now();
-  if (r.overlay && r.version !== lastVersion) { lastVersion = r.version; overlay = r.overlay; render(overlay); }
+  show(r);
+  if (mode === "photo" && r.page) vel = null;
+  if (waiting) sendStill(...waiting);
 
   if (r.error) status("Reader error: " + r.error, "err");
+  else if (waiting || inFlight) status("Reading your working…", "busy");
   else if (!r.page && !isKeyReply) status("Looking for your page…", "wait");
   else if (r.busy) status("Reading your working…", "busy");
   else if (!r.stable && !overlay) status("Hold still a moment…", "wait");
   else if (overlay) status(stateLabel(overlay.state), overlay.state);
 
   const t = r.timings || {};
-  $("#hud").textContent = `track ${t.track_ms ?? "–"}ms · read ${t.read_ms ?? "–"}ms (${t.reader ?? "–"}) · rtt ${Math.round(rtt)}ms`;
+  $("#hud").textContent = [t.track_ms && `page found in ${t.track_ms} ms`, t.read_ms && `read in ${t.read_ms} ms (${t.reader})`, `answer in ${Math.round(rtt)} ms`].filter(Boolean).join(" · ");
+}
+
+function show(r) {
+  if (!r.overlay || r.version === lastVersion) return;
+  lastVersion = r.version; overlay = r.overlay; render(overlay);
+  if ("hint" in r) status(stateLabel(overlay.state), overlay.state);
 }
 
 function stateLabel(s) {
@@ -130,7 +192,11 @@ function status(text, kind) {
 function tick() {
   sendFrame();
   if (lostAt && performance.now() - lostAt > 700) { target = null; shown = null; }
-  if (target) {
+  if (mode === "pad") {
+    const box = $("#pad").getBoundingClientRect(), k = box.width / PAGE[0];
+    svg.style.transform = `translate(${box.left}px, ${box.top}px) scale(${k})`;
+    host.style.opacity = 1;
+  } else if (target) {
     // Predict where the page is now: latency of the measurement (half the
     // round trip) plus time since it arrived, capped so a wrong guess can't fling it.
     const ahead = Math.min(150, rtt / 2 + (performance.now() - targetAt));
@@ -148,8 +214,8 @@ function tick() {
 // Map page corners (normalised to the video frame) to on-screen pixels,
 // accounting for object-fit: contain letterboxing.
 function place(corners) {
-  const box = video.getBoundingClientRect();
-  const vw = video.videoWidth, vh = video.videoHeight;
+  const on = mode === "photo" ? $("#photo") : video, box = on.getBoundingClientRect();
+  const vw = on.videoWidth || on.width, vh = on.videoHeight || on.height;
   if (!vw) return;
   const s = Math.min(box.width / vw, box.height / vh);
   const ox = (box.width - vw * s) / 2, oy = (box.height - vh * s) / 2;
