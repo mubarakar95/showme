@@ -31,10 +31,10 @@ ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DETECTOR = ROOT / "models" / "yoloe-11s-seg.pt"
 KITCHEN_DETECTOR = ROOT / "models" / "kitchen-yoloe-11s.pt"
 EGO_DETECTOR = ROOT / "models" / "ego-yoloe-11m.pt"      # class head for head-camera frames (YOLOE-11m features)
-# Per-class thresholds for it (ObjectDetector(class_conf=...)), chosen with it on the held-object validation crops
-# (docs/EGO_DETECTOR.md). Its oil scores are low: trained with many other bottles ("container") as negatives, it calls a
-# true oil bottle oil at 0.10-0.13. The first head (commit 0b9a4a2) needs none; the second (3ac898e) the same 0.10.
-EGO_CLASS_CONF: dict[str, float] = {"oil": 0.10}
+# Per-class thresholds for this (fourth) head (ObjectDetector(class_conf=...)), chosen one class at a time on the
+# validation frames (docs/EGO_DETECTOR.md): it names these correctly at scores below the general threshold of 0.15.
+# Earlier heads: the first (commit 0b9a4a2) needs none, the second (3ac898e) and the third (529b830) oil=0.1.
+EGO_CLASS_CONF: dict[str, float] = {"board": 0.10, "knife": 0.05, "oil": 0.10, "plate": 0.05, "tomato": 0.07}
 CACHE = ROOT / "recipes" / "cache"
 
 

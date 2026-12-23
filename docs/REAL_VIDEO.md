@@ -98,8 +98,9 @@ and the steps it recognised were credited at the right moment. Failures 1–3 ar
    page) stops "oil" being credited during the shaker steps (4 recordings → 1) and finds knives and plates in
    frames nearly twice as often, though still less often than the text prompts: 11/40 steps, 6 at the wrong time.
    It names held shakers worse, and a held-object validation set chose the first head again. A third head with
-   more held shakers in training won on that set and is the default: 11/40 steps, 6 at the wrong time, 40 false
-   alarms; whole-frame naming is worse (recipe objects found 55% → 48%).
+   more held shakers in training won on that set: 11/40 steps, 6 at the wrong time, 40 false
+   alarms; whole-frame naming is worse (recipe objects found 55% → 48%). A fourth head brings that back (57%) and is
+   the default; it recognises no more steps (11/40, 7 at the wrong time, 37 false alarms).
 3. **View-independent facts**: "over" as the held object overlapping the target while tilting, not as "above it in
    the image".
    *Done for "over":* [VIEW_GEOMETRY.md](VIEW_GEOMETRY.md). Overlap counts as over while a hand is at the held

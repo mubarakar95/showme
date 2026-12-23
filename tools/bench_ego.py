@@ -99,7 +99,7 @@ def main() -> None:
     ap.add_argument("--prompt-too", nargs="+", help="also test the head with text-prompt rows kept for these objects")
     ap.add_argument("--only", nargs="+", help="test only the detectors whose names start with these")
     ap.add_argument("--class-conf", nargs="*", metavar="NAME=CONF",
-                    help="per-class thresholds for the head (default EGO_CLASS_CONF, oil=0.1; none given: one threshold for all)")
+                    help="per-class thresholds for the head (default EGO_CLASS_CONF; none given: one threshold for all)")
     a = ap.parse_args()
     recipe = load_recipe(a.recipe)
     ids = set(recipe.objects)

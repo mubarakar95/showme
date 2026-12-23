@@ -137,9 +137,10 @@ frames nearly twice as often (25% / 27% → 44% / 49%) and ends "oil" credited d
 alarms. On a held-object validation set (555 crops from the validation cooks, 121 of them held shakers and oil
 bottles) the first head names held objects better (55% of crops right against 53%; per object 41% against 32%),
 because the second head often does not detect a held shaker at all. A third head, trained with 191 more held
-regions from the shaker and oil steps, gets 57% there and is the default: on test it names held objects as well as
+regions from the shaker and oil steps, gets 57% there: on test it names held objects as well as
 the first head (52.5% of crops right against 51.8%) and ends 11/40 steps with 6 at the wrong time, but 40 false
-alarms, and finds fewer recipe objects in whole frames (55% → 48%).
+alarms, and finds fewer recipe objects in whole frames (55% → 48%). A fourth, trained with whole frames repeated and
+with its own thresholds, is the default: 57% found in whole frames, the hand about the same (51.0%), still 11/40 steps.
 
 ### Perception on real photos — [KITCHEN_VISION.md](KITCHEN_VISION.md)
 350 Open Images kitchen photos, ShowMe's kitchen vocabulary (16 object types):

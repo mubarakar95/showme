@@ -116,7 +116,7 @@ def main() -> None:
     ap.add_argument("--ego", action="store_true",
                     help="the egocentric class head (models/ego-yoloe-11m.pt) on YOLOE-11m, by role id, with decoys")
     ap.add_argument("--class-conf", nargs="*", default=None, metavar="NAME=CONF",
-                    help="per-class thresholds (default with --ego: EGO_CLASS_CONF, oil=0.1); the first egocentric "
+                    help="per-class thresholds (default with --ego: EGO_CLASS_CONF); the first egocentric "
                          "head, commit 0b9a4a2, given with --kitchen, needs none (--class-conf with no values)")
     ap.add_argument("--prompt-too", nargs="+", default=None,
                     help="with a tuned head: these objects keep their text-prompt rows too (e.g. knife plate)")
