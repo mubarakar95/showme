@@ -55,6 +55,27 @@ def test_a_repair_step_that_names_no_object_means_what_is_being_repaired():
     assert [s["target"] for s in t["steps"]] == ["chair"] * 3 and t["steps"][2]["after"]
 
 
+def test_glue_is_run_along_what_it_goes_on():
+    t = planner.tidy(plan([("mug", "cup"), ("glue", "glue")], [{"say": "Apply glue to the broken edge.", "action": "pour", "uses": ["glue"], "target": "mug"}], kind="repair"))
+    assert t["steps"][0]["action"] == "wipe"
+
+
+def test_a_sheet_given_as_tall_and_thin_stands_up():
+    part = {"id": "bag", "form": "sheet", "size": [15, 20, 0.1], "at": [0, 10, 0]}
+    assert planner.clean_part(part)["form"] == "box" and planner.clean_part({**part, "size": [15, 0.1, 20]})["form"] == "sheet"
+
+
+def test_a_thing_is_built_without_the_others():
+    """From a sinking office chair: the "new cylinder" came with a seat of its own."""
+    t = planner.started(plan([("office chair", "custom"), ("new cylinder", "custom")], [
+        {"say": "Turn the chair over.", "action": "check", "target": "office chair"}, {"say": "Push it in.", "action": "insert", "uses": ["new cylinder"], "target": "office chair"},
+        {"say": "Sit on it.", "action": "press", "target": "office chair"}], kind="repair"))
+    asked = {job.send(None)["blanks"]["name"]: job for job in planner._jobs(t).values()}
+    assert set(asked) == {"office chair", "new cylinder"}
+    ask = next(iter(planner.building(t["objects"][1], "x", ["office chair"])))
+    assert "leave them out: office chair." in planner.filled(ask)
+
+
 def test_toast_is_put_right():
     """What a small model really sent: a fruit called custom, a change of form that is only spreading, nothing to serve."""
     t = planner.tidy(plan([("bread", "custom"), ("ripe avocado", "custom"), ("plate", "plate"), ("knife", "knife"), ("spoon", "spoon")], [

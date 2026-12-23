@@ -89,9 +89,11 @@ pull. A repair starts by finding the cause, goes on to the fix that usually work
   shape is one of: {shapes}.
   Use one of these ONLY if the thing really is that. For anything else use "custom": it is then built from parts.
   color is the real colour, like #c0392b.
-  Something worked on while it is on something else is ONE custom object with it: a tie on a shirt collar, a lace in a shoe.
+  Something worked on while it is on something else is ONE custom object with it: a tie on a shirt collar, a lace in a shoe, a hinge on a door.
+  A piece that has come off, or a new part to fit, is an object of its own.
 - steps: 4 to {max_steps}: {{say, action, uses, target, becomes}}. Every tool and material they name is in objects.
-  say: one short instruction, one movement only. For folding: which edge or corner goes where, one fold at a time.
+  say: one short instruction, one movement only, but exact: where, which way, how far or how hard, and what to look for. Not "Hit the
+  base" but "Tap around the rim of the base until the cylinder drops out". For folding: which edge or corner goes where, one fold at a time.
   action: {actions}.
   uses: names of what the hand holds (at most two; empty if bare hands). target: the name of the object that is acted on.
   becomes: ONLY when the step changes the form of its target (folded, tied, wrapped, opened, taken apart): one sentence on exactly
@@ -103,6 +105,7 @@ refuse to one sentence saying why, and leave objects and steps empty. If it is n
 BUILD = """You build 3D models from simple parts. Build: {name} (for the tutorial "{title}").
 {color}Real size in cm: a hand is 18 long, a mug 9 high, a keyboard 45 wide. x is right, y is up, z is towards the viewer. The thing stands on a table: the table is y = 0 and
 the middle of the thing is x = 0, z = 0. Use 1 to {max_parts} parts, enough that anyone would recognise it.
+Build only what the name says: a "mug handle" is the loose handle without the mug, a "wheel" is the wheel without the suitcase.{others}
 
 Each part: {{id, form, size, at, turn, color, finish}}.
 - form: box; cylinder (upright); cone (point up); ball; ring (lying flat); cup (hollow, open at the top);
@@ -215,7 +218,7 @@ def asks() -> dict[str, dict]:
     return {
         "plan": ask(PLAN, plan_schema(MAX_OBJECTS, MAX_STEPS), 2600, {"message": 500}, "\nYour last answer stopped too early. Give every step, from the start to the finished result.",
                     max_objects=MAX_OBJECTS, max_steps=MAX_STEPS, shapes=", ".join(FITS), actions="; ".join(f"{k} ({v})" for k, v in ACTIONS.items())),
-        "build": ask(BUILD, BUILD_SCHEMA, 1500, {"name": 40, "title": 80, "color": 60, "looks": 5000}, max_parts=10, finishes=", ".join(FINISHES)),
+        "build": ask(BUILD, BUILD_SCHEMA, 1500, {"name": 40, "title": 80, "color": 60, "others": 400, "looks": 5000}, max_parts=10, finishes=", ".join(FINISHES)),
         "change": ask(CHANGE, CHANGE_SCHEMA, 1500, {"name": 40, "title": 80, "parts": 9000, "say": 200, "shows": 300, "least": 5}),
         "fold": ask(FOLD, FOLD_SCHEMA, 250, {"name": 40, "shape": 20, "w": 4, "d": 4, "before": 2200, "say": 200, "shows": 300}, starts=", ".join([*CORNERS, *EDGES]), ends=", ".join(PLACES)),
     }
@@ -365,6 +368,8 @@ def tidy(plan: dict) -> dict:
         if not uses and target and action in ("place", "insert", "pour", "sprinkle", "scoop"):       # "serve on the plate": what was just made
             what = _find(say, {k: o for k, o in objects.items() if k != target}) or next((d for d in reversed(done) if d != target), None)
             uses = [what] if what else []
+        if action in ("pour", "place", "sprinkle") and target and uses and objects[uses[0]]["shape"] == "glue":
+            action = "wipe"                                                               # squeezed out along it, nozzle down
         if action == "scoop" and len(uses) == 1 and not TOOLS.search(objects[uses[0]]["name"].lower()) and objects[uses[0]]["shape"] != "ladle":
             action = "place"
         if target in inside and action in ("place", "insert", "pour", "sprinkle", "press", "stir") and inside[target] not in uses:
@@ -444,6 +449,8 @@ def clean_part(p, full: bool = True) -> dict | None:
         out["finish"] = p["finish"]
     if not full:
         return out
+    if out.get("form") == "sheet" and "points" not in out and "size" in out and out["size"][1] > 3 and min(out["size"][0], out["size"][2]) < 1:
+        out["form"] = "box"                                   # a sheet lies flat: one given as tall and thin is meant to stand up
     if out.get("form") in ("cord", "ribbon"):
         return out if "path" in out else None
     return out if "form" in out and ("size" in out or "points" in out) else None
@@ -624,7 +631,7 @@ def _ask(ask: str, use, **blanks):
     return None
 
 
-def building(o: dict, title: str):
+def building(o: dict, title: str, others: list[str] = ()):
     """{"build": ..., "looks": ...} for a custom thing: its parts, then one request for each later change. A generator of asks (see _ask)."""
     looks = list((o.get("looks") or {}).items())[:MAX_LOOKS]
     sheet = sheet_of(o)
@@ -652,6 +659,7 @@ def building(o: dict, title: str):
         return clean_build(out)
 
     out = yield from _ask("build", clean_build, name=o["name"], title=title, color=f"Its main colour is {o['color']}. " if o.get("color") else "",
+                          others=f" These are built separately, so leave them out: {', '.join(others)}." if others else "",
                           looks=LOOKS.format(list="\n".join(f"- {say} ({shows})" for _, (say, shows) in looks)) if looks else "")
     if not out:
         return None
@@ -752,7 +760,7 @@ def finished(t: dict, built: dict[str, dict | None]) -> dict:
 
 
 def _jobs(t: dict) -> dict:
-    return {o["id"]: building(o, t.get("title") or "") for o in t["objects"] if o["id"] in t["custom"]}
+    return {o["id"]: building(o, t.get("title") or "", [x["name"] for x in t["objects"] if x is not o]) for o in t["objects"] if o["id"] in t["custom"]}
 
 
 def write(message: str, call=call) -> dict:
