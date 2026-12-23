@@ -17,11 +17,13 @@ LM Studio or llama.cpp on your own computer, which need no key.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import math
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 
 from .folding import CORNERS, EDGES, PLACES, Sheet
 
@@ -76,9 +78,10 @@ ACTIONS = {
 # ---------------------------------------------------------------- what the model is asked
 
 PLAN = """You write short, practical how-to tutorials that a program acts out in 3D, on a table seen from the front.
-The user asked: {message!r}
+The user asked: "{message}"
 
-Think of what really happens, in order, then answer with JSON:
+Think of what really happens, in order: what someone good at this would do, with the tools and materials it takes, down to which way to turn or
+pull. A repair starts by finding the cause, goes on to the fix that usually works, and ends with a test. Then answer with JSON:
 - title, kind (cooking, repair, craft, other), intro (one sentence: what it covers and how long it takes).
 - scene: where it is done: kitchen, table, floor or outdoors.
 - safety: 0 to 3 short warnings that really matter.
@@ -87,7 +90,7 @@ Think of what really happens, in order, then answer with JSON:
   Use one of these ONLY if the thing really is that. For anything else use "custom": it is then built from parts.
   color is the real colour, like #c0392b.
   Something worked on while it is on something else is ONE custom object with it: a tie on a shirt collar, a lace in a shoe.
-- steps: 3 to {max_steps}: {{say, action, uses, target, becomes}}.
+- steps: 4 to {max_steps}: {{say, action, uses, target, becomes}}. Every tool and material they name is in objects.
   say: one short instruction, one movement only. For folding: which edge or corner goes where, one fold at a time.
   action: {actions}.
   uses: names of what the hand holds (at most two; empty if bare hands). target: the name of the object that is acted on.
@@ -129,11 +132,11 @@ Then this step is done: "{say}"
 Afterwards: {shows}
 
 Give the parts that are different afterwards, with the SAME id and their new at, turn, size or path (keep the number of points in a
-path). Something really has to move or change shape, clearly enough to see. A new part needs a new id, form, size (or path), at, color and
+path). Something really has to move by {least} cm or more, turn or change shape, so that it can be seen. A new part needs a new id, form, size (or path), at, color and
 finish. "gone": ids of parts that are no longer there. Parts that belong together must still touch. Answer with JSON only, on one line, leaving out what does not apply (turn when it is [0, 0, 0], points, path)."""
 
 FOLD = """You turn one folding step into a fold. A {name} lies flat on a table, seen from above: "top" is its far edge, "bottom" the edge
-nearest to you. It is {shape} now, {w:.0f} cm wide and {d:.0f} cm from top to bottom.
+nearest to you. It is {shape} now, {w} cm wide and {d} cm from top to bottom.
 {before}
 The step now: "{say}"
 Afterwards: {shows}
@@ -184,11 +187,44 @@ def plan_schema(max_objects: int, max_steps: int) -> dict:
 
 _part = {"id": _s, "form": {"type": "string", "enum": FORMS}, "size": _xyz, "at": _xyz, "turn": _xyz, "path": _arr(_xyz, 10), "thick": _n, "width": _n,
          "points": _arr({"type": "array", "items": _n, "minItems": 2, "maxItems": 2}, 10), "color": _s, "finish": {"type": "string", "enum": FINISHES}}
-BUILD_SCHEMA = _obj({"parts": {**_arr(_obj(_part, ["id", "form", "color", "finish"]), MAX_PARTS), "minItems": 1}}, ["parts"])
+_LINES = ["cord", "ribbon"]                       # run through a path; everything else has a size and a place, which a small model leaves out if it may
+_solid = _obj({k: v for k, v in _part.items() if k not in ("path", "thick", "width")} | {"form": {"type": "string", "enum": [f for f in FORMS if f not in _LINES]}},
+              ["id", "form", "size", "at", "color", "finish"])
+_line = _obj({k: v for k, v in _part.items() if k not in ("size", "at", "turn", "points")} | {"form": {"type": "string", "enum": _LINES}, "path": {**_part["path"], "minItems": 2}},
+             ["id", "form", "path", "color", "finish"])
+BUILD_SCHEMA = _obj({"parts": {**_arr({"anyOf": [_solid, _line]}, MAX_PARTS), "minItems": 1}}, ["parts"])
 CHANGE_SCHEMA = _obj({"change": {**_arr(_obj(_part, ["id"]), MAX_PARTS), "minItems": 1}, "gone": _arr(_s, MAX_PARTS)}, ["change"])
 FOLD_SCHEMA = _obj({"folds": _arr(_obj({"from": {"type": "string", "enum": [*CORNERS, *EDGES]}, "to": {"type": "string", "enum": PLACES},
                                          "layer": {"type": "string", "enum": ["all", "top"]}, "stands": {"type": "boolean"}}, ["from", "to"]), 4),
                     "unfold": {"type": "boolean"}, "turn_over": {"type": "boolean"}, "other": {"type": "boolean"}}, [])
+
+
+# ---------------------------------------------------------------- the four things the model is asked
+
+MAX_OBJECTS, MAX_STEPS = 10, 10
+UNUSABLE = "\nYour last answer could not be used: nothing changed, or it was not complete."
+BLANK = re.compile(r"<<(\w+)>>")
+
+
+@cache
+def asks() -> dict[str, dict]:
+    """Every prompt with <<blanks>> for what differs from one tutorial to the next, how long each may be, and the form of the answer.
+    The website's writer (writer/) holds a copy and fills in the blanks itself: it can't be made to ask the model anything else."""
+    def ask(prompt, schema, tokens, longest, again=UNUSABLE, **known):
+        return {"prompt": prompt.format(**known, **{k: f"<<{k}>>" for k in longest}), "again": again, "schema": schema, "tokens": tokens, "longest": longest}
+    return {
+        "plan": ask(PLAN, plan_schema(MAX_OBJECTS, MAX_STEPS), 2600, {"message": 500}, "\nYour last answer stopped too early. Give every step, from the start to the finished result.",
+                    max_objects=MAX_OBJECTS, max_steps=MAX_STEPS, shapes=", ".join(FITS), actions="; ".join(f"{k} ({v})" for k, v in ACTIONS.items())),
+        "build": ask(BUILD, BUILD_SCHEMA, 1500, {"name": 40, "title": 80, "color": 60, "looks": 5000}, max_parts=10, finishes=", ".join(FINISHES)),
+        "change": ask(CHANGE, CHANGE_SCHEMA, 1500, {"name": 40, "title": 80, "parts": 9000, "say": 200, "shows": 300, "least": 5}),
+        "fold": ask(FOLD, FOLD_SCHEMA, 250, {"name": 40, "shape": 20, "w": 4, "d": 4, "before": 2200, "say": 200, "shows": 300}, starts=", ".join([*CORNERS, *EDGES]), ends=", ".join(PLACES)),
+    }
+
+
+def filled(ask: dict) -> str:
+    """The prompt for {"ask": name, "blanks": {...}, "again": True after an answer that was no use}. writer/src/index.js does the same."""
+    a = asks()[ask["ask"]]
+    return BLANK.sub(lambda m: str(ask["blanks"].get(m[1], ""))[:a["longest"][m[1]]], a["prompt"]) + (a["again"] if ask.get("again") else "")
 
 
 # ---------------------------------------------------------------- talking to the model
@@ -203,7 +239,8 @@ def _gemini(prompt: str, schema: dict) -> str:
     model = os.environ.get("SHOWME_GEMINI_MODEL", "gemini-flash-latest")
 
     def up(s):                       # Gemini's schema dialect: type names in capitals
-        return {k: v.upper() if k == "type" and isinstance(v, str) else {n: up(x) for n, x in v.items()} if k == "properties" else up(v) if isinstance(v, dict) else v
+        return {k: v.upper() if k == "type" and isinstance(v, str) else {n: up(x) for n, x in v.items()} if k == "properties" else up(v) if isinstance(v, dict)
+                else [up(x) for x in v] if k == "anyOf" else v
                 for k, v in s.items() if k not in ("maxLength", "minLength")}
     r = httpx.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", timeout=90,
                    headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
@@ -219,7 +256,8 @@ _way: dict[str, int] = {}                          # server -> which of the ways
 def _server(prompt: str, schema: dict) -> str:
     import httpx
     url, key = os.environ["SHOWME_LLM_URL"].rstrip("/") + "/chat/completions", os.environ.get("SHOWME_LLM_KEY")
-    body = {"model": os.environ.get("SHOWME_LLM_MODEL", "local"), "temperature": 0.3, "max_tokens": 2600 if "steps" in schema["properties"] else 250 if "folds" in schema["properties"] else 1500, "messages": [{"role": "user", "content": prompt}]}
+    body = {"model": os.environ.get("SHOWME_LLM_MODEL", "local"), "temperature": 0.3, "max_tokens": next((a["tokens"] for a in asks().values() if a["schema"] == schema), 1500),
+            "messages": [{"role": "user", "content": prompt}]}
     # servers differ in how they take a schema: the OpenAI way, llama-cpp-python's, or none
     forms = [{"type": "json_schema", "json_schema": {"name": "answer", "schema": schema}}, {"type": "json_object", "schema": schema}, {"type": "json_object"}]
     forms = forms[_way.get(url, 0):]
@@ -234,7 +272,10 @@ def _server(prompt: str, schema: dict) -> str:
 
 
 def call(prompt: str, schema: dict) -> dict:
-    text = (_gemini if backend() == "gemini" else _server)(prompt, schema)
+    return read((_gemini if backend() == "gemini" else _server)(prompt, schema))
+
+
+def read(text: str) -> dict:
     a, b = text.find("{"), text.rfind("}")            # some models wrap their JSON in a code block
     return json.loads(text[a:b + 1])
 
@@ -569,20 +610,20 @@ def sheet_of(o: dict) -> Sheet | None:
     return Sheet(outline, color if re.fullmatch(r"#[0-9a-fA-F]{6}", color) else "#f4f1e8", "cloth" if cloth else "food" if "tortilla" in name else "paper")
 
 
-def _ask(call, prompt, schema, use, tries: int = 2):
-    """What ``use`` makes of the model's answer; asked again if that is nothing."""
-    for i in range(tries):
+def _ask(ask: str, use, **blanks):
+    """What ``use`` makes of the model's answer; asked again if that is nothing. Yields what to ask, and is sent the answer (None: there was none)."""
+    for again in (False, True):
         try:
-            got = use(call(prompt + ("\nYour last answer could not be used: nothing changed, or it was not complete." if i else ""), schema))
-        except (ValueError, KeyError, TypeError, IndexError, AttributeError):       # not JSON, or nothing in it that can be drawn
+            got = use((yield {"ask": ask, "blanks": blanks, "again": again}))
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError):       # nothing in it that can be drawn
             continue
         if got:
             return got
     return None
 
 
-def build_thing(o: dict, title: str, call) -> dict | None:
-    """{"build": ..., "looks": ...} for a custom thing: its parts, then one request for each later change."""
+def building(o: dict, title: str):
+    """{"build": ..., "looks": ...} for a custom thing: its parts, then one request for each later change. A generator of asks (see _ask)."""
     looks = list((o.get("looks") or {}).items())[:MAX_LOOKS]
     sheet = sheet_of(o)
     if sheet:
@@ -590,9 +631,6 @@ def build_thing(o: dict, title: str, call) -> dict | None:
         for name, (say, shows) in looks:
             corners = sheet.outline()
             xs, zs = [c[0] for c in corners], [c[1] for c in corners]
-            prompt = FOLD.format(name=o["name"], shape={3: "a triangle", 4: "four-sided"}.get(len(corners), f"{len(corners)}-sided"), w=max(xs) - min(xs), d=max(zs) - min(zs),
-                                 say=say, shows=shows, before="Done so far: " + " ".join(done) if done else "Nothing has been folded yet.",
-                                 starts=", ".join([*CORNERS, *EDGES]), ends=", ".join(PLACES))
 
             def use(a, sheet=sheet):
                 folds = [(f["from"], f["to"], 80 if f.get("stands") else 180) for f in a.get("folds") or []]
@@ -602,16 +640,17 @@ def build_thing(o: dict, title: str, call) -> dict | None:
                 if a.get("unfold"):
                     return sheet.step(Sheet.unfold)
                 return sheet.step(Sheet.turn_over) if a.get("turn_over") else {"other": True} if a.get("other") else None
-            got = _ask(call, prompt, FOLD_SCHEMA, use)
+            got = yield from _ask("fold", use, name=o["name"], shape={3: "a triangle", 4: "four-sided"}.get(len(corners), f"{len(corners)}-sided"),
+                                  w=f"{max(xs) - min(xs):.0f}", d=f"{max(zs) - min(zs):.0f}", say=say, shows=shows,
+                                  before="Done so far: " + " ".join(done) if done else "Nothing has been folded yet.")
             if not got or got.get("other"):
                 break                                           # no longer flat: said in words, and so is what comes after it
             out["looks"][name] = got
             done.append(say)
         return clean_build(out)
 
-    prompt = BUILD.format(name=o["name"], title=title, color=f"Its main colour is {o['color']}. " if o.get("color") else "", max_parts=10, finishes=", ".join(FINISHES),
+    out = yield from _ask("build", clean_build, name=o["name"], title=title, color=f"Its main colour is {o['color']}. " if o.get("color") else "",
                           looks=LOOKS.format(list="\n".join(f"- {say} ({shows})" for _, (say, shows) in looks)) if looks else "")
-    out = _ask(call, prompt, BUILD_SCHEMA, clean_build)
     if not out:
         return None
     for name, (say, shows) in looks:
@@ -623,62 +662,80 @@ def build_thing(o: dict, title: str, call) -> dict | None:
                 now[p["id"]] = {**now.get(p["id"], {}), **p}
         if KNOTS.search(f"{say} {shows}".lower()) or (STRINGS.search(o["name"].lower()) and re.search(r"\b(through|under|over|around|behind|cross\w*|tuck\w*)\b", say.lower())):
             break
-        prompt = CHANGE.format(name=o["name"], title=title, parts="\n".join(json.dumps(p) for p in now.values()), say=say, shows=shows)
 
         def use(a, name=name, now=now, out=out):
             new = clean_build({"build": out["build"], "looks": {**out.get("looks", {}), name: a}}, centred=True)
+            if name in new.get("looks", {}) and not differs(now, new["looks"][name]):
+                new["looks"][name]["change"] = enlarged(now, new["looks"][name]["change"])
+                new = clean_build(new, centred=True)
             return new if name in new.get("looks", {}) and differs(now, new["looks"][name]) else None
-        new = _ask(call, prompt, CHANGE_SCHEMA, use)
+        new = yield from _ask("change", use, name=o["name"], title=title, parts="\n".join(json.dumps(p) for p in now.values()), say=say, shows=shows,
+                              least=f"{1.5 * least(now):.1f}")
         if not new:
             break                                               # what comes later would start from the wrong form
         out = new
     return out
 
 
-def differs(now: dict, look: dict) -> bool:
-    """Would anyone see it? A part that comes or goes, turns by 15 degrees, or moves by a tenth of the thing's size."""
+def least(now: dict) -> float:
+    """The smallest move that can be seen: a tenth of the thing's size."""
     ext = [_extent(p) for p in now.values()]
-    least = max(0.5, 0.1 * max(max(e[1][i] for e in ext) - min(e[0][i] for e in ext) for i in range(3)))
+    return max(0.5, 0.1 * max(max(e[1][i] for e in ext) - min(e[0][i] for e in ext) for i in range(3)))
+
+
+def enlarged(now: dict, change: list[dict]) -> list[dict]:
+    """A move the right way but too small to see ("ease the slider down a little"), made large enough. Something else has to stay
+    where it is: the whole thing shifting a little shows nothing."""
+    moves = [math.dist(p["at"], now[p["id"]]["at"]) for p in change if "at" in p and "at" in now.get(p["id"], {})]
+    far = max(moves, default=0)
+    if far < 0.1 or len(moves) == len(now):
+        return change
+    k = 1.5 * least(now) / far
+    return [{**p, "at": [round(b + k * (a - b), 3) for a, b in zip(p["at"], now[p["id"]]["at"], strict=True)]} if "at" in p and "at" in now.get(p["id"], {}) else p for p in change]
+
+
+def differs(now: dict, look: dict) -> bool:
+    """Would anyone see it? A part that comes or goes, turns by 15 degrees, or moves far enough."""
+    enough = least(now)
     if any(g in now for g in look.get("gone", [])):
         return True
     for p in look["change"]:
         old = now.get(p["id"])
         if not old:
             return True
-        for k, by in (("at", least), ("size", least), ("turn", 15)):
+        for k, by in (("at", enough), ("size", enough), ("turn", 15)):
             if k in p and k in old and old.get("form") not in ("cord", "ribbon") and max(abs(a - b) for a, b in zip(p[k], old[k], strict=True)) >= by:
                 return True
         for k in ("path", "points"):
-            if k in p and (len(p[k]) != len(old.get(k) or []) or max(math.dist(a, b) for a, b in zip(p[k], old[k], strict=True)) >= least):
+            if k in p and (len(p[k]) != len(old.get(k) or []) or max(math.dist(a, b) for a, b in zip(p[k], old[k], strict=True)) >= enough):
                 return True
         if p.get("form", old["form"]) != old["form"] or p.get("color", old.get("color")) != old.get("color"):
             return True
     return False
 
 
-def write(message: str, call=call, max_objects: int = 10, max_steps: int = 10) -> dict:
-    """A whole tutorial for a request, ready for tutor.validate(). ``call(prompt, schema)`` asks the model."""
-    shapes = ", ".join(k for k in FITS)
-    actions = "; ".join(f"{k} ({v})" for k, v in ACTIONS.items())
-    prompt = PLAN.format(message=message, max_objects=max_objects, max_steps=max_steps, shapes=shapes, actions=actions)
-    plan = call(prompt, plan_schema(max_objects, max_steps))
+def planning(message: str):
+    """The model's plan. A generator of asks (see _ask)."""
+    plan = yield {"ask": "plan", "blanks": {"message": message}}
     if isinstance(plan, dict) and not str(plan.get("refuse") or "").strip() and len(plan.get("steps") or []) < 3:
-        plan = call(prompt + "\nYour last answer stopped too early. Give every step, from the start to the finished result.", plan_schema(max_objects, max_steps))
-    if not isinstance(plan, dict) or (str(plan.get("refuse") or "").strip() and not plan.get("steps")):
-        return plan
-    plan.pop("refuse", None)
-    t = tidy(plan)
-    objects = {o["id"]: o for o in t["objects"]}
+        plan = yield {"ask": "plan", "blanks": {"message": message}, "again": True}
+    return plan
 
-    def build(oid):
-        return oid, build_thing(objects[oid], plan.get("title", message), call)
-    with ThreadPoolExecutor(4) as pool:
-        for oid, b in pool.map(build, t["custom"]):
-            objects[oid].pop("looks", None)
-            objects[oid].update(b or {})
-    for o in objects.values():                                # past the limit: what couldn't be asked for has no looks either
-        if o["id"] not in t["custom"]:
-            o.pop("looks", None)
+
+def started(plan) -> dict | None:
+    """The plan put right and ready to build, or None if it isn't one: a refusal, or nothing at all."""
+    if not isinstance(plan, dict) or (str(plan.get("refuse") or "").strip() and not plan.get("steps")):
+        return None
+    return tidy({k: v for k, v in plan.items() if k != "refuse"})
+
+
+def finished(t: dict, built: dict[str, dict | None]) -> dict:
+    """The tutorial with its things built ({id: what ``building`` made of it}), and what can't be drawn marked."""
+    objects = {o["id"]: o for o in t["objects"]}
+    for oid, o in objects.items():                            # past the limit nothing was asked for, so it has no looks either
+        if "looks" in o:
+            o.pop("looks")
+        o.update(built.get(oid) or {})
     put = set()                                               # what has been put somewhere, and so can be taken off again
     lost = set()                                              # things that no longer look the way they should by now
     for s in t["steps"]:
@@ -689,5 +746,61 @@ def write(message: str, call=call, max_objects: int = 10, max_steps: int = 10) -
         if why:
             s["words"] = why
             lost |= {k.split(".")[0] for k in s.pop("after", {})}
-    t.pop("custom")
-    return {**t, "objects": list(objects.values())}
+    return {k: v for k, v in t.items() if k != "custom"}
+
+
+def _jobs(t: dict) -> dict:
+    return {o["id"]: building(o, t.get("title") or "") for o in t["objects"] if o["id"] in t["custom"]}
+
+
+def write(message: str, call=call) -> dict:
+    """A whole tutorial for a request, ready for tutor.validate(). ``call(prompt, schema)`` asks the model."""
+    def run(job, need=False):
+        answer = None
+        try:
+            while True:
+                ask = job.send(answer)
+                try:
+                    answer = call(filled(ask), asks()[ask["ask"]]["schema"])
+                except Exception:                             # no JSON, no network: a thing that can't be built is said in words
+                    if need:
+                        raise
+                    answer = None
+        except StopIteration as done:
+            return done.value
+    plan = run(planning(message), need=True)
+    t = started(plan)
+    if t is None:
+        return plan
+    jobs = _jobs(t)
+    with ThreadPoolExecutor(4) as pool:
+        return finished(t, dict(zip(jobs, pool.map(run, jobs.values()), strict=True)))
+
+
+async def awrite(message: str, call, tell=lambda t: None) -> dict:
+    """``write`` for the browser, which has no threads: ``await call(ask)`` gives the model's text. ``tell`` hears how far it is."""
+    async def run(job, need=False):
+        answer = None
+        try:
+            while True:
+                ask = job.send(answer)
+                try:
+                    answer = read(await call(ask))
+                except Exception:
+                    if need:
+                        raise
+                    answer = None
+        except StopIteration as done:
+            return done.value
+    plan = await run(planning(message), need=True)
+    t = started(plan)
+    if t is None:
+        return plan
+    jobs, built = _jobs(t), {}
+
+    async def build(oid, job):
+        built[oid] = await run(job)
+        tell({"built": len(built), "of": len(jobs)})
+    tell({"title": t.get("title"), "steps": [s["say"] for s in t["steps"]], "built": 0, "of": len(jobs)})
+    await asyncio.gather(*(build(*j) for j in jobs.items()))
+    return finished(t, built)

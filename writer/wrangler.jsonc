@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "showme-writer",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  "vars": {
+    "MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "SITES": "https://mubarakar95.github.io"          // the websites that may use it, with spaces between
+  },
+  // for each visitor, in a minute: new questions, and everything a question leads to
+  "ratelimits": [
+    { "name": "QUESTIONS", "namespace_id": "4101", "simple": { "limit": 4, "period": 60 } },
+    { "name": "ASKS", "namespace_id": "4102", "simple": { "limit": 60, "period": 60 } }
+  ]
+}

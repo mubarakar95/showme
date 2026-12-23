@@ -24,17 +24,33 @@ function chips(host, titles) {
   host.appendChild(box);
 }
 
+const NEW = "This one isn't in the library, so a language model is writing it";
+
+/** The steps, to read while they are being drawn. */
+function draft({ title, steps }) {
+  const box = document.createElement("div"), h = document.createElement("h3"), ol = document.createElement("ol");
+  box.className = "draft"; h.textContent = title;
+  for (const s of steps) { const li = document.createElement("li"); li.textContent = s; ol.appendChild(li); }
+  box.append(h, ol);
+  return box;
+}
+
 async function ask(text) {
   text = text.trim();
   if (!text) return;
   input.value = "";
   add("user", text);
   const wait = add("bot", "Working out the steps", "thinking");
-  const slow = setTimeout(() => { wait.firstChild.textContent = "This one isn't in the library, so a language model is writing it. That can take a few minutes"; }, 4000);
+  const slow = setTimeout(() => { wait.firstChild.textContent = `${NEW}. That can take a few minutes`; }, 4000);
+  const tell = (t) => {                                     // how far it is (the website says so, the server doesn't)
+    clearTimeout(slow);
+    wait.firstChild.textContent = t.of === undefined ? NEW : t.built < t.of ? `Drawing it, ${t.built} of ${t.of} ${t.of > 1 ? "things" : "thing"} done` : "Setting the scene";
+    if (t.steps) wait.appendChild(draft(t));
+  };
   wait.scrollIntoView({ behavior: "smooth", block: "end" });
   let r;
   try {
-    r = await chat(text);
+    r = await chat(text, tell);
   } catch (e) {
     r = { reply: "I couldn't reach the server. Is it still running?", suggestions: [] };
   }

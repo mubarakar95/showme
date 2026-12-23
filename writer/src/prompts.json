@@ -1,0 +1,635 @@
+{
+ "asks": {
+  "plan": {
+   "prompt": "You write short, practical how-to tutorials that a program acts out in 3D, on a table seen from the front.\nThe user asked: \"<<message>>\"\n\nThink of what really happens, in order: what someone good at this would do, with the tools and materials it takes, down to which way to turn or\npull. A repair starts by finding the cause, goes on to the fix that usually works, and ends with a test. Then answer with JSON:\n- title, kind (cooking, repair, craft, other), intro (one sentence: what it covers and how long it takes).\n- scene: where it is done: kitchen, table, floor or outdoors.\n- safety: 0 to 3 short warnings that really matter.\n- objects: every physical thing handled or worked on, at most 10: {name, shape, color}. name: one or two plain words, each different.\n  shape is one of: round, bread, egg, ginger, bottle, jar, shaker, bag, box, plate, bowl, board, pan, fryingpan, pot, cup, jug, kettle, press, spoon, spatula, knife, towel, stove, sink, screwdriver, wrench, hammer, nail, pencil, plunger, sandpaper, scraper, brush, lever, glue, pump, lamp, bulb, outlet, picture, planter, plant, sack, trowel, ladle, whisk, colander, pancake, packet, dropper, button, needle, spool, scissors, battery, tub.\n  Use one of these ONLY if the thing really is that. For anything else use \"custom\": it is then built from parts.\n  color is the real colour, like #c0392b.\n  Something worked on while it is on something else is ONE custom object with it: a tie on a shirt collar, a lace in a shoe.\n- steps: 4 to 10: {say, action, uses, target, becomes}. Every tool and material they name is in objects.\n  say: one short instruction, one movement only. For folding: which edge or corner goes where, one fold at a time.\n  action: place (put the held thing on or in the target); pour (tip a bottle, jug or pan over the target); sprinkle (shake a shaker, jar or packet over the target); cut (a knife or scissors on the target); stir (a spoon in the target); wipe (rub the target with a cloth, brush or sandpaper); twist (turn the target, by hand or with a tool (say the direction)); press (push down on the target); insert (push the held thing into the target); remove (take the target off what it is on); rinse (hold a thing under the tap); hit (hammer a nail); crack (break an egg into the target); scoop (a ladle or spatula moves the second used thing to the target); flip (turn the target over); shake (shake the held thing); change (hands (or a held tool) change the target's form or move one of its parts: fold, tie, wrap, roll, bend, peel, pull, push, slide, open); heat (switch the hob on under the target); wait (nothing to do until time passes); check (look at the target or feel it).\n  uses: names of what the hand holds (at most two; empty if bare hands). target: the name of the object that is acted on.\n  becomes: ONLY when the step changes the form of its target (folded, tied, wrapped, opened, taken apart): one sentence on exactly\n  what the target looks like after it, so that someone could draw it. Leave it out for every other step.\n  Also: tip (optional), direction (clockwise or anticlockwise, for twist), wait_s (seconds, for wait and heat).\nIf it is dangerous enough to need a professional (gas, mains electricity, structural work, car brakes), or harmful, set\nrefuse to one sentence saying why, and leave objects and steps empty. If it is not a hands-on task, set refuse to say so.",
+   "again": "\nYour last answer stopped too early. Give every step, from the start to the finished result.",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "refuse": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 60
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "cooking",
+       "repair",
+       "craft",
+       "other"
+      ]
+     },
+     "intro": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "scene": {
+      "type": "string",
+      "enum": [
+       "kitchen",
+       "table",
+       "floor",
+       "outdoors"
+      ]
+     },
+     "safety": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 120
+      },
+      "maxItems": 3
+     },
+     "objects": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "maxLength": 24
+        },
+        "shape": {
+         "type": "string",
+         "enum": [
+          "custom",
+          "round",
+          "bread",
+          "egg",
+          "ginger",
+          "bottle",
+          "jar",
+          "shaker",
+          "bag",
+          "box",
+          "plate",
+          "bowl",
+          "board",
+          "pan",
+          "fryingpan",
+          "pot",
+          "cup",
+          "jug",
+          "kettle",
+          "press",
+          "spoon",
+          "spatula",
+          "knife",
+          "towel",
+          "stove",
+          "sink",
+          "screwdriver",
+          "wrench",
+          "hammer",
+          "nail",
+          "pencil",
+          "plunger",
+          "sandpaper",
+          "scraper",
+          "brush",
+          "lever",
+          "glue",
+          "pump",
+          "lamp",
+          "bulb",
+          "outlet",
+          "picture",
+          "planter",
+          "plant",
+          "sack",
+          "trowel",
+          "ladle",
+          "whisk",
+          "colander",
+          "pancake",
+          "packet",
+          "dropper",
+          "button",
+          "needle",
+          "spool",
+          "scissors",
+          "battery",
+          "tub"
+         ]
+        },
+        "color": {
+         "type": "string",
+         "maxLength": 24
+        }
+       },
+       "required": [
+        "name",
+        "shape",
+        "color"
+       ]
+      },
+      "maxItems": 10
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "say": {
+         "type": "string",
+         "maxLength": 140,
+         "minLength": 12
+        },
+        "action": {
+         "type": "string",
+         "enum": [
+          "place",
+          "pour",
+          "sprinkle",
+          "cut",
+          "stir",
+          "wipe",
+          "twist",
+          "press",
+          "insert",
+          "remove",
+          "rinse",
+          "hit",
+          "crack",
+          "scoop",
+          "flip",
+          "shake",
+          "change",
+          "heat",
+          "wait",
+          "check"
+         ]
+        },
+        "uses": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "maxLength": 24
+         },
+         "maxItems": 2
+        },
+        "target": {
+         "type": "string",
+         "maxLength": 24
+        },
+        "becomes": {
+         "type": "string",
+         "maxLength": 200
+        },
+        "tip": {
+         "type": "string",
+         "maxLength": 140
+        },
+        "direction": {
+         "type": "string",
+         "enum": [
+          "clockwise",
+          "anticlockwise"
+         ]
+        },
+        "wait_s": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "say",
+        "action",
+        "uses",
+        "target"
+       ]
+      },
+      "maxItems": 10
+     }
+    },
+    "required": [
+     "title",
+     "kind",
+     "intro",
+     "scene",
+     "safety",
+     "objects",
+     "steps"
+    ]
+   },
+   "tokens": 2600,
+   "longest": {
+    "message": 500
+   }
+  },
+  "build": {
+   "prompt": "You build 3D models from simple parts. Build: <<name>> (for the tutorial \"<<title>>\").\n<<color>>Real size in cm: a hand is 18 long, a mug 9 high, a keyboard 45 wide. x is right, y is up, z is towards the viewer. The thing stands on a table: the table is y = 0 and\nthe middle of the thing is x = 0, z = 0. Use 1 to 10 parts, enough that anyone would recognise it.\n\nEach part: {id, form, size, at, turn, color, finish}.\n- form: box; cylinder (upright); cone (point up); ball; ring (lying flat); cup (hollow, open at the top);\n  sheet (thin and flat; points gives its outline as [x, z] pairs around its middle); cord (round string, wire or pipe) and\n  ribbon (flat strip: tie, belt, tape), which both run through path, a list of 3 to 10 [x, y, z] points, with thick or width.\n- size: [width x, height y, depth z]. at: [x, y, z] of the part's MIDDLE, so a part that is 4 high on the table has y = 2.\n- turn: degrees about x, y and z; [0, 0, 90] lays an upright cylinder along x.\n- color: real colours like #8a5a2b. finish: wood, metal, plastic, rubber, glass, cloth, paper, leather, food, skin, paint.\nParts that belong together must touch.\n\nExample, a mug: {\"parts\": [{\"id\": \"body\", \"form\": \"cup\", \"size\": [8, 9, 8], \"at\": [0, 4.5, 0], \"turn\": [0, 0, 0], \"color\": \"#d9e2e8\", \"finish\": \"plastic\"},\n{\"id\": \"handle\", \"form\": \"cord\", \"path\": [[4, 7.5, 0], [6.5, 7, 0], [6.5, 3, 0], [4, 2.5, 0]], \"thick\": 1, \"color\": \"#d9e2e8\", \"finish\": \"plastic\"}], \"looks\": []}\n<<looks>>\nAnswer with JSON only, on one line, leaving out what does not apply (turn when it is [0, 0, 0], points, path).",
+   "again": "\nYour last answer could not be used: nothing changed, or it was not complete.",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "parts": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "maxLength": 24
+          },
+          "form": {
+           "type": "string",
+           "enum": [
+            "box",
+            "cylinder",
+            "cone",
+            "ball",
+            "ring",
+            "cup",
+            "sheet"
+           ]
+          },
+          "size": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 3,
+           "maxItems": 3
+          },
+          "at": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 3,
+           "maxItems": 3
+          },
+          "turn": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 3,
+           "maxItems": 3
+          },
+          "points": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+           },
+           "maxItems": 10
+          },
+          "color": {
+           "type": "string",
+           "maxLength": 24
+          },
+          "finish": {
+           "type": "string",
+           "enum": [
+            "wood",
+            "metal",
+            "plastic",
+            "rubber",
+            "glass",
+            "cloth",
+            "paper",
+            "leather",
+            "food",
+            "skin",
+            "paint"
+           ]
+          }
+         },
+         "required": [
+          "id",
+          "form",
+          "size",
+          "at",
+          "color",
+          "finish"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "maxLength": 24
+          },
+          "form": {
+           "type": "string",
+           "enum": [
+            "cord",
+            "ribbon"
+           ]
+          },
+          "path": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+           },
+           "maxItems": 10,
+           "minItems": 2
+          },
+          "thick": {
+           "type": "number"
+          },
+          "width": {
+           "type": "number"
+          },
+          "color": {
+           "type": "string",
+           "maxLength": 24
+          },
+          "finish": {
+           "type": "string",
+           "enum": [
+            "wood",
+            "metal",
+            "plastic",
+            "rubber",
+            "glass",
+            "cloth",
+            "paper",
+            "leather",
+            "food",
+            "skin",
+            "paint"
+           ]
+          }
+         },
+         "required": [
+          "id",
+          "form",
+          "path",
+          "color",
+          "finish"
+         ]
+        }
+       ]
+      },
+      "maxItems": 16,
+      "minItems": 1
+     }
+    },
+    "required": [
+     "parts"
+    ]
+   },
+   "tokens": 1500,
+   "longest": {
+    "name": 40,
+    "title": 80,
+    "color": 60,
+    "looks": 5000
+   }
+  },
+  "change": {
+   "prompt": "A 3D model of: <<name>> (tutorial \"<<title>>\"). Sizes in cm; x is right, y is up, z is towards the viewer; the table is y = 0.\n\"at\" is the middle of a part, \"turn\" is degrees about x, y and z; cords and ribbons run through the points of \"path\".\nIts parts now:\n<<parts>>\n\nThen this step is done: \"<<say>>\"\nAfterwards: <<shows>>\n\nGive the parts that are different afterwards, with the SAME id and their new at, turn, size or path (keep the number of points in a\npath). Something really has to move by <<least>> cm or more, turn or change shape, so that it can be seen. A new part needs a new id, form, size (or path), at, color and\nfinish. \"gone\": ids of parts that are no longer there. Parts that belong together must still touch. Answer with JSON only, on one line, leaving out what does not apply (turn when it is [0, 0, 0], points, path).",
+   "again": "\nYour last answer could not be used: nothing changed, or it was not complete.",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "change": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "maxLength": 24
+        },
+        "form": {
+         "type": "string",
+         "enum": [
+          "box",
+          "cylinder",
+          "cone",
+          "ball",
+          "ring",
+          "cup",
+          "sheet",
+          "cord",
+          "ribbon"
+         ]
+        },
+        "size": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "at": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "turn": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "path": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+         },
+         "maxItems": 10
+        },
+        "thick": {
+         "type": "number"
+        },
+        "width": {
+         "type": "number"
+        },
+        "points": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         },
+         "maxItems": 10
+        },
+        "color": {
+         "type": "string",
+         "maxLength": 24
+        },
+        "finish": {
+         "type": "string",
+         "enum": [
+          "wood",
+          "metal",
+          "plastic",
+          "rubber",
+          "glass",
+          "cloth",
+          "paper",
+          "leather",
+          "food",
+          "skin",
+          "paint"
+         ]
+        }
+       },
+       "required": [
+        "id"
+       ]
+      },
+      "maxItems": 16,
+      "minItems": 1
+     },
+     "gone": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 24
+      },
+      "maxItems": 16
+     }
+    },
+    "required": [
+     "change"
+    ]
+   },
+   "tokens": 1500,
+   "longest": {
+    "name": 40,
+    "title": 80,
+    "parts": 9000,
+    "say": 200,
+    "shows": 300,
+    "least": 5
+   }
+  },
+  "fold": {
+   "prompt": "You turn one folding step into a fold. A <<name>> lies flat on a table, seen from above: \"top\" is its far edge, \"bottom\" the edge\nnearest to you. It is <<shape>> now, <<w>> cm wide and <<d>> cm from top to bottom.\n<<before>>\nThe step now: \"<<say>>\"\nAfterwards: <<shows>>\n\nAnswer with JSON, with one of these:\n- \"folds\": one to four of {\"from\", \"to\"}: what is lifted over, and what it is laid on.\n  from: top left corner, top right corner, bottom left corner, bottom right corner, left edge, right edge, top edge, bottom edge. to: top left corner, top right corner, bottom left corner, bottom right corner, left edge, right edge, top edge, bottom edge, middle, vertical middle line, horizontal middle line, a third of the way in, two thirds of the way in, a little way in.\n  Add \"layer\": \"top\" if only the top layer is folded. Add \"stands\": true if the part stays up instead of lying flat, such as a wing.\n- \"unfold\": true, if the last fold is opened again.\n- \"turn_over\": true, if the whole thing is turned over.\n- \"other\": true, if it is none of these, such as opening it into a shape that is no longer flat.\nExamples:\nFold it in half lengthwise: {\"folds\": [{\"from\": \"left edge\", \"to\": \"right edge\"}]}\nFold it in half, top to bottom: {\"folds\": [{\"from\": \"top edge\", \"to\": \"bottom edge\"}]}\nFold it in half diagonally: {\"folds\": [{\"from\": \"top left corner\", \"to\": \"bottom right corner\"}]}\nFold the two top corners down to the centre crease: {\"folds\": [{\"from\": \"top left corner\", \"to\": \"vertical middle line\"}, {\"from\": \"top right corner\", \"to\": \"vertical middle line\"}]}\nFold the left side in to the middle: {\"folds\": [{\"from\": \"left edge\", \"to\": \"vertical middle line\"}]}\nFold up the bottom third: {\"folds\": [{\"from\": \"bottom edge\", \"to\": \"two thirds of the way in\"}]}\nFold the pointed tip down a little: {\"folds\": [{\"from\": \"top edge\", \"to\": \"a third of the way in\"}]}\nFold one wing of a paper plane down, when it is folded in half with the crease on the left: {\"folds\": [{\"from\": \"right edge\", \"to\": \"left edge\", \"layer\": \"top\", \"stands\": true}]}",
+   "again": "\nYour last answer could not be used: nothing changed, or it was not complete.",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "folds": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "from": {
+         "type": "string",
+         "enum": [
+          "top left corner",
+          "top right corner",
+          "bottom left corner",
+          "bottom right corner",
+          "left edge",
+          "right edge",
+          "top edge",
+          "bottom edge"
+         ]
+        },
+        "to": {
+         "type": "string",
+         "enum": [
+          "top left corner",
+          "top right corner",
+          "bottom left corner",
+          "bottom right corner",
+          "left edge",
+          "right edge",
+          "top edge",
+          "bottom edge",
+          "middle",
+          "vertical middle line",
+          "horizontal middle line",
+          "a third of the way in",
+          "two thirds of the way in",
+          "a little way in"
+         ]
+        },
+        "layer": {
+         "type": "string",
+         "enum": [
+          "all",
+          "top"
+         ]
+        },
+        "stands": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "from",
+        "to"
+       ]
+      },
+      "maxItems": 4
+     },
+     "unfold": {
+      "type": "boolean"
+     },
+     "turn_over": {
+      "type": "boolean"
+     },
+     "other": {
+      "type": "boolean"
+     }
+    },
+    "required": []
+   },
+   "tokens": 250,
+   "longest": {
+    "name": 40,
+    "shape": 20,
+    "w": 4,
+    "d": 4,
+    "before": 2200,
+    "say": 200,
+    "shows": 300
+   }
+  }
+ },
+ "hazards": [
+  "\\bgas\\b",
+  "\\bboiler\\b",
+  "\\bfuse ?box\\b",
+  "\\bbreaker (panel|box)\\b",
+  "\\bconsumer unit\\b",
+  "\\brewir\\w*",
+  "\\bmains\\b",
+  "\\bwiring\\b",
+  "\\b(install|replac|wir|fit|mov|add|fix|repair|chang)\\w*\\b.*\\b(socket|outlet|light switch|ceiling light|light fitting|spur)",
+  "\\bairbag",
+  "\\bbrake (line|caliper|fluid)",
+  "\\bmicrowave\\b.*\\b(open|repair|capacitor)",
+  "\\bcapacitor\\b",
+  "\\bcarbon monoxide\\b",
+  "\\bchimney\\b",
+  "\\basbestos\\b"
+ ]
+}

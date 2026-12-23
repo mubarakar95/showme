@@ -51,10 +51,13 @@ def test_near_misses_go_to_the_model_not_the_library():
 
 def test_with_a_model_another_dish_is_not_answered_from_the_library():
     lib = tutor.library()
-    for ask in ["make a grilled cheese sandwich", "peanut butter sandwich", "blueberry pancakes", "make a peanut butter and jelly sandwich"]:
+    for ask in ["make a grilled cheese sandwich", "peanut butter sandwich", "blueberry pancakes", "make a peanut butter and jelly sandwich",
+                "patch a hole in my jeans", "tighten a loose cupboard hinge", "fix a flat football", "unblock the shower", "hang a picture on a string", "my garden hose is dripping"]:
         assert tutor.match(ask, lib, strict=True) is None, ask
-    for ask in ["make pancakes", "how do I fry an egg", "easy pancakes recipe", "a quick cheese sandwich", "how do I boil an egg", "make chai for two", "my kitchen tap is dripping", "cook pasta", "make pizza"]:
+    for ask in ["make pancakes", "how do I fry an egg", "easy pancakes recipe", "a quick cheese sandwich", "how do I boil an egg", "make chai for two", "my kitchen tap is dripping", "my old kitchen tap won't stop dripping", "cook pasta", "make pizza"]:
         assert tutor.match(ask, lib, strict=True) or tutor.match(ask, lib) is None, ask
+    for t in lib:
+        assert tutor.match(f"help me {t['title'].lower()} at home", lib, strict=True) == t
 
 
 def test_staging_from_a_model_is_checked():
@@ -133,8 +136,9 @@ def test_model_refusal_and_failure():
     assert r["refused"] and "builder" in r["reply"]
     r = tutor.reply("how do I build a deck", ask=lambda m: (_ for _ in ()).throw(TimeoutError()))
     assert r["tutorial"] is None and r["suggestions"]
-    r = tutor.reply("how do I build a deck", ask=lambda m: {"title": "x", "steps": []})
-    assert r["tutorial"] is None
+    for useless in ({"title": "x", "steps": []}, None, ["steps"]):
+        r = tutor.reply("how do I build a deck", ask=lambda m, d=useless: d)
+        assert r["tutorial"] is None and r["suggestions"]
 
 
 def test_chat_endpoint(monkeypatch):

@@ -1,0 +1,8 @@
+{
+  "name": "showme-writer",
+  "description": "Writes tutorials for ShowMe's website with a language model on Cloudflare's free plan",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.36.0" }
+}

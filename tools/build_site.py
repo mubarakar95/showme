@@ -20,53 +20,78 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "server"))
-from showme import tutor  # noqa: E402
+from showme import planner, tutor  # noqa: E402
 
 WEB = ROOT / "web"
+WRITER = ""                    # the address of writer/ on Cloudflare; until there is one, the website only answers from its library
+PLANNER = ["__init__.py", "planner.py", "folding.py", "tutor.py"]             # what writes a tutorial in the browser (web/site/planner.js)
 ENGINE = json.loads((ROOT / "tools" / "engine_files.json").read_text())      # the phone app packs the same (mobile/scripts/sync.mjs)
 UNKNOWN = ("That one isn't in the library. This website only plays the tutorials below; run ShowMe yourself with a language "
            "model connected and it takes any request. These are ready to play now:")
+LATER = {"day": "I've written all the new tutorials I can for today: the language model's free allowance is used up. It starts again at "
+                "midnight UTC. These are ready to play now:",
+         "minute": "That's a lot of questions in one minute. Give me a moment, then ask again. These are ready to play now:",
+         "busy": "The language model is busy, so I couldn't write that one. Try again in a moment, or pick one of these:",
+         "failed": "I couldn't write that one just now. Try again, or pick one of these:"}
 
 
-def library() -> dict:
-    """Everything site/api.js needs to answer as tutor.reply() does without a language model."""
+def library(writer: str = WRITER) -> dict:
+    """Everything site/api.js needs to answer as tutor.reply() does; ``writer`` is asked for what the library doesn't have."""
     items = [{**t, "live": None} for t in tutor.library()]          # there is no live camera coach on the website
     for t in items:
         t["intro"] = t["intro"].replace(" Each one is played below; you can also follow it live on your camera.", "")
-    return {"items": items, "hazards": tutor.HAZARDS, "stop": sorted(tutor.STOP),
-            "replies": {"empty": tutor.reply("")["reply"], "refusal": tutor.REFUSAL, "unknown": UNKNOWN}}
+    return {"items": items, "hazards": tutor.HAZARDS, "stop": sorted(tutor.STOP), "plain": sorted(tutor.PLAIN),
+            "replies": {"empty": tutor.reply("")["reply"], "refusal": tutor.REFUSAL, "unknown": UNKNOWN, **LATER}, "writer": writer}
 
 
-def page(src: Path, changes: list[tuple[str, str]]) -> str:
+def prompts() -> dict:
+    """writer/src/prompts.json: all that the writer can be asked."""
+    return {"asks": planner.asks(), "hazards": tutor.HAZARDS}
+
+
+def pack(to: Path, patterns: list[str]) -> None:
+    with zipfile.ZipFile(to, "w", zipfile.ZIP_DEFLATED) as z:
+        for pat in patterns:
+            for p in sorted((ROOT / "server" / "showme").glob(pat)):
+                z.write(p, p.relative_to(ROOT / "server"))
+
+
+def page(src: Path, changes: list[tuple[str, str]], app: bool = True) -> str:
     """A page of the app, for the website. Every change has to find its place, so that neither can drift from the other."""
     s = src.read_text()
-    for old, new in [*changes, ('"/static/', '"static/')]:
+    for old, new in [*changes, *([('"/static/', '"static/')] if app else [])]:
         if old not in s:
             raise SystemExit(f"{src.name}: nothing to replace for {old!r}")
         s = s.replace(old, new)
     return s
 
 
-def build(out: Path, cdn: str | None = None) -> Path:
+def build(out: Path, cdn: str | None = None, writer: str = WRITER) -> Path:
     if out.exists() and not (out / "static" / "library.json").exists() and any(out.iterdir()):
         raise SystemExit(f"{out} exists and isn't an earlier build of the site")
     shutil.rmtree(out, ignore_errors=True)
     static = out / "static"
     shutil.copytree(WEB, static, ignore=shutil.ignore_patterns("site", "*.html", "cook.*"))
-    for f in ("api.js", "local.js", "worker.js", "site.css"):
+    for f in ("api.js", "planner.js", "local.js", "worker.js", "site.css"):
         shutil.copy(WEB / "site" / f, static / f)
     shutil.copytree(WEB / "site" / "media", static / "media")
     shutil.copy(ROOT / "models" / "ocr.onnx", static / "ocr.onnx")
-    if cdn:
-        s = (static / "worker.js").read_text()
-        (static / "worker.js").write_text(s.replace('"https://cdn.jsdelivr.net/"', json.dumps(cdn)))
-    (static / "library.json").write_text(json.dumps(library(), ensure_ascii=False, separators=(",", ":")))
-    with zipfile.ZipFile(static / "engine.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for pat in ENGINE:
-            for p in sorted((ROOT / "server" / "showme").glob(pat)):
-                z.write(p, p.relative_to(ROOT / "server"))
-    shutil.copy(WEB / "site" / "index.html", out / "index.html")
-    (out / "ask.html").write_text(page(WEB / "chat.html", [
+    for f in ("worker.js", "planner.js") if cdn else ():
+        (static / f).write_text((static / f).read_text().replace('"https://cdn.jsdelivr.net/"', json.dumps(cdn)))
+    (static / "library.json").write_text(json.dumps(library(writer), ensure_ascii=False, separators=(",", ":")))
+    pack(static / "engine.zip", ENGINE)
+    pack(static / "planner.zip", PLANNER)
+    # what is said about questions has to be true with a language model as well as without
+    front = [("Both run in your browser: no account, no app, and nothing you write leaves your device.",
+              "Both run in your browser: no account, no app. Your maths never leaves your device. A question that isn't in the library goes to a "
+              "language model on Cloudflare, which doesn't keep it."),
+             ("Fix a dripping tap, flip a pancake, tie a bow tie. Pick one of 27 jobs and watch hands do it in 3D, one step at a time.",
+              "Fix a dripping tap, flip a pancake, tie a bow tie: 27 jobs are ready to watch in 3D, one step at a time. Ask for anything else, and "
+              "a language model writes the steps and sketches them for you.")] if writer else []
+    asking = [("""\n      <div id="starters"></div>""", """\n      <p class="small">These are ready to play. Ask for anything else and a language model writes it, in about a minute; """
+               """your question is sent to it.</p>\n      <div id="starters"></div>""")] if writer else []
+    (out / "index.html").write_text(page(WEB / "site" / "index.html", front, app=False))
+    (out / "ask.html").write_text(page(WEB / "chat.html", [*asking,
         ('<div class="brand">Show<span>Me</span>', '<div class="brand"><a href="./">Show<span>Me</span></a>'),
         ('<a class="toplink" href="/cook">Live camera →</a>', '<a class="toplink" href="homework.html">Maths checker →</a>'),
         ("\n        one step at a time. Recipes can then be followed live on your camera.", "\n        one step at a time.")]))
@@ -83,10 +108,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out", nargs="?", default=str(ROOT / "site"))
     ap.add_argument("--library", metavar="FILE", help="only write library.json there: the phone app keeps it as mobile/src/shared/library.json")
+    ap.add_argument("--prompts", metavar="FILE", help="only write prompts.json there: the writer keeps it as writer/src/prompts.json")
+    ap.add_argument("--writer", default=WRITER, help="the address of writer/, for tests")
     ap.add_argument("--cdn", help="where Pyodide and ONNX Runtime Web are, instead of cdn.jsdelivr.net")
     a = ap.parse_args()
     if a.library:
         Path(a.library).write_text(json.dumps(library(), ensure_ascii=False, separators=(",", ":")) + "\n")
+    if a.prompts:
+        Path(a.prompts).write_text(json.dumps(prompts(), ensure_ascii=False, indent=1) + "\n")
+    if a.library or a.prompts:
         raise SystemExit
-    d = build(Path(a.out), a.cdn)
+    d = build(Path(a.out), a.cdn, a.writer)
     print(f"{d}: {sum(f.stat().st_size for f in d.rglob('*') if f.is_file()) / 1e6:.1f} MB in {sum(f.is_file() for f in d.rglob('*'))} files")

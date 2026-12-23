@@ -61,7 +61,7 @@ The phone app: `cd mobile && npm install && npx expo start`. It has been checked
 phone. Cooking, training and everything else: [the guide](docs/GUIDE.md).
 
 ```bash
-pytest -q                                            # 197 tests
+pytest -q                                            # 204 tests
 ```
 
 ## Where things are
@@ -73,4 +73,5 @@ pytest -q                                            # 197 tests
 | `server/showme/cooking/`, `scene/` | Recipes as step graphs, hands and objects, mistakes |
 | `web/`, `web/tut/` | The browser client, and the 3D stage, hands and knots |
 | `mobile/` | The phone app |
+| `writer/` | A small Cloudflare worker that lets the website ask a language model |
 | `tools/`, `docs/` | Training, benchmarks and their results |

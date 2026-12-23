@@ -5,7 +5,7 @@ import { posters } from "@/shared/posters";
 export type Step = { id: string; say: string; tip?: string; uses: string[]; target?: string; wait_s?: number; words?: boolean };
 export type Thing = { id: string; name: string };
 export type Tutorial = { title: string; kind: "cooking" | "repair" | "craft" | "other"; intro: string; safety: string[]; objects: Thing[]; steps: Step[]; tags?: string[]; not_for?: string[] };
-export type Library = { items: Tutorial[]; hazards: string[]; stop: string[]; replies: Record<"empty" | "refusal" | "unknown", string> };
+export type Library = { items: Tutorial[]; hazards: string[]; stop: string[]; plain: string[]; replies: Record<"empty" | "refusal" | "unknown", string>; writer: string };
 
 export const GROUPS = [
   { key: "all", label: "Everything" },

@@ -13,6 +13,20 @@ Everything there is to run, and how each part works. For what the project is and
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 
+# Reads handwriting with the bundled local model (models/ocr.onnx).
+export GEMINI_API_KEY=...            # optional: fallback for lines the local model is unsure about
+# export SHOWME_RECOGNIZER=gemini    # optional: Gemini only
+# export SHOWME_GEMINI_MODEL=...     # optional; defaults to the gemini-flash-latest alias
+cd server && uvicorn showme.app:app --port 8000
+```
+
+Open http://localhost:8000 and write an equation on the screen, open a photo of your working, or allow the camera and hold
+a page under it.
+On a phone the camera needs HTTPS: run uvicorn with `--ssl-keyfile/--ssl-certfile`, or use a tunnel.
+
+`SHOWME_RECOGNIZER=oracle` switches to a test stand-in that returns a fixed script (`SHOWME_ORACLE="2x + 3 = 11|2x = 14|x = 7"`).
+It never reads the pixels.
+
 ## How it works: two speeds
 
 ```
@@ -146,6 +160,49 @@ The laces and ties are laid out by hand and by search. The bowline's rope is a s
 Connect a language model and the chat answers requests that aren't in the library. Either works:
 
 ```bash
+# a free model on your own computer, no key: Ollama, LM Studio, llama.cpp or anything else with an OpenAI-style API
+export SHOWME_LLM_URL=http://localhost:11434/v1 SHOWME_LLM_MODEL=<a model you have pulled>
+# or Gemini (takes priority when both are set)
+export GEMINI_API_KEY=...
+```
+
+`server/showme/planner.py` makes a tutorial in three passes:
+1. **Plan.** The model writes the steps and names the things in them. A thing the library has a model for uses it, if the
+   name fits: a "shirt collar" can't pass as a box.
+2. **Build.** Anything else is built from simple parts (boxes, balls, rings, cups, cords, ribbons, sheets) with sizes in
+   cm, and then changed one step at a time, so that a lid lifts or a flap opens. Paper and cloth are
+   folded exactly (`server/showme/folding.py`): the model only says which corner goes where, and the crease and the
+   layers are worked out from that.
+3. **Check.** A step that can't be acted out truthfully (pouring from something that doesn't pour, a change nobody
+   described) is marked "Not drawn" and shown as words. If that is more than half of them, the answer is a plain list.
+
+What to expect: the drawings are simple sketches, less detailed than the library's, and only as right as the model.
+Knots and anything threaded over and under are left to words, apart from the five in the library: a language model can't work out where
+a rope runs.
+
+![Six steps from answers a small free model wrote, after the fixes below](img/open-requests.jpg)
+
+A small free model on a 4-core CPU takes 1 to 4 minutes per answer. Six requests it had never been tried on, sent through the running app:
+
+| Request | Result |
+|---|---|
+| Fold a towel | 4 of 4 steps drawn, correctly |
+| Make a fruit salad | 6 of 7 drawn; the banana is a yellow block, and the wrong fruit went in the bowl (fixed since) |
+| Make a paper envelope | 3 of 3 drawn as written, but the model's folds don't make a usable envelope |
+| Clean my glasses | words only: the model couldn't build glasses |
+| Hang a picture | answered from the library |
+| Make a grilled cheese sandwich | wrongly answered with the library's cheese sandwich; since fixed, the model writes it and 7 of 8 steps are drawn |
+
+So folding and simple cooking work with a small model; for shapes and know-how a larger one should do better. Gemini is
+supported but has not been run live yet.
+
+`SHOWME_LLM_KEY` is sent if your server needs one, and `SHOWME_LLM_TIMEOUT` (seconds, default 900) limits each call.
+
+**On the website** the same `planner.py` runs in the visitor's browser (Pyodide), and only the language model is elsewhere: a small
+Cloudflare worker, [`writer/`](../writer/README.md), on a free plan with no key and no bill. It holds the prompts itself and fills in the
+blanks, so it can't be used as a general chatbot. The steps can be read as soon as they are planned, while the things in them are still
+being drawn. It is switched on by its address, `WRITER` in `tools/build_site.py`; without one, the website plays the library.
+
 ### Demo without a camera
 
 ```bash
@@ -163,7 +220,7 @@ python -m http.server -d site 8080
 The same app as plain files for any static host: the 27 tutorials, and the homework checker running in the visitor's
 browser. The checker is the server's own Python (Pyodide), with the handwriting reader in ONNX Runtime Web, so what people
 write and what their camera sees stays on their device. The first visit downloads about 25 MB from a public CDN and took
-about 11 seconds to be ready here, with a fast connection. Open requests and the cooking coach need the server.
+about 11 seconds to be ready here, with a fast connection. Open requests need [the writer](#any-request), and the cooking coach needs the server.
 
 On the 200 benchmark pages, sent as photos ([docs/SITE_BENCHMARK.json](SITE_BENCHMARK.json), `tools/bench_site.py`):
 

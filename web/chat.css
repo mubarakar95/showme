@@ -17,6 +17,10 @@ body.chat { overflow: auto; display: flex; flex-direction: column; min-height: 1
   border: 1px solid rgba(255,255,255,0.06); }
 .msg.bot.refused { border-left: 3px solid var(--error); }
 .msg.thinking p::after { content: "…"; animation: blink 1s infinite; }
+.draft { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+.draft h3 { margin: 0 0 6px; font-size: 18px; }
+.draft ol { margin: 0; padding-left: 22px; color: #d5d9e4; }
+.draft li { margin: 4px 0; }
 @keyframes blink { 50% { opacity: 0.2; } }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chip { font: inherit; font-size: 14px; font-weight: 500; padding: 7px 14px; border-radius: 999px; cursor: pointer;

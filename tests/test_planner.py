@@ -162,6 +162,22 @@ def test_a_built_thing_changes_one_step_at_a_time():
     assert not any(s.get("words") for s in r["tutorial"]["steps"])
 
 
+def test_a_move_too_small_to_see_is_enlarged():
+    """What a small model made of "gently pull the slider down a little": the right way, by 3 mm."""
+    def built(at):
+        return write(plan([("zip", "custom")], [{"say": "Pull the slider down a little.", "action": "change", "target": "zip", "becomes": "a little lower"},
+                                                {"say": "Look at it.", "action": "check", "target": "zip"}]), lambda p: {"parts": CARD["parts"]} if "START" in p else {"change": [{"id": "right", "at": at}]})["tutorial"]
+    t = built([5, 0.1, 0.3])
+    assert "words" not in t["steps"][0] and t["objects"][0]["looks"]["step_1"]["change"][0]["at"] == [5, 0.1, 3]      # half as far again as can just be seen
+    assert built([5, 0.1, 0])["steps"][0]["words"]                       # no move at all is still no move
+
+
+def test_a_built_part_has_to_say_its_size_and_place():
+    solid, line = planner.asks()["build"]["schema"]["properties"]["parts"]["items"]["anyOf"]
+    assert {"size", "at"} <= set(solid["required"]) and "path" in line["required"]
+    assert sorted(solid["properties"]["form"]["enum"] + line["properties"]["form"]["enum"]) == sorted(planner.FORMS)
+
+
 def test_a_fold_lands_where_it_was_sent():
     s = Sheet([(-10, -15), (10, -15), (10, 15), (-10, 15)])
     look = s.step(lambda s: s.fold([((-10, -15), (0, -5), 180), ((9, -14), (0, -5), 180)]))        # near a corner means the corner

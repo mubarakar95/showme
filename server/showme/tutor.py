@@ -213,14 +213,19 @@ def _words(s: str) -> set[str]:
     return {w.rstrip("s") for w in re.findall(r"[a-z]+", s.lower()) if w not in STOP and len(w) > 1}
 
 
-PLAIN = {"quick", "easy", "simple", "simply", "good", "perfect", "classic", "basic", "homemade", "nice", "proper", "properly", "home", "myself", "cook", "cooking", "prepare",
-         "recipe", "step", "tutorial", "learn", "tell", "need", "would", "like", "should", "right", "quickly", "easily", "beginner", "people", "tasty", "delicious", "fresh", "cup"}
+# words that don't change what is asked for: how it should go, where it is, that it went wrong
+PLAIN = {w.rstrip("s") for w in (
+    "quick quickly easy easily simple simply good perfect classic basic homemade nice proper properly home myself cook cooking prepare recipe step tutorial learn tell need would like "
+    "should right beginner people tasty delicious fresh cup have has got get this that there from at by or if so about we our your hi hello hey thanks after before again still just really very bit help problem trouble issue wrong bad badly "
+    "broken broke loose old new big small little stuck start started stop stopped keep won don doesn isn not no working work job when never always all time away off out up down every day "
+    "kitchen bathroom bedroom house room garden garage office wedding interview party school morning tonight repair mend sort").split()}
 
 
 def match(message: str, items: list[dict], strict: bool = False) -> dict | None:
     """The library tutorial the request is about, if one clearly is: more than half of the request's own words are
     in its title and tags ("my tap is dripping"; not "change a bike chain" for the puncture repair, or "scramble an egg" for frying one).
-    ``strict``, when a model could write the rest: a recipe has to cover every word, as grilled cheese is not a cheese sandwich."""
+    ``strict``, when a model could write the rest: every word that says what it is about has to be there, as grilled cheese is not a cheese
+    sandwich, and a hole in your jeans is not one in the wall."""
     asked = _words(message)
     if not asked:
         return None
@@ -231,8 +236,9 @@ def match(message: str, items: list[dict], strict: bool = False) -> dict | None:
             continue
         title = _words(t["title"])
         known = title | _words(" ".join(t.get("tags", [])))
-        score = (len(asked & known) / len(asked), len(asked & title), -len(title - asked))      # equally good: the one whose title says it, and little else
-        if strict and t["kind"] == "cooking" and asked - known - {w.rstrip("s") for w in PLAIN}:
+        about = asked - (PLAIN - known)
+        score = (len(asked & known) / max(1, len(about)), len(asked & title), -len(title - asked))      # equally good: the one whose title says it, and little else
+        if strict and about - known:
             continue
         if score > best_score:
             best, best_score = t, score
@@ -269,7 +275,13 @@ def reply(message: str, ask=None) -> dict:
     except Exception as e:  # network, quota, bad JSON
         return {"reply": f"I couldn't write that one just now ({type(e).__name__}). Try again, or pick one of these:",
                 "tutorial": None, "suggestions": titles}
-    if isinstance(d, dict) and d.get("refuse"):
+    return written(d, titles)
+
+
+def written(d, titles: list[str]) -> dict:
+    """The chat turn for what the model wrote; the website's browser calls this too (web/site/planner.js)."""
+    d = d if isinstance(d, dict) else {}
+    if d.get("refuse"):
         return {"reply": _text(d["refuse"], 300), "tutorial": None, "suggestions": titles, "refused": True}
     try:
         t = validate({**d, "source": "model", "live": None})

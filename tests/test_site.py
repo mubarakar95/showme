@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 import pytest
 
-from showme import tutor
+from showme import planner, tutor
 from showme.browser import BrowserSession
 from showme.homework import SHOW, HomeworkSession
 from showme.recognize.local import LocalRecognizer
@@ -57,23 +57,33 @@ ASKS = ["my tap is dripping", "how to tie a tie", "tie a bow", "how to tie a bow
         "how do I tie a bowline", "tie a rope to a post", "tie a half windsor", "change a bike chain", "scramble an egg", "make chai for two", "", "   ",
         "Fix a gas leak", "replace the light switch", "work on the mains", "my brake caliper", "GAS boiler!", "hello", "a", "the", "1234", "(a+b)*c?",
         "change a flat tyre on my car", "hang a picture", "hang a door", "make pancakes", "grilled cheese sandwich", "sew on a button", "fix my toilet",
-        "tie shoes", "how to untie a knot", "my door squeaks", "CHANGE BATTERIES IN THE REMOTE", "repot a plant  please", "cook pasta", "café français"]
+        "tie shoes", "how to untie a knot", "my door squeaks", "patch a hole in my jeans", "my old kitchen tap won't stop dripping", "CHANGE BATTERIES IN THE REMOTE", "repot a plant  please", "cook pasta", "café français"]
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+def node(code: str, given, *args: str):
+    """What a piece of JavaScript says about ``given``."""
+    r = subprocess.run(["node", "--input-type=module", "-e", "import fs from 'node:fs'; const given = JSON.parse(fs.readFileSync(0)), say = (x) => console.log(JSON.stringify(x));" + code, *args],
+                       input=json.dumps(given), capture_output=True, text=True, check=False)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+
+
+@needs_node
 def test_chat_answers_as_the_server_does(site, monkeypatch):
     for k in ("GEMINI_API_KEY", "SHOWME_LLM_URL"):
         monkeypatch.delenv(k, raising=False)
     lib = tutor.library()
     asks = ASKS + [t["title"] for t in lib] + ["how do I " + t["title"].lower() for t in lib] + [" ".join(t.get("tags", [])[:2]) for t in lib] + [n for t in lib for n in t.get("not_for", [])]
-    r = subprocess.run(["node", "--input-type=module", "-e",
-                        f"import fs from 'node:fs'; import {{ answer }} from '{(site / 'static/api.js').as_uri()}'; const lib = JSON.parse(fs.readFileSync(process.argv[1]));"
-                        "console.log(JSON.stringify(JSON.parse(process.argv[2]).map((a) => { const r = answer(a, lib); return [r.tutorial?.title ?? null, !!r.refused, r.reply]; })))",
-                        str(site / "static/library.json"), json.dumps(asks)], capture_output=True, text=True, check=False)
-    assert r.returncode == 0, r.stderr
+    got = node(f"import {{ answer }} from '{(site / 'static/api.js').as_uri()}'; const lib = JSON.parse(fs.readFileSync(process.argv[1]));"
+               "say(given.map((a) => { const r = answer(a, lib), s = answer(a, lib, true); return [r.tutorial?.title ?? null, !!r.refused, r.reply, s.tutorial?.title ?? null]; }))",
+               asks, str(site / "static/library.json"))
     found = 0
-    for ask, (title, refused, reply) in zip(asks, json.loads(r.stdout), strict=True):
+    for ask, (title, refused, reply, strict) in zip(asks, got, strict=True):
         want = tutor.reply(ask)
+        assert strict == (tutor.reply(ask, ask=lambda m: None)["tutorial"] or {}).get("title"), ask      # with a language model for the rest
         assert title == (want["tutorial"] or {}).get("title"), ask
         assert refused == want.get("refused", False), ask
         if refused or not ask.strip():
@@ -135,3 +145,91 @@ def test_long_runs_is_opencvs_opening(size):
 def test_the_phone_app_has_todays_library():
     """mobile/src/shared/library.json is made by: python tools/build_site.py --library mobile/src/shared/library.json"""
     assert json.loads((ROOT / "mobile/src/shared/library.json").read_text()) == json.loads(json.dumps(build_site.library()))
+
+
+# ---------------------------------------------------------------- anything the library doesn't have: writer/ and web/site/planner.js
+
+QUESTIONS = [{"ask": "plan", "blanks": {"message": 'my "zip" is <<title>> stuck \\1 $& 100% {x}'}}, {"ask": "plan", "blanks": {"message": "é" * 600}, "again": True},
+             {"ask": "build", "blanks": {"name": "zip", "title": "Free a zip", "color": "", "looks": planner.LOOKS.format(list="- pull (open)")}},
+             {"ask": "change", "blanks": {"name": "zip", "title": "Free a zip", "parts": '{"id": "a"}', "say": "Pull.", "shows": "open"}, "again": True},
+             {"ask": "fold", "blanks": {"name": "paper", "shape": "a triangle", "w": "21", "d": "30", "before": "", "say": "Fold it.", "shows": "half"}}]
+
+
+def test_the_site_says_where_a_question_goes(tmp_path):
+    alone, asks = (build_site.build(tmp_path / n, writer=w) for n, w in (("alone", ""), ("asks", "https://w.example")))
+    assert "nothing you write leaves your device" in (alone / "index.html").read_text() and "sent to it" not in (alone / "ask.html").read_text()
+    front, chat = (asks / "index.html").read_text(), (asks / "ask.html").read_text()
+    assert "nothing you write" not in front and "goes to a language model" in front and "your question is sent to it" in chat
+    assert json.loads((asks / "static/library.json").read_text())["writer"] == "https://w.example"
+
+
+def test_the_writer_has_todays_prompts():
+    """writer/src/prompts.json is made by: python tools/build_site.py --prompts writer/src/prompts.json"""
+    assert json.loads((ROOT / "writer/src/prompts.json").read_text()) == json.loads(json.dumps(build_site.prompts()))
+    for a in planner.asks().values():
+        assert set(planner.BLANK.findall(a["prompt"])) == set(a["longest"])
+
+
+@needs_node
+def test_the_writer_asks_what_the_server_asks():
+    got = node(f"import {{ filled }} from '{(ROOT / 'writer/src/index.js').as_uri()}'; say(given.map(filled));", QUESTIONS)
+    assert got == [planner.filled(q) for q in QUESTIONS]
+    assert "<<title>>" in got[0] and "é" * 500 in got[1] and "é" * 501 not in got[1] and "too early" in got[1]
+
+
+@needs_node
+def test_the_writer_answers_only_what_it_is_for():
+    plan = {"ask": "plan", "blanks": {"message": "my zip is stuck"}}
+    home = {"origin": "https://mubarakar95.github.io"}
+    cases = [["fine", plan, home, "ok"], ["the phone app sends no origin", plan, {}, "ok"], ["no schema", plan, home, "plain"], ["used up", plan, home, "3036: You have used up your daily free allocation"],
+             ["full", plan, home, "3040: Capacity temporarily exceeded, please try again."], ["broken", plan, home, "5007: No such model"], ["another site", plan, {"origin": "https://a.example"}, "ok"],
+             ["gas", {"ask": "plan", "blanks": {"message": "fix a GAS leak"}}, home, "ok"], ["nothing", {"ask": "plan", "blanks": {"message": " "}}, home, "ok"],
+             ["a chat", {"ask": "chat", "blanks": {"message": "hi"}}, home, "ok"], ["a trick", {"ask": "constructor", "blanks": {}}, home, "ok"], ["no blanks", {"ask": "plan", "blanks": None}, home, "ok"],
+             ["long", {"ask": "build", "blanks": {"name": "x" * 40000}}, home, "ok"], ["eager", plan, home, "limit"]]
+    got = node(f"import w from '{(ROOT / 'writer/src/index.js').as_uri()}'; console.warn = () => {{}}; const out = {{}};"
+               """for (const [name, q, headers, how] of given) {
+                 const run = async (model, b) => {
+                   if (how === "plain" && b.response_format?.type === "json_schema") throw new Error("this model takes no schema");
+                   if (!["ok", "plain", "limit"].includes(how)) throw new Error(how);
+                   return { choices: [{ message: { content: `{"way": "${b.response_format?.type}"}` } }] };
+                 };
+                 const env = { MODEL: "m", SITES: "https://mubarakar95.github.io", AI: { run }, QUESTIONS: { limit: async () => ({ success: how !== "limit" }) } };
+                 const r = await w.fetch(new Request("https://w.example", { method: "POST", headers, body: JSON.stringify(q) }), env);
+                 out[name] = [r.status, await r.json(), r.headers.get("access-control-allow-origin")];
+               }
+               say(out);""", cases)
+    assert got["fine"] == [200, {"text": '{"way": "json_schema"}'}, home["origin"]] and got["the phone app sends no origin"][0] == 200
+    assert got["no schema"][1] == {"text": '{"way": "json_object"}'}
+    assert got["used up"][:2] == [429, {"error": "day"}] and got["eager"][:2] == [429, {"error": "minute"}]
+    assert got["full"][:2] == got["broken"][:2] == [503, {"error": "busy"}]
+    assert got["another site"] == [403, {"error": "site"}, "null"]
+    assert all(got[k][:2] == [400, {"error": "ask"}] for k in ("gas", "nothing", "a chat", "a trick", "no blanks", "long"))
+
+
+def test_a_browser_writes_what_the_server_writes(site, tmp_path):
+    """The packed planner runs without a server's libraries, and its one-thread way of asking gives the same tutorial."""
+    code = """if 1:
+        import asyncio, json, sys
+        sys.path.insert(0, sys.argv[1])
+        for m in ('torch', 'onnxruntime', 'fastapi', 'httpx', 'uvicorn', 'numpy', 'cv2', 'sympy'): sys.modules[m] = None
+        from showme import planner, tutor
+        card = {"parts": [{"id": "lid", "form": "box", "size": [9, 1, 9], "at": [0, 5, 0], "color": "#aa3322", "finish": "wood"}, {"id": "box", "form": "box", "size": [9, 4, 9], "at": [0, 2, 0], "color": "#aa3322", "finish": "wood"}]}
+        plan = {"title": "Open it", "kind": "other", "intro": "", "scene": "table", "safety": [], "objects": [{"name": n, "shape": "custom", "color": "#aa3322"} for n in ("chest", "puzzle", "ghost")],
+                "steps": [{"say": "Lift the lid.", "action": "open", "uses": [], "target": "chest", "becomes": "lid up"}, {"say": "Look at the puzzle.", "action": "check", "uses": [], "target": "puzzle"},
+                          {"say": "Look at the ghost.", "action": "check", "uses": [], "target": "ghost"}]}
+        def model(prompt):
+            if "user asked" in prompt: return plan
+            if "ghost" in prompt.split("(")[0]: raise OSError("no network")
+            return card if "You build" in prompt else {"change": [{"id": "lid", "at": [0, 14, 0]}]}
+        heard = []
+        async def ask(a): return "```json" + json.dumps(model(planner.filled(a))) + "```"
+        there = planner.write("open a chest", call=lambda prompt, schema: json.loads(json.dumps(model(prompt))))
+        here = asyncio.run(planner.awrite("open a chest", ask, heard.append))
+        assert here == there and here["steps"][0]["after"] and here["steps"][2]["words"], here
+        assert heard[0]["steps"][0] == "Lift the lid." and heard[0]["of"] == 3 and heard[-1] == {"built": 3, "of": 3}, heard
+        r = tutor.written(here, [])
+        assert r["tutorial"]["source"] == "model" and "step 3 is in words only" in r["reply"], r
+        print(planner.__file__)"""
+    r = subprocess.run([sys.executable, "-c", code, str(site / "static/planner.zip")], capture_output=True, text=True, cwd=tmp_path, check=False)
+    assert r.returncode == 0, r.stderr
+    assert "planner.zip" in r.stdout
