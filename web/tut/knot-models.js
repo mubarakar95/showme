@@ -132,6 +132,6 @@ export function knots({ M, V, D, canvasTex, tex, mat, phys, mesh, lathe, cyl, tu
     };
     const pt = knotted(knot, G, draw, off), pinch = { ...strip, arm: V(0.95, -0.3, 0.12), low: true };
     const y = (v) => V(0, UPY / 10 + v, 0);
-    return { g: G, big: true, r: 2.2, h: UPY / 10 + 1.5, view: [10, 6], knot, pinch, parts: { knot: pt, collar: cp }, grip: OVER(0.4), look: UPY > 50 ? { c: y(-1.5), r: 3.1 } : dots ? { c: y(-0.5), r: 2.4 } : null, anchors: { length: { p: y(-3.3) }, main: { p: y(-0.4) }, knot: { p: y(-0.25).setZ(0.1) }, collar: { p: y(0.3) }, bow: { p: y(0.33).setZ(0.1) }, ends: { p: y(-1.6).setZ(0.05) } } };
+    return { g: G, big: true, r: 2.2, h: UPY / 10 + 1.5, view: [10, 6], knot, pinch, parts: { knot: pt, collar: cp }, grip: OVER(0.4), look: UPY > 50 ? { c: y(-1.5), r: 3.1 } : dots ? { c: y(-0.95), r: 2.7 } : null, anchors: { length: { p: y(-3.3) }, main: { p: y(-0.4) }, knot: { p: y(-0.25).setZ(0.1) }, collar: { p: dots ? V(0.38, UPY / 10 + 0.66, -0.2) : y(0.3) }, ...(dots ? { gap: { p: V(0.2, UPY / 10 + 0.56, -0.02) } } : {}), bow: { p: y(0.33).setZ(0.1) }, ends: { p: dots ? V(0.4, UPY / 10 - 2.05, 0.05) : y(-1.6).setZ(0.05) } } };
   };
 }
