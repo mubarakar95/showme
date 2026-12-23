@@ -1,0 +1,34 @@
+{
+ "title": "Tie a bow tie",
+ "kind": "other",
+ "tags": [
+  "tie",
+  "bow",
+  "bowtie",
+  "bow tie",
+  "black tie",
+  "tuxedo",
+  "dinner jacket"
+ ],
+ "not_for": [
+  "a bow$", "shoe", "lace", "windsor", "four in hand", "four-in-hand", "ribbon", "gift", "present", "hair", "dog", "sew", "make a", "untie", "clean", "wash", "iron", "clip", "rope"
+ ],
+ "intro": "A real bow tie, tied by hand. It is the same knot as a shoelace bow. The picture works like a mirror: its right is your right. About three minutes, longer the first few times.",
+ "safety": [
+  "Leave room for a finger between the band and your throat."
+ ],
+ "objects": [
+  {"id": "tie", "name": "bow tie", "shape": "bowtie", "color": "#7c1f33"}
+ ],
+ "steps": [
+  {"id": "hang", "say": "Turn your collar up and hang the tie round your neck, with the end on your right clearly longer.", "action": "tie", "uses": [], "target": "tie", "at": "ends", "zoom": 3.0, "label": "long end", "tip": "The two halves have different colours here, so you can see which goes where: the long end is blue, the short one red."},
+  {"id": "cross", "say": "Lay the long blue end across the front of the short red one.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "crossed"}, "zoom": 1.6, "label": "blue over red"},
+  {"id": "up", "say": "Bring the blue end up behind the red one and out over the top, through the neck loop.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "up"}, "zoom": 1.6, "label": "up through the loop"},
+  {"id": "tight", "say": "Pull both ends until the knot sits at your collar button, and lay the blue end over your shoulder.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "half"}, "zoom": 1.5, "label": "first knot"},
+  {"id": "fold", "say": "Fold the red end at its widest part, so that it lies across your collar as a bow.", "action": "tie", "uses": [], "target": "tie", "at": "bow", "after": {"tie.knot": "fold"}, "zoom": 1.3, "label": "front of the bow"},
+  {"id": "drop", "say": "Drop the blue end straight down over the middle of the red bow.", "action": "tie", "uses": [], "target": "tie", "at": "bow", "after": {"tie.knot": "drop"}, "zoom": 1.4, "label": "down over the middle"},
+  {"id": "through", "say": "Take the blue end back to the left, under the bow. Push a fold of it to the right, through the gap behind the red bow.", "action": "tie", "uses": [], "target": "tie", "at": "bow", "after": {"tie.knot": "through"}, "zoom": 1.15, "view": [16, 60], "label": "the gap behind", "tip": "This is the hard part. The gap is between the red bow and the first knot. Pinch the red bow together at the front and feel for it with a finger."},
+  {"id": "pull", "say": "Pull the two folded ends apart until the knot is tight, then straighten the bow.", "action": "tie", "uses": [], "target": "tie", "at": "bow", "after": {"tie.knot": "done"}, "zoom": 1.2, "label": "bow tie", "tip": "Pull the folds, not the loose ends: pulling the loose ends undoes it."},
+  {"id": "collar", "say": "Fold your collar down over the band.", "action": "tie", "uses": [], "target": "tie", "at": "collar", "after": {"tie.collar": "down"}, "zoom": 1.4, "label": "collar", "tip": "A bow that is not quite even shows that you tied it yourself."}
+ ]
+}

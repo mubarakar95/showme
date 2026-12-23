@@ -24,11 +24,11 @@ the wrong thing picked up). Repair comes next (see [docs/ROADMAP.md](docs/ROADMA
 "how do I make masala chai", and the answer is acted out in 3D, one step at a time: a pair of hands picks up the
 screwdriver, undoes the hidden screw and lifts the handle off, while the camera moves in on the part that matters and
 labels name it. Whatever a step does stays done: the cap lies on the worktop, the slices sit on the plate, the tea
-turns the pan brown. There are 24 in the library: 11 repairs, 8 recipes and 5 other jobs (sewing on a
-button, growing basil, repotting a plant, tying a tie and shoelaces). Three of the recipes can also be followed live on the camera.
+turns the pan brown. There are 27 in the library: 11 repairs, 8 recipes and 8 other jobs (sewing on a
+button, growing basil, repotting a plant, and tying shoelaces, a tie two ways, a bow tie and a bowline). Three of the recipes can also be followed live on the camera.
 Connect a language model, a free one on your own computer or Gemini, and it takes [any request](#any-request).
 
-![One step from each of the 24 tutorials](docs/img/chat-tutorial.png)
+![One step from each of the 27 tutorials](docs/img/chat-tutorial.png)
 
 ![Ghost ink correcting a wrong step](docs/img/homework-show-me.png)
 
@@ -153,11 +153,12 @@ Recipes are JSON in `recipes/`; after adding one, `python tools/get_models.py --
 ### Ask how (chat tutorials)
 
 Open http://localhost:8000/chat. Answers come from a library first: the cooking recipes in `recipes/` and the
-21 written for the chat in `tutorials/`:
+24 written for the chat in `tutorials/`:
 - repairs: dripping tap, running toilet, blocked sink, bike puncture, flat car tyre, loose door hinge, squeaking door,
   light bulb, remote batteries, hanging a picture, filling a hole in a wall;
 - cooking: boiled egg, fried egg, pancakes, pasta, French press;
-- other: sewing on a button, growing basil from seed, repotting a plant, tying a tie (four-in-hand), tying shoelaces.
+- other: sewing on a button, growing basil from seed, repotting a plant, tying a tie (four-in-hand or Windsor),
+  tying a bow tie, tying shoelaces, tying a bowline.
 
 A request the library doesn't cover goes to a language model, if one is connected: see [Any request](#any-request).
 
@@ -166,9 +167,9 @@ runs before the library or the model is asked, and the model is told to refuse s
 the chat offers the library. `&loops=1` plays each step once instead of twice.
 
 The drawings are a live 3D scene (three.js), not video, so a new tutorial needs only a JSON file:
-- `web/tut/models.js`, `models-more.js` and `knot-models.js` build 80 objects in code, some with parts that come off (a tap's cap, screw, handle, headgear
+- `web/tut/models.js`, `models-more.js` and `knot-models.js` build 83 objects in code, some with parts that come off (a tap's cap, screw, handle, headgear
   and washer), and marks where each is gripped and worked on;
-- `web/tut/knots.js` works out where a lace or a tie runs while it is tied;
+- `web/tut/knots.js` and the files it loads work out where a lace, a tie or a rope runs while it is tied;
 - `web/tut/custom.js` builds everything else from parts, for open requests;
 - `web/tut/hand.js` poses a rigged hand round whatever it holds;
 - `web/tut/timeline.js` works out what every step leaves behind, so any step can be shown on its own;
@@ -179,15 +180,20 @@ A browser without WebGL gets the steps as a list. In a tutorial's JSON, `at` say
 `node tools/check_tutorials.js` checks those names and tries every object with every action. Third-party files and
 their licences are listed in `web/vendor/README.md`.
 
-**The knots are exact, not animated by eye.** Each lace or tie is a line of fixed length that is swung, threaded and
-pulled from one stage to the next. `node tools/check_knots.mjs 200` looks at 200 moments of every stage and checks that:
-- nothing stretches by more than 0.5%, and no lace or cloth passes through itself or the other one (where laces press
+**The knots are exact, not animated by eye.** Each lace, tie or rope is a line of fixed length that is swung, threaded and
+pulled from one stage to the next. `node tools/check_knots.mjs 200` looks at 200 moments of every stage (the ones here
+were checked at 1,000) and checks that:
+- nothing stretches by more than 0.5%, and no lace, cloth or rope passes through itself or the other one (where cords press
   together they flatten by up to an eighth of their thickness);
 - what comes out is the knot it is called. The ends are joined and the knot is read off its Jones polynomial: the shoelace bow is a
-  slipped reef knot, not the granny that comes undone, and the tie matches the published four-in-hand, Li Ro Li Co T.
-  The same code first has to name textbook knots correctly, a granny and a reef among them.
+  slipped reef knot, not the granny that comes undone, and so is the bow tie. The ties match the published
+  four-in-hand, Li Ro Li Co T, and Windsor, Li Co Ri Lo Ci Ro Li Co T, and the bowline matches its textbook braid, which a wrongly made
+  first loop does not. The same code first has to name textbook knots correctly, a granny and a reef among them.
 
-![Tying shoelaces and a tie, step by step](docs/img/knots.jpg)
+The laces and ties are laid out by hand and by search. The bowline's rope is a small physics simulation, run once by
+`node tools/tie_rope.mjs` and saved.
+
+![Tying shoelaces, a tie, a Windsor, a bow tie and a bowline, step by step](docs/img/knots.jpg)
 
 ### Any request
 
@@ -211,7 +217,7 @@ export GEMINI_API_KEY=...
    described) is marked "Not drawn" and shown as words. If that is more than half of them, the answer is a plain list.
 
 What to expect: the drawings are simple sketches, less detailed than the library's, and only as right as the model.
-Knots and anything threaded over and under are left to words, apart from the two in the library: a language model can't work out where
+Knots and anything threaded over and under are left to words, apart from the five in the library: a language model can't work out where
 a rope runs.
 
 ![Six steps from answers a small free model wrote, after the fixes below](docs/img/open-requests.jpg)
@@ -251,7 +257,7 @@ python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes
 ## Tests
 
 ```bash
-pytest -q        # 167 tests: chat tutorials, open requests, folding and knots, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
+pytest -q        # 171 tests: chat tutorials, open requests, folding and knots, homework (parsing, steps, page tracking, lines, reader, WebSocket) and cooking (step graph, every planted mistake, motion, tracking, roles, contact, planner, WebSocket)
 ```
 
 ## Status

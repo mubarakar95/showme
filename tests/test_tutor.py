@@ -29,7 +29,7 @@ def test_library_files_lose_nothing_when_checked():
     """Everything written in tutorials/ survives validate(), so a misspelt field or an over-long list shows up here.
     (That `at` and `after` name real parts of the 3D models is checked by tools/check_tutorials.js.)"""
     files = sorted(TUTORIALS.glob("*.json"))
-    assert len(files) == 23
+    assert len(files) == 24
     given = lambda d: {k: v for k, v in d.items() if v not in (None, "", [])}
     for p in files:
         raw, t = json.loads(p.read_text()), tutor.validate(json.loads(p.read_text()))
@@ -44,7 +44,7 @@ def test_library_files_lose_nothing_when_checked():
 def test_near_misses_go_to_the_model_not_the_library():
     for ask in ["scramble an egg", "paint a wall", "hang a shelf", "change a bike chain", "change a car battery", "change car oil",
                 "change a watch battery", "unblock a toilet", "hang a door",
-                "tie a bow tie", "tie a half windsor", "tie a clove hitch", "tie my hair", "clean my shoes", "tie a ribbon bow", "iron a tie", "how to untie a knot"]:
+                "tie a half windsor", "tie a clove hitch", "tie my hair", "clean my shoes", "tie a ribbon bow", "iron a tie", "how to untie a knot"]:
         assert tutor.match(ask, tutor.library()) is None, ask
     assert tutor.match("make chai for two", tutor.library())["live"] == "chai"
 
@@ -90,7 +90,8 @@ def test_requests_find_the_library_tutorial():
                        ("my bike has a puncture", "Fix a bike puncture"), ("my tv remote is dead", "Change the batteries in a remote"),
                        ("how do I tie my shoelaces", "Tie your shoelaces"), ("tie my shoes", "Tie your shoelaces"), ("tie a bow", "Tie your shoelaces"),
                        ("how to tie a tie", "Tie a tie"), ("tie a necktie for an interview", "Tie a tie"), ("how do I do a four in hand", "Tie a tie"), ("how do I tie a bowline", "Tie a bowline"), ("tie a rope to a post", "Tie a bowline"),
-                       ("tie a windsor knot", "Tie a Windsor knot"), ("how to tie my tie in a full windsor", "Tie a Windsor knot")]:
+                       ("tie a windsor knot", "Tie a Windsor knot"), ("how to tie my tie in a full windsor", "Tie a Windsor knot"),
+                       ("tie a bow tie", "Tie a bow tie"), ("how do I tie a bowtie for a wedding", "Tie a bow tie"), ("tie my tie for a wedding", "Tie a tie"), ("how to tie a bow?", "Tie your shoelaces")]:
         r = tutor.reply(ask, ask=lambda m: (_ for _ in ()).throw(AssertionError("model asked")))
         assert r["tutorial"]["title"] == title, ask
 

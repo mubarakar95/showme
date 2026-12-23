@@ -49,7 +49,7 @@ const A5 = () => [...to("ci").slice(0, -2), ...track5()];
 const swing = nb(2.7, -2.4, 2.8, [0.6, 0, 1], 3);
 const A6 = () => [...to("right2"), swing, one("band", 1), nb(-3.0, -4.0, 2.9, [-0.2, 0, 1], 4.2), ...hang(-5, -6.6, 2.4, [-0.15, 0, 1], -2)];
 const over2 = [nb(0, -1.6, 4.2, [0, 0, 1], 4.5), nb(0, -5, 4.6, [0, 0, 1], 7), nb(0, -20, 4.3, [0, 0, 1]), nb(0, -110, 3.8, [0, 0, 1])];
-const up2 = rise({ head: () => to("left3"), side: () => one("left3", 0), mid: () => one("up", 0), way: () => all("up").slice(1), total: WIDE, n: WP, deep: 104, o: [-1.0, 0.8, -0.1], over: over2 }).at;
+const up2 = rise({ head: () => to("left3"), side: () => one("left3", 0), mid: () => one("up", 0), way: () => all("up").slice(1), total: WIDE, n: WP, deep: 104, o: [-0.8, 0.8, -0.4], over: over2 }).at;
 const A7 = () => [...to("up"), ...over2];
 const down8 = dive({ head: () => to("up").slice(0, -1), track: () => [one("up", 5), ...all("t")], from: [0, 3.4, 1.6], total: WIDE, n: WP });
 const lift8 = () => [...to("up").slice(0, -1), nb(0, 3.8, 4.4, [0, 1, 0.1], 5), nb(0, 3.5, 9, [0, 1, 0.3], 7), nb(0, 1.5, 12.5, [0, 0.5, 1], 7), nb(0, -3, 13.5, [0, 0, 1]), nb(0, -110, 13.5, [0, 0, 1])];

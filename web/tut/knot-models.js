@@ -87,6 +87,7 @@ export function knots({ M, V, D, canvasTex, tex, mat, phys, mesh, lathe, cyl, tu
 
   // ---------------- a shirt and tie on a dress form, seen as in a mirror
   M.windsor = (o) => M.necktie(o, "windsor", 86);
+  M.bowtie = (o) => M.necktie(o, "bowtie");
   M.necktie = (o, knot = "tie", UPY = 50) => {          // UPY: the throat's height above the ground, so that the tie can hang free, cm
     const G = new T.Group(), off = V(0, UPY / 10, 0), body = new T.Group(); body.position.copy(off); G.add(body);
     const col = o.color || "#7c1f33", c2 = "#e4c98a", silk = canvasTex("silk" + col, 512, 512, (x, w, h) => { x.fillStyle = col; x.fillRect(0, 0, w, h); x.lineWidth = 26; for (let i = -512; i < 1024; i += 128) { x.strokeStyle = c2; x.lineWidth = 15; x.beginPath(); x.moveTo(i - 64, -64); x.lineTo(i + 576, 576); x.stroke(); x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 5; x.beginPath(); x.moveTo(i - 38, -64); x.lineTo(i + 602, 576); x.stroke(); } for (let i = 0; i < h; i += 4) { x.fillStyle = "rgba(255,255,255,.05)"; x.fillRect(0, i, w, 2); } });
@@ -105,28 +106,32 @@ export function knots({ M, V, D, canvasTex, tex, mat, phys, mesh, lathe, cyl, tu
     const ring = (a) => { const f = smooth((Math.abs(a) - 1.2) / 1.9); return { x: 6.35 * Math.sin(a), z: -9.0 + 6.4 * Math.cos(a), lo: lerp(3.0, 5.4, smooth(Math.abs(a) / 2.6)), hi: lerp(5.6, 9.2, smooth(Math.abs(a) / 2.6)), nx: Math.sin(a), nz: Math.cos(a), f }; }, A0 = 0.1, ang = (u) => (A0 + (Math.PI - A0) * u);
     const leaf = new T.Group(); body.add(leaf);
     for (const s of [-1, 1]) body.add(mesh(sheet((u, v) => { const r = ring(Math.PI * u); return [s * r.x, lerp(r.lo, r.hi, v), r.z + (s > 0 ? 0.05 : 0)]; }, 48, 6), plain)); body.add(mesh(cyl(0.05, 0.05, 0.025, 24), mat.gloss("#fbfaf5"), [0, 0.43, -0.248], [90, 0, 0]));
+    // how far the leaf is turned over at m cm from its fold. Behind a bow tie there is no room to swing it down: there it is rolled down, tip first
+    const roll = knot === "bowtie", bend = (m, l, up) => (roll ? Math.PI * (0.06 + 0.87 * smooth((m - lerp(0, l + 0.2, up)) / 2.3)) * smooth(m / 2.3) : Math.PI * lerp(0.93, 0.06, up) * smooth(m / 2.3));
     const fold = (g, up) => {                                      // up: 1 standing, 0 folded down
       g.traverse((x) => x.isMesh && x.geometry.dispose()); g.clear();
       for (const s of [-1, 1]) for (const lay of [0, 0.14]) g.add(mesh(sheet((u, v) => {
-        const a = ang(u), r = ring(a), pt = smooth((1.15 - a) / 1.15), l = lerp(5.2, 8.2, pt), turn = Math.PI * lerp(0.93, 0.06, up), n = 14; let y = r.hi, o = lay * (up > 0.5 ? 1 : 1), d = v * l;
-        for (let i = 0; i < n; i++) { const m = ((i + 0.5) / n) * d, t = turn * smooth(m / 2.3); y += (Math.cos(t) * d) / n; o += (Math.sin(t) * d) / n; }
+        const a = ang(u), r = ring(a), pt = smooth((1.15 - a) / 1.15), l = lerp(5.2, 8.2, pt), n = roll ? 28 : 14; let y = r.hi, o = lay * (up > 0.5 ? 1 : 1), d = v * l;
+        for (let i = 0; i < n; i++) { const m = ((i + 0.5) / n) * d, t = bend(m, l, up); y += (Math.cos(t) * d) / n; o += (Math.sin(t) * d) / n; }
         const spread = pt * v * lerp(3.9, 1.6, up);                // the points lean outwards
         return [s * (r.x + r.nx * o + spread * Math.cos(a)), y - (lay ? 0 : 0), r.z + r.nz * o - spread * Math.sin(a) * 0.5];
       }, 60, 20), plain));
     };
     const cp = part(leaf, { up: at(0, 0, 0), down: at(0, 0, 0) }, "up"); let was = ""; cp.morph = (from, to, k) => { const a = from === "up" ? 1 : 0, b = to === "up" ? 1 : 0, x = lerp(a, b, from === to ? 0 : k), key = x.toFixed(3); if (key !== was) { was = key; fold(leaf, x); } };
-    cp.hands = (from, to, k) => { const x = lerp(from === "up" ? 1 : 0, to === "up" ? 1 : 0, k), e = (s) => { const a = ang(0.13), r = ring(a), t = Math.PI * lerp(0.93, 0.06, x), l = 7; return V((s * (r.x + 2.2 + r.nx * Math.sin(t) * l * 0.8)) / 10, (r.hi + Math.cos(t) * l * 0.85) / 10, (r.z + 0.6 + Math.sin(t) * l * 0.8) / 10).add(off); }; return { left: [{ p: e(-1), from: 0, to: 1 }], right: [{ p: e(1), from: 0, to: 1 }] }; };
+    cp.hands = (from, to, k) => { const x = lerp(from === "up" ? 1 : 0, to === "up" ? 1 : 0, k), e = (s) => { const a = ang(0.13), r = ring(a), t = Math.PI * lerp(0.93, 0.06, x), l = 7; if (roll) { let y = r.hi, o = 0; for (let i = 0; i < 28; i++) { const b = bend(((i + 0.5) / 28) * 6.5, 7.2, x); y += (Math.cos(b) * 6.5) / 28; o += (Math.sin(b) * 6.5) / 28; } return V((s * (r.x + r.nx * o + 2)) / 10, y / 10, (r.z + o) / 10).add(off); } return V((s * (r.x + 2.2 + r.nx * Math.sin(t) * l * 0.8)) / 10, (r.hi + Math.cos(t) * l * 0.85) / 10, (r.z + 0.6 + Math.sin(t) * l * 0.8) / 10).add(off); }; return { left: [{ p: e(-1), from: 0, to: 1 }], right: [{ p: e(1), from: 0, to: 1 }] }; };
+    // a bow tie is the same cloth on both sides; its two halves have their own colours here, so that you can tell them apart
+    const spots = (c) => phys({ map: canvasTex("spots" + c, 256, 256, (x, w, h) => { x.fillStyle = c; x.fillRect(0, 0, w, h); for (let i = 0; i < h; i += 4) { x.fillStyle = "rgba(255,255,255,.05)"; x.fillRect(0, i, w, 2); } x.fillStyle = "#f3ead6"; for (const [a, b] of [[64, 64], [192, 192]]) { x.beginPath(); x.arc(a, b, 17, 0, 7); x.fill(); } }, 4, 4), roughness: 0.5, sheen: 1, sheenRoughness: 0.4, sheenColor: new T.Color("#ffffff").multiplyScalar(0.25) }), dots = knot === "bowtie" ? { short: spots(col), long: spots("#1f3d63") } : null;
     // the tie: a soft flat tube with a good side and a back
     const N = 6, draw = (g, F) => {
       g.traverse((x) => x.isMesh && x.geometry.dispose()); g.clear();
-      for (const id of ["narrow", "wide"]) {
+      for (const id of Object.keys(KNOTS[knot].strands)) {
         const rb = ribbon(knot, id, F[id]), n = rb.length, L = KNOTS[knot].strands[id].len;
-        for (const sd of [1, -1]) g.add(mesh(sheet((u, v) => { const [a, b, f] = rb[Math.round(u * (n - 1))], c = 2 * v - 1, w = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), t = Math.min(0.15, w * 0.1) * sd * (1 - c ** 4); return [lerp(a[0], b[0], v) + f[0] * t, lerp(a[1], b[1], v) + f[1] * t, lerp(a[2], b[2], v) + f[2] * t]; }, n - 1, N, sd > 0), sd > 0 ? front : back));
-        for (const m of g.children.slice(-2, -1)) { const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) { const [a, b] = rb[Math.floor(i / (N + 1))], w = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); uv.setXY(i, ((i % (N + 1)) / N - 0.5) * w * 0.075, (Math.floor(i / (N + 1)) / (n - 1)) * L * -0.075); } }
+        for (const sd of [1, -1]) g.add(mesh(sheet((u, v) => { const [a, b, f] = rb[Math.round(u * (n - 1))], c = 2 * v - 1, w = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), t = Math.min(dots ? 0.1 : 0.15, w * 0.1) * sd * (1 - c ** 4); return [lerp(a[0], b[0], v) + f[0] * t, lerp(a[1], b[1], v) + f[1] * t, lerp(a[2], b[2], v) + f[2] * t]; }, n - 1, N, sd > 0), dots ? dots[id] : sd > 0 ? front : back));
+        for (const m of g.children.slice(-2, dots ? undefined : -1)) { const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) { const [a, b] = rb[Math.floor(i / (N + 1))], w = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); uv.setXY(i, ((i % (N + 1)) / N - 0.5) * w * 0.075, (Math.floor(i / (N + 1)) / (n - 1)) * L * -0.075); } }
       }
     };
     const pt = knotted(knot, G, draw, off), pinch = { ...strip, arm: V(0.95, -0.3, 0.12), low: true };
     const y = (v) => V(0, UPY / 10 + v, 0);
-    return { g: G, big: true, r: 2.2, h: UPY / 10 + 1.5, view: [10, 6], knot, pinch, parts: { knot: pt, collar: cp }, grip: OVER(0.4), look: UPY > 50 ? { c: y(-1.5), r: 3.1 } : null, anchors: { length: { p: y(-3.3) }, main: { p: y(-0.4) }, knot: { p: y(-0.25).setZ(0.1) }, collar: { p: y(0.3) }, ends: { p: y(-1.6).setZ(0.05) } } };
+    return { g: G, big: true, r: 2.2, h: UPY / 10 + 1.5, view: [10, 6], knot, pinch, parts: { knot: pt, collar: cp }, grip: OVER(0.4), look: UPY > 50 ? { c: y(-1.5), r: 3.1 } : dots ? { c: y(-0.5), r: 2.4 } : null, anchors: { length: { p: y(-3.3) }, main: { p: y(-0.4) }, knot: { p: y(-0.25).setZ(0.1) }, collar: { p: y(0.3) }, bow: { p: y(0.33).setZ(0.1) }, ends: { p: y(-1.6).setZ(0.05) } } };
   };
 }

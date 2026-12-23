@@ -31,7 +31,7 @@ SHAPES = ["round", "tomato", "bread", "egg", "ginger", "bottle", "jar", "shaker"
           "sandpaper", "scraper", "brush", "ring", "washer", "lever", "pump", "wheel", "tube", "patch", "glue", "lamp",
           "bulb", "outlet", "wall", "picture", "planter", "plant", "trowel", "ladle", "whisk", "colander", "pancake", "packet",
           "dropper", "fabric", "button", "pincushion", "needle", "spool", "scissors", "flapper", "toilet", "door", "wedge",
-          "sticks", "carwheel", "brace", "jack", "car", "battery", "remote", "shoe", "necktie", "mooring", "windsor"]
+          "sticks", "carwheel", "brace", "jack", "car", "battery", "remote", "shoe", "necktie", "mooring", "windsor", "bowtie"]
 ACTIONS = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove",
            "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake", "tie"]
 KINDS = ["cooking", "repair", "craft", "other"]
@@ -224,13 +224,14 @@ def match(message: str, items: list[dict], strict: bool = False) -> dict | None:
     asked = _words(message)
     if not asked:
         return None
-    best, best_score = None, (0.0, 0)
+    best, best_score = None, (0.0, 0, 0)
     for t in items:
-        if any(re.search(rf"\b{re.escape(w)}", message.lower()) for w in t.get("not_for", [])):      # another knot than the one it ties
+        # another knot than the one it ties; a "$" means that the request ends there ("tie a bow" is the one on a shoe)
+        if any(re.search(rf"\b{re.escape(w.rstrip('$'))}" + (r"\W*$" if w.endswith("$") else ""), message.lower()) for w in t.get("not_for", [])):
             continue
         title = _words(t["title"])
         known = title | _words(" ".join(t.get("tags", [])))
-        score = (len(asked & known) / len(asked), len(asked & title))      # equally good: the one whose title says it
+        score = (len(asked & known) / len(asked), len(asked & title), -len(title - asked))      # equally good: the one whose title says it, and little else
         if strict and t["kind"] == "cooking" and asked - known - {w.rstrip("s") for w in PLAIN}:
             continue
         if score > best_score:

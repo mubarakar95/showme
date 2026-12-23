@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-KNOTS = [("bow", "tie-shoelaces", "shoe"), ("tie", "tie-a-tie", "tie"), ("bowline", "tie-a-bowline", "rope"), ("windsor", "tie-a-windsor", "tie")]          # the knot, its tutorial, the thing with the knot in it
+KNOTS = [("bow", "tie-shoelaces", "shoe"), ("tie", "tie-a-tie", "tie"), ("bowline", "tie-a-bowline", "rope"), ("windsor", "tie-a-windsor", "tie"), ("bowtie", "tie-a-bow-tie", "tie")]          # the knot, its tutorial, the thing with the knot in it
 NODE = pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
 
 

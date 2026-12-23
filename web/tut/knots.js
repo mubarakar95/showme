@@ -12,6 +12,7 @@ import { RAD, add, blend, clamp, cross, cut, dense, dot, ease, even, FREE, len, 
 import { BOWLINE } from "./knots-more.js";
 import { TIE } from "./knots-ties.js";
 import { WINDSOR } from "./windsor.js";
+import { BOWTIE } from "./bowtie.js";
 
 // ------------------------------------------------------------ a shoelace bow
 // The shoe's last pair of holes is at x = -2.2 and 2.2. y is up from the shoe, z towards whoever wears it. "left" is the
@@ -101,7 +102,7 @@ const BOW = {
   },
 };
 
-export const KNOTS = { bow: BOW, tie: TIE, bowline: BOWLINE, windsor: WINDSOR };
+export const KNOTS = { bow: BOW, tie: TIE, bowline: BOWLINE, windsor: WINDSOR, bowtie: BOWTIE };
 
 // One moment on the way from one stage to the next. A stage on its own is frame(knot, stage, stage, 0).
 const kept = new Map();                                          // the last few, as the hands ask for the same moment again

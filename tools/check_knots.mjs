@@ -126,6 +126,10 @@ if (!only || only === "windsor") {
   const plain = sides([[0, 2, 4], [0, -5, 4], [0, -30, 4]]);
   expect("windsor, the end over the band and not through it", sides([[0, 2, 6], [0, -5, 6], [0, -30, 6]]), T("over")); expect("windsor, done, against Li Co Ri Lo Ci Ro Li Co T", T("done"), plain); expect("windsor, before it is pulled tight", T("down"), plain);
 }
+if (!only || only === "bowtie") {          // the shoelace bow's tests once more, on the cloth
+  const nape = [[-5, 9, -12], [0, 10, -14], [5, 9, -12]].reverse(), pair = (st) => { const F = frame("bowtie", st, st, 0); return which(closed(F.short, F.long, nape)); }, tip = (id, s) => { const l = frame("bowtie", "done", "done", 0)[id]; let b = 40; l.forEach((p, i) => { if (i > 40 && s * p[0] > s * l[b][0]) b = i; }); return l.slice(0, b + 1); };
+  expect("bow tie, ends only crossed", pair("crossed"), "no knot"); expect("bow tie, after the first half", pair("half"), "trefoil"); expect("bow tie, the short end folded", pair("fold"), "trefoil"); expect("bow tie, pulled by its ends", pair("done"), "trefoil"); expect("bow tie, loops cut at their tips", which(closed(tip("short", -1), tip("long", 1), nape)), "reef");
+}
 if (!only || only === "bowline") {
   // a braid of three strings, closed into a ring: 6_3 as it stands in the tables
   const braid = (word) => { const at = [0, 1, 2], way = at.map(() => []); word.forEach((g, i) => { const j = Math.abs(g) - 1, up = at.indexOf(j), lo = at.indexOf(j + 1); for (let k = 0; k < 8; k++) at.forEach((r, s) => { const t = k / 8, m = s === up ? j + t : s === lo ? j + 1 - t : r, h = (s === up ? 1 : s === lo ? -1 : 0) * Math.sign(g) * Math.sin(Math.PI * t), a = ((i + t) / word.length) * 2 * Math.PI; way[s].push([(3 + m) * Math.cos(a), (3 + m) * Math.sin(a), h]); }); at[up] = j + 1; at[lo] = j; }); const c = []; let s = 0; do { c.push(...way[s]); s = at[s]; } while (s); return c; };
