@@ -25,7 +25,7 @@ async function names() {
 
 async function mixes([k, of]) {
   const { Stage } = await import("/static/tut/stage.js"), { SHAPES } = await import("/static/tut/models.js");
-  const actions = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake"];
+  const actions = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake", "tie"];
   const targets = ["pan", "plate", "board", "bowl", "cup", "sink", "tap", "wheel", "wall", "lamp", "planter", "stove", "box", "outlet", "bottle", "tube", "toilet", "door", "car", "fabric", "remote", "colander"];
   const n0 = targets.length, bad = {}; let n = 0; const fail = (e, what) => (bad[e.message] ??= []).push(what);
   for (let i = k; i < SHAPES.length; i += of) for (const [t, source] of [[targets[i % n0]], [targets[(i * 7 + 3) % n0]], [targets[(i * 5 + 9) % n0]], [targets[(i * 3 + 1) % n0], "model"], [["bread", "round"][i % 2], "model"]]) {
@@ -44,7 +44,7 @@ async function mixes([k, of]) {
 async function built() {
   const { Stage } = await import("/static/tut/stage.js"), bad = {}; let n = 0;
   const forms = [["box", [8, 3, 6]], ["cylinder", [5, 12, 5]], ["cone", [6, 8, 6]], ["ball", [7, 7, 7]], ["ring", [9, 2, 9]], ["cup", [8, 9, 8]], ["sheet", [20, 0.1, 15]], ["cord", null], ["ribbon", null]];
-  const actions = ["place", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "scoop", "flip", "change", "shake"];
+  const actions = ["place", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "scoop", "flip", "change", "shake", "tie"];
   for (const [f, size] of forms) for (const finish of ["wood", "glass", "cloth"]) {
     const line = { path: [[-10, 1, 0], [0, 6, 4], [10, 1, 0]], thick: 1, width: 4 }, p = { id: "p", form: f, color: "#aa5533", finish, ...(size ? { size, at: [0, size[1] / 2, 0], turn: [0, 0, 0] } : line) };
     const looks = { moved: { change: [size ? { id: "p", at: [6, size[1] / 2 + 3, 2], turn: [0, 30, 180] } : { id: "p", path: [[-4, 1, 0], [0, 2, 9], [3, 9, 0]] }, { id: "new", form: "ball", size: [3, 3, 3], at: [0, 9, 0], color: "#ffffff" }] }, less: { gone: ["new"], change: [] } };

@@ -9,6 +9,7 @@
 import * as T from "../vendor/three.bundle.js";
 import { more } from "./models-more.js";
 import { custom } from "./custom.js";
+import { knots } from "./knot-models.js";
 
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const UP = V(0, 1, 0), D = T.MathUtils.degToRad;
@@ -453,6 +454,7 @@ M.plant = (o) => { const G = group(), ball = mesh(lathe([[0, 0], [0.42, 0], [0.5
 M.sack = (o) => { const m = M.bag({ ...o, name: o.name || "Compost", color: o.color || "#d8c7a0" }); m.g.scale.setScalar(1.25); m.h *= 1.25; m.r *= 1.25; for (const a of Object.values(m.anchors)) a.p.multiplyScalar(1.25); m.mouth.multiplyScalar(1.25); m.grip.p.multiplyScalar(1.25); return m; };
 
 more({ M, V, D, UP, euler, rng, canvasTex, tex, mat, phys, mesh, lathe, cyl, box, tube, group, shapeGeo, hexMesh, label, part, at, OVER, ROUND, PINCH, FLAT, HANDLE, UPRIGHT });
+knots({ M, V, D, canvasTex, tex, mat, phys, mesh, lathe, cyl, tube, group, part, at, OVER });
 
 export const SHAPES = Object.keys(M);
 export function build(o) {

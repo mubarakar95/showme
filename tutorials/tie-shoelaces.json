@@ -1,0 +1,36 @@
+{
+ "title": "Tie your shoelaces",
+ "kind": "other",
+ "tags": [
+  "tie",
+  "shoelaces",
+  "shoelace",
+  "laces",
+  "lace",
+  "shoe",
+  "shoes",
+  "trainers",
+  "sneakers",
+  "bow",
+  "undone"
+ ],
+ "not_for": [
+  "bow tie", "bowtie", "necktie", "a tie", "my tie", "windsor", "bowline", "reef", "square knot", "slip knot", "untie", "clean", "wash", "polish", "dry", "cap", "ribbon", "hair", "glue", "rope", "clove"
+ ],
+ "intro": "A bow that holds and still opens with one pull. About a minute.",
+ "safety": [
+  "Tuck very long ends in, so nobody treads on them."
+ ],
+ "objects": [
+  {"id": "shoe", "name": "shoe", "shape": "shoe", "color": "#3f7f9c"}
+ ],
+ "steps": [
+  {"id": "cross", "say": "Cross the white lace over the orange one.", "action": "tie", "uses": [], "target": "shoe", "at": "knot", "after": {"shoe.knot": "crossed"}, "zoom": 1.5, "label": "white over orange", "tip": "The two halves of the lace have different colours here, so you can see which goes where."},
+  {"id": "tuck", "say": "Tuck the end of the white lace under the orange one and up through the gap.", "action": "tie", "uses": [], "target": "shoe", "at": "knot", "after": {"shoe.knot": "tucked"}, "zoom": 1.5, "label": "the gap"},
+  {"id": "tight", "say": "Pull both ends out to the sides until the knot sits tight on the shoe.", "action": "tie", "uses": [], "target": "shoe", "at": "knot", "after": {"shoe.knot": "half"}, "zoom": 1.35, "label": "first knot"},
+  {"id": "loop", "say": "Make a tall loop with the orange lace and pinch it at the bottom.", "action": "tie", "uses": [], "target": "shoe", "at": "knot", "after": {"shoe.knot": "loop"}, "zoom": 1.35, "label": "first loop"},
+  {"id": "round", "say": "Take the white lace round behind the loop and back across the front.", "action": "tie", "uses": [], "target": "shoe", "at": "knot", "after": {"shoe.knot": "round"}, "zoom": 1.35, "label": "once round"},
+  {"id": "push", "say": "Push the middle of the white lace through the hole under it, so that it makes a second loop.", "action": "tie", "uses": [], "target": "shoe", "at": "knot", "after": {"shoe.knot": "through"}, "zoom": 1.3, "label": "the hole"},
+  {"id": "pull", "say": "Pull both loops out to the sides until the bow is tight.", "action": "tie", "uses": [], "target": "shoe", "at": "knot", "after": {"shoe.knot": "done"}, "zoom": 1.35, "label": "bow", "tip": "The loops should lie across the shoe. If they point to the toe and the heel, one half went the wrong way round and the bow will come undone."}
+ ]
+}

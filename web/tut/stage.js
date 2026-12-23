@@ -341,7 +341,7 @@ let puffTex = null;
 function puff() { if (puffTex) return puffTex; const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,.8)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (puffTex = new T.CanvasTexture(c)); }
 
 // ------------------------------------------------------------ acting one step out
-const ACTIONS = new Set(["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake"]);
+const ACTIONS = new Set(["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove", "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake", "tie"]);
 // Phases: reach for the thing (0-.14), bring it over (.14-.34), touch (.34-.42), the action (.42-.82),
 // away again (.82-1), unless the step leaves it there.
 class Act {
@@ -379,7 +379,7 @@ class Act {
   name(id, part) { const o = this.S.m[id].o; return part ? { handle: "tap handle", slot: "valve screw", main: o.name }[part] || part : o.name; }
   label(text, v) { if (text) this.labels.push({ text, v }); }
   floorBelow(s) { for (const m of Object.values(this.S.m)) if (m.hole && Math.abs(s.x - m.g.position.x) < m.hole.x && Math.abs(s.z - m.g.position.z) < m.hole.z) { const w = this.B.parts[m.id].water; return m.g.position.y + (w === "standing" ? -0.72 : -1.4); } return 0.02; }
-  elbow(P, side) { const s = side === "right" ? 1 : -1; if (s > 0 && this.tm?.floor === "wood") return this.a?.axis.z > 0.8 ? V(P.x + 3.4, P.y - 2.6, P.z + 1.7) : V(P.x + 4, Math.max(P.y, 0.2) + 1.5, P.z + 1.8); if (s < 0 && this.held?.wallHung) return V(P.x - 2.8, P.y - 2.8, P.z + 1.6); if (s < 0 && this.a?.axis.z > 0.8) return V(P.x - 1.4, P.y - 3.6, P.z + 2.2); if (this.st.action === "crack") return V(P.x + 4 * s, P.y + 0.9, P.z + 1.6); if (this.st.action === "pump") return V(P.x + 1.3 * s, P.y + 0.9, P.z + 4.5); return P.y < -0.5 ? V(P.x + 1.5 * s, 3.4, P.z + 2.7) : V(P.x + 3.2 * s, Math.max(P.y, 0.2) + 0.7, P.z + 4.0); }
+  elbow(P, side) { const s = side === "right" ? 1 : -1; if (this.tm?.knot) return this.tm.pinch.low ? V(P.x + 3.9 * s, P.y - 2.0, P.z + 0.5) : V(P.x + 4.2 * s, Math.max(P.y, 0.4) + 1.3, P.z + 1.4); if (s > 0 && this.tm?.floor === "wood") return this.a?.axis.z > 0.8 ? V(P.x + 3.4, P.y - 2.6, P.z + 1.7) : V(P.x + 4, Math.max(P.y, 0.2) + 1.5, P.z + 1.8); if (s < 0 && this.held?.wallHung) return V(P.x - 2.8, P.y - 2.8, P.z + 1.6); if (s < 0 && this.a?.axis.z > 0.8) return V(P.x - 1.4, P.y - 3.6, P.z + 2.2); if (this.st.action === "crack") return V(P.x + 4 * s, P.y + 0.9, P.z + 1.6); if (this.st.action === "pump") return V(P.x + 1.3 * s, P.y + 0.9, P.z + 4.5); return P.y < -0.5 ? V(P.x + 1.5 * s, 3.4, P.z + 2.7) : V(P.x + 3.2 * s, Math.max(P.y, 0.2) + 0.7, P.z + 4.0); }
 
   // a hand on a thing at pose ps, by its grip; k: 1 closed, 0 open
   hand(side, g, ps, k = 1, twist = 0, about = null) {
@@ -418,7 +418,7 @@ class Act {
     const fn = this[{ carry: "dump", change: "change_" }[act] || act];
     if (held) this.start = pose(held.g.position, held.g.quaternion);
     if (st.words) { this.words(); return; }
-    this.morphK = seg(p, 0.46, 0.8); for (const c of this.morphs) c.m.parts[c.n].morph(c.from, c.to, this.morphK);
+    this.morphK = st.action === "tie" ? lin(p, 0.2, 0.86) : seg(p, 0.46, 0.8); for (const c of this.morphs) c.m.parts[c.n].morph(c.from, c.to, this.morphK);
     fn.call(this);
     if (this.turned && this.tm?.custom && !this.morphs.length) this.tm.spin(st.at, this.turned);
     if (st.food && !st.halve && S.m[st.food].o.name && this.B.place[st.food] !== "hidden") this.label(S.m[st.food].o.name, this.tm.g.localToWorld(V(0.1, (this.tm.area?.y || 0) + 0.3, 0)));
@@ -464,6 +464,18 @@ class Act {
   words() {
     const S = this.S; this.markK = 0; for (const id of Object.keys(S.m)) S.food(id, this.B.marks[id] || [], 1);
     if (this.tm) this.label(this.tm.o.name, S.anchor(this.st.target, "main").p); this.focus = { ...this.wide };
+  }
+  // a knot, or a collar folded down: the thing itself knows how it moves (knots.js) and where the hands hold it
+  tie() {
+    const { tm, p } = this, c = this.morphs.find((x) => x.m === tm && x.m.parts[x.n].hands); if (!c) return;          // just look
+    const k = this.morphK, all = (x) => tm.parts[c.n].hands(c.from, c.to, x), at = (x) => 0.2 + 0.66 * x, now = all(k); this.a = { ...this.a, axis: UP.clone(), grip: null };
+    for (const side of ["right", "left"]) {
+      const l = now[side]; if (!l?.length) continue; let q = l[0].p, i = l.findIndex((h) => k <= h.to), open = 1; if (i < 0) i = l.length - 1; const h = l[i]; q = h.p;
+      if (k < h.from) { const b = all(h.from)[side][i].p; if (i) { const a = all(l[i - 1].to)[side][i - 1].p, x = seg(k, l[i - 1].to, h.from); q = a.lerp(b, x).add(V(0, 0.5, side === "left" ? 0 : 0).multiplyScalar(Math.sin(Math.PI * x))); q.x += (side === "right" ? 0.8 : -0.8) * Math.sin(Math.PI * x); open = 1 - Math.sin(Math.PI * x); } else q = b; }
+      else if (k > h.to) q = all(h.to)[side][i].p;
+      const p0 = Math.max(0.17, at(l[0].from) - 0.02), p1 = Math.min(0.88, at(l[l.length - 1].to)), come = 1 - seg(p, p0 - 0.16, p0), away = seg(p, p1, p1 + 0.1), d = Math.max(come, away); if (d > 0.98) continue;
+      const P = tm.g.localToWorld(q.clone()).add(V(side === "right" ? 2.6 : -2.6, tm.pinch.low ? -0.8 : 0.9, 0.7).multiplyScalar(d)); this.hand(side, { ...tm.pinch, p: V() }, pose(P, new T.Quaternion()), Math.min(open, seg(p, p0 - 0.04, p0 + 0.02), 1 - seg(p, p1 - 0.01, p1 + 0.04)));
+    }
   }
   // the thing goes from one look to the next, with the hands (or the held tool) on the parts that move most
   change_() {

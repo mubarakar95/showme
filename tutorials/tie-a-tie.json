@@ -1,0 +1,32 @@
+{
+ "title": "Tie a tie",
+ "kind": "other",
+ "tags": [
+  "tie",
+  "necktie",
+  "four-in-hand",
+  "suit",
+  "interview",
+  "wedding"
+ ],
+ "not_for": [
+  "bow tie", "bowtie", "windsor", "pratt", "kelvin", "half hitch", "shoe", "lace", "untie", "clean", "wash", "iron", "tie dye", "tie-dye", "zip tie", "cable tie"
+ ],
+ "intro": "The four-in-hand, the simplest tie knot. The picture works like a mirror: its right is your right. About two minutes.",
+ "safety": [
+  "Never pull the knot tight against your throat: leave room for a finger."
+ ],
+ "objects": [
+  {"id": "tie", "name": "tie", "shape": "necktie", "color": "#7c1f33"}
+ ],
+ "steps": [
+  {"id": "hang", "say": "Turn your collar up and hang the tie round your neck, the wide end on your right and about 25 cm lower.", "action": "tie", "uses": [], "target": "tie", "at": "main", "zoom": 3.2, "label": "wide end", "tip": "The narrow end stays still from here on. Only the wide end moves."},
+  {"id": "cross", "say": "Lay the wide end across the front of the narrow one, to the left.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "crossed"}, "zoom": 1.55, "label": "over the front"},
+  {"id": "behind", "say": "Take it behind the narrow end, back to the right.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "behind"}, "zoom": 1.55, "label": "behind"},
+  {"id": "again", "say": "Bring it across the front to the left once more.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "front"}, "zoom": 1.55, "label": "over the front again"},
+  {"id": "up", "say": "Push the wide end up behind the knot and out over the top.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "up"}, "zoom": 1.55, "label": "up behind"},
+  {"id": "down", "say": "Tuck it down through the band you made across the front, and pull it all the way.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "down"}, "zoom": 1.55, "label": "through the front band"},
+  {"id": "tight", "say": "Hold the narrow end and slide the knot up to your collar.", "action": "tie", "uses": [], "target": "tie", "at": "knot", "after": {"tie.knot": "done"}, "zoom": 1.55, "label": "knot"},
+  {"id": "collar", "say": "Fold your collar down over the tie.", "action": "tie", "uses": [], "target": "tie", "at": "collar", "after": {"tie.collar": "down"}, "zoom": 1.5, "label": "collar", "tip": "The wide end should reach your belt. If it does not, start again with it hanging lower."}
+ ]
+}

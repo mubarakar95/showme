@@ -31,9 +31,9 @@ SHAPES = ["round", "tomato", "bread", "egg", "ginger", "bottle", "jar", "shaker"
           "sandpaper", "scraper", "brush", "ring", "washer", "lever", "pump", "wheel", "tube", "patch", "glue", "lamp",
           "bulb", "outlet", "wall", "picture", "planter", "plant", "trowel", "ladle", "whisk", "colander", "pancake", "packet",
           "dropper", "fabric", "button", "pincushion", "needle", "spool", "scissors", "flapper", "toilet", "door", "wedge",
-          "sticks", "carwheel", "brace", "jack", "car", "battery", "remote"]
+          "sticks", "carwheel", "brace", "jack", "car", "battery", "remote", "shoe", "necktie"]
 ACTIONS = ["place", "carry", "pour", "cut", "stir", "sprinkle", "rinse", "wipe", "twist", "press", "open", "remove",
-           "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake"]
+           "insert", "heat", "wait", "check", "pump", "hit", "crack", "scoop", "flip", "stitch", "change", "shake", "tie"]
 KINDS = ["cooking", "repair", "craft", "other"]
 MAX_STEPS, MAX_OBJECTS = 14, 12
 
@@ -152,6 +152,8 @@ def validate(d: dict) -> dict:
         out["scene"] = d["scene"]
     if d.get("tags"):
         out["tags"] = [_text(t, 30).lower() for t in d["tags"][:12]]
+    if d.get("not_for"):                     # requests that share its words but mean something else
+        out["not_for"] = [_text(t, 30).lower() for t in d["not_for"][:24]]
     return out
 
 
@@ -224,6 +226,8 @@ def match(message: str, items: list[dict], strict: bool = False) -> dict | None:
         return None
     best, best_score = None, (0.0, 0)
     for t in items:
+        if any(re.search(rf"\b{re.escape(w)}", message.lower()) for w in t.get("not_for", [])):      # another knot than the one it ties
+            continue
         title = _words(t["title"])
         known = title | _words(" ".join(t.get("tags", [])))
         score = (len(asked & known) / len(asked), len(asked & title))      # equally good: the one whose title says it
