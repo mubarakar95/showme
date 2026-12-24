@@ -10,6 +10,7 @@ pose (R, t) that takes it from where it was made to where it is now, so nothing 
 from __future__ import annotations
 
 import math
+import re
 from itertools import pairwise
 
 RESULTS = {
@@ -347,6 +348,8 @@ class Body:
                 self.state[n] = "gone"
             ids = [p["id"] for n in (name, *along) for p in self.of(n)]
             return {"change": [], "gone": ids, "fade": ids}
+        if result == "open" and "out" in self.joints.get(name, {}) and not {"open", "shut", "with"} & set(self.joints[name]) and re.search(r"lid|cap|cover", name):
+            result = "off"                                    # it has no hinge: a lid like that is lifted off
         if was == "gone":                                     # a new one takes its place
             if result not in ("on", "in", "closed"):
                 return None

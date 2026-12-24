@@ -198,7 +198,7 @@ def thermometer(m, c):
     m.cyl("button", 2.4, 0.6, (12, 3, 0), "#4a90c0", "plastic", face=[0, 1, 0])
 
 
-@thing("blood_pressure_monitor", r"blood[- ]pressure (monitor|cuff|machine|meter)|(glucose|blood sugar) (meter|monitor)|glucometer|pulse oximeter|nebuli[sz]er|hearing aids?", "#eef1f2", "table")
+@thing("blood_pressure_monitor", r"blood[- ]pressure (monitor|cuff|machine|meter)|(glucose|blood sugar) (meter|monitor)|glucometer|pulse oximeter|nebuli[sz]er", "#eef1f2", "table")
 def blood_pressure_monitor(m, c):
     m.box("monitor", (18, 6, 14), (-8, 3.2, 0), c, "plastic", round=1.6, face=[0, 1, 0])
     with m.on("top", (-9.6, 6.2, 1)):
@@ -230,7 +230,7 @@ def pill_bottle(m, c):
     m.joint("pills", behind="cap", out=[0, 11, 6])
 
 
-@thing("wheelchair", r"wheel ?chair( (brake|wheel|seat|footrest))?|walking frame|walker|rollator|crutch(es)?|walking stick|cane", "#2f3a44", "floor")
+@thing("wheelchair", r"wheel ?chair( (brake|wheel|seat|footrest))?", "#2f3a44", "floor")
 def wheelchair(m, c):
     for x, o in ((13, ""), (-13, "other ")):
         wheel(m, f"{o}rear wheel" if o else "wheel", 29, 1.8, (x, 14.5, -3), "x", spokes=6)
@@ -285,7 +285,7 @@ def child_seat(m, c):
     m.joint("headrest", up=[0, 5, 0])
 
 
-@thing("razor", r"(safety |electric |disposable |beard |hair )?(razor|shaver|trimmer|clippers?)( (blade|head))?|nail (clippers?|scissors)|electric toothbrush", "#3a4a5c", tool={"grip": [0, 11, 0], "thick": 2.2, "hold": "upright", "tilt": 30})
+@thing("razor", r"(safety |disposable |cut[- ]throat )?(razor|shaver)( (blade|head))?", "#3a4a5c", tool={"grip": [0, 11, 0], "thick": 2.2, "hold": "upright", "tilt": 30})
 def razor(m, c):
     m.cord("handle", [[0, 4, 0], [0, 11, 0.6], [0, 19, 0]], 1.9, c, "rubber")
     m.box("head", (7, 2.2, 1.6), (0, 2.6, 0.6), STEEL, "chrome", [24, 0, 0], round=0.4, face=[0, 0, 1])

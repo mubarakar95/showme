@@ -439,7 +439,7 @@ HANDHELD = {"brush", "towel", "knife", "scissors", "spoon", "spatula", "glue", "
 EITHER = {"mug", "bag", "oven", "plate", "kettle"}                                                # drawn from parts when it is what gets repaired
 AT_THE_STOVE = {"kettle", "oven", "microwave", "toaster", "blender", "fridge", "bucket", "funnel"}
 FROM_THE_LIBRARY = {"mug", "gas_stove", "measuring_cup", "ceiling_light", "broom", "cardboard_box"}                      # good enough there, or better: it has a flame, it pours
-COOKS = things.FOOD | {"rice_cooker", "air_fryer", "stand_mixer", "coffee_machine", "bbq", "gas_stove", "baking_tray", "grater", "rolling_pin", "peeler", "can_opener", "kitchen_scales", "ice_maker", "water_dispenser", "sous_vide", "campfire", "sink_unit", "wine_bottle", "corkscrew"}      # and what the library has no model of
+COOKS = things.FOOD | {"rice_cooker", "air_fryer", "stand_mixer", "coffee_machine", "bbq", "gas_stove", "baking_tray", "grater", "rolling_pin", "peeler", "can_opener", "kitchen_scales", "ice_maker", "water_dispenser", "sous_vide", "campfire", "sink_unit", "wine_bottle", "corkscrew", "waffle_maker"}      # and what the library has no model of
 NEW = re.compile(r"\b(new|replacement|spare|fresh)\b")
 LEFTOVER = re.compile(r"\b(old|dried|excess|residue|leftover|dead)\b")
 PAIR = re.compile(r"\b(dead|flat|good|donor|working|charged|first|second|left|right|front|rear|big|small|large|empty|full|clean|dirty|red|black|blue|green|white|other)\b")
@@ -945,6 +945,8 @@ def tidy(plan: dict, message: str = "") -> dict:
                 result = "off"                                                            # "pull the base away from the body": it does not swing
             if action == "press" and result in ("down", "in") and o.get("thing") and (target, part) not in off and not {"up", "out"} & set(things.make(o["thing"])[1].get(part, {})):
                 result = None                                                             # pressed where it is: a seat doesn't leave its backrest
+            if result == "out" and action == "remove" and part and o.get("thing") and not re.search(r"drawer|tray|rack|shelf|crumb|basket", part):
+                result = "off"                                                            # an old battery that is lifted out is laid down, not left halfway
             if action == "press" and result == "on" and part and re.search(r"button|switch|key", part) and (target, part) not in off and not new:
                 result = None                                                             # "press the start button on the monitor": it was there all along
             if action == "insert" and uses and objects[uses[0]].get("thing") == "corkscrew":

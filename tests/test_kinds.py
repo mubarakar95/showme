@@ -2,7 +2,7 @@
 import json
 
 import pytest
-from showme import kinds, moves, planner, things
+from showme import kinds, moves, planner, things, tutor
 
 
 def plan(objects, steps, title="T", scene="table"):
@@ -312,3 +312,43 @@ def test_what_is_back_on_is_not_put_back_twice():
 def test_a_button_was_there_all_along():
     t = steps([("monitor", "custom")], [{"say": "Press the start button on the monitor.", "action": "press", "uses": ["monitor"], "target": "monitor", "part": "button", "result": "other", "becomes": "The display lights up."}], "how to use a blood pressure monitor")
     assert "after" not in t["steps"][0] and t["steps"][0]["at"] == "button"
+
+
+NAMED = {**dict.fromkeys(("string cutter", "hand blender", "hearing aid", "smart plug", "ear plugs", "barbed wire", "massage chair", "tambourine", "resistance band", "lobster", "trumpet", "curling iron", "jigsaw puzzle", "dog bed",
+                          "vase", "pasta machine", "air compressor", "pencil sharpener", "xylophone", "inhaler", "coconut", "nail clippers", "spinning top", "roller skates", "hot water bottle", "lunch box", "cat tree", "easel", "compass",
+                          "hockey stick", "leaf blower", "grass trimmer", "punching bag", "fairy lights"), None),
+         "spade": "spade", "garden fork": "garden_fork", "axe": "axe", "electric scooter": "scooter", "cricket bat": "cricket_bat", "baseball bat": "baseball_bat", "golf club": "golf_club", "kettlebell": "kettlebell", "yoga mat": "yoga_mat",
+         "exercise bike": "exercise_bike", "bike helmet": "helmet", "walker": "walking_frame", "crutches": "crutches", "cane": "walking_stick", "electric toothbrush": "electric_toothbrush", "beard trimmer": "hair_clippers",
+         "mouse trap": "mouse_trap", "sandwich maker": "waffle_maker", "door bell": "doorbell", "aquarium filter": "aquarium_filter", "projector": "projector", "staircase": "stairs", "rubik's cube": "cube_puzzle", "water meter": "water_meter",
+         "p trap": "trap", "broom": "broom", "racket": "racket", "chainsaw": "hedge_trimmer", "toaster": "toaster", "wheelchair": "wheelchair", "treadmill": "treadmill", "water filter": "water_purifier", "security camera": "security_camera",
+         "kitchen chimney": "exhaust_fan", "fish tank": "fish_tank", "spark plug": "engine_bay", "rose bush": "shrub", "backpack": "bag"}
+
+
+@pytest.mark.parametrize("name", NAMED)
+def test_a_name_gets_its_own_drawing_or_none(name):
+    """A spade is no broom. What we have no drawing of is described by the model, which beats the wrong thing."""
+    assert things.find(name) == NAMED[name]
+
+
+def test_a_kitchen_chimney_is_a_cooker_hood_and_a_chimney_is_not_for_beginners():
+    assert tutor.hazard("my kitchen chimney is not sucking smoke") is None and tutor.hazard("sweep my chimney") == "chimney"
+    assert things.mentioned("my kitchen chimney is not sucking smoke") == ["exhaust_fan"]
+
+
+def test_an_old_battery_that_is_lifted_out_makes_room():
+    t = steps([("doorbell", "button"), ("old battery", "battery"), ("new battery", "battery")], [
+        {"say": "Slide the cover off.", "action": "open", "target": "doorbell", "part": "cover", "result": "open"},
+        {"say": "Lift the old battery out of the compartment.", "action": "remove", "target": "old battery", "result": "out"},
+        {"say": "Push the new battery into the slot.", "action": "insert", "uses": ["new battery"], "target": "doorbell", "part": "battery", "result": "in"}], "how to replace a door bell battery")
+    assert [(k["part"], k["result"]) for k in t["objects"][0]["looks"].values()][1] == ("battery", "off")
+    b = moves.Body(*things.make("doorbell")[:2])
+    b.step("cover", "open")
+    assert b.state["cover"] == "off"                                        # it has no hinge
+
+
+def test_the_bonnet_is_opened_when_the_steps_say_so():
+    t = steps([("car", "car"), ("new bulb", "bulb")], [{"say": "Open the bonnet.", "action": "open", "target": "car", "part": "bonnet"}, {"say": "Pull the old bulb out.", "action": "remove", "target": "car", "part": "bulb", "result": "off"}],
+              "how to replace a car headlight bulb")
+    assert t["objects"][0]["thing"] == "engine_bay" and [s["at"] for s in t["steps"]] == ["bonnet", "headlight_bulb"]
+    has = lambda say: any(p["of"] == "bonnet" for p in things.make("engine_bay", "", say)[0])
+    assert has("Open the bonnet") and has("Lift the hood and prop it") and not has("Pull out the dipstick")

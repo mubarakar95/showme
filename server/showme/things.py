@@ -1100,7 +1100,7 @@ def iron(m, c):
     m.cord("cable", [[-13, 9, 0], [-18, 6, 2], [-22, 0.6, 7], [-14, 0.6, 13]], 1, BLACK, "rubber")
 
 
-@thing("toaster", "toaster|sandwich (maker|press|toaster)|waffle maker", "#c9ced2", "table")
+@thing("toaster", "toaster", "#c9ced2", "table")
 def toaster(m, c):
     m.box("body", (32, 19, 17), (0, 11.4, 0), c, "chrome", round=3.4, face=[0, 0, 1])
     for z in (-3.4, 3.4):
@@ -1208,7 +1208,7 @@ def bicycle(m, c):
         m.joint(w, flat=False, turned=60)
 
 
-@thing("skateboard", "skate ?board|longboard|(kick ?|push )?scooter|roller ?(blade|skate)s?", "#a8552e", "table")
+@thing("skateboard", "skate ?board|longboard", "#a8552e", "table")
 def skateboard(m, c):
     m.slab("deck", [(-27, 0), (-24, -5.6), (-15, -7), (15, -7), (24, -5.6), (27, 0), (24, 5.6), (15, 7), (-15, 7), (-24, 5.6)], 1.4, (0, 7.6, 0), c, "wood", round=0.5, smooth=True)
     for x, k in ((-15, "other "), (15, "")):
@@ -1275,7 +1275,7 @@ def guitar(m, c):
     m.joint("tuning peg", turned=180)
 
 
-@thing("hose", "(garden |water )?hose( pipe)?|hosepipe|sprinkler", "#3f8f4f", "table")
+@thing("hose", "(garden |water )?hose( pipe)?|hosepipe", "#3f8f4f", "table")
 def hose(m, c):
     path = [[round((16 - 0.5 * i / 12) * math.cos(math.radians(30 * i)), 2), 1.2 + 2.2 * (i // 12), round((13 - 0.4 * i / 12) * math.sin(math.radians(30 * i)), 2)] for i in range(24)]
     m.cord("hose", path, 2.2, c, "rubber", spot=[0, 5, 12.4])
@@ -1299,7 +1299,7 @@ def padlock(m, c):
     m.joint("key", out=[0, 0, 9], turned=90)
 
 
-@thing("broom", "broom|mop|(floor )?brush|squeegee|rake|spade|shovel|(garden )?fork|axe", "#b98a5a", "table")
+@thing("broom", "broom|mop|(floor )?brush|squeegee", "#b98a5a", "table")
 def broom(m, c):
     m.cyl("handle", 2, 42, (-6, 1.6, 0), c, "wood", "x", face=[0, 1, 0])
     m.box("head", (4.6, 3.4, 22), (18, 1.8, 0), shade(c, 0.7), "wood", round=0.8)
@@ -1350,7 +1350,7 @@ def wall_(m, c):
     m.fault("hole", "crack", "stain")
 
 
-@thing("floorboards", "(squeaky |creaky |loose |wooden |laminate )?(floor ?boards?|floors?|laminate|decking|planks?)|stairs?|steps?", "#b07a45", "table")
+@thing("floorboards", "(squeaky |creaky |loose |wooden |laminate )?(floor ?boards?|floors?|laminate|decking|planks?)", "#b07a45", "table")
 def floorboards(m, c):
     for i in range(5):
         m.box("board" if i == 2 else "other boards", (56, 1.6, 7), (0, 3.4, -15 + 7.4 * i), shade(c, 1.06 if i == 2 else 0.94 + 0.03 * (i % 2)), "wood", round=0.25)
@@ -1395,6 +1395,13 @@ def tent(m, c):
     for s in (-1, 1):
         m.cord("guy rope" if s > 0 else "other guy rope", [[s * 9, 15, 18], [s * 26, 0.6, 20]], 0.4, "#e0a52a", "cloth")
         m.cyl("peg" if s > 0 else "other peg", 0.9, 5, (s * 26, 1.6, 20), STEEL, "metal", [0, 0, -s * 20])
+    for s in (-1, 1):
+        of = "door" if s > 0 else "other door"
+        m.slab(of, [[0, -28], [s * 16.6, 0], [0, 0]], 0.3, (0, 0.4, 17.4), shade(c, 1.18), "cloth", [90, 0, 0], round=0.04, face=[0, 0, 1], spot=[s * 5, 9, 17.7])
+    m.joint("door", open=([16.6, 0.4, 17.4], [-0.51, 0.86, 0], 150))
+    m.row("zip", [[0, 1, 17.8], [0, 27, 17.8]], (1.3, 0.5, 0.4), "#e6c13d", "brass", gap=0.9, face=[0, 0, 1])
+    m.box("slider", (1.8, 2.4, 0.8), (0, 8, 18.2), STEEL, "chrome", round=0.3, face=[0, 0, 1])
+    m.joint("slider", up=[0, 9, 0])
     m.slab("tear", [(-2.6, 0), (0, -0.7), (2.6, 0), (0, 0.7)], 0.12, (8.8, 14.7, 4), "#1f2a1d", "paint", [0, 0, -58.7], round=0.02)
     m.fault("tear")
 
@@ -1696,7 +1703,7 @@ def make(key: str, color: str = "", about: str = "") -> tuple[list[dict], dict, 
     """(parts, joints, how it is held if it is a tool) of a ready-made thing. ``about``: what the tutorial says; a fault that it
     doesn't mention is left out."""
     parts, joints, tool, faults = _made(key, lifted(color, 0x38) if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") else "")
-    off = {f for f in faults if not (re.search(r"\bflame|\bburning\b|\blight(ing|s)? |\blit\b|\b(start|make|build|put out)\b.* fire\b", about.lower()) if f == "flames" else None) and not any(w[:5] in about.lower() for w in f.split("_") if w not in ("loose", "part", "broken"))}
+    off = {f for f in faults if not (re.search(r"\bflame|\bburning\b|\blight(ing|s)? |\blit\b|\b(start|make|build|put out)\b.* fire\b", about.lower()) if f == "flames" else re.search(r"\b(open|lift|raise|close|shut|prop)\w*\b[^.;]{0,24}\bhood", about.lower()) if f == "bonnet" else None) and not any(w[:5] in about.lower() for w in f.split("_") if w not in ("loose", "part", "broken"))}
     return [dict(p) for p in parts if p["of"] not in off], joints, dict(tool) if tool else None
 
 
@@ -1728,7 +1735,7 @@ def names(key: str) -> list[str]:
 # Looks like the name of one of these things, and isn't.
 NOT = re.compile(r"\b(chocolate|candy|snack|milk|juice|egg|match) ?(bar|can|carton|box)|\b(sleeping|punch) ?bag|\b(battery|ice|gel|heat) pack|\b(chopping|cutting|bread|surf|snow|skirting|dart) ?board|\bpaint ?brush|\b(rubber|elastic) band|\bwater (jug|glass)\b|"
                  r"\bpizza (cutter|wheel)|\b(paper|kitchen|dish|tea|hand|bath) towels?|\btea ?bags?|\b(plastic|freezer|sandwich|zip ?lock|bin|paper) bag|\btable ?(spoon|cloth)|\b(shoe|dish) ?rack|"
-                 r"\b(drain|plumbing|plumber'?s) (snake|auger)|\bwall plugs?|\bsoldering iron|\b(hockey|walking|glue|drum|fiddle) ?sticks?|\b(paper|chinese|sky) lantern|\btape measure|\bmeasuring tape|"
+                 r"\b(drain|plumbing|plumber'?s) (snake|auger)|\bwall plugs?|\bsoldering iron|\b(hockey|glue|drum|fiddle) ?sticks?|\b(paper|chinese|sky) lantern|\btape measure|\bmeasuring tape|"
                  r"(?<!spray )\b(paint|wood|varnish|primer|filler)$")
 # Words for a body, which are also words for other things: a wiper has an arm, a needle an eye, a chair legs.
 OF_A_BODY = {"person", "foot", "hand", "head", "teeth", "heart", "lungs", "brain", "eyeball", "bones"}
@@ -1741,6 +1748,7 @@ IN_HAND = {
 }
 # "AC unit", when the request is about the one outside
 VARIANTS = {                                                          # None: a thing we don't have, for all its name
+    "car": [(r"\bhead ?(light|lamp)s?\b.*\b(bulb|unit|housing|assembly)|\bbulb\b.*\bhead ?(light|lamp)", "engine_bay")],
     "person": [(r"^((\w+ )?chest|trunk)\b.*\b(lids?|drawers?|hinges?|locks?|padlock|wood\w*|toys?|treasure|storage)\b", None)],
     "radiator": [(r"\b(paraffin|kerosene|gas|propane|patio|fan|oil|space|electric|infrared|halogen|ceramic|portable|convector|wicks?|fuel) ?(heater|filled)?\b(?=.*\b(heater|wick|fuel))|\bheater\b.*\b(wick|fuel)", None)],
     "bbq": [(r"\bbee", None)],
@@ -1755,9 +1763,20 @@ SMALL = {"screw_part", "nut_part", "spring_part", "patch_part"}                 
 IMPLEMENT = re.compile(r"\b(tools?|puller|remover|snake|auger|opener|kit|cleaner)$")
 
 
+# Names in which the words above say something else: "nail clippers" don't look like a razor. Better described by the model than drawn wrong.
+MISNAMED = re.compile(r"\bpiping bags?|\bpunch(ing)? ?bags?|\b(hand|immersion|stick) blenders?|\bhearing aids?|\bmake-?up brush(es)?|\b(smart|bath|sink|ear) plugs?|\bbarbed wire|\bcake stands?|\bcash registers?|\bmassage chairs?|"
+                      r"\bjoysticks?|\b(door|coat|towel|candle) (rail|holder|rack)s?|\bfairy lights?|\bchristmas lights?|\bcymbals?|\btambourines?|\b(resistance|exercise) bands?|\bgenerators?|\bcontact lens cases?|\blobsters?|"
+                      r"\bbath ?tubs?|\b(saxophone|trumpet|trombone|harmonica|bagpipe|tuba)s?|\bvr (headset|goggles)|\bcurling (irons?|tongs?|wands?)|\b(jigsaw )?puzzles?(?! cube)|\bplaying cards?|\bdice|\bdomino(es)?|\b(dog|cat|pet) (bed|bowl|flap)s?|"
+                      r"\bvases?|\bsnow chains?|\b(pasta|egg|soda) (machine|maker|cooker)s?|\bair compressors?|\bcrochet hooks?|\bpencil sharpeners?|\bxylophones?|\binhalers?|\bpill (organi[sz]er|box)(es)?|\bcoconuts?|\bradiator hoses?|"
+                      r"\bnail (clippers?|scissors)|\bclothes steamers?|\bspinning tops?|\broller ?(blade|skate)s?|\bfeather dusters?|\bhot water bottles?|\blunch ?box(es)?|\bpomegranates?|\bdumplings?|\btie rods?|\browing machines?|\bcat trees?|"
+                      r"\btv stands?|\beasels?|\bweather ?vanes?|\bcompass(es)?|\bshuttlecocks?|\bhockey sticks?|\bleaf blowers?|\bstrimmers?|\b(string|weed|grass|edge) (trimmer|cutter|whacker|eater)s?|\b(ant|fly) traps?|\bgarage (door )?openers?")
+
+
 def find(name: str) -> str | None:
     """The ready-made thing a name stands for: the longest match wins, so "bicycle chain" is a bicycle and "smoke alarm" no alarm clock."""
     n = re.sub(r"[^a-z0-9' -]", " ", name.lower()).strip()
+    if MISNAMED.search(n):
+        return None
     if " " in n and (key := called(n)):
         return key
     if NOT.search(n):
@@ -1792,6 +1811,7 @@ def in_full(name: str, text: str) -> str:
 def mentioned(text: str) -> list[str]:
     """The things a request is about, tools and loose parts aside: "the zip on my jacket is stuck" is about a jacket and a zip."""
     n, found = re.sub(r"[^a-z0-9' -]", " ", text.lower()), []
+    n = MISNAMED.sub(lambda m: " " * len(m[0]), n)
     if NOT.search(n):
         return []
     for key, t in THINGS.items():
@@ -1857,6 +1877,7 @@ gear: cassette derailleur
 grille guard: grille
 hub: motor
 canopy: ceiling plate
+hood: bonnet
 downrod: rod
 heater: panel
 interior inside exterior outside surface: body wall
@@ -2052,5 +2073,5 @@ def stitches(parts: list[dict], n: int) -> dict:
 
 
 # the rest of the things, by where they are found; each registers its own (they need what is defined above)
-from . import things_home, things_out, things_people, things_play  # noqa: F401
+from . import things_home, things_more, things_out, things_people, things_play  # noqa: F401
 from .things_food import FOOD  # noqa: F401

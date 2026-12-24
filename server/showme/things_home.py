@@ -329,7 +329,7 @@ def solar_panel(m, c):
 
 # ---------------------------------------------------------------- water and safety
 
-@thing("water_purifier", r"(water|ro|reverse osmosis|under[- ]sink|kitchen|tap|sediment|carbon|aquarium)( water)? (purifier|filter|softener|filtration system)( cartridge| housing| system)?|(ro|water) (system|membrane)|filter cartridge", "#f2f4f4", "floor")
+@thing("water_purifier", r"(water|ro|reverse osmosis|under[- ]sink|kitchen|tap|sediment|carbon)( water)? (purifier|filter|softener|filtration system)( cartridge| housing| system)?|(ro|water) (system|membrane)|filter cartridge", "#f2f4f4", "floor")
 def water_purifier(m, c):
     F.wall(m, 56, 50)
     m.box("bracket", (44, 6, 5), (0, 42, 2.6), "#8d949b", "metal", round=0.4, face=[0, 0, 1])
@@ -363,7 +363,7 @@ def water_dispenser(m, c):
     m.joint("drip tray", out=[0, 0, 6])
 
 
-@thing("stop_valve", r"(stop|shut[- ]?off|gate|ball|water|mains|isolation|gas)( water)? (valve|tap|cock)|stopcock|water meter|gas meter|meter", "#c0392b", "table")
+@thing("stop_valve", r"(stop|shut[- ]?off|gate|ball|water|mains|isolation|gas)( water)? (valve|tap|cock)|stopcock", "#c0392b", "table")
 def stop_valve(m, c):
     m.cyl("pipe", 4.4, 46, (0, 9, 0), F.COPPER, "metal", "x", face=[0, 0, 1], spot=[-14, 9, 2.4])
     m.cyl("body", 7, 11, (0, 9, 0), BRASS, "brass", "x", face=[0, 0, 1])

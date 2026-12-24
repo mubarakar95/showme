@@ -56,7 +56,7 @@ def car(m, c):
         m.text("number plate", "SHOW ME", (7, 1.8), (0, 0, 0), "#f4f4ee", BLACK)
 
 
-@thing("engine_bay", r"((car|vehicle|engine|motor|diesel|brake|power steering|windscreen|washer|screen ?wash|radiator|coolant|antifreeze|air|under[- ]?bonnet|under[- ]?hood) )*(engine( bay| compartment)?|dip ?stick|coolant( (reservoir|tank|level|cap))?|(oil|coolant|washer|brake) (cap|reservoir|filler|fluid|level)( cap| level)?|washer fluid|brake fluid|screen ?wash|antifreeze|engine air filter|spark plugs?|alternator|serpentine belt|fan belt|timing belt)|engine oil|motor oil|oil (change|level|check|filter)", "#59626a", "table")
+@thing("engine_bay", r"((car|vehicle|engine|motor|diesel|brake|power steering|windscreen|washer|screen ?wash|radiator|coolant|antifreeze|air|under[- ]?bonnet|under[- ]?hood) )*(engine( bay| compartment)?|dip ?stick|((car|front) )?head ?(light|lamp)( (bulb|unit|housing|assembly|connector))?|coolant( (reservoir|tank|level|cap))?|(oil|coolant|washer|brake) (cap|reservoir|filler|fluid|level)( cap| level)?|washer fluid|brake fluid|screen ?wash|antifreeze|engine air filter|spark plugs?|alternator|serpentine belt|fan belt|timing belt)|engine oil|motor oil|oil (change|level|check|filter)", "#59626a", "table")
 def engine_bay(m, c):
     """Seen from the front of the car with the bonnet up."""
     m.box("bay", (58, 14, 40), (0, 7, 0), "#30363c", "metal", round=1)
@@ -64,6 +64,19 @@ def engine_bay(m, c):
     for x in (-28, 28):
         m.box("wing", (4, 16, 42), (x, 9, 0), "#2f6fae", "plastic", round=1.4)
     m.box("grille", (52, 9, 2), (0, 8, 21), BLACK, "plastic", round=0.6, face=[0, 0, 1])
+    m.box("bonnet", (58, 1, 40), (0, 45.1, -11.5), "#2f6fae", "plastic", [-65, 0, 0], round=0.4, face=[0, 0.4, 0.9])
+    m.fault("bonnet")
+    m.box("bulkhead", (58, 13, 1.6), (0, 20.4, -20.8), "#30363c", "metal", round=0.3)
+    m.joint("bonnet", shut=([0, 27, -20], [1, 0, 0], 65))
+    for x, k in ((22, ""), (-22, "other ")):
+        m.box(k + "headlight", (11, 7, 6), (x, 13, 20), "#dfeaee", "clear", round=1.4, face=[0, 0, 1])
+        m.ball(k + "headlight", (6, 5.4, 4), (x, 12.6, 20.6), "#f7f1d8", "chrome")
+    m.cyl("headlight bulb", 1.8, 4, (22, 16.6, 19.4), "#fff6d8", "glass")
+    m.cyl("headlight bulb", 3, 1.2, (22, 18.6, 19.4), STEEL, "metal", face=[0, 1, 0])
+    m.box("connector", (3.4, 2.6, 2.6), (22, 20.4, 19.4), BLACK, "plastic", round=0.5, face=[0, 1, 0])
+    m.cord("connector", [[22, 21.6, 19.4], [23.4, 23.4, 18], [25.4, 21, 15.6], [25.8, 17, 14.6]], 0.7, "#2b2f35", "rubber")
+    m.joint("connector", out=[0, 8, 4])
+    m.joint("headlight bulb", behind="connector", out=[0, 11, 5])
     m.box("engine cover", (24, 4, 17), (-1, 17.6, -2), c, "plastic", round=1.2, face=[0, 1, 0])
     m.text("engine cover", "ENGINE", (13, 3.4), (-1, 19.66, -3), c, WHITE, turn=[-90, 0, 0], face=[0, 1, 0])
     for i in range(4):
@@ -314,7 +327,7 @@ def lawn_mower(m, c):
     m.box("pull cord", (1.4, 1.4, 4), (15, 27, 5), BLACK, "plastic", round=0.6)
 
 
-@thing("hedge_trimmer", r"(hedge ?|grass |string |weed |edge )(trimmer|cutter|strimmer|whacker|eater|edger)|strimmer|chain ?saw|leaf blower|pole saw", "#d9772b", "table")
+@thing("hedge_trimmer", r"hedge ?(trimmer|cutter)|chain ?saw|pole saw", "#d9772b", "table")
 def hedge_trimmer(m, c):
     m.box("body", (19, 10, 9), (14, 6.4, 0), c, "plastic", round=2.4, face=[0, 0, 1])
     m.cord("handle", [[8, 10, 0], [10, 17, 0], [20, 17, 0], [23, 10, 0]], 2.2, BLACK, "rubber")
@@ -442,7 +455,7 @@ def garden_bed(m, c):
     m.fault("hole")
 
 
-@thing("shrub", r"((rose|lavender|hydrangea|berry|blueberry|fruit|box) )*(bush(es)?|shrub|hedge)|roses?|(tree|dead|low|rose) branch(es)?|(rose|flower) (stem|cane)|cane|branch", "#c0304a", "outdoors")
+@thing("shrub", r"((rose|lavender|hydrangea|berry|blueberry|fruit|box) )*(bush(es)?|shrub|hedge)|roses?|(tree|dead|low|rose) branch(es)?|(rose|flower) (stem|cane)|branch", "#c0304a", "outdoors")
 def shrub(m, c):
     ways = [(-15, 34, 5), (-7, 42, -4), (1, 46, 3), (9, 41, -5), (16, 35, 4)]
     for i, (x, y, z) in enumerate(ways):

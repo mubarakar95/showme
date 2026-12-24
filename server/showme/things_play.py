@@ -40,7 +40,7 @@ def router(m, c):
         m.text("label", "WI-FI PASSWORD", (9, 4), (0, 0, 0), WHITE)
 
 
-@thing("tv", r"((smart|flat[- ]?screen|led|lcd|oled|wall|big|new) )*(tv|television|telly)( (screen|stand|mount|bracket|wall))*(?! remote)|tv bracket|(home cinema )?projector( screen)?", "#1f2226", "floor")
+@thing("tv", r"((smart|flat[- ]?screen|led|lcd|oled|wall|big|new) )*(tv|television|telly)( (screen|stand|mount|bracket|wall))*(?! remote)|tv bracket|projector screen", "#1f2226", "floor")
 def tv(m, c):
     F.wall(m, 62, 48)
     m.box("wall bracket", (16, 14, 1), (0, 26, 0.5), "#59626a", "metal", face=[0, 0, 1])
@@ -203,7 +203,7 @@ def camera(m, c):
     m.cord("strap", [[-13.4, 15, 0], [-20, 9, 2], [-18, 0.6, 8], [0, 0.6, 14], [18, 0.6, 9], [20, 9, 2], [13.4, 15, 0]], 0.9, BLACK, "cloth")
 
 
-@thing("security_camera", r"((security|cctv|ip|outdoor|baby|web|surveillance|dash|doorbell|ring|video) )+(camera|cam|monitor|doorbell)|cctv|web ?cam|(video |wireless |ring )?door ?bell|intercom|motion sensor", WHITE, "floor")
+@thing("security_camera", r"((security|cctv|ip|outdoor|baby|web|surveillance|dash|doorbell|ring|video) )+(camera|cam|monitor|doorbell)|cctv|web ?cam|motion sensor", WHITE, "floor")
 def security_camera(m, c):
     F.wall(m, 46, 40)
     m.cyl("mount", 9, 1.6, (0, 30, 0.8), shade(c, 0.9), "plastic", "z", face=[0, 0, 1])
@@ -442,7 +442,7 @@ def ball(m, c):
     m.joint("valve", **{"with": "ball"})
 
 
-@thing("racket", r"((tennis|badminton|squash|table tennis|ping pong|cricket|baseball) )*(racquet|racket|bat|paddle)( (strings?|grip))?|shuttlecock|(golf|hockey) (club|stick)|grip tape", "#3f7fae", "table")
+@thing("racket", r"((tennis|badminton|squash|table tennis|ping pong|cricket|baseball) )*(racquet|racket|paddle)( (strings?|grip))?|(table tennis|ping pong) bat", "#3f7fae", "table")
 def racket(m, c):
     m.ring("frame", (25, 32), 1.6, (-12, 1.4, 0), c, "plastic", [0, 90, 0], spot=[-12, 2.2, 12])
     for i in range(-5, 6):
@@ -457,7 +457,7 @@ def racket(m, c):
     m.ball("ball", 6.4, (4, 3.2, 13), "#cfe04a", "cloth")
 
 
-@thing("dumbbell", r"(dumb|bar|kettle) ?bells?|weights?( plate)?|(exercise|yoga|gym) (mat|equipment|band)|resistance band", "#30353c", "floor")
+@thing("dumbbell", r"dumb ?bells?|weights?|gym equipment", "#30353c", "floor")
 def dumbbell(m, c):
     m.cyl("bar", 3, 40, (0, 7.6, 0), STEEL, "chrome", "x", face=[0, 0, 1])
     m.row("grip", [[-7, 7.6, 0], [7, 7.6, 0]], (0.4, 3.2, 3.2), "#8d949b", "metal", gap=0.9)
@@ -468,7 +468,7 @@ def dumbbell(m, c):
     m.joint("collar", turned=120)
 
 
-@thing("treadmill", r"(tread ?mill|running machine|exercise bike|elliptical|rowing machine|cross trainer)( belt)?", "#2b2f35", "floor")
+@thing("treadmill", r"(tread ?mill|running machine)( belt)?", "#2b2f35", "floor")
 def treadmill(m, c):
     m.box("deck", (50, 5, 24), (-2, 4, 0), c, "plastic", round=1.2, face=[0, 0, 1])
     m.box("belt", (44, 0.8, 17), (-4, 6.9, 0), "#14171a", "rubber", round=0.3, face=[0, 1, 0])
@@ -505,7 +505,7 @@ def balloon(m, c):
     m.box("weight", (6, 3, 6), (0, 1.6, 0), BRASS, "plastic", round=0.6)
 
 
-@thing("lego", r"(lego|building) (bricks?|blocks?|set)|lego|jenga|jigsaw( puzzle)?|puzzle|(rubik'?s? )cube|board game|chess ?board|playing cards|dice|domino(es)?", RED, "table")
+@thing("lego", r"(lego|building) (bricks?|blocks?|set)|lego|jenga|board game", RED, "table")
 def lego(m, c):
     def brick(of, x, y, z, k, n=4):
         m.box(of, (4 * n, 5, 8), (x, y + 2.6, z), k, "plastic", round=0.2, face=[0, 1, 0])
