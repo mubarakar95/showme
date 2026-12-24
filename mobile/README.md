@@ -1,7 +1,7 @@
 # ShowMe for iPhone and Android
 
 React Native (Expo, TypeScript). Two things to do: watch hands act out a job in 3D, one step at a time, or solve an equation
-by hand and have the first wrong line circled. 27 jobs come with it. Ask for any other and a language model writes the steps, in about half a
+by hand and have the first wrong line circled. 59 jobs come with it. Ask for any other and a language model writes the steps, in about half a
 minute. It needs no account, and no server of your own.
 
 ![The app](../docs/img/mobile-app.jpg)
@@ -18,6 +18,9 @@ Checks: `npm test` (29 tests) and `npm run typecheck`.
 
 It is also [on the website](https://showme-writer.mubarakar95.workers.dev/app/), to try without installing anything: `npm run site` makes that copy in `dist/`,
 and `tools/build_site.py --app` puts it there, before every deploy. On a wide screen it is shown at the size of a phone.
+That copy can be put on a home screen, and opens without the internet (`scripts/site.mjs`, `scripts/sw.js`).
+
+GitHub [builds it for Android](../.github/workflows/android.yml) when it changes. The `.apk` is for trying out: it has a debug signature.
 
 ## What is native and what is embedded
 
