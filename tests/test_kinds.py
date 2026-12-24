@@ -314,12 +314,13 @@ def test_a_button_was_there_all_along():
     assert "after" not in t["steps"][0] and t["steps"][0]["at"] == "button"
 
 
-NAMED = {**dict.fromkeys(("string cutter", "hand blender", "hearing aid", "smart plug", "ear plugs", "barbed wire", "massage chair", "tambourine", "resistance band", "lobster", "trumpet", "curling iron", "jigsaw puzzle", "dog bed",
+NAMED = {**dict.fromkeys(("string cutter", "hand blender", "bread maker", "popcorn machine", "cleaning tablets", "smart plug", "ear plugs", "barbed wire", "massage chair", "tambourine", "resistance band", "lobster", "trumpet", "curling iron", "jigsaw puzzle", "dog bed",
                           "vase", "pasta machine", "air compressor", "pencil sharpener", "xylophone", "inhaler", "coconut", "nail clippers", "spinning top", "roller skates", "hot water bottle", "lunch box", "cat tree", "easel", "compass",
                           "hockey stick", "leaf blower", "grass trimmer", "punching bag", "fairy lights"), None),
          "spade": "spade", "garden fork": "garden_fork", "axe": "axe", "electric scooter": "scooter", "cricket bat": "cricket_bat", "baseball bat": "baseball_bat", "golf club": "golf_club", "kettlebell": "kettlebell", "yoga mat": "yoga_mat",
          "exercise bike": "exercise_bike", "bike helmet": "helmet", "walker": "walking_frame", "crutches": "crutches", "cane": "walking_stick", "electric toothbrush": "electric_toothbrush", "beard trimmer": "hair_clippers",
          "mouse trap": "mouse_trap", "sandwich maker": "waffle_maker", "door bell": "doorbell", "aquarium filter": "aquarium_filter", "projector": "projector", "staircase": "stairs", "rubik's cube": "cube_puzzle", "water meter": "water_meter",
+         "coffee grinder": "coffee_grinder", "food processor": "food_processor", "moka pot": "moka_pot", "thermos flask": "thermos", "hearing aid": "hearing_aid", "scooter tyre": "small_wheel", "tablet": "phone", "blender": "blender",
          "p trap": "trap", "broom": "broom", "racket": "racket", "chainsaw": "hedge_trimmer", "toaster": "toaster", "wheelchair": "wheelchair", "treadmill": "treadmill", "water filter": "water_purifier", "security camera": "security_camera",
          "kitchen chimney": "exhaust_fan", "fish tank": "fish_tank", "spark plug": "engine_bay", "rose bush": "shrub", "backpack": "bag"}
 
@@ -352,3 +353,34 @@ def test_the_bonnet_is_opened_when_the_steps_say_so():
     assert t["objects"][0]["thing"] == "engine_bay" and [s["at"] for s in t["steps"]] == ["bonnet", "headlight_bulb"]
     has = lambda say: any(p["of"] == "bonnet" for p in things.make("engine_bay", "", say)[0])
     assert has("Open the bonnet") and has("Lift the hood and prop it") and not has("Pull out the dipstick")
+
+
+def test_what_stood_in_a_bag_that_is_not_drawn_just_stands_there():
+    """The player looked for the thing it stood on, and stopped."""
+    t = steps([("tent", "custom"), ("pole", "custom"), ("bag", "bag")], [
+        {"say": "Remove the tent from the bag", "action": "remove", "uses": ["bag"], "target": "tent", "part": "body", "result": "out"},
+        {"say": "Connect the pole segments", "action": "insert", "uses": ["pole"], "target": "pole", "part": "joint"}], "how to put up a tent")
+    t = planner.finished(t, {})
+    ids = {o["id"] for o in t["objects"]}
+    assert all(o["on"].split(".")[0] in ids for o in t["objects"] if o.get("on"))
+
+
+@pytest.mark.parametrize("key", [k for k in things.THINGS if things._made(k, "")[3]])
+def test_dirt_that_is_drawn_with_a_thing_is_not_drawn_twice(key):
+    """The wax in a hearing aid was put on itself, and the planner went round in circles."""
+    for kind in things._made(key, "")[3]:
+        parts, joints, _ = things.make(key, "", kind.replace("_", " "))
+        job = planner.acting({"id": "it", "name": key, "dirt": {kind: kind}}, [("step_1", {"part": kind, "result": "gone", "say": "Wipe it off", "shows": "", "way": 0})], "", parts, joints)
+        try:
+            job.send(None)
+        except StopIteration:
+            pass
+
+
+def test_what_the_hand_does_it_with_is_not_what_comes_off():
+    t = steps([("scooter wheel", "round"), ("lever", "lever")], [{"say": "Pull the old tyre off the rim", "action": "remove", "uses": ["lever"], "target": "scooter wheel", "part": "tyre edge", "result": "off"}], "how to replace a scooter tyre")
+    assert t["objects"][0]["thing"] == "small_wheel" and (t["steps"][0]["target"], t["steps"][0]["at"]) == ("scooter_wheel", "tyre")
+    t = steps([("hearing aid", "custom"), ("wax loop", "custom")], [
+        {"say": "Open the battery compartment door", "action": "change", "target": "hearing aid", "part": "battery compartment", "result": "open"},
+        {"say": "Insert the wax loop into the sound outlet", "action": "insert", "uses": ["wax loop"], "target": "hearing aid", "part": "sound outlet", "result": "gone"}], "how to clean a hearing aid")
+    assert t["steps"][0]["at"] == "battery_compartment_door" and t["steps"][1]["uses"] == ["wax_loop"]

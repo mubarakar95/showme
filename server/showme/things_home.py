@@ -601,7 +601,7 @@ def gas_stove(m, c):
     m.fault("flame")
 
 
-@thing("rice_cooker", r"(rice|slow|pressure|multi|electric pressure|instant)[- ]?(cooker|pot)|instant ?pot|steamer|crock ?pot|bread ?maker|yogurt maker", "#e9e6df", "table")
+@thing("rice_cooker", r"(rice|slow|pressure|multi|electric pressure|instant)[- ]?(cooker|pot)|instant ?pot|steamer|crock ?pot|yogurt maker", "#e9e6df", "table")
 def rice_cooker(m, c):
     m.add("body", "cup", c, "plastic", size=[27, 18, 27], at=[0, 10, 0], face=[0, 0, 1], spot=[0, 5, 13.6])
     F.feet(m, "feet", 18, 18, 0, 2)
@@ -800,7 +800,7 @@ def paint_can(m, c):
     m.joint("paint", behind="lid")
 
 
-@thing("storage_jar", r"(vacuum|thermos) flask|thermos|flask|water bottle|drinks? bottle|lunch ?box|tupperware|food container|storage (box|container|jar)", "#3f7f8f", "table")
+@thing("storage_jar", r"flask|water bottle|drinks? bottle|lunch ?box|tupperware|food container|storage (box|container|jar)", "#3f7f8f", "table")
 def storage_jar(m, c):
     m.cyl("bottle", 9, 22, (0, 11.4, 0), c, "metal", face=[0, 0, 1])
     m.cyl("bottle", 7.4, 2.4, (0, 23.4, 0), STEEL, "chrome")

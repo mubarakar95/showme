@@ -65,7 +65,7 @@ export class Stage {
   // ------------------------------------------------------------ where everything stands
   layout() {
     const steps = this.tl.steps, big = [], home = {};
-    const host = (id) => { let m = this.m[id]; while (m?.o.on) { id = m.o.on.split(".")[0]; m = this.m[id]; } return id; };
+    const host = (id) => { let m = this.m[id]; while (m?.o.on) { const on = m.o.on.split(".")[0]; if (!this.m[on]) break; id = on; m = this.m[id]; } return id; };
     for (const st of steps) for (const id of [st.target, ...st.uses]) { if (!id) continue; const h = host(id); if (this.m[h].big && !big.includes(h) && !this.m[h].stand) big.push(h); }
     for (const o of this.tl.objects) if (this.m[o.id].big && !o.on && !big.includes(o.id) && !this.m[o.id].stand) big.push(o.id);
     const pumped = steps.filter((s) => s.action === "pump").map((s) => s.target), pumps = tutPumps(this);

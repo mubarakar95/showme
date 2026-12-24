@@ -1117,7 +1117,7 @@ def toaster(m, c):
     m.fault("crumbs")
 
 
-@thing("kettle", "(electric |tea |water |stove ?top )?kettle|(tea|coffee|moka) ?pot", "#c9ced2", "table")
+@thing("kettle", "(electric |tea |water |stove ?top )?kettle|(tea|coffee) ?pot", "#c9ced2", "table")
 def kettle(m, c):
     m.cyl("base", 19, 2.2, (0, 1.1, 0), BLACK, "plastic")
     m.add("body", "cup", c, "chrome", size=[18, 20, 18], at=[0, 12.4, 0], taper=0.82, face=[0, 0, 1])
@@ -1134,7 +1134,7 @@ def kettle(m, c):
     m.fault("limescale")
 
 
-@thing("blender", "blender|food processor|juicer|coffee grinder|mixer", "#3b4148", "table")
+@thing("blender", "blender|juicer|smoothie maker|mixer", "#3b4148", "table")
 def blender(m, c):
     m.cyl("base", 17, 13, (0, 6.5, 0), c, "plastic", taper=0.8, face=[0, 0, 1])
     m.cyl("dial", 4.6, 1.6, (0, 6, 8.2), STEEL, "chrome", "z", face=[0, 0, 1])
@@ -1760,11 +1760,11 @@ SPRAYS = {"hose": "hose_gun", "pressure_washer": "hose_gun"}                    
 SMALL = {"screw_part", "nut_part", "spring_part", "patch_part"}                       # loose parts: they belong to a bigger thing if there is one
 
 
-IMPLEMENT = re.compile(r"\b(tools?|puller|remover|snake|auger|opener|kit|cleaner)$")
+IMPLEMENT = re.compile(r"\b(tools?|puller|remover|snake|auger|opener|kit|cleaner|pick|wax loop)$")
 
 
 # Names in which the words above say something else: "nail clippers" don't look like a razor. Better described by the model than drawn wrong.
-MISNAMED = re.compile(r"\bpiping bags?|\bpunch(ing)? ?bags?|\b(hand|immersion|stick) blenders?|\bhearing aids?|\bmake-?up brush(es)?|\b(smart|bath|sink|ear) plugs?|\bbarbed wire|\bcake stands?|\bcash registers?|\bmassage chairs?|"
+MISNAMED = re.compile(r"\bpiping bags?|\bpunch(ing)? ?bags?|\b(hand|immersion|stick) blenders?|\bpopcorn (machine|maker)s?|\bbread ?(maker|machine)s?|\b(cleaning|dish ?washer|descaling|pain\w*|vitamin|aspirin|headache|denture|salt|sleeping|chlorine) tablets?|\bmake-?up brush(es)?|\b(smart|bath|sink|ear) plugs?|\bbarbed wire|\bcake stands?|\bcash registers?|\bmassage chairs?|"
                       r"\bjoysticks?|\b(door|coat|towel|candle) (rail|holder|rack)s?|\bfairy lights?|\bchristmas lights?|\bcymbals?|\btambourines?|\b(resistance|exercise) bands?|\bgenerators?|\bcontact lens cases?|\blobsters?|"
                       r"\bbath ?tubs?|\b(saxophone|trumpet|trombone|harmonica|bagpipe|tuba)s?|\bvr (headset|goggles)|\bcurling (irons?|tongs?|wands?)|\b(jigsaw )?puzzles?(?! cube)|\bplaying cards?|\bdice|\bdomino(es)?|\b(dog|cat|pet) (bed|bowl|flap)s?|"
                       r"\bvases?|\bsnow chains?|\b(pasta|egg|soda) (machine|maker|cooker)s?|\bair compressors?|\bcrochet hooks?|\bpencil sharpeners?|\bxylophones?|\binhalers?|\bpill (organi[sz]er|box)(es)?|\bcoconuts?|\bradiator hoses?|"

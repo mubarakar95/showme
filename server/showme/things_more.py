@@ -72,7 +72,7 @@ def sprinkler(m, c):
 
 # ---------------------------------------------------------------- on wheels, and for sport
 
-@thing("scooter", r"((kick|push|electric|e|kids'?|folding|micro) )*(e-?)?scooters?( (wheel|brake|handle ?bars?|battery|deck))?", "#2f6fae", "floor")
+@thing("scooter", r"((kick|push|electric|e|kids'?|folding|micro) )*(e-?)?scooters?( (brake|handle ?bars?|battery|deck))?", "#2f6fae", "floor")
 def scooter(m, c):
     m.box("deck", (30, 3, 9), (4, 7, 0), DARK, "metal", round=1.2, face=[0, 1, 0])
     m.box("grip tape", (24, 0.3, 7.6), (6, 8.6, 0), BLACK, "rubber", face=[0, 1, 0])
@@ -449,3 +449,134 @@ def water_meter(m, c):
     m.joint("lid", open=([0, 16.6, -8.4], [1, 0, 0], -105))
     for n in ("dial", "needle", "glass"):
         m.joint(n, behind="lid")
+
+
+# ---------------------------------------------------------------- the kitchen again
+
+@thing("coffee_grinder", r"((electric|manual|burr|blade|coffee|spice|bean) )*(coffee|spice|bean) (grinder|mill)s?( (hopper|burrs?|lid))?|burr grinder", "#2f343a", "kitchen")
+def coffee_grinder(m, c):
+    m.box("body", (15, 22, 18), (0, 13, 0), c, "plastic", round=2, face=[0, 0, 1])
+    F.feet(m, "body", 11, 13)
+    m.box("chute", (6, 3, 4), (0, 13.4, 9.6), BLACK, "plastic", round=0.6, face=[0, 0, 1])
+    m.box("container", (10, 8.4, 7), (0, 6.2, 11.4), "#dcebf0", "clear", round=0.8, face=[0, 0, 1])
+    m.box("grounds", (8.6, 3.4, 5.6), (0, 4, 11.4), "#4a2f1d", "clay", round=0.8)
+    m.cyl("dial", 6, 2, (0, 19.4, 9.6), STEEL, "chrome", "z", face=[0, 0, 1])
+    m.box("dial", (0.7, 2.4, 0.4), (0, 20.6, 10.8), BLACK, "paint")
+    m.cyl("button", 2, 0.8, (5, 15.4, 9.2), "#2f8fc0", "plastic", "z", face=[0, 0, 1])
+    m.cyl("burr holder", 13, 1.6, (0, 24.6, 0), BLACK, "plastic")
+    m.cyl("lower burr", 8, 1.6, (0, 25.8, 0), STEEL, "chrome")
+    m.cyl("burr", 8.6, 2.4, (0, 28, 0), "#b9bec4", "chrome", face=[0, 1, 0], taper=0.86)
+    for a in range(0, 360, 45):
+        m.box("burr", (3.4, 0.5, 0.7), (2.4 * math.cos(math.radians(a)), 29.4, 2.4 * math.sin(math.radians(a))), "#7d858c", "metal", [0, -a, 0])
+    m.cyl("hopper", 17, 12, (0, 32, 0), "#c9d3d8", "clear", form="cup", face=[0, 0, 1])
+    m.cyl("beans", 14.4, 5, (0, 33.6, 0), "#4a2f1d", "clay")
+    m.row("beans", [[x, 36.4, z] for x, z in ((-5, -3), (-2, 3), (1, -4), (4, 2), (0, 0), (-4, 1), (3, -2), (5, -1))], (2.2, 1.1, 1.5), "#5c3a22", "clay")
+    m.cyl("lid", 17.6, 1.6, (0, 38.8, 0), BLACK, "plastic", face=[0, 1, 0])
+    m.cyl("lid", 4, 1.8, (0, 40.4, 0), BLACK, "plastic")
+    m.joint("grounds", **{"with": "container"})
+    m.joint("beans", **{"with": "hopper"})
+    m.joint("lid", **{"with": "hopper"})
+    m.joint("container", out=[0, 0, 12])
+    m.joint("burr", behind="hopper")
+    F.cable(m, "power cable", [[7, 3, -8], [14, 1, -12], [24, 0.8, -8]])
+
+
+@thing("food_processor", r"((mini|electric) )*food (processor|chopper)s?( (bowl|blade|lid))?|(electric|vegetable) chopper", "#d9dee2", "kitchen")
+def food_processor(m, c):
+    m.box("base", (24, 11, 22), (0, 6, 0), c, "plastic", round=2.4, face=[0, 0, 1])
+    F.feet(m, "base", 18, 16)
+    m.cyl("dial", 6, 2, (0, 6.4, 11.6), STEEL, "chrome", "z", face=[0, 0, 1])
+    m.box("dial", (0.8, 3, 0.4), (0, 7, 12.8), BLACK, "paint")
+    m.cyl("shaft", 3, 9, (0, 15.4, 0), WHITE, "plastic")
+    m.add("bowl", "cup", "#dcebf0", "clear", size=[23, 17, 23], at=[0, 20.4, 0], face=[0, 0, 1])
+    m.cord("handle", [[11, 26, 0], [17, 25, 0], [17, 16, 0], [11, 14.6, 0]], 2, BLACK, "rubber")
+    m.cyl("blade", 4, 9, (0, 17, 0), BLACK, "plastic", face=[0, 1, 0])
+    m.slab("blade", [[1, -1.2], [9.4, -0.2], [9, 1.6], [1, 1.6]], 0.3, (0, 14.4, 0), STEEL, "chrome", round=0.1)
+    m.slab("blade", [[-1, 1.2], [-9.4, 0.2], [-9, -1.6], [-1, -1.6]], 0.3, (0, 17.6, 0), STEEL, "chrome", round=0.1)
+    m.cyl("lid", 23.6, 2, (0, 29.8, 0), "#c9d3d8", "clear", face=[0, 1, 0])
+    m.add("lid", "cup", "#c9d3d8", "clear", size=[8, 9, 10], at=[4, 34.4, 0])
+    m.cyl("pusher", (6.4, 8.4), 11, (4, 36.4, 0), BLACK, "plastic", face=[0, 1, 0])
+    m.joint("handle", **{"with": "bowl"})
+    m.joint("pusher", **{"with": "lid"})
+    m.joint("blade", behind="lid")
+    F.cable(m, "power cable", [[11, 3, -9], [18, 1, -13], [28, 0.8, -9]])
+
+
+@thing("moka_pot", r"((stove ?top|italian|aluminium) )*(moka|mocha|percolator|espresso) ?pots?|stove ?top (coffee|espresso) maker|percolator", "#c3c9cd", "kitchen")
+def moka_pot(m, c):
+    d = shade(c, 0.86)
+    m.add("base", "cylinder", d, "metal", size=[14, 10, 14], at=[0, 5.2, 0], taper=0.82, sides=8, face=[0, 0, 1])
+    m.cyl("valve", 1.6, 1.2, (0, 6.4, 6.8), BRASS, "brass", "z", face=[0, 0, 1])
+    m.cyl("funnel", 10, 1, (0, 10.6, 0), STEEL, "chrome", face=[0, 1, 0])
+    m.cyl("coffee", 8.6, 0.8, (0, 11.2, 0), "#4a2f1d", "clay", face=[0, 1, 0])
+    m.ring("gasket", 10.4, 0.7, (0, 11.6, 0), WHITE, "rubber")
+    m.add("top", "cylinder", c, "metal", size=[14.6, 12, 14.6], at=[0, 17.8, 0], taper=1.12, sides=8, face=[0, 0, 1])
+    m.box("top", (3, 3, 4), (-7.4, 22, 0), c, "metal", [0, 0, 24], round=0.6)
+    m.cord("handle", [[7, 22.6, 0], [14, 23, 0], [14.6, 18, 0], [13.4, 11, 0]], 2.2, BLACK, "rubber", face=[1, 0, 0])
+    m.add("lid", "cone", c, "metal", size=[15.6, 3, 15.6], at=[0, 25.2, 0], face=[0, 1, 0])
+    m.ball("lid", 2.6, (0, 27.4, 0), BLACK, "plastic")
+    m.joint("lid", open=([7, 24, 0], [0, 0, 1], -100), **{"with": "top"})
+    m.joint("handle", **{"with": "top"})
+    m.joint("coffee", behind="top", **{"with": "funnel"})
+    for n in ("funnel", "gasket"):
+        m.joint(n, behind="top")
+
+
+@thing("thermos", r"((vacuum|thermos|insulated|steel) )+(flask|bottle|mug|cup)s?|thermos|travel mugs?|(reusable|metal|steel|insulated) (water )?bottles?", "#2f6f8f", "table")
+def thermos(m, c):
+    m.cyl("body", 10, 25, (0, 13, 0), c, "chrome", round=1.4, face=[0, 0, 1])
+    m.cyl("base", 10.2, 2, (0, 1.2, 0), STEEL, "chrome")
+    m.cyl("neck", 7.6, 4, (0, 26.6, 0), STEEL, "chrome")
+    m.ring("seal", 7.4, 0.7, (0, 28.4, 0), "#e6ebee", "rubber")
+    m.cyl("stopper", 6.6, 3.4, (0, 29.6, 0), BLACK, "plastic", face=[0, 1, 0])
+    m.cyl("stopper", 2.6, 0.8, (0, 31.6, 0), "#c9342a", "plastic")
+    m.cyl("cup", 9, 8, (0, 31.4, 0), STEEL, "chrome", taper=0.9, face=[0, 1, 0])
+    m.joint("stopper", behind="cup")
+    m.joint("seal", behind="cup", **{"with": "stopper"})
+
+
+# ---------------------------------------------------------------- and the rest of the house
+
+@thing("hearing_aid", r"((digital|small|rechargeable) )*hearing (aid|device|instrument)s?( (battery|dome|tube|tubing|door))?", "#d8c3a5", "table")
+def hearing_aid(m, c):
+    """The kind that sits behind the ear, far larger than life, on its side."""
+    m.slab("body", [(-9, -13), (-3, -15), (4, -12), (8, -4), (9, 6), (6, 12), (0, 12), (-1, 6), (-1, -2), (-4, -7), (-9, -8)], 6, (0, 3.2, 0), c, "plastic", round=2, smooth=True, spot=[4, 6.4, 0])
+    m.box("battery compartment door", (7.4, 5.8, 5), (3.2, 3.2, 14.4), shade(c, 0.86), "plastic", round=1.2, face=[0, 0, 1])
+    m.cyl("battery", 5, 2.2, (3.2, 3.2, 13), STEEL, "chrome", face=[0, 1, 0])
+    m.box("contacts", (4, 2.6, 0.5), (3.2, 3.2, 11.6), BRASS, "brass", face=[0, 0, 1])
+    m.cyl("microphone", 1.2, 0.5, (2.6, 6.4, -9), BLACK, "rubber", face=[0, 1, 0])
+    m.cyl("microphone", 1.2, 0.5, (5.4, 6.4, -4.6), BLACK, "rubber")
+    m.box("button", (2.4, 0.8, 5), (5.4, 6.4, 2.6), shade(c, 0.7), "rubber", round=0.4, face=[0, 1, 0])
+    m.cyl("hook", 2.4, 3, (-10, 3.4, -10.4), "#dcebf0", "clear", "x")
+    m.cord("tube", [[-11, 3.4, -10.4], [-17, 3.4, -9], [-20, 3.4, -2], [-20, 3, 6], [-18, 2.6, 11]], 1, "#dcebf0", "glass")
+    m.add("dome", "dome", "#aeb9c0", "rubber", size=[6, 4.4, 6], at=[-17.2, 3.2, 13.2], turn=[90, 0, 0], face=[0, 0, 1])
+    m.cyl("sound outlet", 1.4, 0.6, (-17.2, 3.2, 17.4), BLACK, "rubber", "z", face=[0, 0, 1])
+    m.ball("wax", (1.8, 1.2, 1.2), (-16.6, 3.8, 17.4), "#c9923a", "clay")
+    m.joint("battery compartment door", open=([-0.4, 3.2, 12], [0, 1, 0], -100))
+    m.joint("battery", behind="battery_compartment_door", out=[0, 0, 9])
+    m.joint("contacts", behind="battery_compartment_door")
+    m.joint("dome", out=[0, 0, 7])
+    m.joint("sound outlet", **{"with": "dome"})
+    m.fault("wax")
+
+
+@thing("small_wheel", r"((electric|kick|e|push) ?-?)*(scooter|wheel ?barrow|trolley|(lawn ?)?mower|go-?kart|hand ?truck) (front |back |rear )?(wheel|tyre|tire|inner tube)s?", "#26272a", "table")
+def small_wheel(m, c):
+    """The wheel of a scooter or a wheelbarrow, on its side: a fat tyre on a rim without spokes."""
+    m.ring("tyre", 34, 7, (0, 4, 0), c, "rubber", spot=[0, 7.6, 14], face=[0, 1, 0])
+    for a in range(0, 360, 15):
+        x, z = math.cos(math.radians(a)), math.sin(math.radians(a))
+        m.box("tyre", (0.9, 5, 1.6), (17.1 * x, 4, 17.1 * z), "#1b1c1e", "rubber", [0, -a, 0], round=0.3)
+    m.ring("inner tube", 27, 3.4, (0, 4, 0), "#59626a", "rubber", spot=[0, 5.8, 12])
+    m.cyl("rim", 21, 5, (0, 4, 0), STEEL, "metal", round=0.6, spot=[-6, 6.6, 5])
+    m.ring("rim", 21, 1.2, (0, 6.4, 0), "#aeb6bb", "chrome")
+    for a in range(30, 390, 60):
+        m.cyl("rim", 3.6, 0.4, (6.6 * math.cos(math.radians(a)), 6.5, 6.6 * math.sin(math.radians(a))), "#59626a", "metal")
+    m.cyl("hub", 7, 7, (0, 4, 0), "#59626a", "metal", face=[0, 1, 0])
+    m.ring("bearing", 5, 1, (0, 7.6, 0), STEEL, "chrome")
+    m.cyl("axle", 2.2, 10, (0, 5, 0), STEEL, "chrome", face=[0, 1, 0])
+    m.cyl("valve", 1, 4.4, (6.6, 8, 5.4), BRASS, "brass", [0, 40, 24], face=[0, 1, 0])
+    m.cyl("valve cap", 1.5, 1.6, (5.7, 10.4, 4.7), BLACK, "plastic", [0, 40, 24], face=[0, 1, 0])
+    m.ball("hole", (1.6, 0.6, 1.6), (-9, 7.2, 11), RED, "paint")
+    m.joint("inner tube", behind="tyre")
+    m.fault("hole")

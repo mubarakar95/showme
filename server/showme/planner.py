@@ -384,7 +384,7 @@ BY_ITSELF = re.compile(r"\b(hose|cable|cord|pipe|wire|line|tubing|cover|lead)s?$
 NEW_OR_OLD = re.compile(r"(the |my )?(old|new|worn|broken|damaged|replacement|spare|faulty) ")
 JOINED = re.compile(r"(?:\w+ly )?(?:attach|connect|clip|clamp|hook|fasten|plug|secure) (?:the |a |one |your |other )*([a-z ]+?) (?:to|onto|on|into|in|over)\b")
 SEWN = re.compile(r"\b(stitch|sew|hem|darn)")
-BRINGS = re.compile(r"\b(screwdriver|wrench|spanner|pliers|key|drill|hammer|mallet|tweezers|tool|hook|corkscrew)\b")          # what the hand does it with, not what is put there
+BRINGS = re.compile(r"\b(screwdriver|wrench|spanner|pliers|key|drill|hammer|mallet|tweezers|tool|hook|corkscrew|lever|crowbar|pry ?bar|spudger|chisel)\b")          # what the hand does it with, not what is put there
 
 
 def _part_of(o: dict, s: dict, action: str, part: str | None, uses: list[str], objects: dict) -> str | None:
@@ -1439,6 +1439,8 @@ def acting(o: dict, looks: list, title: str, parts: list[dict], joints: dict, to
     parts = [{"of": p["id"], **p} for p in parts]
     for kind, on in (o.get("dirt") or {}).items():
         names = list(dict.fromkeys(p["of"] for p in parts))
+        if kind in names:                                     # it is drawn with it already, such as the wax in a hearing aid
+            continue
         on = on if on in names else max(names, key=lambda n: math.prod(b - a for a, b in zip(*_extent(next(p for p in parts if p["of"] == n)), strict=True)))
         parts, joints[kind] = parts + things.dirt(parts, on, kind), {"with": on}
     body = Body(parts, joints)
@@ -1573,7 +1575,10 @@ def finished(t: dict, built: dict[str, dict | None]) -> dict:
     for o in objects.values():
         if o.get("on"):
             host, _, part = o["on"].partition(".")
-            o["on"] = f"{host}.{(objects[host].get('called') or {}).get(part) or 'main'}" if host in objects else "rest"
+            if host in objects:
+                o["on"] = f"{host}.{(objects[host].get('called') or {}).get(part) or 'main'}"
+            else:                                             # the bag it was in is not in the picture: it just stands there
+                o.pop("on")
     lost = set()                                              # things that no longer look the way they should by now
     for s in t["steps"]:
         o = objects.get(s["target"]) or {}
