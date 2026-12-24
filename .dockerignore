@@ -1,0 +1,10 @@
+*
+!pyproject.toml
+!server
+!web
+!recipes
+!tutorials
+!evals
+!models/ocr.onnx
+**/__pycache__
+**/*.egg-info

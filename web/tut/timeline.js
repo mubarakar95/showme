@@ -149,5 +149,5 @@ export function timeline(tut) {
     if (i === steps.length - 1) hot = hot && s.action === "wait";
   });
   snap();
-  return { objects, steps, states, speck };
+  return { models, objects, steps, states, speck };
 }

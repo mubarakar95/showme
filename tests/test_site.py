@@ -240,6 +240,35 @@ def test_the_writer_answers_only_what_it_is_for():
     assert all(got[k][:2] == [400, {"error": "ask"}] for k in ("gas", "nothing", "a chat", "a trick", "no blanks", "long"))
 
 
+@needs_node
+def test_the_writer_keeps_answers_but_not_questions():
+    """The same question again is answered from what is kept, whatever its capitals and commas; what broke off or failed isn't kept; the counts say so."""
+    asked = [["My zip is stuck!", "ok"], ["my zip is  stuck", "ok"], ["my zip is not stuck", "ok"], ["broken off", "half"], ["broken off", "ok"], ["used up", "3036: You have used up your daily free allocation"], ["used up", "ok"]]
+    code = f"""const [writer, ledger] = {json.dumps([(ROOT / 'writer/src' / n).as_uri() for n in ('index.js', 'ledger.js')])};""" """
+        import { readFileSync } from "node:fs"; import { DatabaseSync } from "node:sqlite";
+        const source = readFileSync(new URL(ledger), "utf8").replace(/^import .*$/m, "class DurableObject {}").replace("constructor(ctx, env) {\\n    super(ctx, env);", "constructor(ctx) {\\n    super();");
+        const { Ledger } = await import("data:text/javascript," + encodeURIComponent(source)), w = (await import(writer)).default; console.warn = () => {};
+        const db = new DatabaseSync(":memory:"), sql = { exec: (q, ...v) => { const rows = db.prepare(q).all(...v); return { toArray: () => rows, [Symbol.iterator]: () => rows[Symbol.iterator]() }; } };
+        const real = new Ledger({ storage: { sql } }), far = Object.fromEntries(["find", "keep", "note", "days"].map((k) => [k, async (...v) => real[k](...v)]));      // calls to it go over a network
+        let n = 0, how; const run = async () => { n++; if (how === "half") return { response: '{"title": "a' }; if (how !== "ok") throw new Error(how); return { response: `{"n": ${n}}` }; };
+        const env = { MODEL: "m", SITES: "", AI: { run }, LEDGER: { idFromName: (x) => x, get: () => far } }, texts = [];
+        for (const [message, h] of given) {
+          how = h; const later = [], r = await w.fetch(new Request("https://w.example", { method: "POST", body: JSON.stringify({ ask: "plan", blanks: { message } }) }), env, { waitUntil: (p) => later.push(p) });
+          texts.push(await r.json()); await Promise.all(later);
+        }
+        const status = await (await w.fetch(new Request("https://w.example/api/status"), env)).json();
+        const without = await (await w.fetch(new Request("https://w.example/api/status"), { MODEL: "m", SITES: "" })).json();
+        const all = JSON.stringify([db.prepare("SELECT * FROM answers").all(), db.prepare("SELECT * FROM counts").all()]);
+        real.keep("old", "{}"); db.exec("UPDATE answers SET at = 0 WHERE key = 'old'"); const old = real.find("old"); real.keep("new", "{}");
+        say({ texts, status, without, zip: /zip|stuck/i.test(all), old, left: db.prepare("SELECT count(*) AS n FROM answers WHERE key = 'old'").get().n });"""
+    got = node(code, asked)
+    assert got["texts"] == [{"text": '{"n": 1}'}, {"text": '{"n": 1}'}, {"text": '{"n": 2}'}, {"text": '{"title": "a'}, {"text": '{"n": 4}'}, {"error": "day"}, {"text": '{"n": 6}'}]
+    day = got["status"]["days"][0]
+    assert len(got["status"]["days"]) == 1 and (day["questions"], day["kept"], day["used_up"], day["busy"], day["calls"]) == (7, 1, 1, 0, 5)
+    assert got["without"] == {"up": True, "model": "m", "days": []}
+    assert not got["zip"] and got["old"] is None and got["left"] == 0
+
+
 def test_a_browser_writes_what_the_server_writes(site, tmp_path):
     """The packed planner runs without a server's libraries, and its one-thread way of asking gives the same tutorial."""
     code = """if 1:

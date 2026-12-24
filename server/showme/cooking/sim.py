@@ -24,7 +24,6 @@ import math
 import random
 from dataclasses import dataclass, field
 
-import numpy as np
 
 from .engine import Recipe, Step
 from .observe import Hand, Obj, Scene
@@ -264,7 +263,6 @@ class Cook:
 
 def perform(recipe: Recipe, plan: Plan, seed: int = 0, noise: Noise | None = None) -> Run:
     """Cook ``recipe`` in recipe order, with ``plan``'s mistake planted."""
-    rng = random.Random(seed + 7)
     order = list(recipe.steps)
     expect: list[tuple[str, str]] = []
     cook = Cook(recipe, seed, noise, absent=plan.obj if plan.kind == "missing" else None)

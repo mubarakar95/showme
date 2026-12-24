@@ -1,0 +1,92 @@
+# Every push and pull request: the tests in parts that run side by side, the phone app, the 3D scenes in a real browser, and the server's container.
+# The website itself is built and published by Cloudflare (writer/wrangler.jsonc).
+name: Checks
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    name: Python (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: planner and website, tests: tests/test_kinds.py tests/test_planner.py tests/test_ready.py tests/test_site.py tests/test_tutor.py }
+          - { part: things, tests: tests/test_things.py }
+          - { part: handwriting and algebra, tests: tests/test_homework.py tests/test_ocr.py tests/test_steps.py }
+          - { part: cooking, tests: tests/test_contact.py tests/test_cooking.py }
+          - { part: knots and pages, tests: tests/test_knots.py tests/test_vision.py }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: pyproject.toml }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -e ".[dev]"
+      - run: pytest -q ${{ matrix.tests }}
+
+  lint:
+    name: Lint, and every test has its place
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run ruff==0.17.8 check server tests tools
+      - name: Every test file is run by a part above
+        run: |
+          for f in tests/test_*.py; do grep -q "$f" .github/workflows/checks.yml || { echo "$f is in no part"; exit 1; }; done
+
+  phone:
+    name: Phone app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { EXPO_NO_TELEMETRY: 1 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+        working-directory: mobile
+      - run: npm run typecheck
+        working-directory: mobile
+      - run: npm test
+        working-directory: mobile
+      - run: SHOWME_BASE=/app npm run site
+        working-directory: mobile
+      - run: python3 tools/build_site.py site --app mobile/dist
+
+  scenes:
+    name: 3D scenes in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: pyproject.toml }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -e .
+      - run: npm install --no-save --no-audit --no-fund playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+      - name: Draw every tutorial and every ready-made thing
+        run: |
+          python -m uvicorn showme.app:app --app-dir server --port 8000 &
+          timeout 60 sh -c 'until curl -sf -o /dev/null http://localhost:8000/api/health; do sleep 1; done'
+          node tools/check_tutorials.js
+
+  container:
+    name: Server container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t showme .
+      - name: It starts, is healthy and answers
+        run: sh tools/check_container.sh showme

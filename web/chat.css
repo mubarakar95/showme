@@ -84,3 +84,4 @@ body.chat { overflow: auto; display: flex; flex-direction: column; min-height: 1
 #send { white-space: nowrap; }
 .toplink { white-space: nowrap; }
 @media (max-width: 600px) { .brand small { display: none; } .tut-say { font-size: 17px; } #q { width: 100%; } }
+.chip.share { margin-top: 12px; }

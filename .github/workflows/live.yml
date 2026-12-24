@@ -1,0 +1,18 @@
+# Once a day: is the live site up, and does what it promises work? GitHub sends an e-mail when it doesn't.
+name: Live site
+on:
+  schedule: [{ cron: "17 7 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    name: The live site works
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-audit --no-fund playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+      - run: node tools/check_live.js https://showme-writer.mubarakar95.workers.dev

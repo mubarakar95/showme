@@ -20,7 +20,6 @@ import collections
 import concurrent.futures as cf
 import csv
 import io
-import os
 import random
 import sys
 import urllib.request

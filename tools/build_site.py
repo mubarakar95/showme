@@ -145,6 +145,8 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
         ('<div class="brand">Show<span>Me</span>', '<div class="brand"><a href="./">Show<span>Me</span></a>'),
         ('<a class="toplink" href="/cook">Live camera →</a>', '<a class="toplink" href="homework.html">Maths checker →</a>'),
         ("\n        one step at a time. Recipes can then be followed live on your camera.", "\n        one step at a time.")]))
+    if writer:
+        shutil.copy(WEB / "site" / "status.html", out / "status.html")
     (out / "homework.html").write_text(page(WEB / "index.html", [
         ("<h1>Show<span>Me</span></h1>", '<h1><a href="./">Show<span>Me</span></a></h1>'),
         ('<p class="small" id="start-err"></p>', '<p class="small" id="start-err"></p>\n      <p class="private">Runs in your browser. '

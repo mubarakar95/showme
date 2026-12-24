@@ -1,6 +1,8 @@
 // Serves the ShowMe website, and lets it ask a language model without a key in the page. It isn't a door to the model for everyone: a
 // caller names one of four prompts (prompts.json, made from server/showme/planner.py) and fills in its blanks, nothing else.
 //   POST {"ask": "plan", "blanks": {"message": "my zip is stuck"}}  ->  {"text": "{\"title\": ..."}   or   {"error": "day"}
+// An answer is kept for two weeks (ledger.js), so a link to a tutorial that many people open is written once. GET /api/status says how it goes.
+import { keyOf } from "./key.js";
 import prompts from "./prompts.json" with { type: "json" };
 
 const { asks, hazards } = prompts, LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;      // the phone app's own pages are at https://localhost
@@ -31,11 +33,20 @@ async function think(env, prompt, { schema, tokens }) {
   }
 }
 
+/** Is it all there? An answer that broke off isn't kept: it will be asked for again. */
+const whole = (text) => { try { return typeof JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)) === "object"; } catch { return false; } };
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const from = request.headers.get("origin"), known = !from || from === new URL(request.url).origin || LOCAL.test(from) || env.SITES.split(/\s+/).includes(from);
     const headers = { "access-control-allow-origin": known && from ? from : "null", "access-control-allow-headers": "content-type", "access-control-max-age": "86400", vary: "origin" };
     const say = (body, status = 200) => Response.json(body, { status, headers });
+    const ledger = env.LEDGER?.get(env.LEDGER.idFromName("one"));                   // without it everything still works, only nothing is kept
+    const note = (what, ms) => ledger && ctx?.waitUntil(ledger.note(q.ask, what, ms).catch((e) => console.warn("ledger", e)));
+    if (request.method === "GET" && new URL(request.url).pathname === "/api/status") {
+      const days = await ledger?.days().catch(() => null);
+      return Response.json({ up: true, model: env.MODEL, days: days ?? [] }, { headers: { ...headers, "cache-control": "public, max-age=30" } });
+    }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (request.method !== "POST") return env.ASSETS.fetch(request);
     if (!known) return say({ error: "site" }, 403);
@@ -49,13 +60,18 @@ export default {
       const message = String(q.blanks?.message ?? "").toLowerCase();
       if (!message.trim() || hazards.some((p) => new RegExp(p).test(message))) return say({ error: "ask" }, 400);      // the page refuses these itself
     }
-    const key = request.headers.get("cf-connecting-ip") ?? "local";
-    for (const limit of [q.ask === "plan" && env.QUESTIONS, env.ASKS]) {
-      if (limit && !(await limit.limit({ key })).success) return say({ error: "minute" }, 429);
-    }
+    const who = request.headers.get("cf-connecting-ip") ?? "local", start = Date.now();
+    if (!(await env.ASKS?.limit({ key: who }) ?? { success: true }).success) return say({ error: "minute" }, 429);
+    const key = await keyOf(env.MODEL, q, filled(q)), had = await ledger?.find(key).catch(() => null);
+    if (had) { note("kept"); return say({ text: had }); }
+    if (q.ask === "plan" && !(await env.QUESTIONS?.limit({ key: who }) ?? { success: true }).success) return say({ error: "minute" }, 429);
     try {
-      return say({ text: await think(env, filled(q), asks[q.ask]) });
+      const text = await think(env, filled(q), asks[q.ask]);
+      if (ledger && whole(text)) ctx?.waitUntil(ledger.keep(key, text).catch((e) => console.warn("ledger", e)));
+      note("written", Date.now() - start);
+      return say({ text });
     } catch (e) {
+      note(e.message);
       return say({ error: e.message }, e.message === "day" ? 429 : 503);
     }
   },

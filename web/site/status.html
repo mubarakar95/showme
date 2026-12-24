@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ShowMe: is it working?</title>
+  <meta name="description" content="Whether ShowMe can write new tutorials right now, and how the last two weeks went." />
+  <link rel="icon" href="static/media/icon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/site.css" />
+</head>
+<body>
+  <main class="band status">
+    <a class="brand" href="./">Show<b>Me</b></a>
+    <h1 id="now" aria-live="polite">Checking…</h1>
+    <p class="lead" id="more"></p>
+    <div class="scroll"><table hidden>
+      <thead><tr><th>Day (UTC)</th><th>Questions</th><th>Of these, already written</th><th>Allowance used up</th><th>Model busy</th><th>Seconds per call</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="fine">Counted by the site itself, without the questions or who asked them. The ready tutorials and the maths checker don't need the language model, so those questions aren't in the table.</p>
+  </main>
+  <script>
+    (async () => {
+      const now = document.getElementById("now"), more = document.getElementById("more");
+      try {
+        const { days, model } = await fetch("api/status").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        const today = new Date().toISOString().slice(0, 10), d = days.find((x) => x.day === today), out = d && d.used_up > 0;
+        now.textContent = out ? "Today's allowance is used up" : "It's working";
+        more.textContent = (out ? "The language model runs on a free daily allowance, which starts again at midnight UTC. The ready tutorials, the maths checker and anything written in the last two weeks still work."
+          : "The tutorials, the maths checker and the language model are up.") + ` New tutorials are written by ${model.split("/").pop()}.`;
+        const table = document.querySelector("table"), body = table.tBodies[0];
+        for (const x of days) {
+          const row = body.insertRow();
+          for (const v of [new Date(x.day + "T12:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }), x.questions, x.kept, x.used_up, x.busy, x.seconds_per_call ?? "–"]) row.insertCell().textContent = v;
+        }
+        table.hidden = !days.length;
+      } catch {
+        now.textContent = "The language model can't be reached"; more.textContent = "The ready tutorials and the maths checker still work.";
+      }
+    })();
+  </script>
+</body>
+</html>

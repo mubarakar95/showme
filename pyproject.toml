@@ -28,3 +28,10 @@ where = ["server"]
 [tool.pytest.ini_options]
 pythonpath = ["server"]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 180
+
+[tool.ruff.lint]
+select = ["E9", "F", "B", "PLE"]
+ignore = ["B007", "B008", "B023", "B905"]

@@ -17,7 +17,6 @@ often read as 'n' or 'a') and a 2 with a loop at the bottom.
 from __future__ import annotations
 
 import json
-import math
 import random
 from pathlib import Path
 

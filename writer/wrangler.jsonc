@@ -1,14 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "showme-writer",
-  "main": "src/index.js",
+  "main": "src/main.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "observability": { "enabled": true },
   "ai": { "binding": "AI" },
   // the website, at the same address: built from the rest of the repository, then served as plain files
   "build": { "command": "sh site.sh" },
-  "assets": { "directory": "../site", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/"] },      // questions are posted to /
+  "assets": { "directory": "../site", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/", "/api/*"] },      // questions are posted to /
+  // answers that are kept, and counts for /api/status (src/ledger.js)
+  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "Ledger" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ledger"] }],
   "vars": {
     "MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "SITES": "https://mubarakar95.github.io"          // other websites that may use it, with spaces between

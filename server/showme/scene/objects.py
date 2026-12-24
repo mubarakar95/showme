@@ -92,7 +92,7 @@ class ObjectDetector:
             try:
                 self.tuned = merge_tuned(self.model, self.pairs, recipe, kitchen, decoys, by_id, union)
             except ValueError as e:
-                warnings.warn(f"{e}; using text prompts only")
+                warnings.warn(f"{e}; using text prompts only", stacklevel=2)
             taken = {n for n in self.tuned if n in recipe.objects and not keeps_prompt(union, n)}
             self.pairs = [(p, oid) for p, oid in self.pairs if oid not in taken] + [(o, o) for o in self.tuned]
 

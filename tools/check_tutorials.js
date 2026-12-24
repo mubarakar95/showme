@@ -73,10 +73,15 @@ async function ready(list) {
 }
 
 (async () => {
-  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-  const run = async (f, arg) => { const p = await b.newPage(); await p.goto(`${base}/chat`); return p.evaluate(f, arg); };
-  const [a, ...m] = await Promise.all([run(names), run(mixes, [0, 3]), run(mixes, [1, 3]), run(mixes, [2, 3]), run(built), ...[0, 1, 2].map((k) => run(ready, things.filter((_, i) => i % 3 === k)))]);
-  await b.close(); const bad = [...a.bad, ...m.flatMap((x) => x.bad)];
+  // a browser each: its one thread for graphics is what takes the time. Never more of them at once than there are processors.
+  const run = async (f, arg) => {
+    const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), p = await b.newPage();
+    try { await p.goto(`${base}/chat`); return await p.evaluate(f, arg); } finally { await b.close(); }
+  };
+  const jobs = [[mixes, [0, 4]], [mixes, [1, 4]], [mixes, [2, 4]], [mixes, [3, 4]], [built], ...[0, 1, 2, 3].map((k) => [ready, things.filter((_, i) => i % 4 === k)]), [names]], out = jobs.map(() => null);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(4, require("os").availableParallelism()) }, async () => { while (next < jobs.length) { const i = next++; out[i] = await run(...jobs[i]); } }));
+  const a = out.pop(), m = out, bad = [...a.bad, ...m.flatMap((x) => x.bad)];
   console.log(`${a.n} named parts and states, ${m.reduce((s, x) => s + x.n, 0)} drawn moments: ${bad.length ? bad.length + " problems" : "all fine"}`);
   bad.forEach((x) => console.log(" -", x)); process.exit(bad.length ? 1 : 0);
 })();

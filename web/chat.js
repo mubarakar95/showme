@@ -35,6 +35,18 @@ function draft({ title, steps }) {
   return box;
 }
 
+/** Copies an address that opens this answer. On the website what was written is kept for two weeks, so it opens without waiting. */
+function link(text) {
+  const b = document.createElement("button"), url = Object.assign(new URL(location.href), { search: "", hash: "" });
+  url.searchParams.set("q", text);
+  b.className = "chip share"; b.type = "button"; b.textContent = "Copy link to this";
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(url.href); b.textContent = "Link copied"; } catch { prompt("Copy this link:", url.href); }
+    setTimeout(() => { b.textContent = "Copy link to this"; }, 2500);
+  };
+  return b;
+}
+
 async function ask(text) {
   text = text.trim();
   if (!text) return;
@@ -59,6 +71,7 @@ async function ask(text) {
   if (r.tutorial) {
     const host = document.createElement("div"); m.appendChild(host);
     TutorialPlayer.create(host, r.tutorial);
+    m.appendChild(link(text));
   }
   chips(m, r.suggestions);
   m.scrollIntoView({ behavior: "smooth", block: "start" });

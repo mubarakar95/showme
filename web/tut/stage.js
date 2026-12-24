@@ -51,7 +51,7 @@ export class Stage {
     sun.shadow.normalBias = 0.025; sun.shadow.bias = -0.0004; sun.shadow.radius = 5; s.add(sun, sun.target);
     this.m = {}; this.fx = new T.Group(); this.marks = {}; s.add(this.fx);
     this.tl = timeline(tut);
-    for (const o of this.tl.objects) { const m = build(o); m.o = o; this.m[o.id] = m; s.add(m.g); m.top = new T.Group(); m.g.add(m.top); }
+    for (const o of this.tl.objects) { const m = this.tl.models[o.id] ?? build(o); m.o = o; this.m[o.id] = m; s.add(m.g); m.top = new T.Group(); m.g.add(m.top); }
     for (const st of this.tl.steps) {                 // a bag that goes over a part of something is large enough for it
       const m = this.m[st.uses[0]], q = this.m[st.target]?.custom && this.m[st.target].anchors[st.at]; if (st.action !== "place" || m?.o.shape !== "bag" || !q?.size || m.grown) continue;
       const k = clamp((q.size * 0.85) / m.r, 1, 2.4); m.grown = true; m.g.scale.multiplyScalar(k); for (const c of m.g.children) c.scale.z *= 1.8; m.h *= k; m.r *= k; m.mouth?.multiplyScalar(k); m.grip.p?.multiplyScalar(k);

@@ -186,9 +186,20 @@ export function custom(o, { mat, grips }) {
   m.r = Math.max(0.12, Math.hypot(Math.max(-all.min.x, all.max.x), Math.max(-all.min.z, all.max.z)) * 0.85); m.h = Math.max(0.03, b0.max.y);
 
   // what lies on it, or is done to it, is on top of the middle of what is there now: a ray down finds the top there
-  const ray = new T.Raycaster(), top = (x, z, fall) => { ray.set(V(x, 50, z), V(0, -1, 0)); const hit = ray.intersectObjects(Object.values(kids).filter((e) => e.visible), false)[0]; return hit ? hit.point.y : fall; };
-  const main = {}; for (const n of Object.keys(looks)) { box(n); const c = boxes[n].getCenter(V()); main[n] = V(c.x, top(c.x, c.z, boxes[n].max.y), c.z); }
-  const places = {}; for (const n of Object.keys(looks)) places[n] = Object.fromEntries(looks[n].map((p) => { const c = spot(p); box(n); return [p.id, V(c.x, Math.max(c.y, top(c.x, c.z, c.y)), c.z)]; }));
+  const ray = new T.Raycaster(), sizeOf = (e) => { if (!e.geometry.boundingBox) e.geometry.computeBoundingBox(); return new T.Box3().copy(e.geometry.boundingBox).applyMatrix4(e.matrixWorld); };
+  // the tallest first, so that the ray only has to be tried on what could still be higher than what it has hit
+  const tallest = () => Object.values(kids).filter((e) => e.visible).map((e) => ({ e, b: sizeOf(e) })).sort((p, q) => q.b.max.y - p.b.max.y); let shown = null;
+  const top = (x, z, fall) => {
+    let y = -Infinity; ray.set(V(x, 50, z), V(0, -1, 0));
+    for (const { e, b } of shown || tallest()) { if (b.max.y <= y) break; if (x < b.min.x - 1e-4 || x > b.max.x + 1e-4 || z < b.min.z - 1e-4 || z > b.max.z + 1e-4) continue; const hit = ray.intersectObject(e, false)[0]; if (hit) y = Math.max(y, hit.point.y); }
+    return y > -Infinity ? y : fall;
+  };
+  const main = {}, places = {};
+  for (const n of Object.keys(looks)) {
+    box(n); shown = tallest(); const c = boxes[n].getCenter(V()); main[n] = V(c.x, top(c.x, c.z, boxes[n].max.y), c.z);
+    places[n] = Object.fromEntries(looks[n].map((p) => { const q = spot(p); return [p.id, V(q.x, Math.max(q.y, top(q.x, q.z, q.y)), q.z)]; }));
+  }
+  shown = null;
   for (const id of new Set(Object.values(looks).flat().map((p) => p.id))) if (id !== "main") m.anchors[id] = { p: V() };
   // the named parts: a tool comes at them from the side they face, on the first piece of each
   const named = [...new Set(Object.values(looks).flat().map((p) => p.of).filter(Boolean))], faces = {}, sizes = {}, mids = {};
