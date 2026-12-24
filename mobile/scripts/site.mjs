@@ -9,6 +9,13 @@ const here = path.resolve(import.meta.dirname, ".."), out = path.join(here, "dis
 fs.rmSync(out, { recursive: true, force: true });
 execFileSync("npx", ["expo", "export", "--platform", "web", "--output-dir", out], { cwd: here, stdio: "inherit", env: { ...process.env, SHOWME_BASE: base, CI: "1" } });
 
+// Cloudflare redirects an address with an @ in it to itself, for ever, so the fonts' folders (@expo, @expo-google-fonts) lose theirs.
+const packages = path.join(out, "assets/node_modules"), js = fs.readdirSync(out, { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => path.join(out, f));
+for (const d of fs.readdirSync(packages).filter((n) => n.startsWith("@"))) fs.renameSync(path.join(packages, d), path.join(packages, d.slice(1)));
+let moved = 0;
+for (const f of js) fs.writeFileSync(f, fs.readFileSync(f, "utf8").replaceAll("/assets/node_modules/@", () => (moved++, "/assets/node_modules/")));
+if (!moved) throw new Error("the fonts' addresses aren't where they were");
+
 const frame = `<style>
   html, body { height: auto; } body { overflow: auto; margin: 0; background: #0b0d12; color: #eef0f6; font: 17px/1.55 Inter, system-ui, sans-serif; }
   main { min-height: 100vh; box-sizing: border-box; padding: 24px; display: flex; justify-content: center; align-items: center; gap: 72px; }

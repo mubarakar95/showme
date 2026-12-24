@@ -77,7 +77,7 @@ measured against baselines, in a real-time product, plus a user study.
 - [ ] Release the visual-instruction benchmark and models on Hugging Face
 - [x] A website that needs no server: the tutorials, and the homework checker running in the visitor's browser
   (`tools/build_site.py`), right on 99.0% of the 200 benchmark pages against the server's 99.5%
-- [x] Put it online: [mubarakar95.github.io/showme](https://mubarakar95.github.io/showme/) (`.github/workflows/pages.yml`)
+- [x] Put it online: [showme-writer.mubarakar95.workers.dev](https://showme-writer.mubarakar95.workers.dev/) (`writer/`), with the phone app to try in the browser
 - [x] Any question on the website: the planner runs in the browser, and a small worker on a free plan (`writer/`) asks the
   language model
 - [x] Put the writer online and set its address

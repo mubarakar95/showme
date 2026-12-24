@@ -1,4 +1,6 @@
-# The writer: any question, on the website and in the phone app
+# The website online, and the writer that answers any question
+
+This worker serves [the website](https://showme-writer.mubarakar95.workers.dev/), with the phone app in it at `/app/`. Pages are plain files; only a question runs any code.
 
 The 27 tutorials of the website and the phone app need no server. For anything else they ask this small worker, which passes the question to a
 language model on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/). There is no key to keep, and the free plan can't
@@ -10,10 +12,10 @@ send a bill: it has 10,000 units a day, and when they are gone the website says 
 2. **Workers & Pages** > **Create application** > **GitHub**, and choose your copy of this repository.
 3. Open the build settings and set **Root directory** to `writer`. Leave the rest, and keep the name `showme-writer`.
 4. **Save and Deploy**. It gets an address like `https://showme-writer.<your name>.workers.dev`.
-5. Put that address in `WRITER` in `tools/build_site.py`, and publish the website again. If the website isn't
-   `mubarakar95.github.io`, put yours in `SITES` in `wrangler.jsonc`.
+5. Put that address in `WRITER` in `tools/build_site.py` and push. If another website should be able to ask too, add it to
+   `SITES` in `wrangler.jsonc`.
 
-It is deployed again whenever `main` changes. Without GitHub: `npm install && npx wrangler login && npx wrangler deploy`, in this folder.
+It is deployed again whenever `main` changes: `site.sh` builds the website first (about a minute). The repository can be private. Without GitHub: `npm install && npx wrangler login && npx wrangler deploy`, in this folder.
 
 ## What it does, and doesn't
 

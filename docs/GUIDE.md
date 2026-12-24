@@ -227,7 +227,7 @@ python -m http.server -d site 8080
 ```
 
 The same app as plain files for any static host: the 27 tutorials, the homework checker running in the visitor's
-browser, and [the phone app](https://mubarakar95.github.io/showme/app/) to try out. The checker is the server's own Python (Pyodide), with the handwriting reader in ONNX Runtime Web, so what people
+browser, and [the phone app](https://showme-writer.mubarakar95.workers.dev/app/) to try out. The checker is the server's own Python (Pyodide), with the handwriting reader in ONNX Runtime Web, so what people
 write and what their camera sees stays on their device. The first visit downloads about 25 MB from a public CDN and took
 about 11 seconds to be ready here, with a fast connection. Open requests need [the writer](#any-request), and the cooking coach needs the server.
 
@@ -238,7 +238,10 @@ On the 200 benchmark pages, sent as photos ([docs/SITE_BENCHMARK.json](SITE_BENC
 | Server | 99.5% | 99.7% | 92 ms |
 | **In the browser** | **99.0%** | 99.5% | 296 ms |
 
-199 of the 200 pages were read the same. `.github/workflows/pages.yml` publishes the site to GitHub Pages when started by hand.
+199 of the 200 pages were read the same.
+
+[`writer/`](../writer/README.md) puts the site on Cloudflare: every push to `main` builds it there and publishes it in about two minutes. The
+repository can be private. `CODE_IS_PUBLIC` in `tools/build_site.py` says whether the front page links to the code.
 
 ### The phone app
 

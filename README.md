@@ -5,7 +5,7 @@ job out in 3D.
 
 [![ShowMe circles the first wrong line of an equation and writes the right one beside it, then shows how to fix a tap](docs/img/demo.webp)](docs/demo.mp4)
 
-**[Try it in your browser](https://mubarakar95.github.io/showme/)** · **[Watch the demo (79 seconds)](docs/demo.mp4)** · **[Read the case study](docs/CASE_STUDY.md)** · [Guide](docs/GUIDE.md)
+**[Try it in your browser](https://showme-writer.mubarakar95.workers.dev/)** · **[Watch the demo (79 seconds)](docs/demo.mp4)** · **[Read the case study](docs/CASE_STUDY.md)** · [Guide](docs/GUIDE.md)
 
 ## What it does
 
@@ -17,7 +17,7 @@ job out in 3D.
 - **Follows a cook** through a recipe and says when a step is skipped or early. This part works on simulated cooks and
   **not yet on real video**, see below.
 
-It runs as a Python server, as a [website with no server](https://mubarakar95.github.io/showme/) ([how](docs/GUIDE.md#the-website-no-server)), and as a
+It runs as a Python server, as a [website with no server](https://showme-writer.mubarakar95.workers.dev/) ([how](docs/GUIDE.md#the-website-no-server)), and as a
 [React Native app](mobile/README.md).
 
 ## How well it works
@@ -74,5 +74,5 @@ pytest -q                                            # 377 tests
 | `server/showme/cooking/`, `scene/` | Recipes as step graphs, hands and objects, mistakes |
 | `web/`, `web/tut/` | The browser client, and the 3D stage, hands and knots |
 | `mobile/` | The phone app |
-| `writer/` | A small Cloudflare worker that lets the website ask a language model |
+| `writer/` | The Cloudflare worker that serves the website and lets it ask a language model |
 | `tools/`, `docs/` | Training, benchmarks and their results |
