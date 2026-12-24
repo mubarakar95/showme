@@ -169,9 +169,10 @@ export GEMINI_API_KEY=...
 The model is good at knowing which screw comes out first and poor at knowing where it is. So it is asked only for the first:
 1. **Plan.** The model writes the steps. For each it names the thing, the part ("hinge pin") and what happens to it in one word:
    `off`, `on`, `open`, `turned`, `over`...
-2. **Cast.** `server/showme/things.py` has 101 ready-made things, from a radiator to a guitar, with named parts that come off, open and turn:
-   a watch has a back cover with a battery behind it. The library's own models are used where they fit. Only what is in neither is built by the model from
-   simple parts.
+2. **Cast.** `server/showme/things.py` (with the `things_*.py` next to it) has 335 ready-made things, from an air conditioner to a guitar, with named parts that come off, open and turn:
+   a watch has a back cover with a battery behind it. The library's own models are used where they fit. For anything else the model describes
+   what it looks like, by picking from 29 body shapes and 69 kinds of part (`server/showme/kinds.py`): "a box on a wall, with a grille on the
+   front and a dial at the top right". A name we have no drawing for is never given to something that merely sounds like it.
 3. **Move.** `server/showme/moves.py` works out where the part goes: which way a door swings, where a screw that came out is
    laid down, that a laptop is shut before it is laid on its face, and that whatever was turned over or taken off comes back the right way. Paper and
    cloth are folded exactly (`server/showme/folding.py`): the model says which corner goes where, and the crease and the layers follow.
@@ -188,14 +189,18 @@ What to expect, from the website's own model (Gemma 4 26B, free plan):
 |---|---|---|
 | Before the ready-made things: seven answers to six repairs, 23 December 2026 | 41 of 47 | 19 to 40 s |
 | After: eight questions it had never been tried on, 24 December 2026 | 59 of 61 | 14 to 29 s |
+| With 335 things: twelve new questions, the same day | 82 of 83 in eleven answers, one wrongly refused | 13 to 30 s |
 
 The eight were a printer jam, a watch battery, a keyboard, a blocked drain, a cold radiator, leather shoes, ironing a shirt and a torn page.
 **Acted out doesn't mean right.** Five of those eight had a wrong picture in them: a drain tool drawn as the drain, an iron that came
 apart when it was put away, a cloth that rubbed the roll of tape instead of the page, a watch checked face down, and a keyboard that lost all its keys
-instead of one. Those five are fixed and tested now, but the next questions will have slips of their own. Known gaps:
+instead of one. The twelve were two about an air conditioner, an espresso machine, a guitar string, a gas hob, a shower head, a watch battery, a sewing machine, a cactus, a
+running toilet, a breathing mask and a ukulele. Four of the eleven answers had something wrong in the picture: the outdoor unit instead of the
+one in the room, a second toilet for a spare flapper, a towel in the pot instead of the cactus, and a mask that was a white box. All of these are
+fixed and tested now, but the next questions will have slips of their own. Known gaps:
 - paper folded into something hollow: a paper boat was 2 of 8 steps drawn, the rest in words;
 - knots and anything threaded over and under, apart from the five in the library;
-- an arm can cover the work for a moment, and a thing the model has to build itself looks plain (the drain tool is a grey block);
+- an arm can cover the work for a moment, and a thing the model has to describe itself looks plain and can be wrong in size or shape;
 - the steps are only as right as the model.
 
 With a small free model on a 4-core CPU of your own, an answer takes 1 to 4 minutes. Gemini is supported but has not been run live yet.

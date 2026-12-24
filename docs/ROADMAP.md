@@ -82,7 +82,7 @@ measured against baselines, in a real-time product, plus a user study.
   language model
 - [x] Put the writer online and set its address
 - [x] The same in the phone app, where what was written is kept and plays again without the internet
-- [x] Better drawings for written tutorials: 101 ready-made things with named parts, and movements that are worked out exactly
+- [x] Better drawings for written tutorials: 335 ready-made things with named parts, a kit of shapes for anything else, and movements that are worked out exactly
 - [ ] Paper folded into something hollow (a boat, a box), which is still left to words
 - [x] A phone app in React Native (`mobile/`), without a server
 - [ ] Try it on real phones, then a store build

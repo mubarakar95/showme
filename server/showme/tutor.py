@@ -38,7 +38,8 @@ KINDS = ["cooking", "repair", "craft", "other"]
 MAX_STEPS, MAX_OBJECTS = 14, 12
 
 # Work where a wrong step can kill or burn the house down: no animation, a pointer to a professional instead.
-HAZARDS = [r"\bgas\b", r"\bboiler\b", r"\bfuse ?box\b", r"\bbreaker (panel|box)\b", r"\bconsumer unit\b",
+HAZARDS = [r"(?<!clean )(?<!clean a )(?<!clean my )(?<!clean the )(?<!cleaning a )(?<!cleaning my )(?<!cleaning the )\bgas\b|\bgas (pipe|line|valve|leak|boiler|jet|regulator|cylinder|bottle|meter|heater|fire|furnace|oven|tank)",
+           r"\bboiler\b", r"\bfuse ?box\b", r"\bbreaker (panel|box)\b", r"\bconsumer unit\b",
            r"\brewir\w*", r"\bmains\b", r"\bwiring\b",
            r"\b(install|replac|wir|fit|mov|add|fix|repair|chang)\w*\b.*\b(socket|outlet|light switch|ceiling light|light fitting|spur)",
            r"\bairbag", r"\bbrake (line|caliper|fluid)", r"\bmicrowave\b.*\b(open|repair|capacitor)",

@@ -13,7 +13,7 @@ job out in 3D.
   first wrong line and writes the right one beside it. The marks stay on the paper while the paper moves.
 - **Shows how to do a job.** Ask "my tap is dripping" and hands do it in 3D, one step at a time. There are 27 jobs, from
   pancakes to a bow tie. For [anything else](docs/GUIDE.md#any-request) a language model writes the steps, in about half a minute,
-  and names what each one does; 101 ready-made things with parts that move act it out.
+  and names what each one does; 335 ready-made things with parts that move act it out, and what is not among them is put together from the model's description.
 - **Follows a cook** through a recipe and says when a step is skipped or early. This part works on simulated cooks and
   **not yet on real video**, see below.
 

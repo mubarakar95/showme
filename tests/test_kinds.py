@@ -384,3 +384,37 @@ def test_what_the_hand_does_it_with_is_not_what_comes_off():
         {"say": "Open the battery compartment door", "action": "change", "target": "hearing aid", "part": "battery compartment", "result": "open"},
         {"say": "Insert the wax loop into the sound outlet", "action": "insert", "uses": ["wax loop"], "target": "hearing aid", "part": "sound outlet", "result": "gone"}], "how to clean a hearing aid")
     assert t["steps"][0]["at"] == "battery_compartment_door" and t["steps"][1]["uses"] == ["wax_loop"]
+
+
+def test_the_ac_in_the_room_is_not_the_one_outside():
+    objects, pipe = [("air conditioner", "custom"), ("vacuum", "custom"), ("towel", "towel")], {"say": "Insert the vacuum nozzle into the end of the drain pipe outside.", "action": "insert", "uses": ["vacuum"], "target": "air conditioner", "part": "drain pipe"}
+    under = {"say": "Place the towel under the unit to catch any loose water.", "action": "place", "target": "air conditioner", "part": "body"}
+    t = steps(objects, [under, pipe], "my AC is dripping water inside the room")
+    assert t["objects"][0]["thing"] == "air_conditioner" and t["steps"][0]["uses"] == ["towel"]
+    for said in ("clean the outdoor unit of my AC", "my AC outside is noisy", "bent fins on the condenser of my air conditioner"):
+        assert steps(objects, [{"say": "Look at it.", "action": "check", "target": "air conditioner"}], said)["objects"][0]["thing"] == "outdoor_unit", said
+
+
+def test_the_cactus_goes_into_the_pot_and_not_the_towel():
+    t = steps([("cactus", "custom"), ("new pot", "pot"), ("towel", "towel")], [{"say": "Place the cactus into the center of the new pot.", "action": "place", "uses": ["towel"], "target": "new pot"}], "how to repot a cactus")
+    assert (t["steps"][0]["uses"], t["steps"][0]["target"]) == (["cactus"], "new_pot")
+
+
+def test_a_running_toilet_is_looked_at_inside():
+    said = [{"say": "Lift the cistern lid off.", "action": "remove", "target": "toilet", "part": "cistern lid", "result": "off"}, {"say": "Unclip the old flapper.", "action": "remove", "target": "toilet", "part": "flapper", "result": "off"},
+            {"say": "Slide the new flapper on.", "action": "insert", "uses": ["new flapper"], "target": "toilet", "part": "flapper", "result": "on"}]
+    t = steps([("toilet", "custom"), ("new flapper", "round")], said, "how to fix a running toilet")
+    assert [o["thing"] for o in t["objects"]] == ["toilet_cistern"] and [s["at"] for s in t["steps"]] == ["cistern_lid", "flapper", "new_flapper"]
+    assert steps([("toilet", "custom")], [{"say": "Scrub the bowl.", "action": "wipe", "target": "toilet", "part": "bowl"}], "how to clean a toilet")["objects"][0]["thing"] == "toilet"
+
+
+def test_a_gas_hob_may_be_cleaned_but_not_worked_on():
+    assert tutor.hazard("how to clean a gas stove burner") is None
+    for said in ("fix a gas leak", "replace a gas stove", "clean the gas pipe", "clean my gas stove, it smells of gas", "gas boiler"):
+        assert tutor.hazard(said), said
+
+
+def test_a_filter_goes_into_the_sink_without_its_cooker_hood():
+    t = steps([("chimney", "custom"), ("filter", "custom"), ("sink", "sink")], [{"say": "Pull the filter out.", "action": "remove", "target": "chimney", "part": "filter", "result": "off"},
+                                                                              {"say": "Place the filter into the sink.", "action": "place", "target": "sink"}], "my kitchen chimney is not sucking smoke")
+    assert "chimney" not in t["steps"][1]["uses"]

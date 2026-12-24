@@ -1752,8 +1752,9 @@ VARIANTS = {                                                          # None: a 
     "person": [(r"^((\w+ )?chest|trunk)\b.*\b(lids?|drawers?|hinges?|locks?|padlock|wood\w*|toys?|treasure|storage)\b", None)],
     "radiator": [(r"\b(paraffin|kerosene|gas|propane|patio|fan|oil|space|electric|infrared|halogen|ceramic|portable|convector|wicks?|fuel) ?(heater|filled)?\b(?=.*\b(heater|wick|fuel))|\bheater\b.*\b(wick|fuel)", None)],
     "bbq": [(r"\bbee", None)],
+    "toilet": [(r"\b(flapper|float|fill valve|inlet valve|flush valve|ball ?cock|s[iy]phon|overflow tube|refill tube|flush mechanism)\b|\brunning toilet|\btoilet\b.*\b(running|won'?t flush|not flush\w*|filling)\b", "toilet_cistern")],
     "exhaust_fan": [(r"\b(bathroom|shower|toilet|ceiling|loft|window)\b|\b(blades?|hub|fan guard|grille)\b", "extractor_fan")],
-    "air_conditioner": [(r"\b(outdoor|outside|external|condenser|compressor|condensing) ?(unit|coils?|ac|fan)?\b(?! (drain|pipe))", "outdoor_unit"), (r"\b(window|portable) (ac|air ?con\w*|unit)\b", "window_ac"),
+    "air_conditioner": [(r"^(?!.*\b(in|inside|into) (the |my |our )?((bed|living|dining|bath) ?)?(room|house|flat|office|hall)\b).*(\b(outdoor|outside|external|condensing) (ac |air ?con\w* )?(unit|coils?|ac|fan|condenser|compressor|part)\b|\b(condenser|compressor)\b|\b(ac|air ?con\w*|unit) (\w+ )?outside\b)", "outdoor_unit"), (r"\b(window|portable) (ac|air ?con\w*|unit)\b", "window_ac"),
                         (r"\b(car|vehicle|truck|van|suv)('?s)? (ac|a c|air ?-?con\w*|cooling)\b|\b(ac|air ?-?con\w*) (in|of) (my|the|a) (car|truck|van)\b", "dashboard")],
 }
 SPRAYS = {"hose": "hose_gun", "pressure_washer": "hose_gun"}                          # and what sprays when these are used

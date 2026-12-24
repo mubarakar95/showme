@@ -678,6 +678,19 @@ def _apart(s, meant) -> list:
     return [{"say": f"{m[1]}.", "action": "remove", "uses": [], "target": ref}, {**s, "say": m[3][0].upper() + m[3][1:]}]
 
 
+CARRIED = re.compile(r"^(?:\w+ly )?(?:place|put|set|lay|stand|lower) (?:the |your |a )?([a-z ]+?) (?:in|into|onto|on|inside|under|underneath|beneath|over|against)\b")
+
+
+def _carried(s: dict, listed: dict) -> dict:
+    """The step with what its sentence puts somewhere as what is put there: "place the cactus into the new pot" is not about the
+    towel that the hand holds it with."""
+    said = CARRIED.match(str(s.get("say") or "").lower()) if isinstance(s, dict) and s.get("action") in ("place", "insert") else None
+    it = slug(said[1]) if said else None
+    if it not in listed or it == slug(s.get("target")) or it in map(slug, s.get("uses") or []):
+        return s
+    return {**s, "uses": [listed[it]["name"]]}
+
+
 def tidy(plan: dict, message: str = "") -> dict:
     """The plan with sound references, honest shapes, and a look for every step that changes something's form."""
     objects, stands = cast(plan, message)
@@ -707,7 +720,7 @@ def tidy(plan: dict, message: str = "") -> dict:
         for o in objects.values():                                                        # a pot next to soil is a plant pot
             if o["shape"] == "pot" or (o["shape"] == "custom" and re.search(r"\bpot$", o["name"].lower())):
                 o["shape"] = "planter"
-    plan = {**plan, "steps": [x for s in plan.get("steps") or [] for x in _apart(s, meant)]}
+    plan = {**plan, "steps": [_carried(x, {k: n for k, n in listed.items() if stands[k][0] == k}) for s in plan.get("steps") or [] for x in _apart(s, meant)]}
     put: set[str] = set()
     went: dict[str, tuple] = {}                                                           # what a tool or a strip of tape was last used on
     now_on: set[tuple] = set()                                                            # parts that have been put on
@@ -1403,6 +1416,8 @@ def building(o: dict, title: str, others: list[str] = ()):
 
     def use(a):
         key = alike(str(a.get("same_as") or ""), o["name"], wanted, moving)
+        if key in map(things.find, others) and things.find(o["name"]) != key:
+            key = None                                        # a new flapper for the toilet is not another toilet
         if key:
             o["thing"] = key
             return things.make(key, own, " ".join([title, o["name"], *(v["say"] for _, v in looks)]))
