@@ -1,0 +1,24 @@
+{
+"question": "how to clean a hookah",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to clean a hookah\",\n  \"kind\": \"other\",\n  \"intro\": \"This guide covers deep cleaning the components of a hookah to remove residue, taking about 20 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Ensure the hookah is completely cool before handling.\",\n    \"Avoid using abrasive scrubbers that might scratch glass or metal.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"hookah\",\n      \"shape\": \"custom\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"base\",\n      \"shape\": \"bottle\",\n      \"color\": \"#a2d2ff\"\n    },\n    {\n      \"name\": \"stem\",\n      \"shape\": \"custom\",\n      \"color\": \"#c0c0c0\"\n    },\n    {\n      \"name\": \"hose\",\n      \"shape\": \"custom\",\n      \"color\": \"#2c3e50\"\n    },\n    {\n      \"name\": \"brush\",\n      \"shape\": \"brush\",\n      \"color\": \"#e74c3c\"\n    },\n    {\n      \"name\": \"water\",\n      \"shape\": \"custom\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#ecf0f1\"\n    },\n    {\n      \"name\": \"soap\",\n      \"shape\": \"bottle\",\n      \"color\": \"#f1c40f\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"remove the stem, hose, and top from the base\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"hookah\",\n      \"part\": \"assembly\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"pour soap and water into the base\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"soap\"\n      ],\n      \"target\": \"base\",\n      \"part\": \"inside\",\n      \"result\": \"other\",\n      \"becomes\": \"the base is filled with soapy water.\"\n    },\n    {\n      \"say\": \"insert the brush into the stem\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"brush\"\n      ],\n      \"target\": \"stem\",\n      \"part\": \"tube\",\n      \"result\": \"other\",\n      \"becomes\": \"the brush is inside the metal tube.\"\n    },\n    {\n      \"say\": \"scrub the inside of the stem vigorously\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"brush\"\n      ],\n      \"target\": \"stem\",\n      \"part\": \"tube\",\n      \"result\": \"gone\"\n    },\n    {\n      \"say\": \"rinse the stem under the tap\",\n      \"action\": \"rinse\",\n      \"uses\": [\n        \"stem\"\n      ],\n      \"target\": \"stem\",\n      \"part\": \"tube\",\n      \"result\": \"other\",\n      \"becomes\": \"the stem is clean and clear of soap.\"\n    },\n    {\n      \"say\": \"rinse the base with clean water\",\n      \"action\": \"rinse\",\n      \"uses\": [\n        \"base\"\n      ],\n      \"target\": \"base\",\n      \"part\": \"inside\",\n      \"result\": \"gone\"\n    },\n    {\n      \"say\": \"wipe the exterior of the base and stem with a towel\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"towel\"\n      ],\n      \"target\": \"base\",\n      \"part\": \"surface\",\n      \"result\": \"other\",\n      \"becomes\": \"the glass and metal are shiny and dry.\"\n    },\n    {\n      \"say\": \"place the stem back into the base\",\n      \"action\": \"place\",\n      \"uses\": [],\n      \"target\": \"base\",\n      \"part\": \"top\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"attach the hose and top back to the stem\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"hose\"\n      ],\n      \"target\": \"hookah\",\n      \"part\": \"assembly\",\n      \"result\": \"on\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "hookah",
+"text": "{\"same_as\": \"none\", \"body\": \"pot\", \"size\": [15, 30, 15], \"color\": \"#333333\", \"finish\": \"glass\", \"on\": \"table\", \"parts\": [{\"name\": \"assembly\", \"type\": \"other\", \"side\": \"inside\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+},
+{
+"ask": "describe",
+"name": "stem",
+"text": "{\"same_as\": \"none\", \"body\": \"pipe\", \"size\": [5, 40, 5], \"color\": \"#c0c0c0\", \"finish\": \"metal\", \"on\": \"table\", \"parts\": [{\"name\": \"tube\", \"type\": \"pipe\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+},
+{
+"ask": "describe",
+"name": "base",
+"text": "{\"same_as\": \"none\", \"body\": \"pot\", \"size\": [15, 20, 15], \"color\": \"#a2d2ff\", \"finish\": \"glass\", \"on\": \"table\", \"parts\": [{\"name\": \"top\", \"type\": \"hole\", \"side\": \"top\", \"at\": [50, 100], \"size\": [60, 20]}, {\"name\": \"surface\", \"type\": \"other\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100]}, {\"name\": \"inside\", \"type\": \"liquid\", \"side\": \"inside\", \"at\": [50, 50], \"size\": [80, 80]}]}"
+}
+]
+}

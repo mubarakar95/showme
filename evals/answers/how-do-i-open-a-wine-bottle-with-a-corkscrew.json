@@ -1,0 +1,19 @@
+{
+"question": "how do I open a wine bottle with a corkscrew",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to open a wine bottle with a corkscrew\",\n  \"kind\": \"cooking\",\n  \"intro\": \"Learn how to cleanly extract a cork from a wine bottle using a manual corkscrew in about two minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Keep fingers away from the corkscrew screw while turning.\",\n    \"Hold the bottle firmly to prevent it from tipping.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"wine bottle\",\n      \"shape\": \"bottle\",\n      \"color\": \"#722f37\"\n    },\n    {\n      \"name\": \"foil\",\n      \"shape\": \"custom\",\n      \"color\": \"#c0c0c0\"\n    },\n    {\n      \"name\": \"corkscrew\",\n      \"shape\": \"lever\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"cork\",\n      \"shape\": \"round\",\n      \"color\": \"#d2b48c\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Cut the foil around the neck of the bottle.\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"corkscrew\"\n      ],\n      \"target\": \"wine bottle\",\n      \"part\": \"neck\",\n      \"result\": \"other\",\n      \"becomes\": \"The silver foil is stripped away to reveal the cork.\"\n    },\n    {\n      \"say\": \"Insert the screw into the center of the cork.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"corkscrew\"\n      ],\n      \"target\": \"cork\",\n      \"part\": \"center\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Twist the screw clockwise until the tip is buried deep in the cork.\",\n      \"action\": \"twist\",\n      \"uses\": [\n        \"corkscrew\"\n      ],\n      \"target\": \"cork\",\n      \"part\": \"center\",\n      \"direction\": \"clockwise\",\n      \"wait_s\": 5\n    },\n    {\n      \"say\": \"Pull the lever upwards to lift the cork out of the bottle.\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"corkscrew\"\n      ],\n      \"target\": \"cork\",\n      \"part\": \"center\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Place the foil back over the rim if desired.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"foil\"\n      ],\n      \"target\": \"wine bottle\",\n      \"part\": \"neck\",\n      \"result\": \"on\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "cork",
+"text": "{\"same_as\": \"none\", \"body\": \"cylinder\", \"size\": [3, 4.5, 3], \"color\": \"#d2b48c\", \"finish\": \"wood\", \"on\": \"table\", \"parts\": [{\"name\": \"center\", \"type\": \"hole\", \"side\": \"top\", \"at\": [50, 50], \"size\": [20, 20]}]}"
+},
+{
+"ask": "describe",
+"name": "foil",
+"text": "{\"same_as\": \"none\", \"body\": \"fabric\", \"size\": [30, 30, 0.1], \"color\": \"#c0c0c0\", \"finish\": \"metal\", \"on\": \"table\", \"parts\": [{\"name\": \"creases\", \"type\": \"other\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+}
+]
+}

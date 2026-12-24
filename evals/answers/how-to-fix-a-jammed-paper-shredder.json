@@ -1,0 +1,29 @@
+{
+"question": "how to fix a jammed paper shredder",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to fix a jammed paper shredder\",\n  \"kind\": \"repair\",\n  \"intro\": \"Learn how to clear a paper jam from your shredder safely in about 5 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Unplug the shredder before starting.\",\n    \"Never stick your fingers into the cutting blades.\",\n    \"Wear protective gloves to avoid paper cuts.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"shredder\",\n      \"shape\": \"box\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"paper scrap\",\n      \"shape\": \"custom\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"tweezers\",\n      \"shape\": \"custom\",\n      \"color\": \"#c0c0c0\"\n    },\n    {\n      \"name\": \"oil\",\n      \"shape\": \"bottle\",\n      \"color\": \"#f1c40f\"\n    },\n    {\n      \"name\": \"shredder sheet\",\n      \"shape\": \"custom\",\n      \"color\": \"#333333\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Unplug the power cord from the wall outlet\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"shredder\",\n      \"part\": \"power cord\",\n      \"result\": \"other\",\n      \"becomes\": \"the cord hangs loosely from the back of the unit.\"\n    },\n    {\n      \"say\": \"Remove the shredder sheet from the top of the unit\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"shredder\",\n      \"part\": \"shredder sheet\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Pull the jammed paper scrap upwards slowly with the tweezers\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"tweezers\"\n      ],\n      \"target\": \"paper scrap\",\n      \"part\": \"cutting blades\",\n      \"result\": \"out\"\n    },\n    {\n      \"say\": \"Check the blades for any remaining tiny fragments\",\n      \"action\": \"check\",\n      \"uses\": [],\n      \"target\": \"shredder\",\n      \"part\": \"cutting blades\",\n      \"result\": \"other\",\n      \"becomes\": \"the blades look clear of debris.\"\n    },\n    {\n      \"say\": \"Pour a small amount of oil into the paper slot\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"oil\"\n      ],\n      \"target\": \"shredder\",\n      \"part\": \"paper slot\",\n      \"result\": \"other\",\n      \"becomes\": \"the slot is lightly coated in lubricant.\"\n    },\n    {\n      \"say\": \"Wait for the oil to soak into the mechanism\",\n      \"action\": \"wait\",\n      \"uses\": [],\n      \"target\": \"shredder\",\n      \"part\": \"cutting blades\",\n      \"result\": \"other\",\n      \"wait_s\": 60\n    },\n    {\n      \"say\": \"Place the shredder sheet back onto the unit\",\n      \"action\": \"place\",\n      \"uses\": [],\n      \"target\": \"shredder\",\n      \"part\": \"shredder sheet\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Plug the power cord back into the outlet\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"shredder\",\n      \"part\": \"power cord\",\n      \"result\": \"on\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "shredder sheet",
+"text": "{\"same_as\": \"none\", \"body\": \"fabric\", \"size\": [21, 0.1, 29.7], \"color\": \"#333333\", \"finish\": \"paper\", \"on\": \"table\", \"parts\": [{\"name\": \"paper surface\", \"type\": \"other\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+},
+{
+"ask": "describe",
+"name": "paper scrap",
+"text": "{\"same_as\": \"none\", \"body\": \"fabric\", \"size\": [5, 5, 0.1], \"color\": \"#ffffff\", \"finish\": \"paper\", \"on\": \"floor\", \"parts\": [{\"name\": \"torn edge\", \"type\": \"other\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 10]}]}"
+},
+{
+"ask": "describe",
+"name": "shredder",
+"text": "{\"same_as\": \"none\", \"body\": \"box\", \"size\": [30, 50, 25], \"color\": \"#333333\", \"finish\": \"plastic\", \"on\": \"floor\", \"parts\": [{\"name\": \"paper slot\", \"type\": \"slot\", \"side\": \"top\", \"at\": [50, 80], \"size\": [40, 10]}, {\"name\": \"cutting blades\", \"type\": \"blade\", \"side\": \"inside\", \"at\": [50, 50], \"size\": [30, 20], \"color\": \"#c0c0c0\"}, {\"name\": \"power cord\", \"type\": \"cable\", \"side\": \"back\", \"at\": [50, 10], \"size\": [5, 80]}]}"
+},
+{
+"ask": "change",
+"say": "Pull the jammed paper scrap upwards slowly with the tweezers",
+"text": "{\"change\": [{\"id\": \"body\", \"at\": [0.0, 2.7, 0.0]}, {\"id\": \"torn_edge\", \"at\": [0.0, 17.8, 0.0], \"turn\": [-90.0, 0.0, 0.0]}, {\"id\": \"torn_edge_2\", \"at\": [0.0, 18.02, 0.32], \"turn\": [-90.0, 0.0, 0.0]}], \"gone\": []}"
+}
+]
+}

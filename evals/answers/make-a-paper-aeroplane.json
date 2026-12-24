@@ -1,0 +1,34 @@
+{
+"question": "make a paper aeroplane",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to make a paper aeroplane\",\n  \"kind\": \"craft\",\n  \"intro\": \"Learn to fold a classic dart-style paper aeroplane in under two minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Avoid throwing the plane towards people or pets.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"paper\",\n      \"shape\": \"custom\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"pencil\",\n      \"shape\": \"pencil\",\n      \"color\": \"#ffcc00\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Lay the paper flat on the table in portrait orientation.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"pencil\"\n      ],\n      \"target\": \"paper\",\n      \"part\": \"surface\",\n      \"result\": \"upright\"\n    },\n    {\n      \"say\": \"Fold the paper in half vertically, matching the long edges, then unfold it to create a center crease.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"paper\",\n      \"part\": \"surface\",\n      \"result\": \"other\",\n      \"becomes\": \"a sheet with a vertical crease down the middle.\"\n    },\n    {\n      \"say\": \"Fold the top left corner down to meet the center crease.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"paper\",\n      \"part\": \"top corner\",\n      \"result\": \"other\",\n      \"becomes\": \"a triangle shape at the top left.\"\n    },\n    {\n      \"say\": \"Fold the top right corner down to meet the center crease.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"paper\",\n      \"part\": \"top corner\",\n      \"result\": \"other\",\n      \"becomes\": \"a large triangle at the top of the paper.\"\n    },\n    {\n      \"say\": \"Fold the new slanted top edge on the left side down to the center crease.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"paper\",\n      \"part\": \"slanted edge\",\n      \"result\": \"other\",\n      \"becomes\": \"a narrower, sharper triangle point.\"\n    },\n    {\n      \"say\": \"Fold the new slanted top edge on the right side down to the center crease.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"paper\",\n      \"part\": \"slanted edge\",\n      \"result\": \"other\",\n      \"becomes\": \"a long, thin triangular shape.\"\n    },\n    {\n      \"say\": \"Fold the entire plane in half along the original center crease so the folds are on the inside.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"paper\",\n      \"part\": \"body\",\n      \"result\": \"other\",\n      \"becomes\": \"a long, thin wedge shape.\"\n    },\n    {\n      \"say\": \"Fold the top flap down to create a wing, aligning the edge with the bottom of the body.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"paper\",\n      \"part\": \"wing\",\n      \"result\": \"other\",\n      \"becomes\": \"a flat wing extending from the side.\"\n    },\n    {\n      \"say\": \"Flip the paper over and fold the second wing down to match the first.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"paper\",\n      \"part\": \"wing\",\n      \"result\": \"other\",\n      \"becomes\": \"a symmetrical aeroplane with two wings.\"\n    }\n  ]\n}"
+},
+{
+"ask": "fold",
+"say": "Fold the paper in half vertically, matching the long edges, then unfold it to create a center crease.",
+"text": "{\"folds\": [{\"from\": \"left edge\", \"to\": \"right edge\"}], \"unfold\": true}"
+},
+{
+"ask": "fold",
+"say": "Fold the top left corner down to meet the center crease.",
+"text": "{\"folds\": [{\"from\": \"top left corner\", \"to\": \"vertical middle line\", \"layer\": \"top\"}]}"
+},
+{
+"ask": "fold",
+"say": "Fold the top right corner down to meet the center crease.",
+"text": "{\"folds\": [{\"from\": \"top right corner\", \"to\": \"vertical middle line\"}]}"
+},
+{
+"ask": "fold",
+"say": "Fold the new slanted top edge on the left side down to the center crease.",
+"text": "{\"folds\": [{\"from\": \"top edge\", \"to\": \"vertical middle line\", \"layer\": \"top\"}]}"
+},
+{
+"ask": "fold",
+"say": "Fold the new slanted top edge on the left side down to the center crease.",
+"text": "{\"folds\": [{\"from\": \"top edge\", \"to\": \"vertical middle line\", \"layer\": \"top\"}]}"
+}
+]
+}

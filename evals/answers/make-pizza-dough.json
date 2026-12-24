@@ -1,0 +1,24 @@
+{
+"question": "make pizza dough",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Make Pizza Dough\",\n  \"kind\": \"cooking\",\n  \"intro\": \"A simple method to create a soft, elastic pizza dough in about 15 minutes of active work.\",\n  \"scene\": \"kitchen\",\n  \"safety\": [\n    \"Wash hands thoroughly before handling ingredients.\",\n    \"Be careful with sharp knives when measuring.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"bowl\",\n      \"shape\": \"bowl\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"flour\",\n      \"shape\": \"bag\",\n      \"color\": \"#fdf5e6\"\n    },\n    {\n      \"name\": \"yeast\",\n      \"shape\": \"packet\",\n      \"color\": \"#d2b48c\"\n    },\n    {\n      \"name\": \"water\",\n      \"shape\": \"jug\",\n      \"color\": \"#add8e6\"\n    },\n    {\n      \"name\": \"salt\",\n      \"shape\": \"shaker\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"dough\",\n      \"shape\": \"custom\",\n      \"color\": \"#f5deb3\"\n    },\n    {\n      \"name\": \"board\",\n      \"shape\": \"board\",\n      \"color\": \"#deb887\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#ffffff\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Pour the warm water into the bowl\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"jug\"\n      ],\n      \"target\": \"bowl\",\n      \"part\": \"interior\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Sprinkle the yeast into the water\",\n      \"action\": \"sprinkle\",\n      \"uses\": [\n        \"packet\"\n      ],\n      \"target\": \"bowl\",\n      \"part\": \"interior\",\n      \"result\": \"other\",\n      \"becomes\": \"the water becomes cloudy and slightly bubbly.\"\n    },\n    {\n      \"say\": \"Add the flour and salt to the bowl\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"flour\",\n        \"salt\"\n      ],\n      \"target\": \"bowl\",\n      \"part\": \"interior\",\n      \"result\": \"other\",\n      \"becomes\": \"a thick, shaggy mass forms at the bottom.\"\n    },\n    {\n      \"say\": \"Turn the dough out onto the board\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"bowl\",\n      \"part\": \"interior\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Press the dough with your palms to flatten it\",\n      \"action\": \"press\",\n      \"uses\": [],\n      \"target\": \"dough\",\n      \"part\": \"body\",\n      \"result\": \"other\",\n      \"becomes\": \"the dough becomes a flat, uneven disc.\"\n    },\n    {\n      \"say\": \"Fold the edges of the dough toward the center\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"dough\",\n      \"part\": \"edge\",\n      \"result\": \"other\",\n      \"becomes\": \"the dough becomes a rounded ball.\"\n    },\n    {\n      \"say\": \"Push the heel of your hand into the center and fold it over\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"dough\",\n      \"part\": \"body\",\n      \"result\": \"other\",\n      \"becomes\": \"the dough becomes smooth and elastic.\"\n    },\n    {\n      \"say\": \"Cover the dough with a towel\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"towel\"\n      ],\n      \"target\": \"dough\",\n      \"part\": \"body\",\n      \"result\": \"on\"\n    }\n  ]\n}"
+},
+{
+"ask": "build",
+"name": "dough",
+"text": "{\"parts\": [{\"id\": \"dough\", \"form\": \"dome\", \"size\": [25, 8, 25], \"at\": [0, 4, 0], \"color\": \"#f5deb3\", \"finish\": \"food\"}]}"
+},
+{
+"ask": "change",
+"say": "Fold the edges of the dough toward the center",
+"text": "{\"change\": [{\"id\": \"dough\", \"form\": \"ball\", \"size\": [18.0, 18.0, 18.0], \"at\": [0.0, 9.0, 0.0]}]}"
+},
+{
+"ask": "change",
+"say": "Push the heel of your hand into the center and fold it over",
+"text": "{\"change\": [{\"id\": \"dough\", \"form\": \"cone\", \"size\": [22.0, 12.0, 15.0], \"at\": [0.0, 6.0, 0.0]}], \"gone\": []}"
+}
+]
+}

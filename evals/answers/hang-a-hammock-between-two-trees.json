@@ -1,0 +1,19 @@
+{
+"question": "hang a hammock between two trees",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Hang a hammock between two trees\",\n  \"kind\": \"other\",\n  \"intro\": \"Learn how to securely suspend a hammock between two sturdy trees in about 10 minutes.\",\n  \"scene\": \"outdoors\",\n  \"safety\": [\n    \"Ensure trees are healthy and at least 12 inches in diameter.\",\n    \"Check the ground for rocks or roots before sitting.\",\n    \"Never hang a hammock over hard surfaces or water.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"hammock\",\n      \"shape\": \"custom\",\n      \"color\": \"#3498db\"\n    },\n    {\n      \"name\": \"tree strap\",\n      \"shape\": \"custom\",\n      \"color\": \"#f1c40f\"\n    },\n    {\n      \"name\": \"carabiner\",\n      \"shape\": \"custom\",\n      \"color\": \"#95a5a6\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Wrap the tree strap around the trunk of the first tree.\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"tree strap\"\n      ],\n      \"target\": \"tree strap\",\n      \"part\": \"loop\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Tighten the tree strap loop around the tree trunk.\",\n      \"action\": \"press\",\n      \"uses\": [\n        \"tree strap\"\n      ],\n      \"target\": \"tree strap\",\n      \"part\": \"loop\",\n      \"result\": \"other\",\n      \"becomes\": \"a tight loop encircling the tree.\"\n    },\n    {\n      \"say\": \"Clip the carabiner into the loop of the tree strap.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"carabiner\"\n      ],\n      \"target\": \"carabiner\",\n      \"part\": \"gate\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Repeat the strap and carabiner process on the second tree.\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"tree strap\"\n      ],\n      \"target\": \"tree strap\",\n      \"part\": \"loop\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Hook the hammock end onto the first carabiner.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"hammock\"\n      ],\n      \"target\": \"carabiner\",\n      \"part\": \"gate\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Stretch the hammock across and hook the other end to the second carabiner.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"hammock\"\n      ],\n      \"target\": \"carabiner\",\n      \"part\": \"gate\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Pull the hammock fabric taut with your hands.\",\n      \"action\": \"check\",\n      \"uses\": [],\n      \"target\": \"hammock\",\n      \"part\": \"fabric\",\n      \"result\": \"other\",\n      \"becomes\": \"a tight, suspended sling between the trees.\"\n    }\n  ]\n}"
+},
+{
+"ask": "build",
+"name": "hammock",
+"text": "{\"parts\": [{\"id\": \"fabric\", \"form\": \"ribbon\", \"path\": [[-30, 15, 0], [-20, 5, 0], [0, 0, 0], [20, 5, 0], [30, 15, 0]], \"width\": 20, \"color\": \"#3498db\", \"finish\": \"cloth\"}, {\"id\": \"edge_trim\", \"form\": \"cord\", \"path\": [[-30, 15, 0], [-20, 5, 0], [0, 0, 0], [20, 5, 0], [30, 15, 0]], \"thick\": 0.5, \"color\": \"#3498db\", \"finish\": \"cloth\"}, {\"id\": \"edge_trim\", \"form\": \"cord\", \"path\": [[-30, 15, 0], [-30, 14, 0], [-20, 4, 0], [0, -1, 0], [20, 4, 0], [30, 14, 0], [30, 15, 0]], \"thick\": 0.5, \"color\": \"#3498db\", \"finish\": \"cloth\"}]}"
+},
+{
+"ask": "build",
+"name": "carabiner",
+"text": "{\"parts\": [{\"id\": \"frame\", \"form\": \"cord\", \"path\": [[0, 6, 0], [-2, 5, 0], [-3, 3, 0], [-3, 1, 0], [-2, -1, 0], [0, -3, 0], [2, -1, 0], [3, 1, 0], [3, 3, 0], [2, 5, 0]], \"thick\": 1.5, \"color\": \"#95a5a6\", \"finish\": \"metal\"}, {\"id\": \"gate\", \"form\": \"cord\", \"path\": [[0, 6, 0], [1, 5.5, 0], [2, 4, 0], [2.5, 2, 0], [2, 0, 0], [0, -2.5, 0]], \"thick\": 1.2, \"color\": \"#95a5a6\", \"finish\": \"metal\"} ]}"
+}
+]
+}

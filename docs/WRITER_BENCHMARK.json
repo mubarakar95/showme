@@ -1,0 +1,37 @@
+{
+ "answers": 109,
+ "steps": 801,
+ "steps_drawn": 788,
+ "answers_drawn_throughout": 102,
+ "things": 353,
+ "things_ready_made": 352,
+ "in_words": {
+  "bandage-a-sprained-ankle": [
+   "Place the ice pack on the swollen area for fifteen minutes."
+  ],
+  "change-the-vacuum-cleaner-bag": [
+   "Insert the new bag into the vacuum body",
+   "Slide the bag's cardboard flap into the vacuum slot"
+  ],
+  "how-do-i-use-a-sous-vide-machine": [
+   "Attach the clip back onto the sous vide machine"
+  ],
+  "how-to-clean-a-coffee-grinder": [
+   "Pour the cleaning tablets into the hopper"
+  ],
+  "how-to-fix-a-jammed-paper-shredder": [
+   "Remove the shredder sheet from the top of the unit"
+  ],
+  "how-to-put-up-a-tent": [
+   "Lay the tent flat on the surface"
+  ],
+  "replace-the-wick-in-a-paraffin-heater": [
+   "Remove the fuel cap from the top of the heater",
+   "Pour the fuel into a separate container to empty the tank",
+   "Pull the old wick upward out of the burner assembly",
+   "Insert the new wick into the burner assembly until it sits firmly",
+   "Pour the fuel back into the heater tank",
+   "Place the fuel cap back on the heater and tighten it"
+  ]
+ }
+}

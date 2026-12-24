@@ -1,0 +1,19 @@
+{
+"question": "how to clean a pellet stove",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to clean a pellet stove\",\n  \"kind\": \"repair\",\n  \"intro\": \"This guide covers removing ash and debris from a pellet stove to ensure efficient burning, taking about 30 minutes.\",\n  \"scene\": \"floor\",\n  \"safety\": [\n    \"Ensure the stove is completely cool before starting.\",\n    \"Unplug the stove from the electrical outlet.\",\n    \"Wear a dust mask to avoid inhaling fine ash.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"pellet stove\",\n      \"shape\": \"stove\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"vacuum\",\n      \"shape\": \"custom\",\n      \"color\": \"#e74c3c\"\n    },\n    {\n      \"name\": \"brush\",\n      \"shape\": \"brush\",\n      \"color\": \"#f1c40f\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#ecf0f1\"\n    },\n    {\n      \"name\": \"ash pan\",\n      \"shape\": \"pan\",\n      \"color\": \"#2c3e50\"\n    },\n    {\n      \"name\": \"dustpan\",\n      \"shape\": \"pan\",\n      \"color\": \"#95a5a6\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Open the door of the stove\",\n      \"action\": \"open\",\n      \"uses\": [],\n      \"target\": \"pellet stove\",\n      \"part\": \"door\",\n      \"result\": \"open\"\n    },\n    {\n      \"say\": \"Remove the ash pan from the bottom\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"pellet stove\",\n      \"part\": \"ash pan\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Scoop the loose ash from the ash pan into the dustpan\",\n      \"action\": \"scoop\",\n      \"uses\": [\n        \"brush\"\n      ],\n      \"target\": \"ash pan\",\n      \"part\": \"ash pan\",\n      \"result\": \"gone\"\n    },\n    {\n      \"say\": \"Vacuum the remaining fine dust from the hearth\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"vacuum\"\n      ],\n      \"target\": \"pellet stove\",\n      \"part\": \"hearth\",\n      \"result\": \"other\",\n      \"becomes\": \"The hearth is clear of all grey powder and debris.\"\n    },\n    {\n      \"say\": \"Wipe the inside of the door with a towel\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"towel\"\n      ],\n      \"target\": \"pellet stove\",\n      \"part\": \"door\",\n      \"result\": \"other\",\n      \"becomes\": \"The glass on the door is transparent and streak-free.\"\n    },\n    {\n      \"say\": \"Brush the residue off the flue\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"brush\"\n      ],\n      \"target\": \"pellet stove\",\n      \"part\": \"flue\",\n      \"result\": \"gone\"\n    },\n    {\n      \"say\": \"Insert the ash pan back into the stove\",\n      \"action\": \"insert\",\n      \"uses\": [],\n      \"target\": \"pellet stove\",\n      \"part\": \"ash pan\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Close the door of the stove\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"pellet stove\",\n      \"part\": \"door\",\n      \"result\": \"closed\"\n    }\n  ]\n}"
+},
+{
+"ask": "change",
+"say": "Vacuum the remaining fine dust from the hearth",
+"text": "{\"change\": [{\"id\": \"hearth\", \"size\": [48, 2, 32]}], \"gone\": [\"dust_layer\"]}"
+},
+{
+"ask": "change",
+"say": "Vacuum the remaining fine dust from the hearth",
+"text": "{\"change\": [{\"id\": \"hearth\", \"size\": [48, 2, 32], \"at\": [0.0, 2.0, 0.0], \"color\": \"#b0b4b8\"}]}"
+}
+]
+}

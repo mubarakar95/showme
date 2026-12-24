@@ -1,0 +1,19 @@
+{
+"question": "pump up a football",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Pump up a football\",\n  \"kind\": \"other\",\n  \"intro\": \"Learn how to properly inflate a football using a hand pump and a needle in about two minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Do not over-inflate the ball to avoid bursting.\",\n    \"Watch your fingers when inserting the needle.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"football\",\n      \"shape\": \"round\",\n      \"color\": \"#8b4513\"\n    },\n    {\n      \"name\": \"pump\",\n      \"shape\": \"pump\",\n      \"color\": \"#2c3e50\"\n    },\n    {\n      \"name\": \"needle\",\n      \"shape\": \"custom\",\n      \"color\": \"#bdc3c7\"\n    },\n    {\n      \"name\": \"cap\",\n      \"shape\": \"custom\",\n      \"color\": \"#2c3e50\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Remove the small cap from the valve.\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"hands\"\n      ],\n      \"target\": \"cap\",\n      \"part\": \"cap\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Insert the needle into the pump connection.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"needle\"\n      ],\n      \"target\": \"pump\",\n      \"part\": \"connection\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Push the needle into the valve of the football.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"pump\",\n        \"needle\"\n      ],\n      \"target\": \"football\",\n      \"part\": \"valve\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Press the pump handle down repeatedly to inflate the ball.\",\n      \"action\": \"press\",\n      \"uses\": [\n        \"pump\"\n      ],\n      \"target\": \"football\",\n      \"part\": \"body\",\n      \"result\": \"other\",\n      \"becomes\": \"The football becomes firm and bouncy to the touch.\"\n    },\n    {\n      \"say\": \"Check the firmness of the ball by pressing it with your thumb.\",\n      \"action\": \"check\",\n      \"uses\": [\n        \"hands\"\n      ],\n      \"target\": \"football\",\n      \"part\": \"body\",\n      \"result\": \"other\"\n    },\n    {\n      \"say\": \"Pull the needle out of the valve.\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"pump\",\n        \"needle\"\n      ],\n      \"target\": \"football\",\n      \"part\": \"valve\",\n      \"result\": \"out\"\n    },\n    {\n      \"say\": \"Place the cap back onto the valve.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"cap\"\n      ],\n      \"target\": \"football\",\n      \"part\": \"valve\",\n      \"result\": \"on\"\n    }\n  ]\n}"
+},
+{
+"ask": "build",
+"name": "football",
+"text": "{\"parts\": [{\"id\": \"body\", \"form\": \"ball\", \"size\": [28, 22, 28], \"at\": [0, 11, 0], \"color\": \"#8b4513\", \"finish\": \"leather\"}, {\"id\": \"panels\", \"form\": \"sheet\", \"size\": [28, 22, 28], \"at\": [0, 11, 0], \"color\": \"#ffffff\", \"finish\": \"leather\"}, {\"id\": \"valve\", \"form\": \"cylinder\", \"size\": [2, 2, 2], \"at\": [0, 11, 14], \"turn\": [0, 0, 0], \"color\": \"#222222\", \"finish\": \"rubber\"}]}"
+},
+{
+"ask": "build",
+"name": "cap",
+"text": "{\"parts\": [{\"id\": \"base\", \"form\": \"cylinder\", \"size\": [6, 1, 6], \"at\": [0, 0.5, 0], \"color\": \"#2c3e50\", \"finish\": \"plastic\"}, {\"id\": \"main_body\", \"form\": \"cylinder\", \"size\": [6, 4, 6], \"at\": [0, 3, 0], \"color\": \"#2c3e50\", \"finish\": \"plastic\"}, {\"id\": \"rim\", \"form\": \"ring\", \"size\": [6.5, 0.5, 6.5], \"at\": [0, 5, 0], \"color\": \"#2c3e50\", \"finish\": \"plastic\"}, {\"id\": \"top_seal\", \"form\": \"dome\", \"size\": [5.5, 2, 5.5], \"at\": [0, 5.5, 0], \"color\": \"#2c3e50\", \"finish\": \"plastic\"} ]}"
+}
+]
+}

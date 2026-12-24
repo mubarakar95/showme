@@ -7,12 +7,13 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 import cv2
 import numpy as np
 import pytest
 
-from showme import planner, tutor
+from showme import planner, ready, tutor
 from showme.browser import BrowserSession
 from showme.homework import SHOW, HomeworkSession
 from showme.recognize.local import LocalRecognizer
@@ -38,7 +39,7 @@ def test_every_file_the_pages_ask_for_is_there(site):
         refs = re.findall(r'(?:src|href|poster)="([^"#:]+)"', text) if p.suffix == ".html" else []
         refs += [r for r in re.findall(r'(?:from |import\(|new URL\()"(\.[^"]+)"', text)] if p.suffix == ".js" and "vendor" not in p.parts else []
         for r in refs:
-            assert (p.parent / r).exists(), (p.name, r)
+            assert (p.parent / r.split("?")[0]).exists(), (p.name, r)
             seen += 1
     assert seen > 30
 
@@ -75,7 +76,7 @@ needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js"
 def test_chat_answers_as_the_server_does(site, monkeypatch):
     for k in ("GEMINI_API_KEY", "SHOWME_LLM_URL"):
         monkeypatch.delenv(k, raising=False)
-    lib = tutor.library()
+    lib = [*tutor.library(), *ready.ready()]
     asks = ASKS + [t["title"] for t in lib] + ["how do I " + t["title"].lower() for t in lib] + [" ".join(t.get("tags", [])[:2]) for t in lib] + [n for t in lib for n in t.get("not_for", [])]
     got = node(f"import {{ answer }} from '{(site / 'static/api.js').as_uri()}'; const lib = JSON.parse(fs.readFileSync(process.argv[1]));"
                "say(given.map((a) => { const r = answer(a, lib), s = answer(a, lib, true); return [r.tutorial?.title ?? null, !!r.refused, r.reply, s.tutorial?.title ?? null]; }))",
@@ -157,9 +158,9 @@ QUESTIONS = [{"ask": "plan", "blanks": {"message": 'my "zip" is <<title>> stuck 
 
 def test_the_site_says_where_a_question_goes(tmp_path):
     alone, asks = (build_site.build(tmp_path / n, writer=w) for n, w in (("alone", ""), ("asks", "https://w.example")))
-    assert "nothing you write leaves your device" in (alone / "index.html").read_text() and "sent to it" not in (alone / "ask.html").read_text()
+    assert "goes to a language model" not in (alone / "index.html").read_text() and "sent to it" not in (alone / "ask.html").read_text()
     front, chat = (asks / "index.html").read_text(), (asks / "ask.html").read_text()
-    assert "nothing you write" not in front and "goes to a language model" in front and "your question is sent to it" in chat
+    assert "goes to a language model" in front and "your question is sent to it" in chat
     assert json.loads((asks / "static/library.json").read_text())["writer"] == "https://w.example"
 
 
@@ -176,9 +177,20 @@ def test_the_phone_app_is_on_the_site_only_when_it_was_built(site, tmp_path):
 
 
 def test_the_site_links_to_the_code_only_when_people_can_read_it(site, tmp_path, monkeypatch):
-    assert "github.com" not in "".join(p.read_text() for p in site.glob("*.html"))
+    assert build_site.REPO not in "".join(p.read_text() for p in site.glob("*.html"))
     monkeypatch.setattr(build_site, "CODE_IS_PUBLIC", True)
     assert (build_site.build(tmp_path / "public") / "index.html").read_text().count(build_site.REPO) == 2
+
+
+def test_the_front_page_shows_jobs_that_are_there(site):
+    front, titles = (site / "index.html").read_text(), {t["title"] for t in [*tutor.library(), *ready.ready()]}
+    asked = [unquote(q) for q in re.findall(r'ask\.html\?q=([^"]+)"', front)]
+    assert len(asked) == len(build_site.SHOWN) and set(asked) <= titles and f"{len(titles)} jobs" in front and "<!--" not in front
+    film = (site / "static/home.js").read_text()                                     # what the film's captions say is what the tutorials say
+    says = {s["say"].rstrip("."): (i + 1, len(t["steps"])) for t in ready.ready() for i, s in enumerate(t["steps"])}
+    for n, of, say in re.findall(r'", (\d+), (\d+), "(.+?)\."\]', film):
+        assert says[say] == (int(n), int(of))
+    assert len(re.findall(r'", (\d+), (\d+), "', film)) == 4
 
 
 def test_the_writer_has_todays_prompts():

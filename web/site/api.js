@@ -11,8 +11,10 @@ export function answer(message, lib, strict = false) {
   }
   const t = match(low, lib, strict);
   if (!t) return { reply: lib.replies.unknown, tutorial: null, suggestions: titles };
-  return { reply: `Here's how: ${t.title.toLowerCase()}, in ${t.steps.length} steps.`, tutorial: t, suggestions: [] };
+  return { reply: t.reply ?? `Here's how: ${named(t)}, in ${t.steps.length} steps.`, tutorial: t, suggestions: [] };
 }
+
+const named = (t) => t.title.split(" ").map((w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase())).join(" ");
 
 function words(s, stop) {
   return new Set((s.toLowerCase().match(/[a-z]+/g) || []).filter((w) => w.length > 1 && !stop.has(w)).map((w) => w.replace(/s+$/, "")));
@@ -28,7 +30,7 @@ function match(message, lib, strict) {
     if ((t.not_for || []).some((w) => new RegExp(`\\b${quote(w.replace(/\$+$/, ""))}${w.endsWith("$") ? "\\W*$" : ""}`).test(message))) continue;
     const title = words(t.title, stop), known = new Set([...title, ...words((t.tags || []).join(" "), stop)]), both = (s) => [...asked].filter((w) => s.has(w)).length;
     const about = [...asked].filter((w) => known.has(w) || !plain.has(w));          // what the request is about
-    if (strict && about.some((w) => !known.has(w))) continue;                         // a model can write what is really meant
+    if ((strict || t.source === "model") && about.some((w) => !known.has(w)) || t.needs?.length && !t.needs.some((w) => asked.has(w))) continue;                         // a model can write what is really meant
     const s = [both(known) / Math.max(1, about.length), both(title), -[...title].filter((w) => !asked.has(w)).length], i = s.findIndex((v, k) => v !== score[k]);
     if (i >= 0 && s[i] > score[i]) { best = t; score = s; }
   }

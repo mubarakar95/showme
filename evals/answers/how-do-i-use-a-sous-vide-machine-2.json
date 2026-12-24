@@ -1,0 +1,29 @@
+{
+"question": "how do I use a sous vide machine",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to use a sous vide machine\",\n  \"kind\": \"cooking\",\n  \"intro\": \"Learn how to precision cook food using a water immersion circulator in about 60 minutes.\",\n  \"scene\": \"kitchen\",\n  \"safety\": [\n    \"Do not touch the water while it is heating.\",\n    \"Ensure the stick is securely clipped to the pot to prevent it from tipping.\",\n    \"Keep the control panel dry.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"stick\",\n      \"shape\": \"custom\",\n      \"color\": \"#c0c0c0\"\n    },\n    {\n      \"name\": \"pot\",\n      \"shape\": \"pot\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"water\",\n      \"shape\": \"custom\",\n      \"color\": \"#add8e6\"\n    },\n    {\n      \"name\": \"food\",\n      \"shape\": \"custom\",\n      \"color\": \"#a52a2a\"\n    },\n    {\n      \"name\": \"bag\",\n      \"shape\": \"bag\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#ffffff\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Remove the stick from its storage dock\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"stick\"\n      ],\n      \"target\": \"stick\",\n      \"part\": \"body\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Fill the pot halfway with water\",\n      \"action\": \"pour\",\n      \"uses\": [],\n      \"target\": \"pot\",\n      \"part\": \"interior\",\n      \"result\": \"other\",\n      \"becomes\": \"The pot is half-filled with clear blue water.\"\n    },\n    {\n      \"say\": \"Clip the stick onto the rim of the pot\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"stick\"\n      ],\n      \"target\": \"pot\",\n      \"part\": \"clip\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Set the temperature using the buttons\",\n      \"action\": \"press\",\n      \"uses\": [\n        \"stick\"\n      ],\n      \"target\": \"stick\",\n      \"part\": \"control panel\",\n      \"result\": \"other\",\n      \"becomes\": \"The display shows the target temperature.\"\n    },\n    {\n      \"say\": \"Wait for the water to reach the temperature\",\n      \"action\": \"wait\",\n      \"uses\": [],\n      \"target\": \"water\",\n      \"part\": \"surface\",\n      \"result\": \"other\",\n      \"wait_s\": 300\n    },\n    {\n      \"say\": \"Place the food inside the bag and seal it\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"food\",\n        \"bag\"\n      ],\n      \"target\": \"bag\",\n      \"part\": \"seal\",\n      \"result\": \"other\",\n      \"becomes\": \"The bag is a tight, airless pouch containing the food.\"\n    },\n    {\n      \"say\": \"Submerge the bag into the water\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"bag\"\n      ],\n      \"target\": \"pot\",\n      \"part\": \"water\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Wait for the cooking duration to finish\",\n      \"action\": \"wait\",\n      \"uses\": [],\n      \"target\": \"food\",\n      \"part\": \"center\",\n      \"result\": \"other\",\n      \"wait_s\": 3600\n    },\n    {\n      \"say\": \"Remove the bag from the water\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"bag\"\n      ],\n      \"target\": \"pot\",\n      \"part\": \"water\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Take the stick off the pot rim\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"stick\"\n      ],\n      \"target\": \"pot\",\n      \"part\": \"clip\",\n      \"result\": \"off\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "stick",
+"text": "{\"same_as\": \"none\", \"body\": \"stick\", \"size\": [5, 35, 5], \"color\": \"#c0c0c0\", \"finish\": \"metal\", \"on\": \"table\", \"parts\": [{\"name\": \"body\", \"type\": \"other\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+},
+{
+"ask": "describe",
+"name": "food",
+"text": "{\"same_as\": \"steak\", \"body\": \"rounded\", \"size\": [15, 2, 10], \"color\": \"#a52a2a\", \"finish\": \"food\", \"on\": \"table\", \"parts\": [{\"name\": \"center\", \"type\": \"other\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+},
+{
+"ask": "describe",
+"name": "bag",
+"text": "{\"same_as\": \"bag\", \"body\": \"sack\", \"size\": [20, 30, 2], \"color\": \"#ffffff\", \"finish\": \"plastic\", \"on\": \"table\", \"parts\": [{\"name\": \"seal\", \"type\": \"seal\", \"side\": \"top\", \"at\": [50, 100], \"size\": [100, 10]}]}"
+},
+{
+"ask": "change",
+"say": "Place the food inside the bag and seal it",
+"text": "{\"change\": [{\"id\": \"seal\", \"path\": [[-8.5, 26.5, 0.1], [-8.5, 26.5, -0.7], [8.5, 26.5, -0.7], [8.5, 26.5, 0.1], [-8.5, 26.5, 0.1]]}, {\"id\": \"food\", \"form\": \"box\", \"at\": [0, 15, 0], \"color\": \"#d2b48c\", \"finish\": \"food\"}]}"
+}
+]
+}

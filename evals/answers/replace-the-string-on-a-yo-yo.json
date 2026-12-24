@@ -1,0 +1,19 @@
+{
+"question": "replace the string on a yo-yo",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Replace a yo-yo string\",\n  \"kind\": \"repair\",\n  \"intro\": \"Learn how to remove a worn string and install a new one in under five minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Watch for small string fragments that can be slippery.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"yo-yo\",\n      \"shape\": \"round\",\n      \"color\": \"#e74c3c\"\n    },\n    {\n      \"name\": \"new string\",\n      \"shape\": \"spool\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"small knife\",\n      \"shape\": \"knife\",\n      \"color\": \"#7f8c8d\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Cut the old string away from the axle using the small knife.\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"small knife\"\n      ],\n      \"target\": \"yo-yo\",\n      \"part\": \"string\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Remove the bearing from the center of the yo-yo.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"yo-yo\",\n      \"part\": \"bearing\",\n      \"result\": \"out\"\n    },\n    {\n      \"say\": \"Thread the end of the new string through the center hole of the bearing.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"new string\"\n      ],\n      \"target\": \"bearing\",\n      \"part\": \"center hole\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Place the bearing back into the center of the yo-yo.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"bearing\"\n      ],\n      \"target\": \"yo-yo\",\n      \"part\": \"bearing\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Wrap the new string tightly around the axle until it is secure.\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"new string\"\n      ],\n      \"target\": \"yo-yo\",\n      \"part\": \"axle\",\n      \"result\": \"other\",\n      \"becomes\": \"The string is wound neatly around the center core.\"\n    },\n    {\n      \"say\": \"Drop the yo-yo to test the spin.\",\n      \"action\": \"check\",\n      \"uses\": [],\n      \"target\": \"yo-yo\",\n      \"part\": \"whole\",\n      \"result\": \"up\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "new string",
+"text": "{\"same_as\": \"cable\", \"body\": \"line\", \"size\": [0.1, 150, 0.1], \"color\": \"#ffffff\", \"finish\": \"cloth\", \"on\": \"ground\", \"parts\": [{\"name\": \"string end\", \"type\": \"tip\", \"side\": \"front\", \"at\": [50, 100], \"size\": [10, 10]}]}"
+},
+{
+"ask": "describe",
+"name": "yo-yo",
+"text": "{\"same_as\": \"toy\", \"body\": \"cylinder\", \"size\": [7, 7, 3], \"color\": \"#e74c3c\", \"finish\": \"plastic\", \"on\": \"table\", \"parts\": [{\"name\": \"axle\", \"type\": \"other\", \"side\": \"front\", \"at\": [50, 50], \"size\": [20, 20], \"color\": \"#bdc3c7\"}, {\"name\": \"bearing\", \"type\": \"gear\", \"side\": \"front\", \"at\": [50, 50], \"size\": [15, 15], \"color\": \"#7f8c8d\"}, {\"name\": \"string\", \"type\": \"string\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100], \"color\": \"#ffffff\"}]}"
+}
+]
+}

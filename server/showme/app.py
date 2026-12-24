@@ -117,11 +117,13 @@ def chat_page() -> FileResponse:
 
 @app.get("/api/tutorials")
 def tutorials(full: bool = False) -> JSONResponse:
+    from .ready import ready
     from .tutor import library
+    items = [*library(), *ready()]
     if full:
-        return JSONResponse(library())
+        return JSONResponse(items)
     return JSONResponse([{"title": t["title"], "kind": t["kind"], "steps": len(t["steps"]), "live": t["live"]}
-                         for t in library()])
+                         for t in items])
 
 
 @app.post("/api/chat")

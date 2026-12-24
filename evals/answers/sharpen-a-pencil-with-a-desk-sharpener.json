@@ -1,0 +1,14 @@
+{
+"question": "sharpen a pencil with a desk sharpener",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Sharpen a pencil with a desk sharpener\",\n  \"kind\": \"craft\",\n  \"intro\": \"Learn how to use a manual desk sharpener to get a fine point in under a minute.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Watch your fingers near the sharpener hole.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"pencil\",\n      \"shape\": \"pencil\",\n      \"color\": \"#f1c40f\"\n    },\n    {\n      \"name\": \"sharpener\",\n      \"shape\": \"custom\",\n      \"color\": \"#2c3e50\"\n    },\n    {\n      \"name\": \"shavings\",\n      \"shape\": \"custom\",\n      \"color\": \"#d35400\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Open the shavings tray by pulling it away from the sharpener body\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"sharpener\"\n      ],\n      \"target\": \"sharpener\",\n      \"part\": \"tray\",\n      \"result\": \"open\"\n    },\n    {\n      \"say\": \"Insert the pencil tip into the sharpening hole\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"pencil\"\n      ],\n      \"target\": \"sharpener\",\n      \"part\": \"hole\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Twist the pencil clockwise to shave the wood\",\n      \"action\": \"twist\",\n      \"uses\": [\n        \"pencil\"\n      ],\n      \"target\": \"pencil\",\n      \"part\": \"tip\",\n      \"result\": \"other\",\n      \"direction\": \"clockwise\",\n      \"wait_s\": 15\n    },\n    {\n      \"say\": \"Check the point by pulling the pencil out slightly\",\n      \"action\": \"check\",\n      \"uses\": [\n        \"pencil\"\n      ],\n      \"target\": \"pencil\",\n      \"part\": \"tip\",\n      \"result\": \"other\",\n      \"becomes\": \"a sharp, conical wooden point\"\n    },\n    {\n      \"say\": \"Remove the pencil from the sharpener\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"pencil\"\n      ],\n      \"target\": \"pencil\",\n      \"part\": \"tip\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Push the shavings tray back into the sharpener\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"sharpener\"\n      ],\n      \"target\": \"sharpener\",\n      \"part\": \"tray\",\n      \"result\": \"closed\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "sharpener",
+"text": "{\"same_as\": \"none\", \"body\": \"box\", \"size\": [8, 5, 5], \"color\": \"#2c3e50\", \"finish\": \"plastic\", \"on\": \"table\", \"parts\": [{\"name\": \"hole\", \"type\": \"hole\", \"side\": \"front\", \"at\": [50, 50], \"size\": [20, 20]}, {\"name\": \"tray\", \"type\": \"tray\", \"side\": \"front\", \"at\": [50, 20], \"size\": [80, 40]}]}"
+}
+]
+}

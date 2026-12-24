@@ -14,16 +14,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import zipfile
+from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "server"))
-from showme import planner, tutor  # noqa: E402
+from showme import planner, ready, tutor  # noqa: E402
 
 WEB = ROOT / "web"
+POSTERS = ROOT / "mobile" / "assets" / "posters"
 WRITER = "https://showme-writer.mubarakar95.workers.dev"          # writer/ on Cloudflare; with "" the website only answers from its library
 REPO = "https://github.com/mubarakar95/showme"
 CODE_IS_PUBLIC = False                                             # when it is, the website links to it
@@ -40,7 +44,7 @@ LATER = {"day": "I've written all the new tutorials I can for today: the languag
 
 def library(writer: str = WRITER) -> dict:
     """Everything site/api.js needs to answer as tutor.reply() does; ``writer`` is asked for what the library doesn't have."""
-    items = [{**t, "live": None} for t in tutor.library()]          # there is no live camera coach on the website
+    items = [{**t, "live": None} for t in [*tutor.library(), *ready.ready()]]          # there is no live camera coach on the website
     for t in items:
         t["intro"] = t["intro"].replace(" Each one is played below; you can also follow it live on your camera.", "")
     return {"items": items, "hazards": tutor.HAZARDS, "stop": sorted(tutor.STOP), "plain": sorted(tutor.PLAIN),
@@ -50,6 +54,21 @@ def library(writer: str = WRITER) -> dict:
 def prompts() -> dict:
     """writer/src/prompts.json: all that the writer can be asked."""
     return {"asks": planner.asks(), "hazards": tutor.HAZARDS}
+
+
+# for Cloudflare: files named after what is in them can be kept for a year, the rest is asked for again
+HEADERS = """/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'self'
+  Permissions-Policy: geolocation=(), microphone=()
+/app/_expo/*
+  Cache-Control: public, max-age=31536000, immutable
+/app/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/app/sw.js
+  Cache-Control: no-cache
+"""
 
 
 def pack(to: Path, patterns: list[str]) -> None:
@@ -69,13 +88,38 @@ def page(src: Path, changes: list[tuple[str, str]], app: bool = True) -> str:
     return s
 
 
+# on the front page, in this order; the rest are in the chat
+SHOWN = ["Clean the filters of an AC that isn't cooling", "Fix a dripping tap", "Add memory to a desktop computer", "Tie a bow tie", "Unclog a shower head", "Make pancakes",
+         "Replace a skateboard wheel", "Oil a sewing machine", "Fix a bike puncture", "Plant a tomato seedling", "Replace a record player needle", "Fold a paper aeroplane"]
+
+
+def home(s: str, **has: bool) -> tuple[str, list[str]]:
+    """The front page, and the pictures it needs. What stands between "with app" and "end" is only there when the site has the app, and so on:
+    what is said about questions, for one, has to be true with a language model as well as without."""
+    def keep(m: re.Match) -> str:
+        return m[3] if has[m[2]] == (m[1] == "with") else ""
+    s = re.sub(r"<!-- (with|without) (\w+) -->(.*?)<!-- end -->", keep, s, flags=re.S)
+    items = {t["title"]: t for t in [*tutor.library(), *ready.ready()]}
+    jobs, pictures = [], []
+    for t in SHOWN:
+        f = re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-") + ".jpg"
+        pictures.append(f)
+        jobs.append(f'<li><a href="ask.html?q={quote(t)}"><img src="static/jobs/{f}" width="720" height="405" loading="lazy" alt="" /><span>{escape(t)}</span>'
+                    f'<small>{len(items[t]["steps"])} steps</small></a></li>')
+    for k, v in {"address": WRITER, "repo": REPO, "count": str(len(items)), "jobs": "\n        ".join(jobs)}.items():
+        s = s.replace(f"<!-- {k} -->", v)
+    if "<!--" in s:
+        raise SystemExit("index.html: " + s[s.index("<!--"):][:60])
+    return s, pictures
+
+
 def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | None = None) -> Path:
     if out.exists() and not (out / "static" / "library.json").exists() and any(out.iterdir()):
         raise SystemExit(f"{out} exists and isn't an earlier build of the site")
     shutil.rmtree(out, ignore_errors=True)
     static = out / "static"
     shutil.copytree(WEB, static, ignore=shutil.ignore_patterns("site", "*.html", "cook.*"))
-    for f in ("api.js", "planner.js", "local.js", "worker.js", "site.css"):
+    for f in ("api.js", "planner.js", "local.js", "worker.js", "home.js", "site.css"):
         shutil.copy(WEB / "site" / f, static / f)
     shutil.copytree(WEB / "site" / "media", static / "media")
     shutil.copy(ROOT / "models" / "ocr.onnx", static / "ocr.onnx")
@@ -84,27 +128,19 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
     (static / "library.json").write_text(json.dumps(library(writer), ensure_ascii=False, separators=(",", ":")))
     pack(static / "engine.zip", ENGINE)
     pack(static / "planner.zip", PLANNER)
-    # what is said about questions has to be true with a language model as well as without
-    front = [("Both run in your browser: no account, no app, and nothing you write leaves your device.",
-              "Both run in your browser: no account, no app. Your maths never leaves your device. A question that isn't in the library goes to a "
-              "language model on Cloudflare, which doesn't keep it."),
-             ("Fix a dripping tap, flip a pancake, tie a bow tie. Pick one of 27 jobs and watch hands do it in 3D, one step at a time.",
-              "Fix a dripping tap, flip a pancake, tie a bow tie: 27 jobs are ready to watch in 3D, one step at a time. Ask for anything else, and "
-              "a language model writes the steps and sketches them for you.")] if writer else []
-    if not CODE_IS_PUBLIC:
-        front += [(f'\n    <a class="code" href="{REPO}">Code on GitHub</a>', ""),
-                  (f"""\n      <p>The methods and data, and what didn't work, are in the <a href="{REPO}/blob/main/docs/CASE_STUDY.md">case study</a>.</p>""", "")]
     if app:
         shutil.copytree(app, out / "app", ignore=shutil.ignore_patterns("404.html", "metadata.json"))
         shutil.copy(app / "404.html", out / "404.html")                 # so an address inside the app can be opened or reloaded
     else:
-        s = (WEB / "site" / "index.html").read_text()
-        front.append((s[s.index('    <a class="phone"'):s.index('    <section class="how">')], ""))
         for f in ("app.mp4", "app.jpg"):
             (static / "media" / f).unlink()
+    front, pictures = home((WEB / "site" / "index.html").read_text(), writer=bool(writer), app=bool(app), code=CODE_IS_PUBLIC)
+    (static / "jobs").mkdir()
+    for f in pictures:
+        shutil.copy(POSTERS / f, static / "jobs" / f)
+    (out / "index.html").write_text(front)
     asking = [("""\n      <div id="starters"></div>""", """\n      <p class="small">These are ready to play. Ask for anything else and a language model writes it, in about a minute; """
                """your question is sent to it.</p>\n      <div id="starters"></div>""")] if writer else []
-    (out / "index.html").write_text(page(WEB / "site" / "index.html", front, app=False))
     (out / "ask.html").write_text(page(WEB / "chat.html", [*asking,
         ('<div class="brand">Show<span>Me</span>', '<div class="brand"><a href="./">Show<span>Me</span></a>'),
         ('<a class="toplink" href="/cook">Live camera →</a>', '<a class="toplink" href="homework.html">Maths checker →</a>'),
@@ -115,6 +151,7 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
          "What you write, and what your camera sees, stays on your device.</p>"),
         ('  <script src="/static/pad.js"></script>', '  <script src="/static/local.js"></script>\n  <script src="/static/pad.js"></script>')]))
     (out / ".nojekyll").touch()
+    (out / "_headers").write_text(HEADERS)
     return out
 
 

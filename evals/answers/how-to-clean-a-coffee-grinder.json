@@ -1,0 +1,19 @@
+{
+"question": "how to clean a coffee grinder",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to clean a coffee grinder\",\n  \"kind\": \"repair\",\n  \"intro\": \"This tutorial covers how to deep clean coffee oils and residue from a burr grinder in about 10 minutes.\",\n  \"scene\": \"kitchen\",\n  \"safety\": [\n    \"Unplug the grinder from the power outlet before starting.\",\n    \"Avoid using water directly on the motor base.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"coffee grinder\",\n      \"shape\": \"custom\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"hopper\",\n      \"shape\": \"jar\",\n      \"color\": \"#000000\"\n    },\n    {\n      \"name\": \"burrs\",\n      \"shape\": \"custom\",\n      \"color\": \"#808080\"\n    },\n    {\n      \"name\": \"brush\",\n      \"shape\": \"brush\",\n      \"color\": \"#f0f0f0\"\n    },\n    {\n      \"name\": \"cleaning tablets\",\n      \"shape\": \"button\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#ffffff\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Remove the hopper from the top of the grinder\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"coffee grinder\",\n      \"part\": \"hopper\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Lift the metal burrs out of the grinder body\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"coffee grinder\",\n      \"part\": \"burrs\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Wipe the burrs and the inside of the grinder with the brush\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"brush\"\n      ],\n      \"target\": \"coffee grinder\",\n      \"part\": \"burrs\",\n      \"result\": \"gone\",\n      \"becomes\": \"The metal surfaces are free of brown coffee dust.\"\n    },\n    {\n      \"say\": \"Pour the cleaning tablets into the hopper\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"cleaning tablets\"\n      ],\n      \"target\": \"hopper\",\n      \"part\": \"hopper\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Place the hopper back onto the grinder\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"hopper\"\n      ],\n      \"target\": \"coffee grinder\",\n      \"part\": \"hopper\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Run the grinder for ten seconds to process the tablets\",\n      \"action\": \"wait\",\n      \"uses\": [],\n      \"target\": \"coffee grinder\",\n      \"part\": \"burrs\",\n      \"result\": \"other\",\n      \"wait_s\": 10\n    },\n    {\n      \"say\": \"Put the burrs back into the grinder body\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"burrs\"\n      ],\n      \"target\": \"coffee grinder\",\n      \"part\": \"burrs\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Wipe the exterior of the grinder with the towel\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"towel\"\n      ],\n      \"target\": \"coffee grinder\",\n      \"part\": \"base\",\n      \"result\": \"gone\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "hopper",
+"text": "{\"same_as\": \"none\", \"body\": \"cone\", \"size\": [15, 20, 15], \"color\": \"#000000\", \"finish\": \"plastic\", \"on\": \"table\", \"parts\": [{\"name\": \"opening\", \"type\": \"hole\", \"side\": \"top\", \"at\": [50, 50], \"size\": [80, 20]}, {\"name\": \"bottom outlet\", \"type\": \"hole\", \"side\": \"bottom\", \"at\": [50, 50], \"size\": [20, 20]}]}"
+},
+{
+"ask": "describe",
+"name": "burrs",
+"text": "{\"same_as\": \"none\", \"body\": \"cylinder\", \"size\": [10, 5, 10], \"color\": \"#808080\", \"finish\": \"metal\", \"on\": \"table\", \"parts\": [{\"name\": \"cutting teeth\", \"type\": \"blade\", \"side\": \"inside\", \"at\": [50, 50], \"size\": [90, 90]}]}"
+}
+]
+}

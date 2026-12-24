@@ -1,0 +1,19 @@
+{
+"question": "plant a tomato seedling in the garden",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Plant a tomato seedling\",\n  \"kind\": \"other\",\n  \"intro\": \"Learn how to properly transplant a tomato seedling into a garden bed in about 5 minutes.\",\n  \"scene\": \"outdoors\",\n  \"safety\": [\n    \"Wear gloves to protect hands from soil microbes.\",\n    \"Watch for sharp tools in the dirt.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"tomato plant\",\n      \"shape\": \"plant\",\n      \"color\": \"#2ecc71\"\n    },\n    {\n      \"name\": \"plastic pot\",\n      \"shape\": \"pot\",\n      \"color\": \"#e74c3c\"\n    },\n    {\n      \"name\": \"trowel\",\n      \"shape\": \"trowel\",\n      \"color\": \"#95a5a6\"\n    },\n    {\n      \"name\": \"garden soil\",\n      \"shape\": \"custom\",\n      \"color\": \"#3e2723\"\n    },\n    {\n      \"name\": \"water jug\",\n      \"shape\": \"jug\",\n      \"color\": \"#3498db\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Dig a hole twice as wide as the pot and twice as deep using the trowel\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"trowel\"\n      ],\n      \"target\": \"garden soil\",\n      \"part\": \"surface\",\n      \"result\": \"other\",\n      \"becomes\": \"a deep, loose hole in the earth.\"\n    },\n    {\n      \"say\": \"Squeeze the sides of the pot to loosen the root ball\",\n      \"action\": \"press\",\n      \"uses\": [],\n      \"target\": \"plastic pot\",\n      \"part\": \"body\",\n      \"result\": \"other\",\n      \"becomes\": \"the soil inside becomes slightly loose from the walls.\"\n    },\n    {\n      \"say\": \"Slide the tomato plant out of the pot by holding the base of the stem\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"tomato plant\"\n      ],\n      \"target\": \"plastic pot\",\n      \"part\": \"body\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Place the tomato plant into the center of the hole\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"tomato plant\"\n      ],\n      \"target\": \"garden soil\",\n      \"part\": \"hole\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Fill the empty space around the plant with garden soil using the trowel\",\n      \"action\": \"scoop\",\n      \"uses\": [\n        \"trowel\",\n        \"garden soil\"\n      ],\n      \"target\": \"garden soil\",\n      \"part\": \"hole\",\n      \"result\": \"other\",\n      \"becomes\": \"the hole is filled and the plant is level with the ground.\"\n    },\n    {\n      \"say\": \"Press the soil down firmly around the stem with your hands\",\n      \"action\": \"press\",\n      \"uses\": [],\n      \"target\": \"garden soil\",\n      \"part\": \"base\",\n      \"result\": \"other\",\n      \"becomes\": \"the soil is compact and stable.\"\n    },\n    {\n      \"say\": \"Pour water slowly over the base of the plant until the soil is soaked\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"water jug\"\n      ],\n      \"target\": \"tomato plant\",\n      \"part\": \"base\",\n      \"result\": \"other\",\n      \"becomes\": \"the soil turns dark and moist.\"\n    }\n  ]\n}"
+},
+{
+"ask": "build",
+"name": "garden soil",
+"text": "{\"parts\": [{\"id\": \"base\", \"form\": \"cylinder\", \"size\": [12, 8, 12], \"at\": [0, 4, 0], \"color\": \"#3e2723\", \"finish\": \"food\"}, {\"id\": \"surface\", \"form\": \"sheet\", \"size\": [12, 0.5, 12], \"at\": [0, 8, 0], \"turn\": [0, 0, 0], \"color\": \"#3e2723\", \"finish\": \"food\"}]}"
+},
+{
+"ask": "change",
+"say": "Dig a hole twice as wide as the pot and twice as deep using the trowel",
+"text": "{\"change\": [{\"id\": \"surface\", \"size\": [12.0, 0.5, 12.0], \"at\": [0.0, 8.0, 0.0], \"path\": [[-6.0, 8.0, -6.0], [6.0, 8.0, -6.0], [6.0, 8.0, 6.0], [-6.0, 8.0, 6.0], [-6.0, 8.0, -6.0], [0.0, 6.2, 0.0]]}], \"gone\": [\"surface_original_flat_p1\"] }"
+}
+]
+}

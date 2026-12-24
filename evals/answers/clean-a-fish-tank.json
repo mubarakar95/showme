@@ -1,0 +1,29 @@
+{
+"question": "clean a fish tank",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Clean a fish tank\",\n  \"kind\": \"other\",\n  \"intro\": \"This guide covers a basic water change and algae scrubbing, taking about 30 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Unplug the heater and filter before starting.\",\n    \"Do not use soap or detergents on any part of the tank.\",\n    \"Handle glass edges carefully to avoid cuts.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"fish tank\",\n      \"shape\": \"custom\",\n      \"color\": \"#aed6f1\"\n    },\n    {\n      \"name\": \"filter\",\n      \"shape\": \"box\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"scraper\",\n      \"shape\": \"spatula\",\n      \"color\": \"#cccccc\"\n    },\n    {\n      \"name\": \"siphon\",\n      \"shape\": \"custom\",\n      \"color\": \"#2ecc71\"\n    },\n    {\n      \"name\": \"bucket\",\n      \"shape\": \"bowl\",\n      \"color\": \"#e74c3c\"\n    },\n    {\n      \"name\": \"water\",\n      \"shape\": \"custom\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#fdfefe\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Remove the filter from the side of the tank\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"filter\",\n      \"part\": \"housing\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Scrub the inner glass walls with the scraper\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"scraper\"\n      ],\n      \"target\": \"fish tank\",\n      \"part\": \"glass\",\n      \"result\": \"other\",\n      \"becomes\": \"the glass is clear of green algae spots.\"\n    },\n    {\n      \"say\": \"Insert the siphon into the bottom corner of the tank\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"siphon\"\n      ],\n      \"target\": \"fish tank\",\n      \"part\": \"bottom\",\n      \"result\": \"other\",\n      \"becomes\": \"water begins to flow through the tube.\"\n    },\n    {\n      \"say\": \"Siphon the old water into the bucket\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"siphon\"\n      ],\n      \"target\": \"water\",\n      \"part\": \"volume\",\n      \"result\": \"down\"\n    },\n    {\n      \"say\": \"Pour the new water into the tank\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"bucket\"\n      ],\n      \"target\": \"fish tank\",\n      \"part\": \"volume\",\n      \"result\": \"up\"\n    },\n    {\n      \"say\": \"Place the filter back onto the tank side\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"filter\"\n      ],\n      \"target\": \"fish tank\",\n      \"part\": \"housing\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Wipe any spilled water on the table with the towel\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"towel\"\n      ],\n      \"target\": \"fish tank\",\n      \"part\": \"exterior\",\n      \"result\": \"other\",\n      \"becomes\": \"the outside of the tank is dry and shiny.\"\n    }\n  ]\n}"
+},
+{
+"ask": "build",
+"name": "water",
+"text": "{\"parts\": [{\"id\": \"water_volume\", \"form\": \"cup\", \"size\": [40, 25, 25], \"at\": [0, 12.5, 0], \"color\": \"#ffffff\", \"finish\": \"glass\"}]}"
+},
+{
+"ask": "build",
+"name": "fish tank",
+"text": "{\"parts\": [{\"id\": \"bottom\", \"form\": \"sheet\", \"size\": [40, 0.5, 25], \"at\": [0, 0.25, 0], \"color\": \"#aed6f1\", \"finish\": \"glass\"}, {\"id\": \"glass\", \"form\": \"tube\", \"size\": [40, 25, 25], \"at\": [0, 12.5, 0], \"turn\": [90, 0, 0], \"color\": \"#aed6f1\", \"finish\": \"glass\"}, {\"id\": \"volume\", \"form\": \"box\", \"size\": [40, 25, 25], \"at\": [0, 12.5, 0], \"color\": \"#aed6f1\", \"finish\": \"glass\"}]}"
+},
+{
+"ask": "build",
+"name": "filter",
+"text": "{\"parts\": [{\"id\": \"housing\", \"form\": \"box\", \"size\": [15, 12, 10], \"at\": [0, 6, 0], \"color\": \"#333333\", \"finish\": \"plastic\"}, {\"id\": \"intake_nozzle\", \"form\": \"cylinder\", \"size\": [4, 6, 4], \"at\": [0, 6, -5], \"turn\": [0, 0, 90], \"color\": \"#333333\", \"finish\": \"plastic\"}, {\"id\": \"filter_media\", \"form\": \"cylinder\", \"size\": [10, 10, 8], \"at\": [0, 6, 0], \"color\": \"#ffffff\", \"finish\": \"plastic\"}, {\"id\": \"outlet_vent\", \"form\": \"tube\", \"size\": [2, 4, 2], \"at\": [0, 8, 5], \"turn\": [0, 0, 90], \"color\": \"#333333\", \"finish\": \"plastic\"}, {\"id\": \"control_knob\", \"form\": \"screw\", \"size\": [2, 2, 2], \"at\": [5, 4, 4], \"color\": \"#555555\", \"finish\": \"plastic\"}]}"
+},
+{
+"ask": "build",
+"name": "siphon",
+"text": "{\"parts\": [{\"id\": \"hose_top\", \"form\": \"tube\", \"size\": [3, 30, 3], \"at\": [0, 15, 0], \"turn\": [0, 0, 90], \"color\": \"#2ecc71\", \"finish\": \"rubber\"}, {\"id\": \"hose_bottom\", \"form\": \"tube\", \"size\": [3, 30, 3], \"at\": [0, 15, 0], \"turn\": [0, 0, 90], \"color\": \"#2ecc71\", \"finish\": \"rubber\"}, {\"id\": \"nozzle_wide\", \"form\": \"cylinder\", \"size\": [5, 10, 5], \"at\": [0, 30, 0], \"turn\": [0, 0, 90], \"color\": \"#2ecc71\", \"finish\": \"plastic\"}, {\"id\": \"nozzle_narrow\", \"form\": \"cylinder\", \"size\": [2, 10, 2], \"at\": [0, 35, 0], \"turn\": [0, 0, 90], \"color\": \"#2ecc71\", \"finish\": \"plastic\"}, {\"id\": \"connector\", \"form\": \"cylinder\", \"size\": [3, 2, 3], \"at\": [0, 30, 0], \"turn\": [0, 0, 90], \"color\": \"#2ecc71\", \"finish\": \"plastic\"} ]}"
+}
+]
+}

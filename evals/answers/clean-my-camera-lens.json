@@ -1,0 +1,34 @@
+{
+"question": "clean my camera lens",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Clean a camera lens\",\n  \"kind\": \"repair\",\n  \"intro\": \"This guide covers how to safely remove dust and smudges from a camera lens in about 5 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Do not use paper towels or tissues as they can scratch the coating.\",\n    \"Avoid touching the glass directly with your fingers.\",\n    \"Do not spray liquid directly onto the lens.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"camera\",\n      \"shape\": \"custom\",\n      \"color\": \"#1a1a1a\"\n    },\n    {\n      \"name\": \"lens cap\",\n      \"shape\": \"round\",\n      \"color\": \"#000000\"\n    },\n    {\n      \"name\": \"blower\",\n      \"shape\": \"custom\",\n      \"color\": \"#ff4500\"\n    },\n    {\n      \"name\": \"solution\",\n      \"shape\": \"bottle\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"cloth\",\n      \"shape\": \"towel\",\n      \"color\": \"#3498db\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Pull the lens cap straight away from the camera body\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"lens cap\",\n      \"part\": \"front\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Direct the nozzle of the blower at the glass and squeeze repeatedly to blow away loose dust\",\n      \"action\": \"shake\",\n      \"uses\": [\n        \"blower\"\n      ],\n      \"target\": \"camera\",\n      \"part\": \"lens\",\n      \"result\": \"other\",\n      \"becomes\": \"the surface is free of loose particles.\"\n    },\n    {\n      \"say\": \"Apply one small drop of solution onto the center of the cloth\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"solution\"\n      ],\n      \"target\": \"cloth\",\n      \"part\": \"surface\",\n      \"result\": \"other\",\n      \"becomes\": \"the cloth is slightly damp.\"\n    },\n    {\n      \"say\": \"Wipe the lens in a gentle spiral motion from the center outward to the edges\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"cloth\"\n      ],\n      \"target\": \"camera\",\n      \"part\": \"lens\",\n      \"result\": \"other\",\n      \"becomes\": \"the glass is clear and streak-free.\"\n    },\n    {\n      \"say\": \"Press the lens cap back onto the front of the lens until it clicks\",\n      \"action\": \"place\",\n      \"uses\": [],\n      \"target\": \"lens cap\",\n      \"part\": \"front\",\n      \"result\": \"on\"\n    }\n  ]\n}"
+},
+{
+"ask": "build",
+"name": "lens cap",
+"text": "{\"parts\": [{\"id\": \"cap_body\", \"form\": \"cylinder\", \"size\": [7, 2, 7], \"at\": [0, 1, 0], \"color\": \"#000000\", \"finish\": \"plastic\"}, {\"id\": \"inner_rim\", \"form\": \"ring\", \"size\": [6.8, 0.5, 6.8], \"at\": [0, 1.5, 0], \"color\": \"#000000\", \"finish\": \"plastic\"}]}"
+},
+{
+"ask": "change",
+"say": "Press the lens cap back onto the front of the lens until it clicks",
+"text": "{\"change\": [{\"id\": \"cap_body\", \"at\": [0.1, 3.5, 9.9]}, {\"id\": \"inner_rim\", \"at\": [0.0, 4.0, 0.0]}]}"
+},
+{
+"ask": "build",
+"name": "solution",
+"text": "{\"parts\": [{\"id\": \"cleaning_solution_bottle\", \"form\": \"cup\", \"size\": [5, 12, 5], \"at\": [0, 6, 0], \"color\": \"#ffffff\", \"finish\": \"plastic\"}, {\"id\": \"bottle_cap\", \"form\": \"screw\", \"size\": [4, 2, 4], \"at\": [0, 13, 0], \"color\": \"#ffffff\", \"finish\": \"plastic\"}, {\"id\": \"liquid\", \"form\": \"cup\", \"size\": [4.5, 10, 4.5], \"at\": [0, 5.5, 0], \"color\": \"#ffffff\", \"finish\": \"glass\"}]}"
+},
+{
+"ask": "build",
+"name": "blower",
+"text": "{\"parts\": [{\"id\": \"base\", \"form\": \"cylinder\", \"size\": [6, 2, 6], \"at\": [0, 1, 0], \"color\": \"#ff4500\", \"finish\": \"plastic\"}, {\"id\": \"body\", \"form\": \"cylinder\", \"size\": [4, 10, 4], \"at\": [0, 7, 0], \"color\": \"#ff4500\", \"finish\": \"plastic\"}, {\"id\": \"nozzle_base\", \"form\": \"cone\", \"size\": [3, 3, 3], \"at\": [0, 12, 0], \"turn\": [0, 0, 180], \"color\": \"#ff4500\", \"finish\": \"plastic\"}, {\"id\": \"nozzle\", \"form\": \"cylinder\", \"size\": [1, 5, 1], \"at\": [0, 14, 0], \"turn\": [0, 0, 90], \"color\": \"#ff4500\", \"finish\": \"plastic\"}, {\"id\": \"bulb_top\", \"form\": \"dome\", \"size\": [5, 3, 5], \"at\": [0, 11, 0], \"color\": \"#ff4500\", \"finish\": \"plastic\"}, {\"id\": \"squeeze_handle\", \"form\": \"cord\", \"path\": [[-2, 8, 0], [-4, 6, 0], [-2, 4, 0]], \"thick\": 1.5, \"color\": \"#333333\", \"finish\": \"rubber\"}]}"
+},
+{
+"ask": "build",
+"name": "camera",
+"text": "{\"parts\": [{\"id\": \"body\", \"form\": \"box\", \"size\": [12, 7, 5], \"at\": [0, 3.5, 0], \"color\": \"#1a1a1a\", \"finish\": \"plastic\"}, {\"id\": \"top_plate\", \"form\": \"box\", \"size\": [12, 1, 5], \"at\": [0, 7, 0], \"color\": \"#1a1a1a\", \"finish\": \"metal\"}, {\"id\": \"lens_barrel\", \"form\": \"cylinder\", \"size\": [5, 4, 5], \"at\": [0, 6, 2.5], \"turn\": [0, 0, 90], \"color\": \"#1a1a1a\", \"finish\": \"metal\"}, {\"id\": \"lens\", \"form\": \"dome\", \"size\": [4, 1, 4], \"at\": [0, 6, 4.5], \"turn\": [0, 0, 90], \"color\": \"#e0f7fa\", \"finish\": \"glass\"}, {\"id\": \"viewfinder\", \"form\": \"box\", \"size\": [3, 2, 2], \"at\": [0, 7.5, -1.5], \"color\": \"#1a1a1a\", \"finish\": \"plastic\"}, {\"id\": \"button\", \"form\": \"screw\", \"size\": [0.5, 0.5, 0.5], \"at\": [4, 7, 2.5], \"color\": \"#333333\", \"finish\": \"metal\"}, {\"id\": \"dial\", \"form\": \"cylinder\", \"size\": [1, 0.5, 1], \"at\": [-4, 6.5, 2.5], \"turn\": [0, 0, 90], \"color\": \"#2a2a2a\", \"finish\": \"metal\"}, {\"id\": \"strap_eyelet\", \"form\": \"ring\", \"size\": [0.5, 0.5, 0.5], \"at\": [-6, 5, 0], \"color\": \"#1a1a1a\", \"finish\": \"metal\"}, {\"id\": \"strap_eyelet\", \"form\": \"ring\", \"size\": [0.5, 0.5, 0.5], \"at\": [6, 5, 0], \"color\": \"#1a1a1a\", \"finish\": \"metal\"}]}"
+}
+]
+}

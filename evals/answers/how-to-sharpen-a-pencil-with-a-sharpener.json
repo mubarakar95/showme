@@ -1,0 +1,19 @@
+{
+"question": "how to sharpen a pencil with a sharpener",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to sharpen a pencil\",\n  \"kind\": \"craft\",\n  \"intro\": \"Learn how to create a fine point on a pencil using a manual sharpener in under a minute.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Watch your fingers near the blade.\",\n    \"Dispose of sharp shavings carefully.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"pencil\",\n      \"shape\": \"pencil\",\n      \"color\": \"#ffcc00\"\n    },\n    {\n      \"name\": \"sharpener\",\n      \"shape\": \"custom\",\n      \"color\": \"#3498db\"\n    },\n    {\n      \"name\": \"shavings\",\n      \"shape\": \"custom\",\n      \"color\": \"#d2b48c\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Remove the shavings container from the sharpener body\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"sharpener\"\n      ],\n      \"target\": \"sharpener\",\n      \"part\": \"container\",\n      \"result\": \"open\"\n    },\n    {\n      \"say\": \"Insert the pencil tip into the sharpening hole\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"pencil\"\n      ],\n      \"target\": \"sharpener\",\n      \"part\": \"hole\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Twist the pencil clockwise until the tip becomes sharp\",\n      \"action\": \"twist\",\n      \"uses\": [\n        \"pencil\"\n      ],\n      \"target\": \"sharpener\",\n      \"part\": \"blade\",\n      \"direction\": \"clockwise\",\n      \"wait_s\": 15\n    },\n    {\n      \"say\": \"Pull the pencil out of the hole\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"pencil\"\n      ],\n      \"target\": \"sharpener\",\n      \"part\": \"hole\",\n      \"result\": \"out\"\n    },\n    {\n      \"say\": \"Check the point of the pencil\",\n      \"action\": \"check\",\n      \"uses\": [],\n      \"target\": \"pencil\",\n      \"part\": \"tip\",\n      \"result\": \"other\",\n      \"becomes\": \"The tip is now a fine, conical point.\"\n    },\n    {\n      \"say\": \"Snap the shavings container back onto the sharpener\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"sharpener\"\n      ],\n      \"target\": \"sharpener\",\n      \"part\": \"container\",\n      \"result\": \"on\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "sharpener",
+"text": "{\"same_as\": \"none\", \"body\": \"rounded\", \"size\": [4, 3, 2], \"color\": \"#3498db\", \"finish\": \"plastic\", \"on\": \"table\", \"parts\": [{\"name\": \"hole\", \"type\": \"hole\", \"side\": \"front\", \"at\": [50, 50], \"size\": [20, 20]}, {\"name\": \"blade\", \"type\": \"blade\", \"side\": \"inside\", \"at\": [50, 50], \"size\": [15, 15], \"color\": \"#c0c0c0\"}, {\"name\": \"container\", \"type\": \"tray\", \"side\": \"inside\", \"at\": [50, 30], \"size\": [80, 60], \"color\": \"#3498db\"}]}"
+},
+{
+"ask": "describe",
+"name": "shavings",
+"text": "{\"same_as\": \"none\", \"body\": \"heap\", \"size\": [5, 2, 5], \"color\": \"#d2b48c\", \"finish\": \"wood\", \"on\": \"table\", \"parts\": [{\"name\": \"wood curls\", \"type\": \"stuff\", \"side\": \"top\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+}
+]
+}

@@ -1,0 +1,24 @@
+{
+"question": "replace the filter in my water purifier",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Replace the water purifier filter\",\n  \"kind\": \"repair\",\n  \"intro\": \"This guide covers how to swap out an old water filter for a new one in about 5 minutes.\",\n  \"scene\": \"kitchen\",\n  \"safety\": [\n    \"Unplug the purifier from the power outlet before starting.\",\n    \"Watch for small drips of water during the swap.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"purifier\",\n      \"shape\": \"custom\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"old filter\",\n      \"shape\": \"bottle\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"new filter\",\n      \"shape\": \"bottle\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#3498db\"\n    },\n    {\n      \"name\": \"water\",\n      \"shape\": \"custom\",\n      \"color\": \"#ffffff\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Unplug the power cord from the wall outlet.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"purifier\",\n      \"part\": \"power cord\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Place the towel under the purifier to catch drips.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"towel\"\n      ],\n      \"target\": \"purifier\",\n      \"part\": \"base\",\n      \"result\": \"other\",\n      \"becomes\": \"The base is now covered by a blue cloth.\"\n    },\n    {\n      \"say\": \"Twist the old filter anticlockwise until it loosens.\",\n      \"action\": \"twist\",\n      \"uses\": [],\n      \"target\": \"old filter\",\n      \"part\": \"housing\",\n      \"direction\": \"anticlockwise\",\n      \"wait_s\": 0\n    },\n    {\n      \"say\": \"Pull the old filter straight down out of the purifier.\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"old filter\",\n      \"part\": \"housing\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Insert the new filter into the purifier housing.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"new filter\"\n      ],\n      \"target\": \"purifier\",\n      \"part\": \"housing\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Twist the new filter clockwise until it is tight.\",\n      \"action\": \"twist\",\n      \"uses\": [],\n      \"target\": \"new filter\",\n      \"part\": \"housing\",\n      \"direction\": \"clockwise\",\n      \"wait_s\": 0\n    },\n    {\n      \"say\": \"Plug the power cord back into the outlet.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"purifier\",\n      \"part\": \"power cord\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Wait for the water to flow through the new filter.\",\n      \"action\": \"wait\",\n      \"uses\": [],\n      \"target\": \"purifier\",\n      \"part\": \"filter\",\n      \"result\": \"other\",\n      \"wait_s\": 60\n    }\n  ]\n}"
+},
+{
+"ask": "build",
+"name": "old filter",
+"text": "{\"parts\": [{\"id\": \"housing\", \"form\": \"cylinder\", \"size\": [10, 15, 10], \"at\": [0, 7.5, 0], \"color\": \"#333333\", \"finish\": \"plastic\"}, {\"id\": \"filter_core\", \"form\": \"cylinder\", \"size\": [8, 12, 8], \"at\": [0, 7.5, 0], \"color\": \"#333333\", \"finish\": \"plastic\"}, {\"id\": \"seal\", \"form\": \"ring\", \"size\": [8.5, 0.5, 8.5], \"at\": [0, 1, 0], \"color\": \"#111111\", \"finish\": \"rubber\"}]}"
+},
+{
+"ask": "build",
+"name": "purifier",
+"text": "{\"parts\": [{\"id\": \"base\", \"form\": \"cylinder\", \"size\": [25, 5, 25], \"at\": [0, 2.5, 0], \"color\": \"#ffffff\", \"finish\": \"plastic\"}, {\"id\": \"housing\", \"form\": \"cylinder\", \"size\": [20, 40, 20], \"at\": [0, 25, 0], \"color\": \"#ffffff\", \"finish\": \"plastic\"}, {\"id\": \"filter\", \"form\": \"cylinder\", \"size\": [15, 25, 15], \"at\": [0, 25, 0], \"color\": \"#e0e0e0\", \"finish\": \"plastic\"}, {\"id\": \"power_cord\", \"form\": \"cord\", \"path\": [[0, 2.5, 12.5], [0, 2.5, 30]], \"thick\": 1, \"color\": \"#333333\", \"finish\": \"rubber\"}]}"
+},
+{
+"ask": "build",
+"name": "new filter",
+"text": "{\"parts\": [{\"id\": \"housing\", \"form\": \"cylinder\", \"size\": [10, 15, 10], \"at\": [0, 7.5, 0], \"color\": \"#ffffff\", \"finish\": \"plastic\"}, {\"id\": \"filter_core\", \"form\": \"cylinder\", \"size\": [8, 14, 8], \"at\": [0, 7.5, 0], \"color\": \"#ffffff\", \"finish\": \"plastic\"}, {\"id\": \"mesh\", \"form\": \"ring\", \"size\": [8.5, 0.5, 8.5], \"at\": [0, 14, 0], \"color\": \"#ffffff\", \"finish\": \"plastic\"}, {\"id\": \"base_seal\", \"form\": \"ring\", \"size\": [8.5, 0.5, 8.5], \"at\": [0, 1, 0], \"color\": \"#ffffff\", \"finish\": \"rubber\"}]}"
+}
+]
+}

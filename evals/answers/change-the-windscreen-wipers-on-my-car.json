@@ -1,0 +1,24 @@
+{
+"question": "change the windscreen wipers on my car",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Change windscreen wipers\",\n  \"kind\": \"repair\",\n  \"intro\": \"Replace worn wiper blades with new ones in about 5 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Watch your fingers when releasing the wiper arm tension.\",\n    \"Do not let the metal wiper arm snap against the glass.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"old wiper\",\n      \"shape\": \"custom\",\n      \"color\": \"#2c3e50\"\n    },\n    {\n      \"name\": \"new wiper\",\n      \"shape\": \"custom\",\n      \"color\": \"#2c3e50\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#ecf0f1\"\n    },\n    {\n      \"name\": \"car arm\",\n      \"shape\": \"custom\",\n      \"color\": \"#7f8c8d\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Lay the towel flat on the windscreen surface.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"towel\"\n      ],\n      \"target\": \"car arm\",\n      \"part\": \"windscreen\",\n      \"result\": \"other\",\n      \"becomes\": \"a soft protective layer over the glass.\"\n    },\n    {\n      \"say\": \"Lift the car arm away from the glass until it stands upright.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"car arm\",\n      \"part\": \"arm\",\n      \"result\": \"up\"\n    },\n    {\n      \"say\": \"Press the small plastic tab on the wiper joint and slide the old wiper down toward the arm.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"old wiper\",\n      \"part\": \"joint\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Slide the new wiper onto the car arm until you hear a click.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"new wiper\"\n      ],\n      \"target\": \"car arm\",\n      \"part\": \"joint\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Lower the car arm gently back onto the towel.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"car arm\",\n      \"part\": \"arm\",\n      \"result\": \"down\"\n    },\n    {\n      \"say\": \"Turn on the wipers to check the sweep.\",\n      \"action\": \"check\",\n      \"uses\": [],\n      \"target\": \"new wiper\",\n      \"part\": \"blade\",\n      \"result\": \"other\",\n      \"becomes\": \"the blades glide smoothly across the glass.\"\n    }\n  ]\n}"
+},
+{
+"ask": "build",
+"name": "new wiper",
+"text": "{\"parts\": [{\"id\": \"frame\", \"form\": \"cord\", \"path\": [[-20, 1, 0], [0, 1, 0], [20, 1, 0]], \"thick\": 0.5, \"color\": \"#2c3e50\", \"finish\": \"metal\"}, {\"id\": \"blade\", \"form\": \"ribbon\", \"path\": [[-20, 0.5, 0], [0, 0.5, 0], [20, 0.5, 0]], \"width\": 1.5, \"color\": \"#2c3e50\", \"finish\": \"rubber\"}]}"
+},
+{
+"ask": "build",
+"name": "car arm",
+"text": "{\"parts\": [{\"id\": \"arm\", \"form\": \"box\", \"size\": [1, 1, 25], \"at\": [0, 1, 0], \"turn\": [90, 0, 0], \"color\": \"#7f8c8d\", \"finish\": \"metal\"}, {\"id\": \"joint\", \"form\": \"cylinder\", \"size\": [3, 3, 3], \"at\": [0, 1, 12], \"turn\": [0, 0, 0], \"color\": \"#2c3e50\", \"finish\": \"metal\"}]}"
+},
+{
+"ask": "build",
+"name": "old wiper",
+"text": "{\"parts\": [{\"id\": \"blade\", \"form\": \"ribbon\", \"path\": [[-25, 1, 0], [25, 1, 0]], \"width\": 1.5, \"color\": \"#2c3e50\", \"finish\": \"rubber\"}, {\"id\": \"frame_rail\", \"form\": \"cord\", \"path\": [[-25, 1, 0], [25, 1, 0]], \"thick\": 0.5, \"color\": \"#2c3e50\", \"finish\": \"metal\"}, {\"id\": \"joint\", \"form\": \"box\", \"size\": [2, 2, 2], \"at\": [0, 1, 0], \"color\": \"#2c3e50\", \"finish\": \"plastic\"}, {\"id\": \"connector\", \"form\": \"cylinder\", \"size\": [1, 3, 1], \"at\": [0, 2.5, 0], \"turn\": [0, 0, 90], \"color\": \"#2c3e50\", \"finish\": \"metal\"} ]}"
+}
+]
+}

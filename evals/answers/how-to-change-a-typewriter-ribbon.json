@@ -1,0 +1,24 @@
+{
+"question": "how to change a typewriter ribbon",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to change a typewriter ribbon\",\n  \"kind\": \"repair\",\n  \"intro\": \"This guide covers replacing a dried-out ink ribbon in a manual typewriter in about 5 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Watch for sharp typebars that may spring up.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"typewriter\",\n      \"shape\": \"custom\",\n      \"color\": \"#2c3e50\"\n    },\n    {\n      \"name\": \"old ribbon\",\n      \"shape\": \"spool\",\n      \"color\": \"#1a1a1a\"\n    },\n    {\n      \"name\": \"new ribbon\",\n      \"shape\": \"spool\",\n      \"color\": \"#000000\"\n    },\n    {\n      \"name\": \"screwdriver\",\n      \"shape\": \"screwdriver\",\n      \"color\": \"#7f8c8d\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Unscrew the small retaining screw on the ribbon spool holder\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"screwdriver\"\n      ],\n      \"target\": \"typewriter\",\n      \"part\": \"spool holder\",\n      \"result\": \"open\"\n    },\n    {\n      \"say\": \"Lift the old ribbon spools out of their cradles\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"typewriter\",\n      \"part\": \"ribbon spools\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Place the new ribbon spools into the empty cradles\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"new ribbon\"\n      ],\n      \"target\": \"typewriter\",\n      \"part\": \"ribbon spools\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Thread the ribbon through the guide slots and under the typebar assembly\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"new ribbon\"\n      ],\n      \"target\": \"typewriter\",\n      \"part\": \"ribbon path\",\n      \"result\": \"other\",\n      \"becomes\": \"The ribbon is now a continuous loop passing through the center of the machine.\"\n    },\n    {\n      \"say\": \"Turn the spool by hand clockwise until the ribbon is taut\",\n      \"action\": \"twist\",\n      \"uses\": [\n        \"new ribbon\"\n      ],\n      \"target\": \"new ribbon\",\n      \"part\": \"spool\",\n      \"result\": \"other\",\n      \"direction\": \"clockwise\",\n      \"wait_s\": 5\n    },\n    {\n      \"say\": \"Replace the retaining screw into the spool holder\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"screwdriver\"\n      ],\n      \"target\": \"typewriter\",\n      \"part\": \"spool holder\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Press a few keys to check the ink transfer\",\n      \"action\": \"check\",\n      \"uses\": [],\n      \"target\": \"typewriter\",\n      \"part\": \"typebars\",\n      \"result\": \"other\",\n      \"becomes\": \"The keys strike the ribbon and leave clear black marks on paper.\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "new ribbon",
+"text": "{\"same_as\": \"cable\", \"body\": \"lying_cylinder\", \"size\": [15, 10, 10], \"color\": \"#000000\", \"finish\": \"cloth\", \"on\": \"table\", \"parts\": [{\"name\": \"spool\", \"type\": \"roller\", \"side\": \"front\", \"at\": [50, 50], \"size\": [80, 80]}]}"
+},
+{
+"ask": "describe",
+"name": "old ribbon",
+"text": "{\"same_as\": \"cable\", \"body\": \"lying_cylinder\", \"size\": [40, 2, 2], \"color\": \"#1a1a1a\", \"finish\": \"cloth\", \"on\": \"table\", \"parts\": [{\"name\": \"ribbon fabric\", \"type\": \"string\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+},
+{
+"ask": "describe",
+"name": "typewriter",
+"text": "{\"same_as\": \"none\", \"body\": \"box\", \"size\": [40, 15, 45], \"color\": \"#2c3e50\", \"finish\": \"metal\", \"on\": \"table\", \"parts\": [{\"name\": \"keys\", \"type\": \"keys\", \"side\": \"front\", \"at\": [50, 30], \"size\": [80, 40]}, {\"name\": \"typebars\", \"type\": \"other\", \"side\": \"front\", \"at\": [50, 60], \"size\": [90, 30]}, {\"name\": \"spool holder\", \"type\": \"bracket\", \"side\": \"inside\", \"at\": [50, 50], \"size\": [20, 20], \"color\": \"#bdc3c7\"}, {\"name\": \"ribbon path\", \"type\": \"slot\", \"side\": \"top\", \"at\": [50, 50], \"size\": [60, 10], \"color\": \"#bdc3c7\"}, {\"name\": \"retaining screw\", \"type\": \"screws\", \"side\": \"inside\", \"at\": [50, 50], \"size\": [5, 5], \"color\": \"#bdc3c7\"}]}"
+}
+]
+}

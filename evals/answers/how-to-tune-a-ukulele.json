@@ -1,0 +1,14 @@
+{
+"question": "how to tune a ukulele",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to tune a ukulele\",\n  \"kind\": \"repair\",\n  \"intro\": \"Learn how to align your ukulele strings to the correct pitch in about 3 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Avoid over-tightening strings to prevent snapping.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"ukulele\",\n      \"shape\": \"custom\",\n      \"color\": \"#d2b48c\"\n    },\n    {\n      \"name\": \"tuner\",\n      \"shape\": \"button\",\n      \"color\": \"#000000\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Clip the tuner onto the head of the ukulele.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"tuner\"\n      ],\n      \"target\": \"ukulele\",\n      \"part\": \"head\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Pluck a single string near the sound hole.\",\n      \"action\": \"check\",\n      \"uses\": [],\n      \"target\": \"ukulele\",\n      \"part\": \"string\",\n      \"result\": \"other\",\n      \"becomes\": \"The tuner screen shows a needle indicating if the pitch is too high or too low.\"\n    },\n    {\n      \"say\": \"Twist the tuning peg clockwise if the note is too low.\",\n      \"action\": \"twist\",\n      \"uses\": [],\n      \"target\": \"ukulele\",\n      \"part\": \"tuning peg\",\n      \"direction\": \"clockwise\",\n      \"wait_s\": 2\n    },\n    {\n      \"say\": \"Twist the tuning peg anticlockwise if the note is too high.\",\n      \"action\": \"twist\",\n      \"uses\": [],\n      \"target\": \"ukulele\",\n      \"part\": \"tuning peg\",\n      \"direction\": \"anticlockwise\",\n      \"wait_s\": 2\n    },\n    {\n      \"say\": \"Repeat for all four strings until the tuner shows a green light.\",\n      \"action\": \"check\",\n      \"uses\": [\n        \"tuner\"\n      ],\n      \"target\": \"ukulele\",\n      \"part\": \"string\",\n      \"result\": \"other\",\n      \"becomes\": \"All strings vibrate at the correct musical pitch.\"\n    },\n    {\n      \"say\": \"Remove the tuner from the head.\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"ukulele\",\n      \"part\": \"head\",\n      \"result\": \"off\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "tuner",
+"text": "{\"same_as\": \"none\", \"body\": \"rounded\", \"size\": [5, 5, 2], \"color\": \"#000000\", \"finish\": \"plastic\", \"on\": \"table\", \"parts\": [{\"name\": \"display screen\", \"type\": \"screen\", \"side\": \"front\", \"at\": [50, 60], \"size\": [80, 50], \"color\": \"#00ff00\"}, {\"name\": \"power button\", \"type\": \"button\", \"side\": \"front\", \"at\": [50, 20], \"size\": [15, 15], \"color\": \"#ffffff\"}, {\"name\": \"microphone hole\", \"type\": \"hole\", \"side\": \"front\", \"at\": [50, 80], \"size\": [10, 10], \"color\": \"#000000\"}]}"
+}
+]
+}

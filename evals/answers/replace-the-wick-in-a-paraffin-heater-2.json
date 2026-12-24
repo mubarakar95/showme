@@ -1,0 +1,29 @@
+{
+"question": "replace the wick in a paraffin heater",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Replace a paraffin heater wick\",\n  \"kind\": \"repair\",\n  \"intro\": \"This guide shows how to swap a worn wick for a new one in about 10 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Ensure the heater is completely cold before starting.\",\n    \"Work in a well-ventilated area.\",\n    \"Do not use a flame to test the wick.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"paraffin heater\",\n      \"shape\": \"custom\",\n      \"color\": \"#c0392b\"\n    },\n    {\n      \"name\": \"new wick\",\n      \"shape\": \"spool\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"old wick\",\n      \"shape\": \"spool\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"paraffin\",\n      \"shape\": \"bottle\",\n      \"color\": \"#f1c40f\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#ecf0f1\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Remove the burner cap from the top of the heater.\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"paraffin heater\",\n      \"part\": \"burner cap\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Pull the old wick upward out of the central tube.\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"paraffin heater\",\n      \"part\": \"wick holder\",\n      \"result\": \"out\"\n    },\n    {\n      \"say\": \"Place the old wick on the towel.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"towel\",\n      \"part\": \"old wick\",\n      \"result\": \"other\",\n      \"becomes\": \"a dark, charred string resting on the cloth.\"\n    },\n    {\n      \"say\": \"Insert the new wick into the wick holder.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"new wick\"\n      ],\n      \"target\": \"paraffin heater\",\n      \"part\": \"wick holder\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Pour a small amount of paraffin into the fuel reservoir.\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"paraffin\"\n      ],\n      \"target\": \"paraffin heater\",\n      \"part\": \"fuel tank\",\n      \"result\": \"other\",\n      \"becomes\": \"the tank is filled with clear liquid.\"\n    },\n    {\n      \"say\": \"Wait for the new wick to absorb the fuel.\",\n      \"action\": \"wait\",\n      \"uses\": [],\n      \"target\": \"new wick\",\n      \"part\": \"wick\",\n      \"result\": \"other\",\n      \"becomes\": \"the white wick turns translucent and damp.\",\n      \"wait_s\": 300\n    },\n    {\n      \"say\": \"Place the burner cap back onto the heater.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"paraffin heater\",\n      \"part\": \"burner cap\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Check the wick height by ensuring it sits just above the cap.\",\n      \"action\": \"check\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"new wick\",\n      \"part\": \"wick\",\n      \"result\": \"other\",\n      \"becomes\": \"the wick is level with the burner assembly.\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "old wick",
+"text": "{\"same_as\": \"none\", \"body\": \"line\", \"size\": [1, 25, 1], \"color\": \"#333333\", \"finish\": \"cloth\", \"on\": \"ground\", \"parts\": [{\"name\": \"charred tip\", \"type\": \"other\", \"side\": \"top\", \"at\": [50, 95], \"size\": [100, 10]}]}"
+},
+{
+"ask": "describe",
+"name": "new wick",
+"text": "{\"same_as\": \"cable\", \"body\": \"lying_cylinder\", \"size\": [1, 15, 1], \"color\": \"#ffffff\", \"finish\": \"cloth\", \"on\": \"ground\", \"parts\": [{\"name\": \"wick\", \"type\": \"string\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+},
+{
+"ask": "describe",
+"name": "paraffin",
+"text": "{\"same_as\": \"none\", \"body\": \"liquid\", \"size\": [15, 15, 15], \"color\": \"#f1c40f\", \"finish\": \"food\", \"on\": \"table\", \"parts\": [{\"name\": \"paraffin fuel\", \"type\": \"liquid\", \"side\": \"inside\", \"at\": [50, 50], \"size\": [90, 80]}]}"
+},
+{
+"ask": "describe",
+"name": "paraffin heater",
+"text": "{\"same_as\": \"none\", \"body\": \"cylinder\", \"size\": [15, 25, 15], \"color\": \"#c0392b\", \"finish\": \"metal\", \"on\": \"table\", \"parts\": [{\"name\": \"fuel tank\", \"type\": \"tank\", \"side\": \"bottom\", \"at\": [50, 50], \"size\": [100, 80], \"color\": \"#c0392b\"}, {\"name\": \"wick holder\", \"type\": \"other\", \"side\": \"top\", \"at\": [50, 50], \"size\": [20, 30], \"color\": \"chrome\"}, {\"name\": \"burner cap\", \"type\": \"cap\", \"side\": \"top\", \"at\": [50, 90], \"size\": [40, 15], \"color\": \"chrome\"}]}"
+}
+]
+}

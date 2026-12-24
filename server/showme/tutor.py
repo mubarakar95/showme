@@ -6,9 +6,10 @@ here touches pixels. Where a tutorial comes from, in order:
 
 1. the library: the cooking recipes in recipes/ (converted, and playable live on the camera with /cook) and the
    hand-written tutorials in tutorials/;
-2. a language model (planner.py), whose answer is put right there and then checked by ``validate``:
+2. what a language model wrote before and was found right (ready.py);
+3. a language model (planner.py), whose answer is put right there and then checked by ``validate``:
    unknown shapes and actions fall back to plain ones, steps may only use the objects listed, lengths are capped;
-3. otherwise, a reply that lists what the library has.
+4. otherwise, a reply that lists what the library has.
 
 Requests to work on gas, mains electricity and the like get a refusal and a pointer to a professional, whether
 the library or the model would have answered.
@@ -206,6 +207,11 @@ def library() -> list[dict]:
     return out
 
 
+def _named(t: dict) -> str:
+    """Its title inside a sentence: "clean the filters of an AC"."""
+    return " ".join(w if len(w) > 1 and w.isupper() else w.lower() for w in t["title"].split(" "))
+
+
 STOP = {"how", "do", "i", "to", "a", "an", "the", "my", "make", "fix", "me", "show", "can", "you", "of", "and",
         "with", "please", "change", "replace", "is", "it", "in", "on", "for", "what", "way", "best", "some", "want", "one", "two"}
 
@@ -239,7 +245,7 @@ def match(message: str, items: list[dict], strict: bool = False) -> dict | None:
         known = title | _words(" ".join(t.get("tags", [])))
         about = asked - (PLAIN - known)
         score = (len(asked & known) / max(1, len(about)), len(asked & title), -len(title - asked))      # equally good: the one whose title says it, and little else
-        if strict and about - known:
+        if (strict or t["source"] == "model") and about - known or t.get("needs") and not asked & set(t["needs"]):       # needs: without one of them it is about something else
             continue
         if score > best_score:
             best, best_score = t, score
@@ -251,8 +257,9 @@ def match(message: str, items: list[dict], strict: bool = False) -> dict | None:
 def reply(message: str, ask=None) -> dict:
     """One chat turn: {"reply": text, "tutorial": tutorial or None, "suggestions": [titles]}.
     ``ask`` writes a tutorial the library doesn't have (default: planner.write, when a model is connected)."""
+    from .ready import ready                      # it needs this module
     message = _text(message, 500)
-    items = library()
+    items = [*library(), *ready()]
     titles = [t["title"] for t in items]
     if not message:
         return {"reply": "What would you like to learn? Ask for a recipe or a small repair.", "tutorial": None,
@@ -263,9 +270,11 @@ def reply(message: str, ask=None) -> dict:
                 "tutorial": None, "suggestions": titles, "refused": True}
     ask = ask or (planner.write if planner.backend() else None)
     t = match(message, items, strict=ask is not None)
+    if t and t.get("reply"):
+        return {"reply": t["reply"], "tutorial": t, "suggestions": []}
     if t:
         live = " You can also follow it live on your camera." if t.get("live") else ""
-        return {"reply": f"Here's how: {t['title'].lower()}, in {len(t['steps'])} steps.{live}", "tutorial": t,
+        return {"reply": f"Here's how: {_named(t)}, in {len(t['steps'])} steps.{live}", "tutorial": t,
                 "suggestions": []}
     if ask is None:
         return {"reply": "I can't write new tutorials yet: no language model is connected on this server "
@@ -293,9 +302,9 @@ def written(d, titles: list[str]) -> dict:
     check = "A language model wrote it, so check each step against your own situation."
     if 2 * len(words) > n:                    # mostly undrawable: a list is clearer than a scene that shows little
         t["plain"] = True
-        return {"reply": f"Here's how: {t['title'].lower()}, in {n} step{'s' if n > 1 else ''}. I can't draw this one well enough to help, so it's in "
+        return {"reply": f"Here's how: {_named(t)}, in {n} step{'s' if n > 1 else ''}. I can't draw this one well enough to help, so it's in "
                          f"words only. {check}", "tutorial": t, "suggestions": []}
     which = f"step {words[0]} is" if len(words) == 1 else f"steps {', '.join(map(str, words[:-1]))} and {words[-1]} are" if words else ""
     drawn = f"I couldn't draw every step: {which} in words only. " if words else ""
-    return {"reply": f"Here's how: {t['title'].lower()}, in {n} step{'s' if n > 1 else ''}. {drawn}{check}",
+    return {"reply": f"Here's how: {_named(t)}, in {n} step{'s' if n > 1 else ''}. {drawn}{check}",
             "tutorial": t, "suggestions": []}

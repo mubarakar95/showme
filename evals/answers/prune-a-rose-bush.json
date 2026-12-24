@@ -1,0 +1,39 @@
+{
+"question": "prune a rose bush",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Prune a rose bush\",\n  \"kind\": \"other\",\n  \"intro\": \"This tutorial covers how to clean up and shape a rose bush to encourage healthy growth, taking about 15 minutes.\",\n  \"scene\": \"outdoors\",\n  \"safety\": [\n    \"Wear thick gardening gloves to protect against thorns.\",\n    \"Keep fingers away from the cutting blades.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"rose bush\",\n      \"shape\": \"plant\",\n      \"color\": \"#2d5a27\"\n    },\n    {\n      \"name\": \"secateurs\",\n      \"shape\": \"scissors\",\n      \"color\": \"#7f8c8d\"\n    },\n    {\n      \"name\": \"gloves\",\n      \"shape\": \"towel\",\n      \"color\": \"#d35400\"\n    },\n    {\n      \"name\": \"waste bin\",\n      \"shape\": \"bag\",\n      \"color\": \"#2c3e50\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Put on the gloves to protect your hands\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"gloves\"\n      ],\n      \"target\": \"rose bush\",\n      \"part\": \"hands\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Cut away any dead, brown stems at the base\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"secateurs\"\n      ],\n      \"target\": \"rose bush\",\n      \"part\": \"stem\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Cut any stems that are crossing through the center of the bush\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"secateurs\"\n      ],\n      \"target\": \"rose bush\",\n      \"part\": \"stem\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Cut the remaining healthy stems back to an outward-facing bud\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"secateurs\"\n      ],\n      \"target\": \"rose bush\",\n      \"part\": \"stem\",\n      \"result\": \"other\",\n      \"becomes\": \"The bush looks open and airy with stems angled away from the center.\"\n    },\n    {\n      \"say\": \"Place all the cut stems into the waste bin\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"secateurs\"\n      ],\n      \"target\": \"waste bin\",\n      \"part\": \"contents\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Remove the gloves once the pruning is finished\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"gloves\",\n      \"part\": \"hands\",\n      \"result\": \"off\"\n    }\n  ]\n}"
+},
+{
+"ask": "build",
+"name": "secateurs",
+"text": "{\"parts\": [{\"id\": \"handle_left\", \"form\": \"cord\", \"path\": [[-2, 6, 0], [-4, 4, 0], [-4, 2, 0], [-2, 1, 0]], \"thick\": 1.5, \"color\": \"#7f8c8d\", \"finish\": \"rubber\"}, {\"id\": \"handle_right\", \"form\": \"cord\", \"path\": [[2, 6, 0], [4, 4, 0], [4, 2, 0], [2, 1, 0]], \"thick\": 1.5, \"color\": \"#7f8c8d\", \"finish\": \"rubber\"}, {\"id\": \"pivot_bolt\", \"form\": \"screw\", \"size\": [1, 1, 1], \"at\": [0, 3, 0], \"color\": \"#bdc3c7\", \"finish\": \"metal\"}, {\"id\": \"blade_top\", \"form\": \"cone\", \"size\": [1, 10, 1.5], \"at\": [0, 8, 0], \"turn\": [0, 0, 15], \"color\": \"#7f8c8d\", \"finish\": \"metal\"}, {\"id\": \"blade_bottom\", \"form\": \"cone\", \"size\": [1, 10, 1.5], \"at\": [0, 2, 0], \"turn\": [0, 0, -15], \"color\": \"#7f8c8d\", \"finish\": \"metal\"}, {\"id\": \"spring\", \"form\": \"cord\", \"path\": [[-1, 3, 0], [1, 3, 0]], \"thick\": 0.5, \"color\": \"#7f8c8d\", \"finish\": \"metal\"} ]}"
+},
+{
+"ask": "build",
+"name": "gloves",
+"text": "{\"parts\": [{\"id\": \"palm\", \"form\": \"sheet\", \"size\": [10, 0.2, 10], \"at\": [0, 1, 0], \"color\": \"#d35400\", \"finish\": \"cloth\"}, {\"id\": \"thumb\", \"form\": \"capsule\", \"size\": [3, 5, 3], \"at\": [-4, 1.5, 0], \"turn\": [0, 0, 45], \"color\": \"#d35400\", \"finish\": \"cloth\"}, {\"id\": \"index_finger\", \"form\": \"capsule\", \"size\": [2.5, 8, 2.5], \"at\": [-2.5, 5, 0], \"turn\": [0, 0, 10], \"color\": \"#d35400\", \"finish\": \"cloth\"}, {\"id\": \"middle_finger\", \"form\": \"capsule\", \"size\": [2.5, 8.5, 2.5], \"at\": [0, 5.5, 0], \"color\": \"#d35400\", \"finish\": \"cloth\"}, {\"id\": \"ring_finger\", \"form\": \"capsule\", \"size\": [2.5, 8, 2.5], \"at\": [2.5, 5, 0], \"turn\": [0, 0, -10], \"color\": \"#d35400\", \"finish\": \"cloth\"}, {\"id\": \"pinky_finger\", \"form\": \"capsule\", \"size\": [2, 6.5, 2], \"at\": [4, 4, 0], \"turn\": [0, 0, -20], \"color\": \"#d35400\", \"finish\": \"cloth\"}, {\"id\": \"wrist_cuff\", \"form\": \"ring\", \"size\": [12, 0.5, 12], \"at\": [0, 0.25, 0], \"color\": \"#d35400\", \"finish\": \"cloth\"}]}"
+},
+{
+"ask": "build",
+"name": "rose bush",
+"text": "{\"parts\": [{\"id\": \"main_stem\", \"form\": \"cylinder\", \"size\": [2, 40, 2], \"at\": [0, 20, 0], \"color\": \"#2d5a27\", \"finish\": \"wood\"}, {\"id\": \"branch_1\", \"form\": \"cylinder\", \"size\": [1.5, 25, 1.5], \"at\": [8, 30, 5], \"turn\": [0, 45, 0], \"color\": \"#2d5a27\", \"finish\": \"wood\"}, {\"id\": \"branch_2\", \"form\": \"cylinder\", \"size\": [1.5, 25, 1.5], \"at\": [-8, 30, -5], \"turn\": [0, -45, 0], \"color\": \"#2d5a27\", \"finish\": \"wood\"}, {\"id\": \"branch_3\", \"form\": \"cylinder\", \"size\": [1.5, 20, 1.5], \"at\": [5, 25, -8], \"turn\": [0, 70, 0], \"color\": \"#2d5a27\", \"finish\": \"wood\"}, {\"id\": \"branch_4\", \"form\": \"cylinder\", \"size\": [1.5, 20, 1.5], \"at\": [-5, 25, 8], \"turn\": [0, -70, 0], \"color\": \"#2d5a27\", \"finish\": \"wood\"}, {\"id\": \"leaf_1\", \"form\": \"sheet\", \"size\": [6, 0, 4], \"at\": [10, 32, 6], \"turn\": [20, 0, 30], \"color\": \"#2d5a27\", \"finish\": \"paint\"}, {\"id\": \"leaf_2\", \"form\": \"sheet\", \"size\": [6, 0, 4], \"at\": [-10, 32, -6], \"turn\": [-20, 0, -30], \"color\": \"#2d5a27\", \"finish\": \"paint\"}, {\"id\": \"leaf_3\", \"form\": \"sheet\", \"size\": [6, 0, 4], \"at\": [6, 22, -10], \"turn\": [10, 0, 45], \"color\": \"#2d5a27\", \"finish\": \"paint\"}, {\"id\": \"leaf_4\", \"form\": \"sheet\", \"size\": [6, 0, 4], \"at\": [-6, 22, 10], \"turn\": [-10, 0, -45], \"color\": \"#2d5a27\", \"finish\": \"paint\"}, {\"id\": \"rose_bud\", \"form\": \"ball\", \"size\": [4, 4, 4], \"at\": [10, 35, 6], \"color\": \"#e30b5d\", \"finish\": \"paint\"}]}"
+},
+{
+"ask": "change",
+"say": "Cut the remaining healthy stems back to an outward-facing bud",
+"text": "{\"change\": [{\"id\": \"main_stem\", \"at\": [-13.972, 10.0, 0.0], \"turn\": [-45.0, 15.0, 0.0], \"path\": [[-13.972, 0.0, 0.0], [-13.972, 10.0, 0.0]]}], \"gone\": []}"
+},
+{
+"ask": "change",
+"say": "Remove the gloves once the pruning is finished",
+"text": "{\"change\": [{\"id\": \"palm\", \"at\": [0.389, -5.0, 0.0]}, {\"id\": \"thumb\", \"at\": [-3.611, -4.5, 0.0]}, {\"id\": \"index_finger\", \"at\": [-2.111, -1.5, 0.0]}, {\"id\": \"middle_finger\", \"at\": [0.389, -1.0, 0.0]}, {\"id\": \"ring_finger\", \"at\": [2.889, -1.5, 0.0]}, {\"id\": \"pinky_finger\", \"at\": [4.389, -2.5, 0.0]}, {\"id\": \"wrist_cuff\", \"at\": [0.389, -3.5, 0.0]}], \"gone\": [\"palm\", \"thumb\", \"index_finger\", \"middle_finger\", \"ring_finger\", \"pinky_finger\", \"wrist_cuff\"]}"
+},
+{
+"ask": "change",
+"say": "Remove the gloves once the pruning is finished",
+"text": "{\"change\": [{\"id\": \"palm\", \"at\": [0.389, -5.0, 0.0]}, {\"id\": \"thumb\", \"at\": [-3.611, -4.5, 0.0]}, {\"id\": \"index_finger\", \"at\": [-2.111, -1.5, 0.0]}, {\"id\": \"middle_finger\", \"at\": [0.389, -1.0, 0.0]}, {\"id\": \"ring_finger\", \"at\": [2.889, -1.5, 0.0]}, {\"id\": \"pinky_finger\", \"at\": [4.389, -2.5, 0.0]}, {\"id\": \"wrist_cuff\", \"at\": [0.389, -3.5, 0.0]}], \"gone\": []}"
+}
+]
+}

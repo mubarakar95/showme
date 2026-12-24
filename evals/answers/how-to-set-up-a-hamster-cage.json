@@ -1,0 +1,24 @@
+{
+"question": "how to set up a hamster cage",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to set up a hamster cage\",\n  \"kind\": \"other\",\n  \"intro\": \"This guide covers the essential assembly of a hamster habitat in about 10 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Ensure all materials are non-toxic and free of sharp edges.\",\n    \"Wash hands thoroughly before handling bedding or toys.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"cage\",\n      \"shape\": \"box\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"lid\",\n      \"shape\": \"plate\",\n      \"color\": \"#c0c0c0\"\n    },\n    {\n      \"name\": \"bedding\",\n      \"shape\": \"bag\",\n      \"color\": \"#f5deb3\"\n    },\n    {\n      \"name\": \"wheel\",\n      \"shape\": \"round\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"water bottle\",\n      \"shape\": \"bottle\",\n      \"color\": \"#3498db\"\n    },\n    {\n      \"name\": \"food bowl\",\n      \"shape\": \"bowl\",\n      \"color\": \"#e74c3c\"\n    },\n    {\n      \"name\": \"hideout\",\n      \"shape\": \"custom\",\n      \"color\": \"#8b4513\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Remove the lid from the top of the cage\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"cage\",\n      \"part\": \"top\",\n      \"result\": \"open\"\n    },\n    {\n      \"say\": \"Pour the bedding into the bottom of the cage until it is three inches deep\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"bedding\"\n      ],\n      \"target\": \"cage\",\n      \"part\": \"bottom\",\n      \"result\": \"other\",\n      \"becomes\": \"The bottom of the cage is filled with a thick layer of tan shavings.\"\n    },\n    {\n      \"say\": \"Place the wheel into the corner of the cage\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"wheel\"\n      ],\n      \"target\": \"cage\",\n      \"part\": \"bottom\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Insert the water bottle into the side hole of the cage\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"water bottle\"\n      ],\n      \"target\": \"cage\",\n      \"part\": \"side hole\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Place the food bowl on the bedding\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"food bowl\"\n      ],\n      \"target\": \"cage\",\n      \"part\": \"bottom\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Place the hideout in a quiet corner\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"hideout\"\n      ],\n      \"target\": \"cage\",\n      \"part\": \"bottom\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Put the lid back onto the cage\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"lid\"\n      ],\n      \"target\": \"cage\",\n      \"part\": \"top\",\n      \"result\": \"closed\"\n    },\n    {\n      \"say\": \"Check that the lid is securely seated\",\n      \"action\": \"check\",\n      \"uses\": [],\n      \"target\": \"lid\",\n      \"part\": \"rim\",\n      \"result\": \"other\",\n      \"becomes\": \"The lid is flush with the cage edges.\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "bedding",
+"text": "{\"same_as\": \"none\", \"body\": \"heap\", \"size\": [40, 10, 30], \"color\": \"#f5deb3\", \"finish\": \"paper\", \"on\": \"floor\", \"parts\": [{\"name\": \"bedding layer\", \"type\": \"stuff\", \"side\": \"top\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+},
+{
+"ask": "describe",
+"name": "wheel",
+"text": "{\"same_as\": \"none\", \"body\": \"wheel\", \"size\": [15, 15, 5], \"color\": \"#333333\", \"finish\": \"plastic\", \"on\": \"floor\", \"parts\": [{\"name\": \"central axle hole\", \"type\": \"hole\", \"side\": \"front\", \"at\": [50, 50], \"size\": [20, 20]}, {\"name\": \"support bracket\", \"type\": \"bracket\", \"side\": \"back\", \"at\": [50, 50], \"size\": [30, 30]}]}"
+},
+{
+"ask": "describe",
+"name": "hideout",
+"text": "{\"same_as\": \"house\", \"body\": \"box\", \"size\": [40, 30, 50], \"color\": \"#8b4513\", \"finish\": \"wood\", \"on\": \"floor\", \"parts\": [{\"name\": \"entrance hole\", \"type\": \"hole\", \"side\": \"front\", \"at\": [50, 50], \"size\": [20, 20]}, {\"name\": \"roof panel\", \"type\": \"panel\", \"side\": \"top\", \"at\": [50, 90], \"size\": [100, 10]}, {\"name\": \"base plate\", \"type\": \"panel\", \"side\": \"bottom\", \"at\": [50, 0], \"size\": [100, 5]}]}"
+}
+]
+}
