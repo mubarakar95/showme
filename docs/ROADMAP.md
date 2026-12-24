@@ -83,6 +83,9 @@ measured against baselines, in a real-time product, plus a user study.
 - [x] Put the writer online and set its address
 - [x] The same in the phone app, where what was written is kept and plays again without the internet
 - [x] Better drawings for written tutorials: 335 ready-made things with named parts, a kit of shapes for anything else, and movements that are worked out exactly
+- [x] 32 of the model's own answers, checked step by step, play at once; all 109 kept answers are a regression test (`evals/`, `tools/bench_writer.py`)
+- [x] Automatic checks on every push, a container for the server, an Android build, a daily look at the live site, a status page
+- [x] The app on the website can be put on a home screen and plays without the internet
 - [ ] Paper folded into something hollow (a boat, a box), which is still left to words
 - [x] A phone app in React Native (`mobile/`), without a server
 - [ ] Try it on real phones, then a store build

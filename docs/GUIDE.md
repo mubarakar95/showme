@@ -217,6 +217,15 @@ being drawn. It is switched on by its address, `WRITER` in `tools/build_site.py`
 The free plan's daily allowance is enough for very roughly 100 to 200 answers for all visitors together; after that the page says so
 until midnight UTC.
 
+### How the written tutorials are measured
+
+`evals/answers/` has 109 answers the website's model gave, word for word. `python tools/bench_writer.py` plans and casts them again with
+today's code and compares with [WRITER_BENCHMARK.json](WRITER_BENCHMARK.json): 788 of 801 steps acted out (98.4%). The code was improved on these answers, so
+that number is a guard against making things worse, not a measure of new questions. For those, see the table above.
+
+32 of the answers (`evals/ready.json`) were looked at step by step and are in the library, so common questions need no model at all: with the
+27 made by hand, 59 jobs play at once. They are matched more strictly than the others, because a wrong tutorial is worse than waiting for the right one.
+
 ### Demo without a camera
 
 ```bash
@@ -233,7 +242,7 @@ python -m http.server -d site 8080
 (cd mobile && npm install && SHOWME_BASE=/app npm run site) && python tools/build_site.py site --app mobile/dist
 ```
 
-The same app as plain files for any static host: the 27 tutorials, the homework checker running in the visitor's
+The same app as plain files for any static host: the 59 ready tutorials, the homework checker running in the visitor's
 browser, and [the phone app](https://showme-writer.mubarakar95.workers.dev/app/) to try out. The checker is the server's own Python (Pyodide), with the handwriting reader in ONNX Runtime Web, so what people
 write and what their camera sees stays on their device. The first visit downloads about 25 MB from a public CDN and took
 about 11 seconds to be ready here, with a fast connection. Open requests need [the writer](#any-request), and the cooking coach needs the server.
@@ -250,6 +259,16 @@ On the 200 benchmark pages, sent as photos ([docs/SITE_BENCHMARK.json](SITE_BENC
 [`writer/`](../writer/README.md) puts the site on Cloudflare: every push to `main` builds it there and publishes it in about two minutes. The
 repository can be private. `CODE_IS_PUBLIC` in `tools/build_site.py` says whether the front page links to the code.
 
+### Checks, container and the live site
+
+- **On every push** ([checks.yml](../.github/workflows/checks.yml)): the Python tests in five parts side by side, the linter, the phone app's types and
+  tests and its build into the website, every 3D scene drawn in Chromium (`tools/check_tutorials.js`, 242,134 moments), and the server's container.
+- **The container** (`Dockerfile`): the maths checker and the tutorials, as a user without rights, with a health check. `tools/check_container.sh` starts it and asks it
+  something. The live cooking coach isn't in it: it needs PyTorch and a large detector.
+- **The Android app** ([android.yml](../.github/workflows/android.yml)) is built when the app or the 3D stage changes. The `.apk` is signed with a debug key: for trying out, not for a store.
+- **The live site** ([live.yml](../.github/workflows/live.yml)) is opened once a day by `tools/check_live.js`: a question from the front page to its tutorial, the maths example
+  checked in the browser, the phone app, the writer's status.
+
 ### The phone app
 
 ```bash
@@ -260,6 +279,9 @@ A React Native app (Expo, TypeScript) for iPhone and Android: the tutorials with
 written by [the same planner and writer](#any-request) as on the website, and the
 maths checker with a writing pad, camera and photos. It works without a server of your own. See [mobile/README.md](../mobile/README.md); it
 has been checked in a browser at phone size, not yet on a real phone.
+
+The copy on the website can be put on a home screen and opens without the internet: a service worker (`mobile/scripts/sw.js`) keeps the app and its
+59 ready tutorials. The maths checker works offline too once it has been opened.
 
 ![The phone app: a question that isn't in the library, its steps, the tutorial, the writing pad, a photo](img/mobile-app.jpg)
 

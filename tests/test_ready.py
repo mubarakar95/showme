@@ -1,10 +1,13 @@
 """Tutorials a model wrote that are kept (evals/, showme/ready.py)."""
 import json
+import sys
+from pathlib import Path
 
 import pytest
 
 from showme import ready, tutor
 
+ROOT = Path(__file__).resolve().parents[1]
 ALL = [*tutor.library(), *ready.ready()]
 
 
@@ -43,3 +46,12 @@ def test_a_saved_answer_that_was_never_given_is_said_in_words():
 @pytest.mark.parametrize("name", list(ready.answers()))
 def test_every_saved_answer_still_gives_a_tutorial(name):
     assert ready.replay(ready.answers()[name])["tutorial"]["steps"]
+
+
+def test_no_more_steps_are_lost_than_when_it_was_last_measured():
+    """After a change that is meant to draw more or fewer: python tools/bench_writer.py --json docs/WRITER_BENCHMARK.json"""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import bench_writer
+    was, now = json.loads((ROOT / "docs/WRITER_BENCHMARK.json").read_text()), bench_writer.measure(ready.answers())
+    for k in ("answers", "steps_drawn", "answers_drawn_throughout", "things_ready_made"):
+        assert now[k] >= was[k], (k, now["in_words"])

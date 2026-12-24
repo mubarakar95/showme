@@ -2,7 +2,7 @@
 
 This worker serves [the website](https://showme-writer.mubarakar95.workers.dev/), with the phone app in it at `/app/`. Pages are plain files; only a question runs any code.
 
-The 27 tutorials of the website and the phone app need no server. For anything else they ask this small worker, which passes the question to a
+The 59 ready tutorials of the website and the phone app need no server. For anything else they ask this small worker, which passes the question to a
 language model on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/). There is no key to keep, and the free plan can't
 send a bill: it has 10,000 units a day, and when they are gone the website says so until midnight UTC.
 
@@ -22,7 +22,10 @@ It is deployed again whenever `main` changes: `site.sh` builds the website first
 - It isn't a way into the language model for everyone. A caller names one of four prompts (`src/prompts.json`) and fills in
   its blanks, each cut to a length. Other websites are turned away, and one visitor gets 4 new questions a minute.
 - Gas, mains electricity and the like are refused here as well as on the page.
-- It keeps nothing. The question goes to the model and its answer goes back.
+- It doesn't keep questions. It keeps an answer for two weeks (`src/ledger.js`, a Durable Object) under a fingerprint of the model, the prompt and the
+  question (`src/key.js`), so the same question again, or a link to it, is answered at once and costs nothing. An answer that broke off isn't kept.
+- It counts questions, answers from what was kept, days the allowance ran out and seconds per call, and nothing about who asked:
+  [`/status.html`](https://showme-writer.mubarakar95.workers.dev/status.html), or `/api/status` as JSON.
 - The phone app's own pages count as `https://localhost`, which is let in along with pages on your own computer.
 - What the model says is checked in the visitor's browser or on the phone, by the same Python as the server's (`server/showme/planner.py`).
 
