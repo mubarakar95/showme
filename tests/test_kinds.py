@@ -418,3 +418,9 @@ def test_a_filter_goes_into_the_sink_without_its_cooker_hood():
     t = steps([("chimney", "custom"), ("filter", "custom"), ("sink", "sink")], [{"say": "Pull the filter out.", "action": "remove", "target": "chimney", "part": "filter", "result": "off"},
                                                                               {"say": "Place the filter into the sink.", "action": "place", "target": "sink"}], "my kitchen chimney is not sucking smoke")
     assert "chimney" not in t["steps"][1]["uses"]
+
+
+def test_vinegar_goes_into_the_tank_of_the_iron_and_not_into_the_jug():
+    t = steps([("iron", "custom"), ("vinegar", "bottle"), ("water", "jug")], [{"say": "Remove the water tank from the body", "action": "change", "target": "iron", "part": "water tank", "result": "off"},
+                                                                             {"say": "Pour the vinegar into the water tank", "action": "pour", "uses": ["vinegar"], "target": "iron", "part": "water tank", "result": "in"}], "how to descale a steam iron")
+    assert (t["steps"][1]["uses"], t["steps"][1]["target"], t["steps"][1]["at"]) == (["vinegar"], "iron", "water_tank")

@@ -190,13 +190,15 @@ What to expect, from the website's own model (Gemma 4 26B, free plan):
 | Before the ready-made things: seven answers to six repairs, 23 December 2026 | 41 of 47 | 19 to 40 s |
 | After: eight questions it had never been tried on, 24 December 2026 | 59 of 61 | 14 to 29 s |
 | With 335 things: twelve new questions, the same day | 82 of 83 in eleven answers, one wrongly refused | 13 to 30 s |
+| After fixing what those showed: ten more, the same day | 70 of 72 | 14 to 25 s |
 
 The eight were a printer jam, a watch battery, a keyboard, a blocked drain, a cold radiator, leather shoes, ironing a shirt and a torn page.
 **Acted out doesn't mean right.** Five of those eight had a wrong picture in them: a drain tool drawn as the drain, an iron that came
 apart when it was put away, a cloth that rubbed the roll of tape instead of the page, a watch checked face down, and a keyboard that lost all its keys
 instead of one. The twelve were two about an air conditioner, an espresso machine, a guitar string, a gas hob, a shower head, a watch battery, a sewing machine, a cactus, a
 running toilet, a breathing mask and a ukulele. Four of the eleven answers had something wrong in the picture: the outdoor unit instead of the
-one in the room, a second toilet for a spare flapper, a towel in the pot instead of the cactus, and a mask that was a white box. All of these are
+one in the room, a second toilet for a spare flapper, a towel in the pot instead of the cactus, and a mask that was a white box. In the ten after that
+no object was taken for another, but a computer mouse was hollow from below and the vinegar for an iron never appeared. All of these are
 fixed and tested now, but the next questions will have slips of their own. Known gaps:
 - paper folded into something hollow: a paper boat was 2 of 8 steps drawn, the rest in words;
 - knots and anything threaded over and under, apart from the five in the library;

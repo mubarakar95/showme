@@ -664,6 +664,10 @@ def mouse(m, c):
     m.ball("body", (17, 9, 27), (0, 4.6, 0), c, "plastic", form="dome")
     m.ball("button", (7.6, 8.8, 12), (-3.9, 4.8, -7), shade(c, 1.5), "plastic", form="dome", spot=[-3.9, 9.2, -7])
     m.ball("other button", (7.6, 8.8, 12), (3.9, 4.8, -7), shade(c, 1.5), "plastic", form="dome", spot=[3.9, 9.2, -7])
+    m.cyl("body", (16.4, 26), 0.5, (0, 0.5, 0), shade(c, 0.8), "plastic")
+    m.cyl("sensor", 2.4, 0.2, (0, 0.2, -4.4), RED, "screen", face=[0, -1, 0])
+    for z in (-11, 11.4):
+        m.box("feet", (7, 0.2, 1.2), (0, 0.2, z), "#aeb6bb", "plastic", face=[0, -1, 0])
     m.cyl("wheel", 3.6, 1.4, (0, 8, -7), "#7d848c", "rubber", "x")
     m.cord("cable", [[0, 3, -13], [0, 1, -17], [6, 0.5, -21], [18, 0.5, -22]], 0.9, BLACK, "rubber")
     m.box("battery cover", (8, 0.4, 11), (0, 0.2, 4), DARK, "plastic", face=[0, -1, 0])

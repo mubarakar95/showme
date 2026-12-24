@@ -821,6 +821,8 @@ def tidy(plan: dict, message: str = "") -> dict:
             uses = []
         into = re.search(r"\b(?:in|into|to(?= (?:the|a|an|your)\b)|onto|on|over)\s+(?:the|a|your)?\s*([a-z ]+)", say.lower())
         host = _find(into[1], objects) if into and not BESIDE.search(say.lower()) and action in ("scoop", "pour", "sprinkle", "place") else None
+        if host and target and objects[target].get("thing") and things.match(things.names(objects[target]["thing"]), into[1], sure=True):
+            host = None                                                                   # into the water tank of the iron, and not into the jug of water
         if host and host != target and target and not part and objects[host]["shape"] in HOSTS and objects[target]["shape"] not in HOSTS - {"jug"}:      # "add sugar to the jug", with the sugar as target
             uses, target = [*(u for u in uses if u != host), target][-1:] if action != "scoop" else [target], host
             action = "sprinkle" if action == "scoop" and objects[uses[0]]["shape"] in POURS else action
