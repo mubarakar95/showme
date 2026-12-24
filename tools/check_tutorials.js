@@ -75,7 +75,7 @@ async function ready(list) {
 (async () => {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const run = async (f, arg) => { const p = await b.newPage(); await p.goto(`${base}/chat`); return p.evaluate(f, arg); };
-  const [a, ...m] = await Promise.all([run(names), run(mixes, [0, 3]), run(mixes, [1, 3]), run(mixes, [2, 3]), run(built), run(ready, things)]);
+  const [a, ...m] = await Promise.all([run(names), run(mixes, [0, 3]), run(mixes, [1, 3]), run(mixes, [2, 3]), run(built), ...[0, 1, 2].map((k) => run(ready, things.filter((_, i) => i % 3 === k)))]);
   await b.close(); const bad = [...a.bad, ...m.flatMap((x) => x.bad)];
   console.log(`${a.n} named parts and states, ${m.reduce((s, x) => s + x.n, 0)} drawn moments: ${bad.length ? bad.length + " problems" : "all fine"}`);
   bad.forEach((x) => console.log(" -", x)); process.exit(bad.length ? 1 : 0);

@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import math
 import re
+from contextlib import contextmanager
 from functools import cache
 
-from .moves import around
+from .moves import add, app, around, euler, extent, matrix, mul, put, rot
 
 BIG = 60                                                       # nothing is drawn larger than this
 STEEL, DARK, BLACK, WHITE, CREAM, WOOD, BRASS, RED, RUBBER = "#b9bec4", "#3a3f46", "#1f2226", "#f2f2ee", "#e9e2d0", "#a9713f", "#c99a45", "#c0392b", "#26272a"
@@ -29,16 +30,30 @@ def thing(key: str, names: str, color: str = "", scene: str = "", tool: dict | N
     return keep
 
 
+SIDES = {k: rot(*v) for k, v in {"front": ((1, 0, 0), 0), "back": ((0, 1, 0), 180), "right": ((0, 1, 0), 90), "left": ((0, 1, 0), -90), "top": ((1, 0, 0), -90), "bottom": ((1, 0, 0), 90)}.items()}
+
+
 class Make:
     """Collects the pieces of one thing."""
 
     def __init__(self):
-        self.parts, self.joints, self.count, self.faults = [], {}, {}, set()
+        self.parts, self.joints, self.count, self.faults, self.frame = [], {}, {}, set(), None
+
+    @contextmanager
+    def on(self, side="front", at=(0, 0, 0)):
+        """What is made inside this lies on one side of the thing, at ``at``: x and y along that side as it is seen, z out of it."""
+        was, r, t = self.frame, SIDES[side] if isinstance(side, str) else side, list(at)
+        self.frame = (mul(was[0], r), add(app(was[0], t), was[1])) if was else (r, t)
+        try:
+            yield self
+        finally:
+            self.frame = was
 
     def add(self, of: str, form: str, color: str, finish: str, **k):
         of = of.replace(" ", "_")
         n = self.count[of] = self.count.get(of, 0) + 1
-        self.parts.append({"id": of if n == 1 else f"{of}_{n}", "of": of, "form": form, "color": color, "finish": finish, **{a: b for a, b in k.items() if b is not None}})
+        p = {"id": of if n == 1 else f"{of}_{n}", "of": of, "form": form, "color": color, "finish": finish, **{a: b for a, b in k.items() if b is not None}}
+        self.parts.append(put(p, *self.frame) if self.frame else p)
 
     def box(self, of, size, at, color, finish="plastic", turn=None, **k):
         self.add(of, "box", color, finish, size=list(size), at=list(at), turn=turn, **k)
@@ -75,7 +90,14 @@ class Make:
         """What is wrong with it (a crack, a stain): only drawn when the tutorial is about that."""
         self.faults |= {n.replace(" ", "_") for n in of}
 
+    def text(self, of, words, size, at, color=WHITE, ink="#23272d", bend=None, **k):
+        """Something printed: a label, a scale, a sign. ``bend``: the radius of the can or bottle it goes round."""
+        self.add(of, "label", color, "paper", size=[*size, 0.1], at=list(at), text=words, ink=ink, bend=bend, **{"face": [0, 0, 1], **k})
+
     def joint(self, of, **k):
+        if self.frame:                                         # given as seen on that side
+            r, t = self.frame
+            k = {a: ([round(x, 3) for x in add(app(r, v[0]), t)], app(r, v[1]), v[2]) if a in ("open", "shut") and isinstance(v[0], list | tuple) else app(r, v) if isinstance(v, list | tuple) else v for a, v in k.items()}
         self.joints.setdefault(of.replace(" ", "_"), {}).update(k)
 
 
@@ -347,8 +369,11 @@ def shade(c: str, k: float) -> str:
 
 
 def lifted(c: str, least: int) -> str:
-    """A colour light enough that the edges and the parts can still be told apart."""
+    """A colour light enough that the edges and the parts can still be told apart, and no brighter than paint and plastic are ("#0000ff")."""
     v = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    if max(v) > 200 and min(v) < 40:
+        v = [round(0.72 * x + 0.28 * (0.3 * v[0] + 0.5 * v[1] + 0.2 * v[2] + 60)) for x in v]
+        c = "#" + "".join(f"{min(255, x):02x}" for x in v)
     return c if max(v) >= least else "#" + "".join(f"{x + least - max(v):02x}" for x in v)
 
 
@@ -477,7 +502,7 @@ def shoe(m, c):
         m.cord("laces", [[0.4, 12, 0.3 * s], [2.2, 9.6, 4.6 * s], [3, 6, 5.8 * s]], 0.62, WHITE, "cloth")
 
 
-@thing("bag", "(back|ruck|hand|school|sports|gym|shoulder|tote|messenger )?-?(bag|pack|sack)|purse|satchel|pencil case|holdall|duffel", "#5a6b4a", "table")
+@thing("bag", "(back|ruck|hand|school|sports|gym|shoulder|tote|messenger|kit)[- ]?(bag|pack|sack)|bag|purse|satchel|pencil case|holdall|duffel", "#5a6b4a", "table")
 def bag(m, c):
     d = shade(c, 0.72)
     m.box("body", (28, 32, 14), (0, 16, 0), c, "cloth", round=4.5, face=[0, 0, 1])
@@ -692,7 +717,7 @@ def ceiling_fan(m, c):
     m.joint("ceiling plate", down=[0, -9, 0])
 
 
-@thing("fan", "(desk |standing |electric |pedestal |extractor |bathroom )?fan", "#e8eaea", "table")
+@thing("fan", "(desk |standing |electric |pedestal )?fan", "#e8eaea", "table")
 def fan(m, c):
     m.cyl("base", 18, 2, (0, 1, 0), c, "plastic", taper=0.86)
     m.cyl("base", 2.4, 12, (0, 7, 0), c, "plastic")
@@ -785,7 +810,7 @@ def torch(m, c):
     m.joint("end cap", out=[-7, 0, 0])
 
 
-@thing("smoke_alarm", "(smoke|fire|carbon monoxide|co) (alarm|detector)|thermostat|doorbell", "#f0f0ec", "table")
+@thing("smoke_alarm", "(smoke|fire|carbon monoxide|co) (alarm|detector)", "#f0f0ec", "table")
 def smoke_alarm(m, c):
     m.cyl("base", 28, 1.6, (0, 0.8, 0), shade(c, 0.88), "plastic")
     m.cyl("circuit board", 20, 0.4, (0, 1.9, 0), "#1d6b45", "plastic")
@@ -978,6 +1003,20 @@ def fridge(m, c):
     m.joint("door", open=([-15.8, 29, 14.6], [0, 1, 0], -112))
     m.joint("drawer", out=[0, 0, 12])
     m.joint("shelf", out=[0, 0, 12])
+    m.cyl("temperature dial", 3.4, 1.2, (-9, 51, 4), "#8fa3ad", "plastic", face=[0, 0, 1])
+    m.joint("temperature dial", behind="door")
+    m.cord("coils", [[x * 11, 26 + 2.2 * i, -14.6] for i in range(12) for x in ((-1, 1) if i % 2 else (1, -1))], 0.7, "#3a3f45", "metal", face=[0, 0, -1], spot=[0, 38, -15])
+    m.box("compressor", (13, 8, 6), (4, 7, -17), "#2e3338", "metal", round=2.4, face=[0, 0, -1])
+    m.box("back panel", (29, 32, 0.6), (0, 37.5, -16.2), shade(c, 0.86), "metal", round=0.3, face=[0, 0, -1])
+    for x in (-13, 13):
+        for y in (23, 52):
+            m.cyl("back panel screws", 1.5, 0.5, (x, y, -16.7), STEEL, "metal", "z", face=[0, 0, -1])
+    m.joint("coils", behind="back_panel")
+    m.joint("back panel", out=[0, -10, -14])
+    m.joint("back panel screws", **{"with": "back_panel"})
+    m.cord("power cable", [[-10, 8, -14], [-14, 5, -18], [-19, 1, -14], [-26, 0.5, -4], [-29, 0.8, 4]], 0.8, "#2b2f35", "rubber")
+    m.box("plug", (3.4, 2.4, 4), (-29.4, 1.4, 6.4), "#2b2f35", "plastic", round=0.5)
+    m.joint("plug", out=[-6, 4, 6])
 
 
 @thing("oven", "oven|cooker door|(oven|cooker) (door|glass|rack|shelf|knob)|cooker", "#3d4248", "floor")
@@ -1059,7 +1098,7 @@ def iron(m, c):
     m.cord("cable", [[-13, 9, 0], [-18, 6, 2], [-22, 0.6, 7], [-14, 0.6, 13]], 1, BLACK, "rubber")
 
 
-@thing("toaster", "toaster|sandwich maker|waffle maker", "#c9ced2", "table")
+@thing("toaster", "toaster|sandwich (maker|press|toaster)|waffle maker", "#c9ced2", "table")
 def toaster(m, c):
     m.box("body", (32, 19, 17), (0, 11.4, 0), c, "chrome", round=3.4, face=[0, 0, 1])
     for z in (-3.4, 3.4):
@@ -1093,7 +1132,7 @@ def kettle(m, c):
     m.fault("limescale")
 
 
-@thing("blender", "blender|food processor|juicer|mixer|coffee (maker|machine|grinder)", "#3b4148", "table")
+@thing("blender", "blender|food processor|juicer|coffee grinder|mixer", "#3b4148", "table")
 def blender(m, c):
     m.cyl("base", 17, 13, (0, 6.5, 0), c, "plastic", taper=0.8, face=[0, 0, 1])
     m.cyl("dial", 4.6, 1.6, (0, 6, 8.2), STEEL, "chrome", "z", face=[0, 0, 1])
@@ -1215,7 +1254,7 @@ def book(m, c):
     m.fault("loose page")
 
 
-@thing("guitar", "(acoustic |electric |bass )?guitar( string)?|ukulele|violin|banjo", "#c07a3a", "table")
+@thing("guitar", "(acoustic |electric |bass )?guitar( string)?|ukulele|banjo", "#c07a3a", "table")
 def guitar(m, c):
     """Lying on its back, the neck to the left."""
     out = [(4, 0), (6, -6.4), (11, -8), (15, -5.6), (19, -8.8), (25, -9.6), (29, -5), (30, 0), (29, 5), (25, 9.6), (19, 8.8), (15, 5.6), (11, 8), (6, 6.4)]
@@ -1449,7 +1488,7 @@ def file_(m, c):
     m.cyl("handle", 2.6, 8, (0, 18, 0), "#d08a2a", "wood", taper=0.85)
 
 
-@thing("spray_can", "spray paint|(spray|aerosol|compressed air|air|duster|lubricant|silicone|wd-?40|oil spray|contact cleaner|dry lube)( ?can| ?spray| ?duster| lubricant)?|canned air|(chain |bike |silicone )?lube|lubricant|degreaser",
+@thing("spray_can", "spray paint|air(?= ?(can|spray|duster))( ?can| ?spray| ?duster)|(spray|aerosol|compressed air|duster|lubricant|silicone|wd-?40|oil spray|contact cleaner|dry lube)( ?can| ?spray| ?duster| lubricant)?|canned air|(chain |bike |silicone )?lube|lubricant|degreaser",
        "#2f62a8", tool={"grip": [0, 10, 0], "thick": 6.6, "hold": "wide", "nozzle": [-9, 21.6, 0], "spray": [-1, -0.12, 0], "stands": True})
 def spray_can(m, c):
     m.cyl("can", 6.6, 17, (0, 8.6, 0), c, "metal")
@@ -1459,7 +1498,7 @@ def spray_can(m, c):
     m.cord("straw", [[-1, 21, 0], [-9, 21.6, 0]], 0.4, RED, "plastic")
 
 
-@thing("spray_bottle", "(spray|cleaning|cleaner|water|window|stain|vinegar|glass|surface|fabric)( remover)? (spray|bottle|cleaner|remover)|spray bottle|cleaner|disinfectant|stain remover|detergent spray",
+@thing("spray_bottle", "(cleaning|cleaner|water|window|stain|vinegar|glass|surface|fabric)( remover)? (spray|cleaner|remover)|(spray|cleaning|trigger) bottle|cleaner|disinfectant|stain remover|detergent spray",
        "#5fa8c8", tool={"grip": [0, 15, 0], "thick": 3.6, "hold": "wide", "nozzle": [-5.4, 20.4, 0], "spray": [-1, -0.1, 0], "stands": True})
 def spray_bottle(m, c):
     m.cyl("bottle", 8, 12, (0, 6, 0), c, "glass", taper=0.8)
@@ -1589,9 +1628,17 @@ BEHIND = {"fridge": {"door": "shelf, top shelf, drawer, seal"}, "dishwasher": {"
 def _made(key: str, color: str) -> tuple:
     t, m = THINGS[key], Make()
     t["make"](m, color or t["color"] or "#9aa1ab")
+    joints = {n: {"with": on} for n, on in FIXED.get(key, {}).items()}
+    for door, inside in BEHIND.get(key, {}).items():
+        for n in inside.split(", "):
+            joints.setdefault(n.replace(" ", "_"), {})["behind"] = door.replace(" ", "_")
+    return *finish(m, joints, t["tool"]), m.faults
+
+
+def finish(m: Make, joints: dict | None = None, tool: dict | None = None) -> tuple[list[dict], dict, dict | None]:
+    """(parts, joints, how it is held) of what has been put together: on the table, in the middle, and not larger than BIG."""
     (x0, y0, z0), (x1, y1, z1) = around(m.parts)
-    tool = t["tool"]
-    size = max(x1 - x0, y1 - y0, z1 - z0)
+    size, joints = max(x1 - x0, y1 - y0, z1 - z0), dict(joints or {})
     k = BIG / size if size > BIG and not tool else 1
     mid = (0, y0, 0) if tool else ((x0 + x1) / 2, y0, (z0 + z1) / 2)
 
@@ -1606,7 +1653,7 @@ def _made(key: str, color: str) -> tuple:
         for f in ("points", "hole"):
             if f in q:
                 q[f] = [[round(v * k, 3) for v in xy] for xy in q[f]]
-        for f in ("thick", "width", "gap", "round"):
+        for f in ("thick", "width", "gap", "round", "bend"):
             if f in q:
                 q[f] = round(q[f] * k, 3)
         for f in ("at", "spot"):
@@ -1615,14 +1662,9 @@ def _made(key: str, color: str) -> tuple:
         if "path" in q:
             q["path"] = [at(v) for v in q["path"]]
         parts.append(q)
-    joints = {n: {"with": on} for n, on in FIXED.get(key, {}).items()}
-    for door, inside in BEHIND.get(key, {}).items():
-        for n in inside.split(", "):
-            joints.setdefault(n.replace(" ", "_"), {})["behind"] = door.replace(" ", "_")
     for n, j in m.joints.items():
         joints[n] = joints.get(n, {}) | {a: (at(v[0]), list(v[1]), v[2]) if a in ("open", "shut") and isinstance(v[0], list | tuple) else [round(x * k, 3) for x in v] if isinstance(v, list | tuple) else v for a, v in j.items()}
-    held = {a: at(v) if a in ("grip", "nozzle") else v for a, v in tool.items()} if tool else None
-    return parts, joints, held, m.faults
+    return parts, joints, {a: at(v) if a in ("grip", "nozzle") else v for a, v in tool.items()} if tool else None
 
 
 def make(key: str, color: str = "", about: str = "") -> tuple[list[dict], dict, dict | None]:
@@ -1634,16 +1676,52 @@ def make(key: str, color: str = "", about: str = "") -> tuple[list[dict], dict, 
 
 
 @cache
+def in_hand(key: str) -> dict | None:
+    """How a big thing is held to spray or pour with it (IN_HAND), where ``make`` puts it."""
+    if key not in IN_HAND:
+        return None
+    m = Make()
+    THINGS[key]["make"](m, THINGS[key]["color"])
+    (x0, y0, z0), (x1, y1, z1) = around(m.parts)
+    k = min(1, BIG / max(x1 - x0, y1 - y0, z1 - z0))
+    return {a: [round((v[0] - (x0 + x1) / 2) * k, 3), round((v[1] - y0) * k, 3), round((v[2] - (z0 + z1) / 2) * k, 3)] if a in ("grip", "nozzle", "mouth") else v for a, v in IN_HAND[key].items()}
+
+
+def bare(parts: list[dict], joints: dict) -> tuple[list[dict], dict, None]:
+    """A plant without its pot: that is a thing of its own in this tutorial."""
+    m = Make()
+    m.parts = [p for p in parts if p["of"] not in ("pot", "soil")]
+    return finish(m, joints)
+
+
+@cache
 def names(key: str) -> list[str]:
     """What its parts are called."""
     return list(dict.fromkeys(p["of"].replace("_", " ") for p in _made(key, "")[0]))
 
 
 # Looks like the name of one of these things, and isn't.
-NOT = re.compile(r"\brolling pin|\b(ice|chocolate|candy|snack|soup|tin|milk|juice|egg|match|lunch|tool) ?(cream|bar|can|carton|box)|\bpaint ?brush|\b(rubber|elastic) band|\bwater (bottle|jug|glass)\b|"
+NOT = re.compile(r"\b(chocolate|candy|snack|milk|juice|egg|match) ?(bar|can|carton|box)|\b(sleeping|punch) ?bag|\b(battery|ice|gel|heat) pack|\b(chopping|cutting|bread|surf|snow|skirting|dart) ?board|\bpaint ?brush|\b(rubber|elastic) band|\bwater (jug|glass)\b|"
                  r"\bpizza (cutter|wheel)|\b(paper|kitchen|dish|tea|hand|bath) towels?|\btea ?bags?|\b(plastic|freezer|sandwich|zip ?lock|bin|paper) bag|\btable ?(spoon|cloth)|\b(shoe|dish) ?rack|"
-                 r"\b(drain|plumbing|plumber'?s) (snake|auger)|\bwall plugs?|\bsoldering iron|\bfishing rod|\b(hockey|walking|glue|drum|fiddle) ?sticks?|\b(paper|chinese|sky) lantern|\btape measure|\bmeasuring tape|\bironing board|"
-                 r"(?<!spray )\b(paint|wood|varnish|primer|filler)( pot| tin| can)?$")
+                 r"\b(drain|plumbing|plumber'?s) (snake|auger)|\bwall plugs?|\bsoldering iron|\b(hockey|walking|glue|drum|fiddle) ?sticks?|\b(paper|chinese|sky) lantern|\btape measure|\bmeasuring tape|"
+                 r"(?<!spray )\b(paint|wood|varnish|primer|filler)$")
+# Words for a body, which are also words for other things: a wiper has an arm, a needle an eye, a chair legs.
+OF_A_BODY = {"person", "foot", "hand", "head", "teeth", "heart", "lungs", "brain", "eyeball", "bones"}
+_BEFORE = re.compile(r"(^|\b(a|an|my|your|the|his|her|their|our|on|in|of|for|to|from|and|or|with|at|both|human|bad|big|small|this|that|other|broken|bleeding|bruised|numb|cold|stiff|itchy|dirty|clean|wash|bandage|treat|massage|draw|splint)) $")
+_UNIT = re.compile(r"\b(units?|systems?|machines?|sets?|kits?|models?|bod(y|ies)|surfaces?|areas?|parts?|assembl(y|ies)|insides?|outsides?|front|back|top|bottom|sides?|device|appliance|one)$")      # says nothing about what it is
+# How some big things are held when they are what is sprayed or poured with. Until then they are things like any other.
+IN_HAND = {
+    "fire_extinguisher": {"grip": [0, 45.4, 4], "along": [0, 0, 1], "thick": 1.8, "hold": "power", "nozzle": [-21, 39.6, 0], "spray": [-1, -0.12, 0], "stands": True},
+    "watering_can": {"grip": [6, 26.4, 0], "along": [1, -0.3, 0], "thick": 1.8, "hold": "power", "mouth": [-25, 26.6, 0], "stands": True},
+}
+# "AC unit", when the request is about the one outside
+VARIANTS = {                                                          # None: a thing we don't have, for all its name
+    "person": [(r"^((\w+ )?chest|trunk)\b.*\b(lids?|drawers?|hinges?|locks?|padlock|wood\w*|toys?|treasure|storage)\b", None)],
+    "exhaust_fan": [(r"\b(bathroom|shower|toilet|ceiling|loft|window)\b|\b(blades?|hub|fan guard|grille)\b", "extractor_fan")],
+    "air_conditioner": [(r"\b(outdoor|outside|external|condenser|compressor|condensing) ?(unit|coils?|ac|fan)?\b(?! (drain|pipe))", "outdoor_unit"), (r"\b(window|portable) (ac|air ?con\w*|unit)\b", "window_ac"),
+                        (r"\b(car|vehicle|truck|van|suv)('?s)? (ac|a c|air ?-?con\w*|cooling)\b|\b(ac|air ?-?con\w*) (in|of) (my|the|a) (car|truck|van)\b", "dashboard")],
+}
+SPRAYS = {"hose": "hose_gun", "pressure_washer": "hose_gun"}                          # and what sprays when these are used
 SMALL = {"screw_part", "nut_part", "spring_part", "patch_part"}                       # loose parts: they belong to a bigger thing if there is one
 
 
@@ -1653,17 +1731,28 @@ IMPLEMENT = re.compile(r"\b(tools?|puller|remover|snake|auger|opener|kit|cleaner
 def find(name: str) -> str | None:
     """The ready-made thing a name stands for: the longest match wins, so "bicycle chain" is a bicycle and "smoke alarm" no alarm clock."""
     n = re.sub(r"[^a-z0-9' -]", " ", name.lower()).strip()
+    if " " in n and (key := called(n)):
+        return key
     if NOT.search(n):
         return None
-    best, size = None, 0
+    best, size, tail = None, 0, ""
     for key, t in THINGS.items():
         for m in t["names"].finditer(n):
+            if key in OF_A_BODY and m.start() and not _BEFORE.search(n[:m.start()]):
+                continue
             got = len(m[0]) + (2 if m.end() == len(n) else 0)          # the last word says what it is
             if got > size:
-                best, size = key, got
+                best, size, tail = key, got, n[m.end():].strip()
     if best and IMPLEMENT.search(n) and not THINGS[best]["tool"] and not re.search(rf"(?:{THINGS[best]['names'].pattern})$", n):
         return None                                                    # a drain tool is not a drain
+    if tail and not re.match(r"(of|for|on|in|from|with|to|at|under|behind|inside|and|that|which)\b", tail) and not _UNIT.search(tail) and not match(names(best), tail, sure=True):
+        return None                                                    # a cup holder is not a cup, a bicycle chain is on the bicycle
     return best
+
+
+def called(name: str) -> str | None:
+    """The thing that has exactly this name, not only a word of it."""
+    return next((k for k, t in THINGS.items() if t["names"].fullmatch(name)), None) if name else None
 
 
 def in_full(name: str, text: str) -> str:
@@ -1680,7 +1769,7 @@ def mentioned(text: str) -> list[str]:
         return []
     for key, t in THINGS.items():
         if key not in SMALL and not t["tool"]:
-            found += [(m.start(), m.end(), key) for m in t["names"].finditer(n)]
+            found += [(m.start(), m.end(), key) for m in t["names"].finditer(n) if key not in OF_A_BODY or not m.start() or _BEFORE.search(n[:m.start()])]
     found.sort(key=lambda f: f[0] - f[1])
     kept = []
     for a, b, key in found:
@@ -1697,8 +1786,16 @@ ALSO = {w: v.split() for line in """cylinder piston strut: lift
 panel housing casing shell case plate: cover case body panel
 lid cap: cover cap lid
 flap hatch: flap cover lid
-cover: cap lid flap
+cover: cap lid flap panel
 knob dial: handle dial knob
+thermostat: dial display thermostat
+cord lead wire flex: cable cord lead wires
+cable: cord lead wire
+line tubing pipework: pipe hose tube
+pipe: hose tube
+hose: pipe tube
+fin: coil coils fins
+vane slat: vent louvre slats
 lever grip: handle lever
 track rail slide guide glide: runners rail
 puller pull tab: slider
@@ -1750,10 +1847,12 @@ def match(parts: list[str], text: str, sure: bool = False) -> str | None:
     said = [_one(w) for w in re.findall(r"[a-z]+", re.sub(r"\b(of|for|with|in|on|from|at|to)\b.*|(?<=\bfilter) (cap|plug|housing|unit|basket|cartridge)\b", "", str(text).lower().replace("_", " "))) if w not in _SKIP]
     if not said:
         return None
+    if sure and len(said) > 1 and "battery" in said and not any("battery" in n for n in parts):
+        return None                                                    # a battery's cover is no fuel cap
     best, most = None, 0.0
     for name in parts:
         own = [_one(w) for w in name.replace("_", " ").split()]
-        score = 0.0
+        score = 0.0 if any(w == said[-1] or w in ALSO.get(said[-1], ()) or _one(w) in map(_one, ALSO.get(said[-1], ())) for w in own) else -0.6          # a "filter cover" is a cover before it is a filter
         for w in said:
             last = 2 if w == said[-1] else 1
             if w in own:
@@ -1772,7 +1871,7 @@ def match(parts: list[str], text: str, sure: bool = False) -> str | None:
 
 def spoken(parts: list[str], say: str) -> str | None:
     """The part a sentence is about: the first one it names, in full if it can ("loosen the hinge screws" is not about the hinge)."""
-    text, found = say.lower(), []
+    text, found = re.sub(r"\b(wall|power|mains|electrical) (outlet|socket|plug)s?\b", "power socket", say.lower()), []
     for name in parts:
         own = name.replace("_", " ").split()
         if own[0] == "other" and not re.search(r"\bother\b", text):
@@ -1828,6 +1927,85 @@ def dirt(parts: list[dict], name: str, kind: str) -> list[dict]:
     return out
 
 
+def wrapping(parts: list[dict], n: int, done: int, color: str, finish: str = "cloth") -> list[dict]:
+    """Two turns of a bandage, tape or cord round a part, across its longest piece; ``done``: how many are there already."""
+    def bulk(p):
+        lo, hi = extent(p)
+        return math.prod(max(0.3, b - a) for a, b in zip(lo, hi, strict=True))
+    p = max(parts, key=bulk)
+    if "path" in p:
+        a, b = p["path"][0], p["path"][-1]
+        long, mid = max(0.1, math.dist(a, b)), [(x + y) / 2 for x, y in zip(a, b, strict=True)]
+        axis = [(y - x) / long for x, y in zip(a, b, strict=True)]
+        side = [0.0, 0.0, 1.0] if abs(axis[2]) < 0.9 else [1.0, 0.0, 0.0]
+        u = _unit(_cross(axis, side))
+        v, ru, rv = _cross(axis, u), 0.6 * max(p.get("thick", 1), p.get("width", 0)), 0.6 * p.get("thick", 1)
+    else:
+        size, r, mid = p.get("size", [1, 1, 1]), matrix(p.get("turn")), p["at"]
+        k = max(range(3), key=lambda i: size[i])
+        i, j = [q for q in range(3) if q != k]
+        axis, u, v = ([r[row][q] for row in range(3)] for q in (k, i, j))
+        long, ru, rv = size[k], 0.53 * size[i] + 0.15, 0.53 * size[j] + 0.15
+    wide = min(5.0, max(0.8, 0.22 * long))
+    out = []
+    for t in range(2):
+        at = (((done + t) * 0.62 * wide) % max(0.1, 0.62 * long - wide)) - (0.31 * long - 0.5 * wide)
+        more = 1.03 + 0.015 * ((done + t) % 4)
+        lie = mul([[x, a, y] for x, a, y in zip(u, axis, v, strict=True)], rot((0, 0, 1), 9 * (-1) ** (done + t)))              # each turn leans the other way
+        out.append({"id": f"wrap_{n}_{t + 1}", "of": "wrap", "form": "tube", "size": [round(2 * more * ru, 3), round(wide, 3), round(2 * more * rv, 3)], "thick": 0.35, "at": [round(m + a * at, 3) for m, a in zip(mid, axis, strict=True)],
+                    "turn": euler(lie), "color": shade(color, 1 - 0.06 * ((done + t) % 3)), "finish": finish})
+    return out
+
+
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def _unit(a):
+    d = math.sqrt(sum(x * x for x in a)) or 1.0
+    return [x / d for x in a]
+
+
+STRANDS = ["left_strand", "middle_strand", "right_strand"]
+
+
+def plait(parts: list[dict], crossings: list[str], apart: bool = False, tied: bool = False) -> list[dict]:
+    """Three strands after some crossings of a plait: "right" lays the right-hand strand over the one in the middle. What is not plaited yet hangs loose."""
+    mine = {s: [p for p in parts if p["of"] == s] for s in STRANDS}
+    if not all(mine.values()):
+        return []
+    top, low = max(p["path"][0][1] for v in mine.values() for p in v), min(p["path"][-1][1] for v in mine.values() for p in v)
+    z = max(q[2] for v in mine.values() for p in v for q in p["path"])
+    y0, n = top - 4.5, len(crossings)
+    h = min(3.7, (y0 - low - 2.5) / max(1, n))
+    lane, trail = {s: i - 1 for i, s in enumerate(STRANDS)}, {s: [[i - 1, y0, 0.0]] for i, s in enumerate(STRANDS)}
+    for i, side in enumerate(crossings):
+        x = -1 if side == "left" else 1
+        over, under = next(s for s, v in lane.items() if v == x), next(s for s, v in lane.items() if v == 0)
+        lane[over], lane[under] = 0, x
+        y = y0 - h * i
+        for s, up in ((over, 1.9), (under, -0.5)):
+            trail[s] += [[0.5 * x, y - 0.5 * h, up], [lane[s], y - h, 0.4 if s == over else 0.0]]
+    end = y0 - h * n
+    gap, out = 2.9 if n else 5.0, []
+    for s, own in mine.items():
+        for i, p in enumerate(own):
+            off = (i - (len(own) - 1) / 2)
+            path = [[round(0.62 * p["path"][0][0], 3), top, round(p["path"][0][2], 3)]]
+            path += [[round(gap * x + off * 1.05, 3), round(y, 3), round(z + up, 3)] for x, y, up in trail[s]]
+            loose = 0.0 if tied else max(0.0, end - low - 1)
+            spread = (9.5 if apart else 6.5) * min(1.0, loose / 12)
+            for k in (0.5, 1.0):
+                if loose > 1:
+                    path.append([round((gap + (spread - gap) * k if spread > gap else gap) * lane[s] + off * (1.05 + 0.7 * k), 3), round(end - loose * k, 3), round(z - 0.6 * k, 3)])
+            if loose <= 1:
+                path.append([round(0.5 * lane[s] + 0.4 * off, 3), round(end - 3, 3), round(z, 3)])
+            out.append({**p, "path": path[:24]})
+    if tied:
+        out.append({"id": "hair_tie", "of": "hair_tie", "form": "ring", "size": [5.6, 1.5, 4.4], "at": [0, round(end - 0.6, 3), round(z + 0.2, 3)], "turn": [0, 0, 0], "color": "#c0304a", "finish": "cloth"})
+    return out
+
+
 def stitches(parts: list[dict], n: int) -> dict:
     """A seam sewn round a part, on the side it faces."""
     (x0, y0, z0), (x1, y1, z1) = around(parts)
@@ -1844,3 +2022,8 @@ def stitches(parts: list[dict], n: int) -> dict:
         v[b] = (lo[b] + hi[b]) / 2 + ends[1] * math.copysign(abs(s) ** 0.6, s)
         path.append([round(x, 2) for x in v])
     return {"id": f"stitches_{n + 1}", "of": "stitches", "form": "row", "path": [*path, path[0]], "size": [0.9, 0.2, 0.3], "gap": 1.3, "color": WHITE, "finish": "cloth"}
+
+
+# the rest of the things, by where they are found; each registers its own (they need what is defined above)
+from . import things_home, things_out, things_people, things_play  # noqa: F401
+from .things_food import FOOD  # noqa: F401

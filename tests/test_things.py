@@ -117,8 +117,8 @@ def test_begin_puts_things_where_they_must_have_been():
 
 @pytest.mark.parametrize("name, key", [
     ("bike chain", "bicycle"), ("office chair", "office_chair"), ("kitchen drawer", "drawers"), ("smoke alarm", "smoke_alarm"), ("jeans", "jeans"), ("chain lube", "spray_can"),
-    ("rubber washer", "nut_part"), ("washing machine", "washing_machine"), ("spray paint", "spray_can"), ("rolling pin", None), ("plastic bag", None), ("water bottle", None), ("drain snake", None),
-    ("soldering iron", None), ("fishing rod", None), ("paper lantern", None), ("tape measure", None), ("ironing board", None), ("abacus", None), ("paint", None),
+    ("rubber washer", "nut_part"), ("washing machine", "washing_machine"), ("spray paint", "spray_can"), ("rolling pin", "rolling_pin"), ("plastic bag", None), ("water bottle", "storage_jar"), ("drain snake", None),
+    ("soldering iron", None), ("fishing rod", "fishing_rod"), ("paper lantern", None), ("tape measure", None), ("ironing board", "ironing_board"), ("abacus", None), ("paint", None),
 ])
 def test_a_name_finds_its_thing(name, key):
     assert things.find(name) == key

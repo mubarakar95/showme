@@ -25,7 +25,7 @@ export function speck(o) {
 // A model says "cut the avocado" and "lay it on the toast"; the scene thinks in hosts: the slices are on the board, the
 // toast is on the plate. This follows where each thing has got to and points every step at the right place.
 function settle(steps, objects, add) {
-  const O = () => Object.fromEntries(objects.map((o) => [o.id, o])), where = {}, sliced = {}, melted = {}, on = {}, potted = {};
+  const O = () => Object.fromEntries(objects.map((o) => [o.id, o])), where = Object.fromEntries(objects.filter((x) => x.on).map((x) => [x.id, x.on.split(".")[0]])), sliced = {}, melted = {}, on = {}, potted = {};
   // bread that gets something on it is served on a plate from the start: the plate knows how to show toppings and halves
   const made = (b) => { const id = add({ id: "_plate_" + b.id, name: b.name, shape: "plate" }); return O()[id]; };
   for (const b of objects.filter((x) => x.shape === "bread")) if (steps.some((s) => !s.words && s.target === b.id && ["place", "scoop", "wipe", "sprinkle", "pour", "carry", "cut"].includes(s.action))) {

@@ -83,11 +83,12 @@ def extent(p: dict) -> tuple[Vec, Vec]:
     if p.get("path"):
         r = p.get("thick", 0.6) / 2 if p.get("form") == "cord" else max(p["size"]) / 2 if p.get("form") == "row" and "size" in p else 0.1
         return [min(q[i] for q in p["path"]) - r for i in range(3)], [max(q[i] for q in p["path"]) + r for i in range(3)]
-    at = p.get("at", [0, 0, 0])
+    at, m = p.get("at", [0, 0, 0]), matrix(p.get("turn"))
     w, h, d = p.get("size", [5, 0.2, 5])
-    if p.get("points"):
-        w, h, d = 2 * max(abs(q[0]) for q in p["points"]), h if p.get("form") == "slab" else min(h, 3), 2 * max(abs(q[1]) for q in p["points"])
-    m = matrix(p.get("turn"))
+    if p.get("points"):                                       # an outline need not lie evenly about its middle
+        h = h if p.get("form") == "slab" else min(h, 3)
+        far = [add(at, app(m, [x, y, z])) for x, z in p["points"] for y in (-h / 2, h / 2)]
+        return [min(q[i] for q in far) for i in range(3)], [max(q[i] for q in far) for i in range(3)]
     half = [sum(abs(m[i][j]) * v / 2 for j, v in enumerate((w, h, d))) for i in range(3)]
     return [at[i] - half[i] for i in range(3)], [at[i] + half[i] for i in range(3)]
 
@@ -115,6 +116,8 @@ def put(p: dict, r: Mat, t: Vec) -> dict:
         q["turn"] = euler(mul(r, matrix(p.get("turn"))))
     if "face" in p:
         q["face"] = [round(x, 4) + 0.0 for x in app(r, p["face"])]
+    if p.get("form") == "row":                                # how its pieces lie, also when nothing is said of a side it faces
+        q["up"] = [round(x, 4) + 0.0 for x in app(r, p.get("up") or p.get("face") or [0, 1, 0])]
     if "spot" in p:
         q["spot"] = go(p["spot"])
         if "face" not in p and app(r, [0, 1, 0])[1] < 0.9:    # one that is worked on from above still is, on what is its top now

@@ -67,13 +67,16 @@ def test_a_sheet_given_as_tall_and_thin_stands_up():
 
 def test_a_thing_is_built_without_the_others():
     """The "new cylinder" for a sinking chair came with a seat of its own."""
-    t = planner.started(plan([("kite", "custom"), ("new tail", "custom")], [
-        {"say": "Lay the kite down.", "action": "check", "target": "kite"}, {"say": "Push the tail in.", "action": "insert", "uses": ["new tail"], "target": "kite"},
-        {"say": "Hold it.", "action": "press", "target": "kite"}], kind="repair"))
+    t = planner.started(plan([("abacus", "custom"), ("new tail", "custom")], [
+        {"say": "Lay the abacus down.", "action": "check", "target": "abacus"}, {"say": "Push the tail in.", "action": "insert", "uses": ["new tail"], "target": "abacus"},
+        {"say": "Hold it.", "action": "press", "target": "abacus"}], kind="repair"))
     asked = {job.send(None)["blanks"]["name"]: job for job in planner._jobs(t).values()}
-    assert set(asked) == {"kite", "new tail"}
-    ask = next(iter(planner.building(t["objects"][1], "x", ["kite"])))
-    assert "leave them out: kite." in planner.filled(ask)
+    assert set(asked) == {"abacus", "new tail"}
+    job = planner.building(t["objects"][1], "x", ["abacus"])
+    ask = job.send(None)
+    assert ask["ask"] == "describe" and "drawn separately: abacus." in planner.filled(ask)
+    ask = [job.send(None), job.send(None)][-1]                            # no answer, twice: built from bare parts then
+    assert ask["ask"] == "build" and "leave them out: abacus." in planner.filled(ask)
 
 
 def test_a_warning_with_nothing_to_do_is_a_refusal():
@@ -126,7 +129,8 @@ def test_a_cactus_goes_into_the_pot_the_soil_went_into():
         {"say": "Pour soil into the pot.", "action": "pour", "uses": ["soil"], "target": "pot"}, {"say": "Remove the cactus from its container.", "action": "remove", "target": "cactus"},
         {"say": "Place the cactus in the soil.", "action": "place", "uses": ["cactus"], "target": "soil"}, {"say": "Cover the roots with soil.", "action": "pour", "uses": ["soil"], "target": "cactus"}]), BLOB)["tutorial"]
     assert next(o for o in t["objects"] if o["id"] == "pot")["shape"] == "planter"
-    assert [s["target"] for s in t["steps"]] == ["pot", "cactus", "pot", "pot"] and [bool(s.get("words")) for s in t["steps"]] == [False, True, False, False]
+    assert [s["target"] for s in t["steps"]] == ["pot", "cactus", "pot", "pot"] and not any(s.get("words") for s in t["steps"])
+    assert not {"pot", "soil"} & {p["of"] for p in next(o for o in t["objects"] if o["id"] == "cactus")["build"]}      # it doesn't bring a pot of its own
 
 
 def test_a_cut_brings_its_own_knife():
@@ -269,9 +273,9 @@ def test_a_change_nobody_described_gets_a_look_from_its_own_words():
 
 
 def test_what_cannot_be_drawn_is_said():
-    r = write(plan([("lamp shade", "custom"), ("easel", "custom")], [
-        {"say": "Look at it.", "action": "check", "target": "lamp shade"}, {"say": "Pour the juice.", "action": "pour", "uses": ["easel"], "target": "lamp shade"},
-        {"say": "Heat it.", "action": "heat", "target": "easel"}, {"say": "Put it on the easel.", "action": "place", "uses": ["lamp shade"], "target": "easel"}]), BLOB)
+    r = write(plan([("crate", "custom"), ("abacus", "custom")], [
+        {"say": "Look at it.", "action": "check", "target": "crate"}, {"say": "Pour the juice.", "action": "pour", "uses": ["abacus"], "target": "crate"},
+        {"say": "Heat it.", "action": "heat", "target": "abacus"}, {"say": "Put it on the abacus.", "action": "place", "uses": ["crate"], "target": "abacus"}]), BLOB)
     assert [bool(s.get("words")) for s in r["tutorial"]["steps"]] == [False, True, True, False] and "steps 2 and 3 are in words only" in r["reply"]
 
 

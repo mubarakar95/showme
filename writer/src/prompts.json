@@ -438,6 +438,246 @@
     "looks": 5000
    }
   },
+  "describe": {
+   "prompt": "You describe what a thing looks like, so that a program can draw it in 3D. The thing: <<name>> (for the tutorial \"<<title>>\").\n<<color>>\nAnswer with JSON:\n- same_as: if it is one of these things, or a kind of it, that word: office chair, chair, table, drawers, cupboard, door, window, shelf, blind, curtain, sofa, bed, jacket, hoodie, shirt, jumper, jeans, sock, shoe, bag, belt, suitcase, umbrella, glasses, laptop, phone, keyboard, remote, mouse, headphones, cable, ceiling fan, fan, printer, controller, watch, clock, torch, smoke alarm, shower, toilet, trap, drain, mixer tap, radiator, tiles, washing machine, dishwasher, fridge, oven, microwave, vacuum, hair dryer, iron, toaster, kettle, blender, mug, plate, bicycle, skateboard, toy, book, guitar, hose, padlock, broom, teddy, necklace, wall, floorboards, carpet, gate, tent, zip, hinge, tyre, pliers, hex key, tweezers, knife tool, drill, saw, file, spray can, spray bottle, tape, sponge, toothbrush, swab, pry tool, paperclip, roller, clamp, funnel, bucket, candle, air conditioner, outdoor unit, window ac, air purifier, boiler, thermostat, exhaust fan, extractor fan, light switch, power socket, fuse box, ceiling light, desk lamp, power strip, solar panel, water purifier, water dispenser, stop valve, gas cylinder, fire extinguisher, safe, door lock, key, car key, mailbox, garage door, ladder, bin, fireplace, mirror, gas stove, rice cooker, coffee machine, air fryer, stand mixer, bbq, sink unit, sewing machine, ironing board, cardboard box, paint can, storage jar, kitchen scales, ice maker, drying rack, bath scale, car, engine bay, car battery, jump leads, wiper, dashboard, car wheel, car jack, motorcycle, boat, aeroplane, rocket, train, lawn mower, hedge trimmer, wheelbarrow, seedling, garden bed, shrub, tree, cactus, secateurs, watering can, hose gun, hammock, campfire, pressure washer, bird feeder, house, wind turbine, swimming pool, traffic, volcano, bridge, fishing rod, foot, hand, head, long hair, teeth, person, baby, nappy part, bandage, plaster, first aid kit, thermometer, blood pressure monitor, pill bottle, wheelchair, pram, child seat, razor, cosmetics, dog, cat, litter box, fish tank, heart, lungs, brain, eyeball, bones, router, tv, monitor, desktop pc, memory stick, drive part, sim card, circuit board, speaker, camera, security camera, drone, game console, record player, power bank, printer 3d, violin, piano, drum, flute, microphone, ball, racket, dumbbell, treadmill, kite, balloon, lego, cube puzzle, puppet, stapler, power adapter, calculator, pen, envelope, whiteboard, microscope, globe, atom, magnet, engine model, dough, pizza, cake, cupcake, pie, chicken, steak, fish, sausage, burger, sushi, noodles, soup, salad, carrot, pepper, garlic, broccoli, mushroom, banana, pineapple, melon, strawberry, cheese, chocolate, ice cream, taco, spices, tin can, rolling pin, peeler, can opener, grater, baking tray, measuring cup, wine. Otherwise \"none\".\n- body: the shape of its largest part: box (any machine, appliance, device, case or furniture with flat sides); rounded (the same with soft, rounded edges); cylinder (round and upright: a can, a tank, a drum); lying_cylinder (round and lying: a motor, a roll); bottle (with a neck and a cap); pot (round, hollow and open at the top: a bowl, a bucket, a vase); tray (flat, hollow and open at the top); ball (round all over); egg (a ball that is not equally wide and high); dome (half a ball); cone (round and pointed); board (thin and standing up: a screen, a sign, a window); plate (thin and lying flat: a board, a slab, a phone, a tile); wedge (slanting: a ramp, a doorstop); cage (bars or wire all round: a cage, a crate, a basket); tent (cloth stretched over poles); table (a top on legs); shelves (open shelves); cart (a box on wheels); tool (held in the hand by its handle, with a working end); stick (long, thin and stiff: a rod, a pole); line (long and soft: a rope, a cable, a hose, a chain, a strap); pipe (a piece of pipe); ring (a ring or a hoop); wheel (a wheel or a disc on its edge); sack (soft and filled: a bag, a cushion, a pillow); fabric (cloth, clothing, leather or paper, lying flat); heap (loose stuff: sand, soil, nuts, powder); liquid (a puddle or a drop of liquid).\n- size: [width, height, depth] of the body in cm, as it really is.\n- color: its usual colour, like #d9dee2. finish: plastic, metal, wood, paint, glass, rubber, cloth, leather, paper, chrome, brass, clay, stone, foam, food.\n- on: where it is when it is used: table, floor, wall, ceiling, ground.\n- parts: 2 to 10 things that sit on the body and make it recognisable: {name, type, side, at, size}.\n  type: door, panel, flap, lid, drawer, tray, tank, filter, grille, louvre, fan, coil, slot, hole, spout, nozzle, lens, zip, pipe, cable, hose, button, buttons, keys, switch, knob, lever, handle, screen, gauge, light, label, latch, lock, hinge, screws, nut, cap, clip, belt, strap, spring, seal, battery, motor, board, roller, gear, blade, element, shelf, wire, port, socket, brush, pad, seat, wheel, leg, base, antenna, bracket, tip, magnet, string, bag, stuff, liquid, other.\n  side: which side of the body it is on, seen from the front: front, back, left, right, top, bottom, inside. \"inside\" is for what is hidden until a cover is opened: then add behind, the name of that cover.\n  at: where its middle is on that side, in percent: [across from the left, up from the bottom]. size: how much of the side it takes, in percent: [width, height].\n  color, if it differs from the body. text, if something is printed or shown on it.\n<<others>><<looks>>\nExample, a hair dryer stand is not one of the things: {\"same_as\": \"none\", \"body\": \"box\", \"size\": [22, 30, 18], \"color\": \"#2b2f36\", \"finish\": \"plastic\", \"on\": \"table\", \"parts\": [\n{\"name\": \"front door\", \"type\": \"door\", \"side\": \"front\", \"at\": [50, 45], \"size\": [80, 70]}, {\"name\": \"heating coil\", \"type\": \"element\", \"side\": \"inside\", \"behind\": \"front door\", \"at\": [50, 30], \"size\": [70, 30]},\n{\"name\": \"timer knob\", \"type\": \"knob\", \"side\": \"front\", \"at\": [80, 90], \"size\": [12, 10]}, {\"name\": \"power cord\", \"type\": \"cable\", \"side\": \"back\", \"at\": [80, 10], \"size\": [5, 5]}]}\nAnswer with JSON only, on one line.",
+   "again": "\nYour last answer could not be used: nothing changed, or it was not complete.",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "same_as": {
+      "type": "string",
+      "maxLength": 24
+     },
+     "body": {
+      "type": "string",
+      "enum": [
+       "box",
+       "rounded",
+       "cylinder",
+       "lying_cylinder",
+       "bottle",
+       "pot",
+       "tray",
+       "ball",
+       "egg",
+       "dome",
+       "cone",
+       "board",
+       "plate",
+       "wedge",
+       "cage",
+       "tent",
+       "table",
+       "shelves",
+       "cart",
+       "tool",
+       "stick",
+       "line",
+       "pipe",
+       "ring",
+       "wheel",
+       "sack",
+       "fabric",
+       "heap",
+       "liquid"
+      ]
+     },
+     "size": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "color": {
+      "type": "string",
+      "maxLength": 24
+     },
+     "finish": {
+      "type": "string",
+      "enum": [
+       "plastic",
+       "metal",
+       "wood",
+       "paint",
+       "glass",
+       "rubber",
+       "cloth",
+       "leather",
+       "paper",
+       "chrome",
+       "brass",
+       "clay",
+       "stone",
+       "foam",
+       "food"
+      ]
+     },
+     "on": {
+      "type": "string",
+      "enum": [
+       "table",
+       "floor",
+       "wall",
+       "ceiling",
+       "ground"
+      ]
+     },
+     "parts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "maxLength": 24
+        },
+        "type": {
+         "type": "string",
+         "enum": [
+          "door",
+          "panel",
+          "flap",
+          "lid",
+          "drawer",
+          "tray",
+          "tank",
+          "filter",
+          "grille",
+          "louvre",
+          "fan",
+          "coil",
+          "slot",
+          "hole",
+          "spout",
+          "nozzle",
+          "lens",
+          "zip",
+          "pipe",
+          "cable",
+          "hose",
+          "button",
+          "buttons",
+          "keys",
+          "switch",
+          "knob",
+          "lever",
+          "handle",
+          "screen",
+          "gauge",
+          "light",
+          "label",
+          "latch",
+          "lock",
+          "hinge",
+          "screws",
+          "nut",
+          "cap",
+          "clip",
+          "belt",
+          "strap",
+          "spring",
+          "seal",
+          "battery",
+          "motor",
+          "board",
+          "roller",
+          "gear",
+          "blade",
+          "element",
+          "shelf",
+          "wire",
+          "port",
+          "socket",
+          "brush",
+          "pad",
+          "seat",
+          "wheel",
+          "leg",
+          "base",
+          "antenna",
+          "bracket",
+          "tip",
+          "magnet",
+          "string",
+          "bag",
+          "stuff",
+          "liquid",
+          "other"
+         ]
+        },
+        "side": {
+         "type": "string",
+         "enum": [
+          "front",
+          "back",
+          "left",
+          "right",
+          "top",
+          "bottom",
+          "inside"
+         ]
+        },
+        "at": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "size": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "color": {
+         "type": "string",
+         "maxLength": 24
+        },
+        "behind": {
+         "type": "string",
+         "maxLength": 24
+        },
+        "text": {
+         "type": "string",
+         "maxLength": 16
+        }
+       },
+       "required": [
+        "name",
+        "type",
+        "side",
+        "at",
+        "size"
+       ]
+      },
+      "maxItems": 12
+     }
+    },
+    "required": [
+     "same_as",
+     "body",
+     "size",
+     "color",
+     "finish",
+     "on",
+     "parts"
+    ]
+   },
+   "tokens": 1100,
+   "longest": {
+    "name": 40,
+    "title": 80,
+    "color": 60,
+    "others": 300,
+    "looks": 2400
+   }
+  },
   "change": {
    "prompt": "A 3D model of: <<name>> (tutorial \"<<title>>\"). Sizes in cm; x is right, y is up, z is towards the viewer; the table is y = 0.\n\"at\" is the middle of a part, \"turn\" is degrees about x, y and z; cords and ribbons run through the points of \"path\".\nIts parts now:\n<<parts>>\n\nThen this step is done: \"<<say>>\"\nAfterwards: <<shows>>\n\nGive the parts that are different afterwards, with the SAME id and their new at, turn, size or path (keep the number of points in a\npath). Something really has to move by <<least>> cm or more, turn or change shape, so that it can be seen. A new part needs a new id, form, size (or path), at, color and\nfinish. \"gone\": ids of parts that are no longer there. Parts that belong together must still touch. Answer with JSON only, on one line, leaving out what does not apply (turn when it is [0, 0, 0], points, path).",
    "again": "\nYour last answer could not be used: nothing changed, or it was not complete.",
@@ -583,7 +823,7 @@
    }
   },
   "fold": {
-   "prompt": "You turn one folding step into a fold. A <<name>> lies flat on a table, seen from above: \"top\" is its far edge, \"bottom\" the edge\nnearest to you. It is <<shape>> now, <<w>> cm wide and <<d>> cm from top to bottom.\n<<before>>\nThe step now: \"<<say>>\"\nAfterwards: <<shows>>\n\nAnswer with JSON, with one of these:\n- \"folds\": one to four of {\"from\", \"to\"}: what is lifted over, and what it is laid on.\n  from: top left corner, top right corner, bottom left corner, bottom right corner, left edge, right edge, top edge, bottom edge. to: top left corner, top right corner, bottom left corner, bottom right corner, left edge, right edge, top edge, bottom edge, middle, vertical middle line, horizontal middle line, a third of the way in, two thirds of the way in, a little way in.\n  Add \"layer\": \"top\" if only the top layer is folded. Add \"stands\": true if the part stays up instead of lying flat, such as a wing.\n- \"unfold\": true, if the last fold is opened again.\n- \"turn_over\": true, if the whole thing is turned over.\n- \"other\": true, if it is none of these, such as opening it into a shape that is no longer flat.\nExamples:\nFold it in half lengthwise: {\"folds\": [{\"from\": \"left edge\", \"to\": \"right edge\"}]}\nFold it in half, top to bottom: {\"folds\": [{\"from\": \"top edge\", \"to\": \"bottom edge\"}]}\nFold it in half diagonally: {\"folds\": [{\"from\": \"top left corner\", \"to\": \"bottom right corner\"}]}\nFold the two top corners down to the centre crease: {\"folds\": [{\"from\": \"top left corner\", \"to\": \"vertical middle line\"}, {\"from\": \"top right corner\", \"to\": \"vertical middle line\"}]}\nFold the left side in to the middle: {\"folds\": [{\"from\": \"left edge\", \"to\": \"vertical middle line\"}]}\nFold up the bottom third: {\"folds\": [{\"from\": \"bottom edge\", \"to\": \"two thirds of the way in\"}]}\nFold the pointed tip down a little: {\"folds\": [{\"from\": \"top edge\", \"to\": \"a third of the way in\"}]}\nFold one wing of a paper plane down, when it is folded in half with the crease on the left: {\"folds\": [{\"from\": \"right edge\", \"to\": \"left edge\", \"layer\": \"top\", \"stands\": true}]}",
+   "prompt": "You turn one folding step into a fold. A <<name>> lies flat on a table, seen from above: \"top\" is its far edge, \"bottom\" the edge\nnearest to you. It is <<shape>> now, <<w>> cm wide and <<d>> cm from top to bottom.\n<<before>>\nThe step now: \"<<say>>\"\nAfterwards: <<shows>>\n\nAnswer with JSON, with one of these:\n- \"folds\": one to four of {\"from\", \"to\"}: what is lifted over, and what it is laid on.\n  from: top left corner, top right corner, bottom left corner, bottom right corner, left edge, right edge, top edge, bottom edge. to: top left corner, top right corner, bottom left corner, bottom right corner, left edge, right edge, top edge, bottom edge, middle, vertical middle line, horizontal middle line, a third of the way in, two thirds of the way in, a little way in.\n  Add \"layer\": \"top\" if only the top layer is folded. Add \"stands\": true if the part stays up instead of lying flat, such as a wing.\n- \"unfold\": true, if the last fold is opened again.\n- \"turn_over\": true, if the whole thing is turned over.\n- \"other\": true, if it is none of these, such as opening it into a shape that is no longer flat.\nExamples:\nFold it in half lengthwise: {\"folds\": [{\"from\": \"left edge\", \"to\": \"right edge\"}]}\nFold it in half, top to bottom: {\"folds\": [{\"from\": \"top edge\", \"to\": \"bottom edge\"}]}\nFold it in half diagonally: {\"folds\": [{\"from\": \"top left corner\", \"to\": \"bottom right corner\"}]}\nFold the two top corners down to the centre crease: {\"folds\": [{\"from\": \"top left corner\", \"to\": \"vertical middle line\"}, {\"from\": \"top right corner\", \"to\": \"vertical middle line\"}]}\nFold the new slanted edge on the left in to the centre crease: {\"folds\": [{\"from\": \"top left corner\", \"to\": \"vertical middle line\"}]}\nFold the left side in to the middle: {\"folds\": [{\"from\": \"left edge\", \"to\": \"vertical middle line\"}]}\nFold up the bottom third: {\"folds\": [{\"from\": \"bottom edge\", \"to\": \"two thirds of the way in\"}]}\nFold the pointed tip down a little: {\"folds\": [{\"from\": \"top edge\", \"to\": \"a third of the way in\"}]}\nFold one wing of a paper plane down, when it is folded in half with the crease on the left: {\"folds\": [{\"from\": \"right edge\", \"to\": \"left edge\", \"layer\": \"top\", \"stands\": true}]}",
    "again": "\nYour last answer could not be used: nothing changed, or it was not complete.",
    "schema": {
     "type": "object",

@@ -1,0 +1,205 @@
+"""Anything there is: a name finds the thing it stands for, and what has no ready-made drawing is built from a few words about it (kinds.py)."""
+import json
+
+import pytest
+from showme import kinds, moves, planner, things
+
+
+def plan(objects, steps, title="T", scene="table"):
+    return {"title": title, "kind": "repair", "intro": "i", "scene": scene, "safety": [], "objects": [{"name": n, "shape": s, "color": ""} for n, s in objects],
+            "steps": [{"uses": [], "target": "", **s} for s in steps]}
+
+
+@pytest.mark.parametrize("name, key", [
+    ("AC", "air_conditioner"), ("A/C", "air_conditioner"), ("aircon", "air_conditioner"), ("air conditioner", "air_conditioner"), ("split ac", "air_conditioner"), ("ac filter", "air_conditioner"),
+    ("outdoor ac unit", "outdoor_unit"), ("fridge", "fridge"), ("rice cooker", "rice_cooker"), ("bathroom fan", "extractor_fan"), ("cooker hood", "exhaust_fan"), ("power adapter", "power_adapter"),
+    ("lawn mower", "lawn_mower"), ("fire extinguisher", "fire_extinguisher"), ("wheelbarrow", "wheelbarrow"), ("my foot", "foot"), ("solar panel", "solar_panel"),
+])
+def test_a_name_finds_its_thing(name, key):
+    assert things.find(name) == key
+
+
+@pytest.mark.parametrize("name, key", [("cutting board", "seedling"), ("ice pack", "bag"), ("air filter", "spray_can"), ("cup holder", "mug"), ("wiper arm", "person"), ("needle eye", "eyeball"), ("table leg", "person")])
+def test_a_word_in_a_name_is_not_the_thing(name, key):
+    assert things.find(name) != key
+
+
+@pytest.mark.parametrize("asked, key", [("clean the outdoor unit of my AC", "outdoor_unit"), ("my car AC is not cold", "dashboard"), ("my window AC leaks", "window_ac"), ("my AC is not cooling", "air_conditioner")])
+def test_which_air_conditioner_is_meant(asked, key):
+    t = planner.tidy(plan([("AC", "box")], [{"say": "Check the AC.", "action": "check", "target": "AC"}]), asked)
+    assert t["objects"][0]["thing"] == key and t["objects"][0]["shape"] == "custom"
+
+
+def test_a_chest_with_a_lid_is_nobodys_chest():
+    t = planner.tidy(plan([("chest", "custom")], [{"say": "Lift the lid.", "action": "open", "target": "chest", "part": "lid", "result": "open"}]), "open a chest")
+    assert "thing" not in t["objects"][0]
+    t = planner.tidy(plan([("chest", "custom")], [{"say": "Push down hard on the chest.", "action": "press", "target": "chest"}]), "how do I do CPR")
+    assert t["objects"][0]["thing"] == "person"
+
+
+def sound(parts, joints, tool):
+    ids, names = [p["id"] for p in parts], {p["of"] for p in parts}
+    assert 0 < len(ids) <= planner.MAX_PIECES and len(ids) == len(set(ids))
+    assert -0.05 <= moves.around(parts)[0][1] < 0.6
+    lo, hi = moves.around(parts)
+    assert max(b - a for a, b in zip(lo, hi, strict=True)) <= things.BIG + 1
+    assert all(n in names and j.get("behind", n) in names and j.get("with", n) in names for n, j in joints.items())
+    clean = [planner.clean_part(p) for p in parts]
+    assert all(clean)
+
+
+@pytest.mark.parametrize("kind", kinds.BODIES)
+def test_every_kind_of_body_carries_parts_that_come_off(kind):
+    d = {"body": kind, "size": [30, 24, 20], "color": "#4a7fb0", "finish": "plastic", "on": "table", "parts": [{"name": "cover", "type": "panel", "side": "front"}, {"name": "dial", "type": "knob", "side": "top"}]}
+    parts, joints, tool = kinds.described(d, "gadget", "", ["cover", "battery"], ["cover"])
+    sound(parts, joints, tool)
+    if kind not in ("tool", "stick"):
+        b = moves.Body(parts, joints)
+        assert "cover" in b.names and b.step("cover", "off") and b.step("cover", "on")
+
+
+@pytest.mark.parametrize("kind", kinds.TYPES)
+@pytest.mark.parametrize("side", kinds.SIDE)
+def test_every_type_of_part_on_every_side(kind, side):
+    d = {"body": "box", "size": [40, 30, 25], "color": "#d7dbdd", "parts": [{"name": "thing on it", "type": kind, "side": side}]}
+    parts, joints, tool = kinds.described(d, "gadget", "")
+    sound(parts, joints, tool)
+    assert any(p["of"] == "thing_on_it" for p in parts)
+
+
+@pytest.mark.parametrize("d", [{}, {"body": "spaceship"}, {"size": [0, -4, 1e9]}, {"size": "big", "parts": "many"}, {"parts": [None, {"name": ""}, {"name": "lid", "side": "under", "at": [900, None]}]}, {"body": "box", "color": "blue", "parts": [{"name": f"button {i}"} for i in range(60)]}])
+def test_nonsense_still_gives_something_sound(d):
+    parts, joints, tool = kinds.described(d, "gizmo", "", ["lid", "drain hose", "left knob"], ["lid"])
+    sound(parts, joints, tool)
+    assert {"lid", "drain_hose", "left_knob"} <= {p["of"] for p in parts}
+
+
+@pytest.mark.parametrize("name, kind", [("power button", "button"), ("power cord", "cable"), ("drain hose", "hose"), ("battery cover", "panel"), ("air vent", "grille"), ("oil cap", "cap"), ("cover screws", "screws"), ("lens", "lens"), ("zip", "zip")])
+def test_what_a_part_is_goes_by_its_last_words(name, kind):
+    assert kinds.type_of(name) == kind
+
+
+STOVE = {"same_as": "none", "body": "box", "size": [50, 95, 50], "color": "#30353c", "finish": "metal", "on": "floor",
+         "parts": [{"name": "glass door", "type": "door", "side": "front"}, {"name": "ash drawer", "type": "drawer", "side": "front", "at": [50, 14]}]}
+
+
+def written(p, describe, message="m"):
+    asked = []
+
+    def call(prompt, schema):
+        asked.append(prompt)
+        if "steps" in schema["properties"]:
+            return json.loads(json.dumps(p))
+        assert "body" in schema["properties"], "only a description is asked for"
+        return json.loads(json.dumps(describe))
+    return planner.write(message, call), asked
+
+
+def test_a_thing_nobody_drew_before_is_described_and_then_moves():
+    p = plan([("egg incubator", "custom")], [{"say": "Open the glass door.", "action": "open", "target": "egg incubator", "part": "glass door", "result": "open"},
+                                           {"say": "Pull out the ash drawer.", "action": "remove", "target": "egg incubator", "part": "ash drawer", "result": "off"},
+                                           {"say": "Close the glass door.", "action": "change", "target": "egg incubator", "part": "glass door", "result": "closed"}])
+    t, asked = written(p, STOVE)
+    assert len(asked) == 2 and "ash drawer" in asked[1]
+    assert not any(s.get("words") for s in t["steps"]) and [s["at"] for s in t["steps"]] == ["glass_door", "ash_drawer", "glass_door"]
+
+
+def test_a_description_may_say_it_is_a_thing_we_have():
+    assert planner.alike("fridge", "ice box", ["door", "shelf"], ["door"]) == "fridge"
+    assert planner.alike("fridge", "ice box", ["door", "propeller", "anchor"], ["propeller"]) is None
+    assert planner.alike("none", "ice box", [], []) is None
+
+
+# ---------------------------------------------------------------- what a step means
+
+def steps(objects, said, message="m"):
+    return planner.tidy(plan(objects, said), message)
+
+
+def test_the_hose_comes_off_again_and_the_drain_stays():
+    t = steps([("ac unit", "box"), ("hose", "custom")], [{"say": "Place the vacuum hose over the drain outlet.", "action": "place", "uses": ["hose"], "target": "ac unit", "part": "outlet", "result": "on"},
+                                                       {"say": "Remove the vacuum hose from the outlet.", "action": "remove", "target": "ac unit", "part": "outlet", "result": "off"}], "water is leaking from my air conditioner")
+    assert [(s["action"], s["uses"], s["target"]) for s in t["steps"]] == [("place", ["hose"], "ac_unit"), ("remove", [], "hose")]
+
+
+def test_a_garden_hose_is_not_the_drain_pipe():
+    t = steps([("AC unit", "box"), ("garden hose", "custom")], [{"say": "Spray water from the garden hose onto the coils.", "action": "spray", "uses": ["garden hose"], "target": "AC unit", "part": "coils"}], "clean the outdoor unit of my AC")
+    assert t["steps"][0]["uses"] == ["garden_hose"] and next(o for o in t["objects"] if o["id"] == "garden_hose")["thing"] == "hose_gun"
+
+
+def test_the_filter_cover_is_a_cover():
+    names = things.names("air_conditioner")
+    assert things.match(names, "filter cover") == "front panel" and things.match(names, "air filter") == "filter"
+    assert things.spoken(things.names("water_purifier") if "water_purifier" in things.THINGS else ["wall"], "Unplug the power cord from the wall outlet.") != "wall"
+
+
+def test_an_old_lock_is_the_lock_of_the_door():
+    t = steps([("old lock", "custom"), ("door", "custom")], [{"say": "Pull the old lock out of the door.", "action": "remove", "target": "old lock", "part": "body", "result": "off"}], "replace a door lock")
+    assert [o["id"] for o in t["objects"]] == ["door"] and t["steps"][0]["at"] == "lock"
+
+
+def test_gloves_go_on_the_hands():
+    t = steps([("rose bush", "plant"), ("gloves", "towel")], [{"say": "Put on the gloves to protect your hands.", "action": "place", "uses": ["gloves"], "target": "rose bush", "part": "hands", "result": "on"}])
+    assert (t["steps"][0]["action"], t["steps"][0]["target"]) == ("check", "gloves")
+
+
+def test_until_the_tray_pops_out():
+    t = steps([("phone", "custom"), ("sim tool", "screwdriver")], [{"say": "Push the sim tool into the pinhole until the tray pops out.", "action": "press", "uses": ["sim tool"], "target": "phone", "part": "pinhole", "result": "out"}])
+    assert t["steps"][0]["at"] == "sim_tray"
+
+
+def test_a_vacuum_bag_is_no_rucksack():
+    t = steps([("vacuum", "custom"), ("old bag", "bag")], [{"say": "Pull the old bag out of the vacuum body.", "action": "remove", "target": "old bag", "part": "body", "result": "off"}], "change the vacuum cleaner bag")
+    bag = next(o for o in t["objects"] if o["id"] == "old_bag")
+    assert "thing" not in bag and bag["on"].startswith("vacuum.")
+
+
+def test_rice_goes_into_the_pot_and_not_on_the_cooker():
+    t = steps([("rice cooker", "custom"), ("measuring cup", "cup")], [{"say": "Scoop two cups of rice into the inner pot.", "action": "scoop", "uses": ["measuring cup"], "target": "rice cooker", "part": "body"}])
+    assert (t["steps"][0]["action"], t["steps"][0]["at"]) == ("sprinkle", "inner_pot")
+
+
+def test_a_crease_is_two_steps():
+    t = steps([("paper", "custom")], [{"say": "Fold the paper in half, then unfold it to make a crease.", "action": "change", "target": "paper", "becomes": "creased"}])
+    assert [s["say"] for s in t["steps"]] == ["Fold the paper in half.", "Unfold it to make a crease."]
+
+
+def test_the_fire_is_out_in_the_end():
+    t = steps([("fire extinguisher", "custom"), ("campfire", "custom")], [{"say": "Aim at the base of the fire.", "action": "spray", "uses": ["fire extinguisher"], "target": "campfire", "part": "flames"},
+                                                                       {"say": "Sweep from side to side.", "action": "spray", "uses": ["fire extinguisher"], "target": "campfire", "part": "flames"}])
+    fire = next(o for o in t["objects"] if o["id"] == "campfire")
+    assert [v["result"] for v in fire["looks"].values()] == ["gone"] and "after" not in t["steps"][0] and t["steps"][1]["after"]
+
+
+# ---------------------------------------------------------------- wrapping, plaiting, and mesh that stays as it is
+
+@pytest.mark.parametrize("key, part", [("foot", "ankle"), ("foot", "foot"), ("bicycle", "handlebar")])
+def test_a_bandage_goes_round_and_round(key, part):
+    parts, _, _ = things.make(key)
+    mine = [p for p in parts if p["of"] == part] or parts[:1]
+    first, more = things.wrapping(mine, 1, 0, "#eeeeee"), things.wrapping(mine, 2, 2, "#eeeeee")
+    assert len(first) == len(more) == 2 and {p["form"] for p in first} == {"tube"} and not {p["id"] for p in first} & {p["id"] for p in more}
+    assert all(planner.clean_part(p) for p in first + more)
+
+
+def test_a_plait_crosses_from_side_to_side():
+    parts = things.make("long_hair")[0]
+    loose, one, all_of_it = things.plait(parts, [], apart=True), things.plait(parts, ["right"]), things.plait(parts, ["right", "left"] * 4, tied=True)
+    assert loose and one and one != loose and any(p["of"] == "hair_tie" for p in all_of_it)
+
+
+def test_what_is_made_of_bars_keeps_them_level_when_it_is_moved():
+    parts, joints, _ = things.make("extractor_fan")
+    b = moves.Body(parts, joints)
+    bars = next(p for p in b.step("grille", "off")["change"] if p["form"] == "row")
+    assert bars["up"] == [0.0, 0.0, 1.0] and planner.clean_part(bars)["up"] == [0.0, 0.0, 1.0]
+    turned = moves.put(bars, moves.rot((1, 0, 0), 90), [0, 0, 0])
+    assert [round(x) for x in turned["up"]] == [0, -1, 0]
+
+
+def test_all_the_drawings_are_packed_for_the_browser():
+    from pathlib import Path
+    root = Path(planner.__file__).parent
+    packed = json.loads((root.parents[1] / "tools" / "planner_files.json").read_text())
+    needs = {p.name for p in root.glob("things*.py")} | {"kinds.py", "fittings.py", "moves.py", "folding.py", "planner.py"}
+    assert needs <= set(packed)

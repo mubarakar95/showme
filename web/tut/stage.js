@@ -99,7 +99,7 @@ export class Stage {
       for (const id of tools.filter((k) => this.m[k].heavy)) { const t = this.m[id]; tx += t.r + 1.2; this.rest[id] = { p: V(tx, 0, z0 - 1), q: euler(0, 12, 0) }; tx += t.r; }          // a spare wheel, out of the way
       x = Math.max(m.back || m.view ? x + r : 0, tx, x + bw / 2) + 0.9;
     }
-    for (const o of this.tl.objects) if (!this.rest[o.id]) { this.rest[o.id] = { p: V(x + this.m[o.id].r, 0, 0), q: new T.Quaternion() }; if (!o.on && !o.start) x += this.m[o.id].r * 2 + 0.5; }
+    for (const o of this.tl.objects) if (!this.rest[o.id]) { this.rest[o.id] = { p: V(x + this.m[o.id].r, 0, 0), q: new T.Quaternion() }; if ((!o.on && !o.start) || this.t.source === "model") x += this.m[o.id].r * 2 + 0.5; }
     for (const [id, r] of Object.entries(this.rest)) { const l = this.m[id].lay; if (l) { r.p.y += l.y; r.q.multiply(l.q); } }
     this.width = x; this.big = big.filter(Boolean); this.host = host;
   }
@@ -396,7 +396,7 @@ class Act {
     if (!part) { c.copy(tm.g.localToWorld(tm.mid.clone())); this.r0 = clamp(tm.near * 1.02 + 0.25, 0.95, 5); return; }
     this.r0 = clamp(Math.max(part.size * 1.5, tm.near * 0.45) + 0.3, 0.75, tm.near * 1.02 + 0.3); c.copy(a.p); const x = a.axis;
     if (st.action === "hit" && x.y > 0.7) a.p.copy(tm.over(a.p));
-    if (x.y < 0.8 && !st.view) { this.el = clamp(16 + 30 * x.y, 5, 45); this.az = clamp(T.MathUtils.radToDeg(Math.atan2(x.x, Math.max(x.z, 0.02))), -75, 75) * 0.72 - 12 * (1 - Math.abs(x.x)); this.yaw = Math.abs(this.az + 15) > 14 ? this.az + 15 : 0; }
+    if (x.y < 0.8 && !st.view) { this.el = clamp(16 + 30 * x.y, 5, 45); this.az = clamp(T.MathUtils.radToDeg(Math.atan2(x.x, Math.max(x.z, 0.02))), -75, 75) * 0.72 - 12 * (1 - Math.abs(x.x)); if (x.z < -0.7) { this.az = 152; this.el = 20; } this.yaw = Math.abs(this.az + 15) > 14 ? this.az + 15 : 0; }          // the back of a fridge is seen from behind
   }
 
   // the hands belong to whoever is looking: when the camera goes round, they come from there too

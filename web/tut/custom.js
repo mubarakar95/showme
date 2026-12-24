@@ -5,6 +5,7 @@
 //                    above), cord (path: the points it runs through) or ribbon (the same, but flat)
 //             or dome, capsule, tube (a pipe), slab (a thick outline), hex (a nut), screw, coil (a spring), and row (many
 //             small pieces along a path: a zip, a bicycle chain, stitches, keys)
+//             or label (text, printed in ink on a flat piece, or round a can of radius bend)
 //             of     the named part it belongs to ("hinge"): a step can point at that, and it moves as one piece
 //             face   which way that part faces, so that a tool comes at it from the right side
 //   looks   {name: {change: [parts], gone: [ids], move: [{ids, about, axis, deg, by, lift}]}}: `move` says that these parts
@@ -45,6 +46,7 @@ function material(p, mat) {
   const m = { wood: () => mat.wood(c, dark), metal: () => mat.steel(c, 0.26), plastic: () => mat.gloss(c), rubber: () => mat.rubber(c), glass: () => mat.glass(c, 0.32), cloth: () => mat.cloth(c, null, 3, 3),
     paper: () => mat.matt(c), leather: () => mat.paint(c, 0.6), food: () => mat.paint(c, 0.5), skin: () => mat.paint(c, 0.7), chrome: () => mat.steel(c, 0.1), brass: () => mat.brass(),
     foam: () => mat.matt(c), clear: () => mat.glass(c, 0.16), screen: () => mat.lit(c), denim: () => mat.cloth(c, null, 9, 9) }[p.finish]?.() || mat.paint(c);
+  if (p.form === "label") return two(mat.printed(p.text || "", c, p.ink || "#23272d", p.size[0] / p.size[1]));
   if (p.form === "screw") m.vertexColors = true;
   return thin ? two(m) : m;
 }
@@ -81,7 +83,7 @@ const NONE = new T.Quaternion(), about = (x, y, z, d) => new T.Quaternion().setF
 // pieces of size [along, up, across] in a row along a path, every `gap`
 function row(p) {
   if (!(p.path?.length > 1)) return new T.SphereGeometry(0.02, 4, 4);
-  const [l, h, w] = p.size.map((x) => x * CM), c = curve(p.path, p.closed), n = Math.min(400, Math.max(1, Math.round(c.getLength() / ((p.gap || p.size[0] * 1.4) * CM)))), at = [], up = p.face ? V(...p.face).normalize() : V(0, 1, 0);
+  const [l, h, w] = p.size.map((x) => x * CM), c = curve(p.path, p.closed), n = Math.min(400, Math.max(1, Math.round(c.getLength() / ((p.gap || p.size[0] * 1.4) * CM)))), at = [], way = p.up || p.face, up = way ? V(...way).normalize() : V(0, 1, 0);
   for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, x = c.getTangentAt(u).normalize(), z = x.clone().cross(up).normalize(), y = z.clone().cross(x), m = new T.Matrix4().makeBasis(x, y, z); at.push([c.getPointAt(u), new T.Quaternion().setFromRotationMatrix(m)]); }
   return copies(p.piece === "round" ? new T.CylinderGeometry(l / 2, l / 2, h, 14) : new T.RoundedBoxGeometry(l, h, w, 2, Math.min(l, h, w) * 0.22), at);
 }
@@ -116,6 +118,7 @@ function geometry(p) {
     case "slab": { const s = new T.Shape(), q = p.points?.length > 2 ? p.points : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [(a * p.size[0]) / 2, (b * p.size[2]) / 2]), cut = (o, l) => l.forEach(([x, z], i) => (i ? o.lineTo(x * CM, -z * CM) : o.moveTo(x * CM, -z * CM))); if (p.smooth) { const c = new T.CatmullRomCurve3(q.map(([x, z]) => V(x * CM, -z * CM, 0)), true, "centripetal"); s.setFromPoints(c.getPoints(96).map((v) => new T.Vector2(v.x, v.y))); } else { cut(s, q); s.closePath(); } if (p.hole?.length > 2) { const o = new T.Path(); cut(o, p.hole); o.closePath(); s.holes.push(o); }
       const b = Math.min((p.round ?? 0.3) * CM, h * 0.45), g = new T.ExtrudeGeometry(s, { depth: Math.max(0.004, h - 2 * b), bevelEnabled: b > 0.002, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 4, curveSegments: 24 }); g.translate(0, 0, -h / 2 + b); g.rotateX(-Math.PI / 2); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.4, u.getY(i) * 0.4); return g; }
     case "coil": { const t = (p.thick || 0.3) * CM / 2, n = p.turns || Math.max(3, Math.round(h / (t * 5))), R = w / 2 - t; return new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: n * 12 + 1 }, (_, i) => V(R * Math.cos((i / 6) * Math.PI), -h / 2 + t + (i / (n * 12)) * (h - 2 * t), R * Math.sin((i / 6) * Math.PI)))), n * 20, t, 8); }
+    case "label": { const R = (p.bend || 0) * CM; if (!R) return new T.PlaneGeometry(w, h).translate(0, 0, 0.006); const a = Math.min(w / R, 5.6); return new T.CylinderGeometry(R, R, h, 40, 1, true, -a / 2, a).translate(0, 0, -R); }      // printed words, flat or round a can
     case "screw": return screw(p);
     case "row": return row(p);
     case "cord": return p.path?.length > 1 ? new T.TubeGeometry(curve(p.path, p.closed), p.closed ? 160 : 90, Math.max(0.012, (p.thick || 0.6) * CM / 2), 12, !!p.closed) : new T.SphereGeometry(0.02, 4, 4);
@@ -166,7 +169,7 @@ export function custom(o, { mat, grips }) {
     const from = (k > 0 && pre[a + ">" + b]) || looks[a] || looks.start, to = looks[b] || from, ids = new Set([...from, ...to].map((p) => p.id)), seen = new Set(), other = !to.some((p) => from.some((q) => q.id === p.id)), mv = (k > 0 && k < 1 && stiff[a + ">" + b]) || {}, fade = fades(b);
     for (const id of ids) {
       const was = from.find((q) => q.id === id), p = mv[id] ? was : between(was, to.find((q) => q.id === id), k, other || fade.has(id)); if (!p || p.k < 0.02) continue; seen.add(id);
-      const key = JSON.stringify([p.form, p.size, p.path, p.points, p.thick, p.width, p.round, p.taper, p.closed, p.gap, p.hole]), skin = p.form + p.finish + p.color;
+      const key = JSON.stringify([p.form, p.size, p.path, p.points, p.thick, p.width, p.round, p.taper, p.closed, p.gap, p.hole, p.bend]), skin = p.form + p.finish + p.color + (p.text || "") + (p.ink || "");
       let e = kids[id]; if (!e) { e = kids[id] = new T.Mesh(); e.castShadow = e.receiveShadow = true; body.add(e); }
       if (e.userData.key !== key) { e.geometry.dispose(); e.geometry = geometry(p); e.userData.key = key; if (p.form === "sheet" && p.size[1] < 0.06) { e.children[0]?.geometry.dispose(); e.clear(); e.add(new T.LineSegments(new T.EdgesGeometry(e.geometry, 30), CREASE)); } }
       if (e.userData.skin !== skin) { e.material = material(p, mat); e.userData.skin = skin; e.castShadow = p.finish !== "glass"; }
@@ -202,7 +205,8 @@ export function custom(o, { mat, grips }) {
   for (const g of named) m.anchors[g] = { p: V(), axis: V(0, 1, 0), name: g.replaceAll("_", " "), size: sizes[g] };
 
   const pose = (a, b, k) => {
-    body.rotation.y = 0; show(a, b, k); m.mid.lerpVectors(boxes[a].getCenter(V()), boxes[b].getCenter(V()), k); m.h = lerp(boxes[a].max.y, boxes[b].max.y, k); m.anchors.main.p.lerpVectors(main[a], main[b], k);
+    body.rotation.y = 0; show(a, b, k); if (m.basin && m.top) { const e = kids[m.basin.id]; m.top.position.set(e.position.x, e.position.y - m.basin.at[1] * CM, e.position.z); m.top.visible = e.visible; }          // what is in it goes where it goes
+    m.mid.lerpVectors(boxes[a].getCenter(V()), boxes[b].getCenter(V()), k); m.h = lerp(boxes[a].max.y, boxes[b].max.y, k); m.anchors.main.p.lerpVectors(main[a], main[b], k);
     for (const [id, q] of Object.entries(m.anchors)) if (!["main", "in_front", "under"].includes(id)) {
       q.mid = mids[b][id] || mids[a][id];
       const x = places[a][id], y = places[b][id], v = k > 0 && a !== b && q.name && x && Object.entries(stiff[a + ">" + b] || {}).find(([n]) => kids[n]?.userData.of === id)?.[1]; if (v) q.p.copy(carried(v, x, NONE, k).p); else q.p.lerpVectors(x || y || main[a], y || x || main[b], k);
@@ -249,10 +253,11 @@ export function custom(o, { mat, grips }) {
   else if (slim < 1.3) m.grip = { ...grips.OVER(slim / 2), p: V(c.x, m.h * 0.62, c.z) };
   else m.grip = { ...grips.OVER(0.16), p: V(b0.max.x - 0.12, m.h * 0.72, c.z + d * 0.12) };
   m.big = m.r > 1.15; m.tip = V(c.x, 0, c.z); m.size = V(w, m.h, d);
-  if (looks.start.some((p) => p.form === "cup")) { const p = looks.start.find((q) => q.form === "cup"), R = (p.size[0] * CM) / 2, y = p.at[1] * CM; m.area = { y: y + p.size[1] * CM * 0.36, low: y - p.size[1] * CM * 0.42, rx: R * 0.86, rz: ((p.size[2] * CM) / 2) * 0.86, deep: true }; m.mouth = V(-R, y + (p.size[1] * CM) / 2, 0); m.liquid = null; }
+  if (looks.start.some((p) => p.form === "cup")) { const cups = looks.start.filter((q) => q.form === "cup"), p = cups.filter((q) => Math.hypot(q.at[0] - cups[0].at[0], q.at[2] - cups[0].at[2]) < 1 && q.size[0] <= cups[0].size[0]).pop(), R = (p.size[0] * CM) / 2, y = p.at[1] * CM; m.area = { y: y + p.size[1] * CM * 0.36, low: y - p.size[1] * CM * 0.42, rx: R * 0.86, rz: ((p.size[2] * CM) / 2) * 0.86, deep: true }; m.basin = p; m.mouth = V(p.at[0] * CM - R, y + (p.size[1] * CM) / 2, p.at[2] * CM); m.liquid = null; }
   if (o.tool) {                                      // a tool is drawn standing on its tip; it lies on the table until it is picked up
     const t = o.tool, at = (q) => V(...(q || [0, 0, 0])).multiplyScalar(CM), R = ((t.thick || 2.4) * CM) / 2, hold = { power: () => grips.HANDLE(at(t.grip), V(...(t.along || [0, 1, 0])), R), upright: () => grips.UPRIGHT(at(t.grip), R), pinch: () => ({ ...grips.PINCH, p: at(t.grip), local: true }), wide: () => ({ ...grips.ROUND, r: R, p: at(t.grip) }), flat: () => ({ ...grips.FLAT, p: at(t.grip) }) }[t.hold || "upright"];
     Object.assign(m, { tool: true, big: false, tip: at(t.tip), grip: hold(), r: Math.min(m.r, 0.55), ...(t.tilt && { tilt: t.tilt }), ...(t.yaw !== undefined && { useYaw: t.yaw }) });
+    if (t.mouth) Object.assign(m, { mouth: at(t.mouth), liquid: "#a9d3e2" });
     if (t.nozzle) m.nozzle = { p: at(t.nozzle), dir: V(...(t.spray || [-1, 0, 0])).normalize() };
     if (!t.stands) { m.lay = { q: new T.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2), y: Math.max(0.02, b0.max.z) }; if (m.h > 1.2) m.long = m.h; }
   }

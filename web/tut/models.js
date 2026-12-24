@@ -79,6 +79,19 @@ function label(text, bg, fg, sub = "") {
   });
 }
 
+// words on a plain ground, as large as fit, on two lines if that lets them be larger
+function printed(text, bg, fg, ratio) {
+  const w = 512, h = Math.round(clampN(w / ratio, 48, 1024));
+  return canvasTex(`printed${text}|${bg}|${fg}|${h}`, w, h, (x) => {
+    x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle"; const all = text.split(" "), ways = [[text]];
+    for (let i = 1; i < all.length; i++) ways.push([all.slice(0, i).join(" "), all.slice(i).join(" ")]);
+    const size = (l) => { x.font = "700 100px Inter, Helvetica, Arial, sans-serif"; return Math.min(...l.map((t) => (w * 0.88 * 100) / Math.max(1, x.measureText(t).width)), (h * 0.8) / (l.length * 1.12)); };
+    const best = ways.map((l) => [size(l), l]).sort((a, b) => b[0] - a[0])[0]; x.font = `700 ${best[0]}px Inter, Helvetica, Arial, sans-serif`;
+    best[1].forEach((t, i) => x.fillText(t, w / 2, h / 2 + (i - (best[1].length - 1) / 2) * best[0] * 1.12 + best[0] * 0.04));
+  });
+}
+const clampN = (x, a, b) => Math.min(b, Math.max(a, x || a));
+
 // ------------------------------------------------------------ materials
 const phys = (o) => new T.MeshPhysicalMaterial(o);
 export const mat = {
@@ -91,6 +104,7 @@ export const mat = {
   matt: (c) => phys({ color: c, roughness: 0.92 }),
   rubber: (c = "#1c1c1e") => phys({ color: c, roughness: 0.78 }),
   wood: (base, dark, rx, ry) => phys({ map: tex.wood(base, dark, rx, ry), roughness: 0.6 }),
+  printed: (text, bg, fg, ratio) => phys({ map: printed(text, bg, fg, ratio), roughness: 0.6 }),
   cloth: (base, line, rx, ry) => phys({ map: tex.weave(base, line, rx, ry), roughness: 0.95, side: T.DoubleSide, sheen: 0.3, sheenRoughness: 0.7 }),
   glass: (c = "#eef6f8", o = 0.2) => phys({ color: c, roughness: 0.04, metalness: 0, transparent: true, opacity: o, side: T.DoubleSide, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.8 }),
   lit: (c) => phys({ color: "#0a0d12", emissive: c, emissiveIntensity: 0.4, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06 }),      // a screen that is on
