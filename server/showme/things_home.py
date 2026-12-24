@@ -551,7 +551,8 @@ def fireplace(m, c):
     m.box("body", (37, 2, 25), (0, 36, 0), shade(c, 1.1), "metal", round=0.6)
     m.box("fire", (24, 15, 0.4), (0, 23, 11.1), "#2a1510", "paint", face=[0, 0, 1])
     for x, k, h in ((-6, "#f08a24", 9), (0, "#f6c343", 11), (6, "#e8602c", 8)):
-        m.add("fire", "cone", k, "screen", size=[6, h, 1.2], at=[x, 17 + h / 2, 11.6])
+        m.add("flames", "cone", k, "screen", size=[6, h, 1.2], at=[x, 17 + h / 2, 11.6])
+    m.fault("flames")
     m.cyl("logs", 3.4, 20, (0, 17, 11.8), "#6b4326", "wood", "x", face=[0, 0, 1])
     with m.on("front", (0, 22, 12.4)):
         F.door(m, "door", 28, 19, shade(c, 1.15), "left", True)
@@ -561,7 +562,7 @@ def fireplace(m, c):
     with m.on("front", (0, 10, 11)):
         F.drawer(m, "ash pan", 22, 4, shade(c, 0.9), 14)
     m.cyl("flue", 7, 20, (0, 46.6, -4), c, "metal", face=[0, 0, 1])
-    for n in ("fire", "logs"):
+    for n in ("fire", "flames", "logs"):
         m.joint(n, behind="door")
 
 
@@ -600,7 +601,7 @@ def gas_stove(m, c):
     m.fault("flame")
 
 
-@thing("rice_cooker", r"(rice|slow|pressure|multi|electric pressure|instant)[- ]?(cooker|pot)|instant ?pot|steamer|crock ?pot|bread ?maker|yogurt maker|sous vide", "#e9e6df", "table")
+@thing("rice_cooker", r"(rice|slow|pressure|multi|electric pressure|instant)[- ]?(cooker|pot)|instant ?pot|steamer|crock ?pot|bread ?maker|yogurt maker", "#e9e6df", "table")
 def rice_cooker(m, c):
     m.add("body", "cup", c, "plastic", size=[27, 18, 27], at=[0, 10, 0], face=[0, 0, 1], spot=[0, 5, 13.6])
     F.feet(m, "feet", 18, 18, 0, 2)
@@ -623,6 +624,28 @@ def rice_cooker(m, c):
     with m.on("front", (0, 5.8, 14.1)):
         F.button(m, "button", 1.8, "#e08a2b", 0, 2, 4)
     F.cable(m, "power cable", [[12, 3, -7], [20, 0.6, -8], [27, 0.6, 0]], BLACK)
+
+
+@thing("sous_vide", r"(sous ?vide|immersion)( (machine|stick|cooker|circulator|device|wand|heater|precision cooker))?|(water|immersion) circulator|precision cooker", "#2b3036", "kitchen")
+def sous_vide(m, c):
+    """A stick that hangs on the rim of a pot of water."""
+    m.add("pot", "cup", "#b9c0c6", "metal", size=[30, 20, 30], at=[0, 10, 0], face=[0, 0, 1], spot=[0, 8, 15])
+    m.cyl("water", 28, 0.4, (0, 15, 0), "#9fd0e6", "clear")
+    for s in (-1, 1):
+        m.cord("pot", [[s * 15, 16, -3.4], [s * 18.6, 16.4, -3.4], [s * 18.6, 16.4, 3.4], [s * 15, 16, 3.4]], 1.2, "#8d949b", "metal")
+    m.cyl("stick", 5.2, 15, (0, 12, -11.4), STEEL, "chrome", face=[0, 0, 1])
+    m.row("stick", [[0, 5.4, -11.4], [0, 9, -11.4]], (0.5, 5.6, 5.6), DARK, "metal", gap=1.1, piece="round")
+    m.cyl("stick", 6.6, 15, (0, 26.6, -11.4), c, "plastic")
+    m.cyl("control panel", 6.7, 1, (0, 34.4, -11.4), BLACK, "plastic", face=[0, 1, 0])
+    with m.on("front", (0, 29.6, -8.3)):
+        F.screen(m, "display", 4, 2.6, "56.5", 0.6)
+    m.cyl("button", 1.4, 0.6, (0, 26, -8), "#e08a2b", "plastic", "z", face=[0, 0, 1])
+    m.box("clip", (3, 9, 1.4), (0, 17.6, -16.4), DARK, "plastic", round=0.4, face=[0, 0, -1])
+    m.box("clip", (3, 1.6, 4), (0, 21.6, -14.8), DARK, "plastic", round=0.4)
+    for n in ("control panel", "display", "button", "clip", "power cable"):
+        m.joint(n, **{"with": "stick"})
+    m.joint("stick", out=[30, 10, 6])
+    F.cable(m, "power cable", [[0, 33, -14], [6, 20, -20], [20, 0.6, -20], [30, 0.6, -10]], BLACK)
 
 
 @thing("coffee_machine", r"(coffee|espresso|cappuccino|nespresso|pod|capsule|filter coffee|drip)[- ]?(machine|maker)|(espresso|coffee) (machine|maker) (head|filter|basket)|portafilter|coffee ?maker|keurig", "#33383d", "table")

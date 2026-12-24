@@ -644,7 +644,7 @@ def keyboard(m, c):
     m.fault("crumbs")
 
 
-@thing("remote", "(tv |remote )?(remote|remote control)s?|clicker", "#26292e", "table")
+@thing("remote", r"((tv|remote|ac|a c|air ?-?con(ditioner|ditioning)?|fan|universal) )?(remote|remote control(ler)?)s?|clicker", "#26292e", "table")
 def remote(m, c):
     m.box("body", (11, 2.6, 36), (0, 1.7, 0), c, "plastic", round=1.2)
     m.cyl("button", 2, 0.6, (0, 3.2, -14), RED, "rubber")
@@ -1053,7 +1053,7 @@ def microwave(m, c):
     m.joint("plate", out=[0, 2, 18])
 
 
-@thing("vacuum", "(vacuum( cleaner)?|hoover|dyson)( hose| filter| brush| roller| belt)?|carpet cleaner", "#7a3f8f", "floor")
+@thing("vacuum", "(vacuum( cleaner)?|hoover|dyson|(dust|dirt) extractor|shop[- ]?vac)( hose| filter| brush| roller| belt| bag)?|carpet cleaner", "#7a3f8f", "floor")
 def vacuum(m, c):
     """Upright; turned over, its brush roll can be reached."""
     m.box("head", (28, 5, 12), (0, 3.6, 4), c, "plastic", round=1.8, face=[0, 0, 1])
@@ -1071,6 +1071,8 @@ def vacuum(m, c):
     m.cord("handle", [[0, 51, -8], [0, 57, -9], [0, 59, -5], [0, 54, -3], [0, 49, -6]], 2, BLACK, "plastic")
     m.cord("hose", [[4, 9, -6], [9, 16, -9], [9, 28, -10], [4, 34, -8]], 2.6, "#3a3f46", "rubber", spot=[9, 22, -8])
     m.cyl("button", 2, 1, (0, 33, 3.4), RED, "plastic", "z", face=[0, 0, 1])
+    m.cord("power cord", [[-3, 9, -9], [-10, 1, -14], [-20, 0.5, -8], [-30, 0.5, 0]], 0.9, BLACK, "rubber", spot=[-20, 0.6, -8])
+    m.box("power cord", (3, 2, 3), (-31, 1.1, 1), BLACK, "plastic", round=0.4)
     m.fault("hair")
 
 
@@ -1671,7 +1673,7 @@ def make(key: str, color: str = "", about: str = "") -> tuple[list[dict], dict, 
     """(parts, joints, how it is held if it is a tool) of a ready-made thing. ``about``: what the tutorial says; a fault that it
     doesn't mention is left out."""
     parts, joints, tool, faults = _made(key, lifted(color, 0x38) if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") else "")
-    off = {f for f in faults if not any(w[:5] in about.lower() for w in f.split("_") if w not in ("loose", "part", "broken"))}
+    off = {f for f in faults if not (re.search(r"\bflame|\bburning\b|\blight(ing|s)? |\blit\b|\b(start|make|build|put out)\b.* fire\b", about.lower()) if f == "flames" else None) and not any(w[:5] in about.lower() for w in f.split("_") if w not in ("loose", "part", "broken"))}
     return [dict(p) for p in parts if p["of"] not in off], joints, dict(tool) if tool else None
 
 
@@ -1717,6 +1719,8 @@ IN_HAND = {
 # "AC unit", when the request is about the one outside
 VARIANTS = {                                                          # None: a thing we don't have, for all its name
     "person": [(r"^((\w+ )?chest|trunk)\b.*\b(lids?|drawers?|hinges?|locks?|padlock|wood\w*|toys?|treasure|storage)\b", None)],
+    "radiator": [(r"\b(paraffin|kerosene|gas|propane|patio|fan|oil|space|electric|infrared|halogen|ceramic|portable|convector|wicks?|fuel) ?(heater|filled)?\b(?=.*\b(heater|wick|fuel))|\bheater\b.*\b(wick|fuel)", None)],
+    "bbq": [(r"\bbee", None)],
     "exhaust_fan": [(r"\b(bathroom|shower|toilet|ceiling|loft|window)\b|\b(blades?|hub|fan guard|grille)\b", "extractor_fan")],
     "air_conditioner": [(r"\b(outdoor|outside|external|condenser|compressor|condensing) ?(unit|coils?|ac|fan)?\b(?! (drain|pipe))", "outdoor_unit"), (r"\b(window|portable) (ac|air ?con\w*|unit)\b", "window_ac"),
                         (r"\b(car|vehicle|truck|van|suv)('?s)? (ac|a c|air ?-?con\w*|cooling)\b|\b(ac|air ?-?con\w*) (in|of) (my|the|a) (car|truck|van)\b", "dashboard")],

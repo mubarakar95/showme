@@ -3,7 +3,7 @@
 import pytest
 from showme import moves, planner, things
 
-ALL = "crack hair hole stain limescale jammed page"
+ALL = "flame crack hair hole stain limescale jammed page"
 
 
 def pos(p):

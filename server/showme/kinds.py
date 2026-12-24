@@ -503,7 +503,7 @@ TYPES = {
     "belt": (_belt, "inside", (50, 50), (70, 24), r"belts?|chains?|tracks?"),
     "strap": (_strap, "front", (50, 60), (90, 9), r"straps?|bands?|harness|ribbon|tape|tie|velcro"),
     "spring": (_spring, "inside", (50, 50), (40, 10), r"springs?|dampers?|shock absorber|coil spring"),
-    "seal": (_seal, "inside", (50, 50), (86, 86), r"seals?|gaskets?|o[- ]?rings?|washers?|weather ?strip|rubber ring"),
+    "seal": (_seal, "inside", (50, 50), (86, 86), r"seals?|gaskets?|o[- ]?rings?|washers?|weather ?strip|rubber ring|rims?"),
     "battery": (_battery, "inside", (50, 50), (52, 22), r"batter(y|ies)|cells?|battery pack"),
     "motor": (_motor, "inside", (50, 45), (46, 28), r"motors?|engine|compressor|pump|generator|alternator|starter|actuator|transformer|solenoid"),
     "board": (_board, "inside", (50, 50), (60, 44), r"circuit( board)?|pcb|(main|mother|logic|control) ?board|chips?|electronics|capacitor|fuses?|relay|module"),
@@ -880,6 +880,9 @@ def described(d: dict, name: str, color: str = "", wanted: list[str] = (), movin
     parts; ``moving``: those that come off, open or slide, which have to be there whatever they are."""
     d = cleaned(d, color)
     kind, (w, h, dd), c = d["body"], d["size"], d["color"]
+    for p in d["parts"]:
+        if p["type"] in ("screws", "nut") and p["size"] and max(p["size"]) < 30 and p["name"].endswith("s"):
+            p["at"], p["size"] = None, None                                                # the size of one of them, and not of where they are
     m = Make()
     given = [p for p in d["parts"] if not match(OWN.get(kind, []), p["name"], sure=True)]
     for n in dict.fromkeys(slug(x).removeprefix("new_") for x in wanted):                               # every part that a step works on is there

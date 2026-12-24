@@ -10,6 +10,7 @@ pose (R, t) that takes it from where it was made to where it is now, so nothing 
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 
 RESULTS = {
     "off": "comes off and is laid down beside the thing", "on": "goes back on, or is fitted where it belongs", "open": "swings or lifts open", "closed": "shut again",
@@ -43,6 +44,19 @@ def add(a, b) -> Vec:
 
 def sub(a, b) -> Vec:
     return [x - y for x, y in zip(a, b, strict=True)]
+
+
+def dot(a, b) -> float:
+    return sum(x * y for x, y in zip(a, b, strict=True))
+
+
+def cross(a, b) -> Vec:
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def unit(a) -> Vec:
+    n = math.hypot(*a) or 1
+    return [x / n for x in a]
 
 
 def rot(axis, deg: float) -> Mat:
@@ -80,8 +94,19 @@ def axis_angle(m: Mat) -> tuple[Vec, float]:
 
 def extent(p: dict) -> tuple[Vec, Vec]:
     """Lowest and highest corner of a part, near enough (a turned part is taken as the box round it)."""
+    if p.get("form") == "row" and "size" in p and len(p.get("path") or ()) > 1:        # bars side by side: long across the way they go, and flat
+        path, (l, h, w) = p["path"], p["size"]
+        up, lo, hi = p.get("up") or p.get("face") or [0, 1, 0], [1e9] * 3, [-1e9] * 3
+        for a, b in pairwise(path):
+            x = unit(sub(b, a))
+            z = cross(x, unit(up))
+            z = unit(z) if dot(z, z) > 1e-6 else unit(cross(x, [1, 0, 0] if abs(x[0]) < 0.9 else [0, 0, 1]))
+            y = cross(z, x)
+            half = [(abs(x[i]) * l + abs(y[i]) * h + abs(z[i]) * w) / 2 for i in range(3)]
+            lo, hi = [min(lo[i], a[i] - half[i], b[i] - half[i]) for i in range(3)], [max(hi[i], a[i] + half[i], b[i] + half[i]) for i in range(3)]
+        return lo, hi
     if p.get("path"):
-        r = p.get("thick", 0.6) / 2 if p.get("form") == "cord" else max(p["size"]) / 2 if p.get("form") == "row" and "size" in p else 0.1
+        r = p.get("thick", 0.6) / 2 if p.get("form") == "cord" else 0.1
         return [min(q[i] for q in p["path"]) - r for i in range(3)], [max(q[i] for q in p["path"]) + r for i in range(3)]
     at, m = p.get("at", [0, 0, 0]), matrix(p.get("turn"))
     w, h, d = p.get("size", [5, 0.2, 5])

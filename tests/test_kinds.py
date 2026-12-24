@@ -191,8 +191,13 @@ def test_a_plait_crosses_from_side_to_side():
 def test_what_is_made_of_bars_keeps_them_level_when_it_is_moved():
     parts, joints, _ = things.make("extractor_fan")
     b = moves.Body(parts, joints)
-    bars = next(p for p in b.step("grille", "off")["change"] if p["form"] == "row")
-    assert bars["up"] == [0.0, 0.0, 1.0] and planner.clean_part(bars)["up"] == [0.0, 0.0, 1.0]
+    look = b.step("grille", "off")
+    r = moves.rot(look["move"][0]["axis"], look["move"][0]["deg"])
+    bars, before = next(p for p in b.now("grille") if p["form"] == "row"), next(p for p in parts if p["of"] == "grille" and p["form"] == "row")
+    assert [round(x) for x in bars["up"]] == [round(x) for x in moves.app(r, before.get("up") or before["face"])] and planner.clean_part(bars)["up"] == bars["up"]
+    lo, hi = moves.extent(bars)
+    assert min(h - a for a, h in zip(lo, hi, strict=True)) < 2 and lo[1] > -0.5                         # a flat thing, lying or leaning, and not in the air
+    bars = {**bars, "up": [0.0, 0.0, 1.0]}
     turned = moves.put(bars, moves.rot((1, 0, 0), 90), [0, 0, 0])
     assert [round(x) for x in turned["up"]] == [0, -1, 0]
 
@@ -203,3 +208,40 @@ def test_all_the_drawings_are_packed_for_the_browser():
     packed = json.loads((root.parents[1] / "tools" / "planner_files.json").read_text())
     needs = {p.name for p in root.glob("things*.py")} | {"kinds.py", "fittings.py", "moves.py", "folding.py", "planner.py"}
     assert needs <= set(packed)
+
+
+# ---------------------------------------------------------------- slips seen in answers of the live model
+
+def test_the_remote_of_an_ac_is_a_remote():
+    t = steps([("remote", "custom"), ("air conditioner", "custom")], [{"say": "Slide the battery cover off.", "action": "change", "target": "remote", "part": "battery cover", "result": "off"},
+                                                                    {"say": "Point the remote at the air conditioner and press a button.", "action": "press", "uses": ["remote"], "target": "air conditioner", "part": "display"}], "my AC remote is not working")
+    assert {o["id"]: o["thing"] for o in t["objects"]} == {"remote": "remote", "air_conditioner": "air_conditioner"} and t["steps"][0]["at"] == "battery_cover"
+
+
+def test_the_cap_comes_off_and_not_the_tube():
+    t = steps([("main tube", "custom"), ("lens cap", "round"), ("eyepiece", "custom")], [{"say": "Remove the lens cap from the front of the main tube", "action": "remove", "target": "main tube", "part": "front opening", "result": "open"},
+                                                                                      {"say": "Check the view through the eyepiece", "action": "check", "target": "eyepiece", "part": "lens"}], "assemble a telescope")
+    assert [o["id"] for o in t["objects"]] == ["telescope"] and [s["at"] for s in t["steps"]] == ["lens_cap", "eyepiece"]
+
+
+def test_the_screws_of_a_pump_come_out_before_its_base_does():
+    t = steps([("pump", "pump"), ("screwdriver", "screwdriver")], [{"say": "Remove the screws from the base.", "action": "remove", "uses": ["screwdriver"], "target": "pump", "part": "screws", "result": "off"},
+                                                                {"say": "Pull the base away from the main body.", "action": "change", "target": "pump", "part": "base", "result": "open"}])
+    assert [(v["part"], v["result"]) for v in t["objects"][0]["looks"].values()] == [("screws", "off"), ("base", "off")]
+
+
+def test_other_heaters_are_no_radiators_and_a_bee_smoker_is_no_barbecue():
+    for name, asked in (("heater", "replace the wick in a paraffin heater"), ("smoker", "how to clean a beehive smoker")):
+        t = steps([(name, "custom")], [{"say": "Look at it.", "action": "check", "target": name}], asked)
+        assert "thing" not in t["objects"][0]
+
+
+def test_the_stove_is_out_while_it_is_cleaned():
+    assert "flames" not in {p["of"] for p in things.make("fireplace", "", "How to clean a pellet stove")[0]}
+    assert "flames" in {p["of"] for p in things.make("fireplace", "", "Light the kindling in the stove")[0]}
+
+
+def test_mesh_lies_on_the_table():
+    b = moves.Body(*things.make("air_conditioner")[:2])
+    b.step("filter", "off")
+    assert -0.3 < min(moves.extent(p)[0][1] for p in b.now("filter") if p["form"] != "row") < 1

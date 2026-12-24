@@ -14,7 +14,7 @@ ACTS = [("twist", "screwdriver"), ("hit", "hammer"), ("wipe", "cloth"), ("place"
 
 def tutorials():
     for n, (key, t) in enumerate(things.THINGS.items()):
-        parts, joints, tool = things.make(key, "", "crack hair hole stain limescale jammed page")
+        parts, joints, tool = things.make(key, "", "flame crack hair hole stain limescale jammed page")
         body, looks, steps = moves.Body(parts, joints), {}, []
 
         def step(name, result, action, uses, body=body, looks=looks, steps=steps):

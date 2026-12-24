@@ -595,7 +595,7 @@ def whiteboard(m, c):
     m.box("eraser", (6, 2, 2.4), (-6, 16.8, 6), "#4a5058", "cloth", round=0.5)
 
 
-@thing("microscope", r"(microscope|telescope|binoculars?)( (lens|slide|eyepiece))?|(glass )?slide|eyepiece", "#eef1f3", "table")
+@thing("microscope", r"microscope( (lens|slide|eyepiece))?|(glass )?slide|eyepiece", "#eef1f3", "table")
 def microscope(m, c):
     m.box("base", (20, 3.4, 26), (0, 1.8, 0), c, "plastic", round=1.4, face=[0, 1, 0])
     m.cord("arm", [[0, 3, -10], [0, 17, -13], [0, 30, -10], [0, 34, -3]], 4.4, c, "plastic")
@@ -610,6 +610,42 @@ def microscope(m, c):
     m.cyl("eyepiece", 4, 6, (0, 44.4, 2.4), DARK, "rubber", [16, 0, 0], face=[0, 0.9, 0.3])
     m.cyl("focus knob", 5.4, 3, (5, 11, -12), BLACK, "plastic", "x", face=[1, 0, 0])
     m.joint("focus knob", turned=120)
+
+
+@thing("telescope", r"((refractor|reflector|astronomical|my|new) )*telescope( (tube|mount|tripod|lens|eyepiece))?|finder ?scope", "#e9edf0", "floor")
+def telescope(m, c):
+    """A refractor on a tripod, looking up to the left."""
+    a = 24
+    along, up = [math.cos(math.radians(a)), math.sin(math.radians(a))], [-math.sin(math.radians(a)), math.cos(math.radians(a))]
+
+    def at(d, h=0.0, z=0.0):                                       # so far towards the sky, so far above the middle of the tube
+        return (-d * along[0] + -h * up[0] * -1, 50 + d * along[1] + h * up[1], z)
+    lie = [0, 0, 90 - a]
+    for x, z in ((-15, 9), (15, 9), (0, -17)):
+        m.cord("tripod", [[x * 0.1, 40, z * 0.1], [x, 0.6, z]], 1.8, "#7a5534", "wood", face=[0, 0, 1])
+    m.cyl("tripod", 12, 0.8, (0, 17, 0), "#59626a", "metal")
+    m.cyl("tripod", 6, 3, (0, 40.4, 0), DARK, "metal")
+    m.cyl("mount", 5, 5, (0, 44, 0), "#59626a", "metal", face=[0, 0, 1], spot=[0, 44, 2.6])
+    m.box("mount", (8, 2, 6), at(0, -4.2), "#59626a", "metal", [0, 0, -a], round=0.4)
+    m.cyl("screw", 2.4, 3, (0, 44, 4), BLACK, "plastic", "z", face=[0, 0, 1])
+    m.joint("screw", turned=120, out=[0, 0, 10])
+    m.cyl("tube", 6.6, 44, at(2), c, "paint", lie, face=[0, 0, 1])
+    m.cyl("tube", 7.4, 1.2, at(-6), DARK, "metal", lie)
+    m.cyl("tube", 7.4, 1.2, at(7), DARK, "metal", lie)
+    m.cyl("tube", 8.4, 9, at(26), shade(c, 0.94), "paint", lie)
+    m.cyl("objective lens", 7.2, 0.8, at(30.3), "#3a5f8a", "glass", lie, face=[-along[0], along[1], 0])
+    m.cyl("lens cap", 9, 1.6, at(31.4), BLACK, "plastic", lie, face=[-along[0], along[1], 0])
+    m.joint("lens cap", **{"with": "tube"})
+    m.joint("objective lens", behind="lens_cap", **{"with": "tube"})
+    m.cyl("focuser", 4.6, 6, at(-22.6), DARK, "metal", lie, face=[0, 0, 1])
+    m.cyl("focus knob", 3, 1.6, at(-22.6, -1.2, 3.2), BLACK, "plastic", "z", face=[0, 0, 1])
+    m.joint("focus knob", turned=120, **{"with": "focuser"})
+    m.joint("focuser", **{"with": "tube"})
+    m.cyl("eyepiece", 3.4, 6, at(-28), BLACK, "rubber", lie, face=[along[0], -along[1], 0])
+    m.joint("eyepiece", **{"with": "tube"})
+    m.cyl("finder", 2.4, 12, at(-12, 6.4), DARK, "metal", lie, face=[0, 0, 1])
+    m.cyl("finder", 1.2, 3, at(-12, 4), DARK, "metal", [0, 0, -a])
+    m.joint("finder", **{"with": "tube"})
 
 
 @thing("globe", r"globe|earth|planets?|world|moon|solar system|sun|eclipse|orbit|seasons|day and night", "#3f7fb5", "table")

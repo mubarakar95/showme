@@ -462,6 +462,7 @@ def cast(plan: dict, message: str) -> tuple[dict[str, dict], dict[str, tuple]]:
             key = meant
             if key == "bag" and re.fullmatch(r"((the|a|old|new|full|empty|used|spare|fresh|clean|paper|plastic|dust|vacuum|cleaner|bin|rubbish|shopping) )*bags?", name.lower()):
                 key, own, shape = None, None, "bag"                                                  # any bag, and not one for the back
+                about = [k for k in about if k != "bag"]
             if key == "bucket" and "bowl" in name.lower():
                 key, shape = None, "bowl"
             if own and own not in FROM_THE_LIBRARY | things.FOOD and " " in name.strip() and shape != "custom" and (not cooking or own in COOKS):
@@ -664,6 +665,10 @@ def tidy(plan: dict, message: str = "") -> dict:
     objects, stands = cast(plan, message)
     names = {k: next((o for o in plan["objects"] if isinstance(o, dict) and slug(o.get("name") or o.get("id")) == k), {}).get("name") or k.replace("_", " ") for k in stands}
     listed = {k: {"name": str(n)} for k, n in names.items()}
+    for o in objects.values():                                                            # what is taken apart later on has its parts from the start
+        if not o.get("thing") and o["shape"] not in FOODS | {"custom"} and not sheet_like(o["name"]) and any(
+                isinstance(x, dict) and slug(x.get("target")) == o["id"] and x.get("part") and x.get("action") in ("change", "open") and x.get("result") in ("off", "on", "open", "out", "in", "up") for x in plan.get("steps") or []):
+            o["shape"] = "custom"
     built = [o for o in objects.values() if o.get("thing") and not things.THINGS[o["thing"]]["tool"] and o["thing"] not in things.SMALL]
     off, steps = set(), []                                                                # parts that are off by now
     for o in built:                                                                       # "the handle broke off my mug": so it is, to begin with
@@ -760,6 +765,8 @@ def tidy(plan: dict, message: str = "") -> dict:
                 action, uses = "check", []
             elif not (part and things.spoken([part], re.split(r"\bon(?:to)?\b", say.lower())[0])) and not _words(objects[target]["name"]) & _words(re.split(r"\bon(?:to)?\b", say.lower())[0]) and objects[target]["shape"] != "towel":
                 action, target, uses = "check", uses[0], []                               # "lay the towel on the table": not on the thing being repaired
+        if action == "scoop" and uses and target and re.search(r"brush|broom|cloth|towel|sponge", objects[uses[0]]["name"].lower()):
+            action, uses = "wipe", uses[:1]                                               # "scoop the ash into the dustpan", with a brush
         if action == "scoop" and uses and objects[uses[0]]["shape"] == "trowel" and target and target not in uses:
             action, uses = "sprinkle", uses[:1]                                           # soil: it is on the trowel
         if action in ("pour", "sprinkle") and target and uses and objects[uses[0]]["shape"] == "custom" and not objects[uses[0]].get("thing") and not objects[uses[0]]["looks"] and (LIQUID.search(objects[uses[0]]["name"].lower()) or POWDER.search(objects[uses[0]]["name"].lower())):
@@ -872,7 +879,13 @@ def tidy(plan: dict, message: str = "") -> dict:
             continue
         o = objects[target]
         if o.get("thing") or not (o["shape"] != "custom" and action != "change" or sheet_like(o["name"]) or o["shape"] in FOODS):
+            own = part
             part = part if brought and part else _part_of(o, given, action, part, uses, objects)
+            if action == "check" and own and part and part != own and _words(own) & _words(say) and not _words(part) & _words(say):
+                part = own                                                                # "look through the eyepiece": not its lens
+            if action == "remove" and o.get("thing") and part and re.search(r"^(\w+ly )?(remove|take|lift|unscrew|pull)\b.*\b(from|off|out)\b", say.lower()) and not _words(part) & _words(first := re.split(r"\b(?:from|off|out)\b", say.lower())[0]) and (taken := things.spoken(things.names(o["thing"]), first)) \
+                    and things.make(o["thing"])[1].get(slug(taken), {}).get("behind") != part:
+                part, given["result"] = slug(taken), "off"                                # "remove the lens cap from the tube": the cap
             if action in ("place", "insert", "change") and o.get("thing") and not uses:
                 part = _moved(things.names(o["thing"]), say, part) or part
             if cut:
@@ -891,6 +904,8 @@ def tidy(plan: dict, message: str = "") -> dict:
             result = "on" if brought and action in ("place", "insert", "change", "press") else result_of(given, action, part, (target, part) in off, dirty)
             if part and action in ("place", "change") and not uses and o.get("thing") and SET_DOWN.search(say.lower()) and slug(things.spoken(things.names(o["thing"]), say) or "") == part:
                 action, result = "change", None if (target, part) in off else "off"       # "lay the hinge pin on the table": the pin, not the door
+            if result == "open" and part and not o.get("thing") and re.search(r"\b(pull|lift|take|pry)\b[^.;]*\b(away from|clear of)\b", say.lower()) and not re.search(r"\b(doors?|lids?|flaps?|hinge\w*|swing)\b", say.lower()):
+                result = "off"                                                            # "pull the base away from the body": it does not swing
             if action == "press" and result in ("down", "in") and o.get("thing") and (target, part) not in off and not {"up", "out"} & set(things.make(o["thing"])[1].get(part, {})):
                 result = None                                                             # pressed where it is: a seat doesn't leave its backrest
             if uses and action in ("place", "insert") and (named or not part) and result not in WHOLE:
