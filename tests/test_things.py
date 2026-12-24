@@ -247,3 +247,70 @@ def test_a_bowl_under_the_filter_stands_on_the_floor():
         step("Place the bowl under the filter", "place", "washing machine", "body", "on", ["shallow bowl"]),
         step("Pull the filter out", "remove", "washing machine", "filter", "off")])
     assert t["steps"][0]["at"] == "in_front"
+
+
+def test_a_towel_it_is_laid_on_goes_under_it():
+    t = drawn("my laptop fan is loud", [("laptop", "custom"), ("towel", "towel"), ("screwdriver", "screwdriver")], [
+        step("Place the laptop face down on a soft towel", "place", "laptop", "base", "side", ["towel"]),
+        step("Twist the cover screws until they are loose", "twist", "laptop", "cover screws", None, ["screwdriver"])])
+    first = t["steps"][0]
+    assert first["uses"] == [] and first["after"]["towel"] == "laptop.under" and "towel" in {o["id"] for o in t["objects"]}
+
+
+def test_the_chain_is_what_goes_on_the_chainring():
+    t = drawn("my bike chain fell off", [("bicycle", "custom")], [
+        step("Use your fingers to lift the chain and place it onto the teeth of the chainring", "place", "chainring", "chainring", "on"),
+        step("Wind the crank forward", "change", "crank", "crank", "turned")])
+    assert t["steps"][0]["at"] == "chain" and t["steps"][0]["after"]
+
+
+def test_a_new_string_takes_the_place_of_the_old_one():
+    t = drawn("restring my guitar", [("guitar", "custom"), ("new string", "spool"), ("string winder", "lever")], [
+        step("Pull the old string out", "remove", "guitar", "string", "off"),
+        step("Press the bridge pin down to release the hole", "press", "guitar", "bridge pin", "out"),
+        step("Insert the new string end into the bridge hole", "insert", "guitar", "bridge", "in", ["new string"]),
+        step("Turn the tuning peg using the string winder until the string is taut", "twist", "guitar", "tuning peg", None, ["string winder", "new string"], direction="clockwise"),
+        step("Pluck the string to check the pitch", "check", "guitar", "string", "other")])
+    assert [s.get("at") for s in t["steps"]] == ["string", "bridge_pin", "new_string", "tuning_peg", "new_string"]
+    assert t["steps"][2]["uses"] == [] and t["steps"][1]["after"]
+
+
+def test_a_bag_for_the_vinegar_is_no_rucksack_and_comes_off_again():
+    t = drawn("my shower head is clogged", [("shower head", "round"), ("vinegar", "bottle"), ("bag", "bag")], [
+        step("Fill the bag with vinegar", "pour", "bag", "opening", "other", ["vinegar"]),
+        step("Place the bag over the shower head", "place", "shower head", "nozzles", "other", ["bag"]),
+        step("Remove the bag and rinse the shower head under the tap", "rinse", "shower head", "nozzles", "gone", ["shower head"])])
+    assert {o["id"]: o["shape"] for o in t["objects"]}["bag"] == "bag"
+    assert [s["say"] for s in t["steps"]][2:] == ["Remove the bag.", "Rinse the shower head under the tap"]
+    assert t["steps"][2]["action"] == "remove" and t["steps"][2]["target"] == "bag"
+
+
+def test_thread_goes_through_the_needle_and_is_cut_at_the_seam():
+    t = drawn("fix a hole in my jeans", [("jeans", "custom"), ("thread", "spool"), ("needle", "needle"), ("scissors", "scissors")], [
+        step("Thread the needle by pulling the thread through the eye", "insert", "needle", "eye", "other", ["thread", "needle"]),
+        step("Stitch around the edges of the hole", "change", "jeans", "hole", "other", ["needle", "thread"], becomes="stitches"),
+        step("Cut the excess thread close to the knot", "cut", "thread", "tail", "gone", ["scissors"])])
+    assert t["steps"][0]["after"] == {"thread": "rest"}                     # the reel is not left standing on the needle
+    assert t["steps"][2]["target"] == "jeans" and t["steps"][2]["at"] == "hole" and not t["steps"][2].get("words")
+
+
+def test_rubbing_something_on_needs_no_new_look():
+    t = drawn("fix a stuck jacket zip", [("jacket", "custom"), ("pencil", "pencil")], [
+        step("Rub the pencil tip over the stuck teeth", "change", "jacket", "teeth", "other", ["pencil"], becomes="the teeth are dark")])
+    assert t["steps"][0]["action"] == "wipe" and t["steps"][0]["at"] == "teeth"
+
+
+def test_turned_over_and_switched_on_stands_up_again():
+    t = drawn("my laptop fan is loud", [("laptop", "custom"), ("screwdriver", "screwdriver")], [
+        step("Turn the laptop upside down", "change", "laptop", "base", "over"),
+        step("Remove the bottom cover", "remove", "laptop", "bottom cover", "off"),
+        step("Check the laptop by turning it over and powering it on", "check", "laptop", "base", "upright")])
+    assert [s["say"] for s in t["steps"]][2] == "Put the bottom cover back on."
+    assert t["steps"][-1]["after"] and len(t["steps"]) == 4
+
+
+def test_a_change_nobody_can_build_shows_where_the_hand_goes():
+    t = drawn("my bike chain fell off", [("bicycle", "custom")], [
+        step("Pull the rear derailleur towards the front to make some slack", "change", "bicycle", "rear derailleur", "other", becomes="the chain is slack")])
+    s = t["steps"][0]
+    assert s["at"] == "rear_derailleur" and not s.get("words") and (s["action"] == "check" or s.get("after"))

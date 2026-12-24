@@ -150,9 +150,11 @@ export class Stage {
     const turned = a.fixed ? m.g.getWorldQuaternion(new T.Quaternion()) : q;
     return { p: a.p.clone().applyMatrix4(o.matrixWorld), axis: a.axis.clone().applyQuaternion(turned).normalize(), grip: a.grip, grip2: a.grip2, pull: a.pull, part: a.part, fixed: a.fixed, q, m, name };
   }
+  // a towel under something is spread out as far as the thing on it
+  spread(id, where) { return where?.endsWith(".under") ? clamp((this.m[where.split(".")[0]].r * 1.15) / this.m[id].r, 1, 4) : 1; }
   placed(id, where) {                                 // where a thing stands: "rest", "hidden" or "board.main"
     if (!where || where === "rest" || where === "hidden") return pose(this.rest[id]?.p || V(), this.rest[id]?.q || new T.Quaternion());
-    const [t, n = "main"] = where.split("."), a = this.anchor(t, n), m = this.m[id], part = a.m.custom && a.m.anchors[n]?.name; if (n === "in_front") a.p.z += m.r;
+    const [t, n = "main"] = where.split("."), a = this.anchor(t, n), m = this.m[id], part = a.m.custom && a.m.anchors[n]?.name; if (n === "in_front") a.p.z += m.r; if (n === "under") a.p.y = 0;
     if (part && a.axis.y < 0.5 && m.h > 0.35 && !m.tool && !m.wallHung) {               // on something that faces the viewer or the floor
       if (m.o.shape === "bag") return pose(a.m.g.localToWorld(a.m.anchors[n].mid.clone()).add(V(0.08 * a.axis.x, m.base - m.h * 0.5, 0.16 * a.axis.z)), euler(0, m.yaw || 0, 0));      // pulled over it
       return pose(a.p.clone().addScaledVector(a.axis, a.axis.y < -0.5 ? 0 : 0.05 + m.r * 0.5).add(V(0, m.base - m.h * (a.axis.y < -0.5 ? 1 : 0.5), 0)), euler(0, m.yaw || 0, 0));
@@ -175,7 +177,7 @@ export class Stage {
       if (this.at !== i && m.food) m.g.traverse((o) => { if (o.isMesh && !Array.isArray(o.material)) o.material.clippingPlanes = null; });
       if (m.halves) m.halves.forEach((h) => { h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); });
     }
-    const done = new Set(), put = (id) => { if (done.has(id)) return; done.add(id); const w = st.place[id]; if (w && w.includes(".")) put(w.split(".")[0]); this.set(id, this.placed(id, w)); };
+    const done = new Set(), put = (id) => { if (done.has(id)) return; done.add(id); const w = st.place[id]; if (w && w.includes(".")) put(w.split(".")[0]); const k = this.spread(id, w); this.m[id].g.scale.multiply(V(k, 1, k)); this.set(id, this.placed(id, w)); };
     Object.keys(this.m).forEach(put);
     // food is only rebuilt when it changes: here at the start of a step, after that by the action itself
     if (this.at !== i) { this.at = i; this.levels = {}; for (const id of Object.keys(this.m)) { this.food(id, st.marks[id] || [], 1); this.levels[id] = this.m[id].level; } }
@@ -458,6 +460,9 @@ class Act {
     if (this.hide) { this.labels = this.labels.filter((l) => l.text === held.o.name); this.labels.unshift({ text: S.m[this.hide].o.name, v: S.m[this.hide].g.localToWorld(V(0, S.m[this.hide].h * 0.5, 0)) }); }
     if (this.standing) this.label(this.standing.o.name, this.standing.g.localToWorld(V(0, 1.6, 0)));
     for (const m of Object.values(S.m)) for (const n of Object.keys(m.parts)) if (!this.change.some((c) => c.m === m && c.n === n) && m.parts[n].states[this.B.parts[m.id][n]].world) { const w = S.partPose(m, n, this.B.parts[m.id][n]); m.parts[n].o.position.copy(w.p); m.parts[n].o.quaternion.copy(w.q); }
+    for (const [id, w] of Object.entries(this.A.place)) if (w.endsWith?.(".under") && this.B.place[id] !== w) {         // the towel slides under it while it is in the air
+      const m = S.m[id], k = seg(p, 0.44, 0.62), s = lerp(1, S.spread(id, w), k); m.g.scale.setScalar(m.scale0).multiply(V(s, 1, s)); S.set(id, mixPose(S.placed(id, this.B.place[id]), S.placed(id, w), k, 0.05));
+    }
     // what the step leaves on things appears as it happens
     for (const id of Object.keys(S.m)) {
       const b = this.B.marks[id] || [], a = this.A.marks[id] || []; if (JSON.stringify(a) === JSON.stringify(b)) { S.food(id, b, 1); continue; }

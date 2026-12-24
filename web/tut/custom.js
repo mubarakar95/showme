@@ -198,11 +198,12 @@ export function custom(o, { mat, grips }) {
     }
   }
   m.anchors.in_front = { p: V(0, 0.02, b0.max.z + 0.25), axis: V(0, 1, 0) };                                        // on the floor before it: a bowl under a tap or a filter
+  m.anchors.under = { p: V((b0.min.x + b0.max.x) / 2, 0, (b0.min.z + b0.max.z) / 2), axis: V(0, 1, 0) };             // a towel it is laid on
   for (const g of named) m.anchors[g] = { p: V(), axis: V(0, 1, 0), name: g.replaceAll("_", " "), size: sizes[g] };
 
   const pose = (a, b, k) => {
     body.rotation.y = 0; show(a, b, k); m.mid.lerpVectors(boxes[a].getCenter(V()), boxes[b].getCenter(V()), k); m.h = lerp(boxes[a].max.y, boxes[b].max.y, k); m.anchors.main.p.lerpVectors(main[a], main[b], k);
-    for (const [id, q] of Object.entries(m.anchors)) if (id !== "main" && id !== "in_front") {
+    for (const [id, q] of Object.entries(m.anchors)) if (!["main", "in_front", "under"].includes(id)) {
       q.mid = mids[b][id] || mids[a][id];
       const x = places[a][id], y = places[b][id], v = k > 0 && a !== b && q.name && x && Object.entries(stiff[a + ">" + b] || {}).find(([n]) => kids[n]?.userData.of === id)?.[1]; if (v) q.p.copy(carried(v, x, NONE, k).p); else q.p.lerpVectors(x || y || main[a], y || x || main[b], k);
       if (q.name && (faces[a][id] || faces[b][id])) { q.axis.copy(faces[a][id] || faces[b][id]); if (v && faces[a][id]?.own) q.axis.applyQuaternion(about(...v.axis, v.deg * k)); else if (k > 0.5 && faces[b][id]) q.axis.copy(faces[b][id]); }

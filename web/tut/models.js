@@ -275,7 +275,7 @@ M.spoon = (o) => {
 };
 M.towel = (o) => {
   const g = new T.PlaneGeometry(1.5, 1.2, 48, 40), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.07 + 0.045 * Math.sin(x * 4 + y * 2.6) + 0.04 * Math.sin(y * 5.2 - x * 1.7) + 0.02 * Math.sin(x * 11)); p.setX(i, x * (1 + 0.05 * Math.sin(y * 4))); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.115 + 0.045 * Math.sin(x * 4 + y * 2.6) + 0.04 * Math.sin(y * 5.2 - x * 1.7) + 0.02 * Math.sin(x * 11)); p.setX(i, x * (1 + 0.05 * Math.sin(y * 4))); }
   g.rotateX(-Math.PI / 2); g.computeVertexNormals(); const paper = /paper/i.test(o.name || "");
   const c = paper ? "#f6f4ef" : o.color || "#7fa3bf"; const m = mesh(g, mat.cloth(c, paper ? "" : "rgba(255,255,255,.55)", 5, 4));
   return { g: group(m), r: 0.8, h: 0.14, tip: V(), grip: { ...FLAT, p: V(0, 0.12, 0.1) }, anchors: { main: { p: V(0, 0.1, 0) } }, cloth: true };
