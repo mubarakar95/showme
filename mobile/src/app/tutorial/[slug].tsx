@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { useKeepAwake } from "expo-keep-awake";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Speech from "expo-speech";
@@ -7,16 +6,18 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "re
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { find, poster, things, type Tutorial } from "@/lib/library";
+import { find, things, type Tutorial } from "@/lib/library";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import { clock, useCountdown } from "@/lib/useCountdown";
 import { usePlayer } from "@/lib/usePlayer";
+import { useWritten } from "@/lib/written";
 import { EmbeddedPage } from "@/ui/EmbeddedPage";
 import { Button, buzz, Icon, IconButton, Notice, T, tap } from "@/ui/kit";
+import { Poster } from "@/ui/Poster";
 
 export default function TutorialScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>(), tutorial = find(slug), top = useSafeAreaInsets().top;
+  const { slug } = useLocalSearchParams<{ slug: string }>(), written = useWritten((s) => s.items.find((t) => t.slug === slug)), tutorial = written ?? find(slug), top = useSafeAreaInsets().top;
   if (tutorial) return <Player key={slug} slug={slug} tutorial={tutorial} />;
   return <View style={[styles.lost, { paddingTop: top + 40 }]}><T size="title">This tutorial isn't here</T><Button title="Open the library" onPress={() => router.replace("/")} /></View>;
 }
@@ -55,15 +56,15 @@ function Player({ slug, tutorial }: { slug: string; tutorial: Tutorial }) {
         {begun && <IconButton icon="repeat" label="Repeat each step until I tap next" on={!auto} onPress={() => { set({ auto: !auto }); setAuto(!auto); }} />}
       </View>
 
-      <View style={[styles.stage, { width: stage, height: (stage * 9) / 16 }]}>
+      {!tutorial.plain && <View style={[styles.stage, { width: stage, height: (stage * 9) / 16 }]}>
         <EmbeddedPage ref={page} page="stage" onMessage={onMessage} onError={broke} />
         {(!begun || scene !== "drawn") && (
           <Animated.View exiting={FadeOut.duration(250)} style={StyleSheet.absoluteFill}>
-            <Image source={poster(tutorial)} style={StyleSheet.absoluteFill} contentFit="cover" />
+            <Poster tutorial={tutorial} style={StyleSheet.absoluteFill} />
             {begun && <View style={styles.loading}><T size="small" color="#fff">{scene === "loading" ? "Setting the scene…" : "This phone can't draw the scene. Follow the words."}</T></View>}
           </Animated.View>
         )}
-      </View>
+      </View>}
 
       <ScrollView style={styles.fill} contentContainerStyle={styles.body}>
         {!begun ? <Before tutorial={tutorial} /> : (
@@ -112,6 +113,7 @@ function Before({ tutorial }: { tutorial: Tutorial }) {
   return (
     <>
       <View style={styles.step}><T size="display" accessibilityRole="header">{tutorial.title}</T><T soft>{tutorial.intro}</T></View>
+      {tutorial.source === "model" && <Notice icon="information-circle" title="Written by a language model"><T size="small" color={c.warnText}>{care(tutorial)}</T></Notice>}
       {tutorial.safety.length > 0 && (
         <Notice title="Before you start">{tutorial.safety.map((s) => <T key={s} size="small" color={c.warnText} style={styles.safe}>{s}</T>)}</Notice>
       )}
@@ -120,8 +122,24 @@ function Before({ tutorial }: { tutorial: Tutorial }) {
         <View style={styles.things}>{things(tutorial).map((n) => <View key={n} style={[styles.thing, { backgroundColor: c.sunk }]}><T size="small">{n}</T></View>)}</View>
       </View>
       <View style={styles.step}><T size="head">{tutorial.steps.length} steps</T><Steps tutorial={tutorial} /></View>
+      {tutorial.slug && <Remove slug={tutorial.slug} />}
     </>
   );
+}
+
+/** What to be careful about in a tutorial that nobody has checked. */
+function care(t: Tutorial) {
+  const words = t.steps.flatMap((s, i) => (s.words ? [i + 1] : [])), last = words.at(-1);
+  const drawn = t.plain ? " It couldn't be drawn well enough to help, so it is in words only."
+    : words.length === 1 ? ` Step ${last} couldn't be drawn and is in words only.`
+    : words.length ? ` Steps ${words.slice(0, -1).join(", ")} and ${last} couldn't be drawn and are in words only.` : "";
+  return `Check each step against your own situation.${drawn}`;
+}
+
+function Remove({ slug }: { slug: string }) {
+  const [sure, setSure] = useState(false);
+  const go = () => { leave(); setTimeout(() => useWritten.getState().remove(slug), 400); };       // once this screen is out of sight
+  return <Button title={sure ? "Tap again to remove it" : "Remove this tutorial"} icon="trash-outline" look="plain" onPress={sure ? go : () => setSure(true)} />;
 }
 
 function Steps({ tutorial, step, go }: { tutorial: Tutorial; step?: number; go?: (i: number) => void }) {

@@ -81,7 +81,7 @@ measured against baselines, in a real-time product, plus a user study.
 - [x] Any question on the website: the planner runs in the browser, and a small worker on a free plan (`writer/`) asks the
   language model
 - [x] Put the writer online and set its address
-- [ ] The same in the phone app
+- [x] The same in the phone app, where what was written is kept and plays again without the internet
 - [x] Better drawings for written tutorials: 101 ready-made things with named parts, and movements that are worked out exactly
 - [ ] Paper folded into something hollow (a boat, a box), which is still left to words
 - [x] A phone app in React Native (`mobile/`), without a server

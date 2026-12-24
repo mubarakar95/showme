@@ -3,7 +3,7 @@
 //   POST {"ask": "plan", "blanks": {"message": "my zip is stuck"}}  ->  {"text": "{\"title\": ..."}   or   {"error": "day"}
 import prompts from "./prompts.json" with { type: "json" };
 
-const { asks, hazards } = prompts, LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const { asks, hazards } = prompts, LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;      // the phone app's own pages are at https://localhost
 
 /** The prompt for what was asked; planner.filled() does the same. */
 export function filled({ ask, blanks, again }) {

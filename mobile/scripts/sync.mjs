@@ -1,6 +1,7 @@
 // Brings the parts the app shares with the website into it: node scripts/sync.mjs (npm install runs it).
 //   assets/pages/stage.html    the 3D tutorials (web/tutorial.js, web/tut), one file, works offline
 //   assets/pages/engine.html   the maths checker: server/showme in Pyodide, the reader in ONNX Runtime Web
+//   assets/pages/writer.html   what writes a new tutorial: the planner of server/showme in Pyodide
 //   src/shared/*.js            plain functions the native screens call: the library search, the example hand, perspective
 import { build } from "esbuild";
 import { strToU8, zipSync } from "fflate";
@@ -25,18 +26,24 @@ const bundle = async (entry, plugins = []) => (await build({ entryPoints: [path.
 
 const css = (s) => s.slice(s.indexOf(".tut-stage {"));
 write("assets/pages/stage.html", page(
-  ":root{--ok:#30a46c;--hint:#3e63dd}html,body{margin:0;height:100%;overflow:hidden;background:#cfc9bd;-webkit-user-select:none;user-select:none}" + css(read("web/chat.css"))
+  ":root{--ok:#30a46c;--hint:#3e63dd}html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,sans-serif;overflow:hidden;background:#cfc9bd;-webkit-user-select:none;user-select:none}" + css(read("web/chat.css"))
   + ".tut-head,.tut-safety,.tut-caption,.tut-controls,.tut-foot,.tut-list,.tut-load{display:none!important}.tut-stage{aspect-ratio:auto;height:56.25vw}",
   `<div id="tut"></div><script>globalThis.FILES=${JSON.stringify({ room: "data:application/octet-stream;base64," + b64("web/vendor/room.exr"), right: "data:model/gltf-binary;base64," + b64("web/vendor/hand-right.glb"), left: "data:model/gltf-binary;base64," + b64("web/vendor/hand-left.glb") })}</script><script>${inline(await bundle("pages/stage.js", [embed]))}</script>`));
 
-const packed = {};
-for (const pattern of JSON.parse(read("tools/engine_files.json"))) {
-  const dir = path.join("server/showme", path.dirname(pattern));
-  const names = pattern.includes("*") ? fs.readdirSync(path.join(root, dir)).filter((n) => n.endsWith(".py")).sort() : [path.basename(pattern)];
-  for (const n of names) packed[path.posix.join("showme", path.dirname(pattern), n)] = strToU8(read(path.join(dir, n)));
-}
+const pack = (list) => {
+  const packed = {};
+  for (const pattern of JSON.parse(read(list))) {
+    const dir = path.join("server/showme", path.dirname(pattern));
+    const names = pattern.includes("*") ? fs.readdirSync(path.join(root, dir)).filter((n) => n.endsWith(".py")).sort() : [path.basename(pattern)];
+    for (const n of names) packed[path.posix.join("showme", path.dirname(pattern), n)] = strToU8(read(path.join(dir, n)));
+  }
+  return Buffer.from(zipSync(packed)).toString("base64");
+};
+const holds = (o) => `<script>globalThis.PACKED=${JSON.stringify(o).replace(/<\//g, "<\\/")}</script>`;
 const worker = swap(read("web/site/worker.js"), "const here = (f) => new URL(f, import.meta.url).href", "const here = (f) => FILES[f]", "worker.js");
-write("assets/pages/engine.html", page("", `<script>globalThis.PACKED=${JSON.stringify({ worker, "engine.zip": Buffer.from(zipSync(packed)).toString("base64"), "ocr.onnx": b64("models/ocr.onnx") }).replace(/<\//g, "<\\/")}</script><script>${inline(read("web/pad.js"))}</script><script>${inline(await bundle("pages/engine.js"))}</script>`));
+write("assets/pages/engine.html", page("", `${holds({ worker, "engine.zip": pack("tools/engine_files.json"), "ocr.onnx": b64("models/ocr.onnx") })}<script>${inline(read("web/pad.js"))}</script><script>${inline(await bundle("pages/engine.js"))}</script>`));
+const planner = swap(read("web/site/planner.js"), 'fetch(new URL("./planner.zip", import.meta.url))', 'fetch(FILES["planner.zip"])', "planner.js");
+write("assets/pages/writer.html", page("", `${holds({ worker: planner, "planner.zip": pack("tools/planner_files.json") })}<script>${inline(await bundle("pages/writer.js"))}</script>`));
 
 const note = "// Copied by scripts/sync.mjs. Change the original instead.\n";
 const answer = read("web/site/api.js"), hand = read("web/pad.js");
@@ -48,5 +55,5 @@ const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g
 const lib = JSON.parse(fs.readFileSync(path.join(here, "src/shared/library.json"), "utf8"));
 const have = lib.items.map((t) => slug(t.title)).filter((s) => fs.existsSync(path.join(here, `assets/posters/${s}.jpg`)));
 write("src/shared/posters.js", note + `export const posters = {\n${have.map((s) => `  "${s}": require("../../assets/posters/${s}.jpg"),`).join("\n")}\n};\n`);
-for (const f of ["stage", "engine"]) console.log(`${f}.html ${(fs.statSync(path.join(here, `assets/pages/${f}.html`)).size / 1e6).toFixed(1)} MB`);
-console.log(`${Object.keys(packed).length} engine files, ${have.length} of ${lib.items.length} posters`);
+for (const f of ["stage", "engine", "writer"]) console.log(`${f}.html ${(fs.statSync(path.join(here, `assets/pages/${f}.html`)).size / 1e6).toFixed(1)} MB`);
+console.log(`${have.length} of ${lib.items.length} posters`);

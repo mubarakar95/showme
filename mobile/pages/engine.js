@@ -1,13 +1,10 @@
 // The maths checker behind the native screens: the website's worker (web/site/worker.js), and the pictures it reads.
 //   in   { type: "pad", strokes }, "photo" { data: base64 or data URL }, "hint" { level }
 //   out  { type: "up" }, "progress" { text }, "ready", "failed" { why }, "reply" { ...the engine's reply, size? }
+import { bytes, start } from "./packed.js";
 import { post } from "./post.js";
 
-const { Pad, PACKED } = window;
-const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const url = (what, type) => URL.createObjectURL(new Blob([what], { type }));
-const files = Object.fromEntries(["engine.zip", "ocr.onnx"].map((f) => [f, url(bytes(PACKED[f]), "application/octet-stream")]));
-const worker = new Worker(url(`const FILES = ${JSON.stringify(files)};\n${PACKED.worker}`, "text/javascript"), { type: "module" });
+const { Pad } = window, worker = start();
 let size = null;
 
 worker.onerror = (e) => post({ type: "failed", why: e.message || "This phone's browser engine is too old." });

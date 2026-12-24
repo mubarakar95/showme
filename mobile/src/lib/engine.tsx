@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from "react";
-import { StyleSheet, View } from "react-native";
-
 import { EmbeddedPage } from "@/ui/EmbeddedPage";
+import { Unseen } from "@/ui/Unseen";
 import type { PageHandle } from "@/ui/usePage";
 import type { Overlay, Point } from "./marks";
 import { useStore, type Hint } from "./store";
@@ -38,9 +37,7 @@ export function EngineProvider({ children }: PropsWithChildren) {
     <Context.Provider value={engine}>
       {children}
       {status.kind !== "off" && status.kind !== "failed" && (
-        <View style={styles.hidden} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <EmbeddedPage key={run} ref={page} page="engine" onMessage={onMessage} onError={failed} />
-        </View>
+        <Unseen><EmbeddedPage key={run} ref={page} page="engine" onMessage={onMessage} onError={failed} /></Unseen>
       )}
     </Context.Provider>
   );
@@ -51,8 +48,6 @@ export function useEngine() {
   if (!e) throw new Error("useEngine needs an EngineProvider");
   return e;
 }
-
-const styles = StyleSheet.create({ hidden: { position: "absolute", width: 2, height: 2, left: 0, top: 0, opacity: 0.01, overflow: "hidden" } });   // too small to see, but not "hidden", which would pause it
 
 export const LABEL: Record<string, string> = {
   waiting: "Waiting for working", error: "Found a slip", next: "Looking good", solved: "Solved", unsupported: "Can't help with this one yet", unclear: "Can't read a line",

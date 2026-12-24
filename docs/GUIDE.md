@@ -244,11 +244,12 @@ On the 200 benchmark pages, sent as photos ([docs/SITE_BENCHMARK.json](SITE_BENC
 cd mobile && npm install && npx expo start
 ```
 
-A React Native app (Expo, TypeScript) for iPhone and Android: the tutorials with native controls, timers and speech, and the
-maths checker with a writing pad, camera and photos. It works without a server. See [mobile/README.md](../mobile/README.md); it
+A React Native app (Expo, TypeScript) for iPhone and Android: the tutorials with native controls, timers and speech, any other question
+written by [the same planner and writer](#any-request) as on the website, and the
+maths checker with a writing pad, camera and photos. It works without a server of your own. See [mobile/README.md](../mobile/README.md); it
 has been checked in a browser at phone size, not yet on a real phone.
 
-![The phone app: library, tutorial, writing pad, photo](img/mobile-app.jpg)
+![The phone app: a question that isn't in the library, its steps, the tutorial, the writing pad, a photo](img/mobile-app.jpg)
 
 ### The demo film
 

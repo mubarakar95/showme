@@ -1,7 +1,8 @@
 # ShowMe for iPhone and Android
 
 React Native (Expo, TypeScript). Two things to do: watch hands act out a job in 3D, one step at a time, or solve an equation
-by hand and have the first wrong line circled. It needs no account and no server.
+by hand and have the first wrong line circled. 27 jobs come with it. Ask for any other and a language model writes the steps, in about half a
+minute. It needs no account, and no server of your own.
 
 ![The app](../docs/img/mobile-app.jpg)
 
@@ -13,17 +14,28 @@ npm install          # also packs the 3D scenes and the maths checker out of the
 npx expo start       # scan the code with Expo Go, or press i / a / w for iOS simulator, Android emulator, browser
 ```
 
-Checks: `npm test` (20 tests) and `npm run typecheck`.
+Checks: `npm test` (29 tests) and `npm run typecheck`.
 
 ## What is native and what is embedded
 
 | | |
 |---|---|
 | **Native** | Navigation, library and search, step text and controls, timers, speech, haptics, the writing pad, camera and photos, the marks drawn on your page |
-| **Embedded** (`react-native-webview`) | The 3D scene, which is three.js, and the maths checker, which is this repository's Python running in Pyodide with its handwriting reader in ONNX Runtime Web |
+| **Embedded** (`react-native-webview`) | The 3D scene, which is three.js; the maths checker, which is this repository's Python running in Pyodide with its handwriting reader in ONNX Runtime Web; and what writes a new tutorial, also this repository's Python |
 
-Both embedded pages show no controls of their own. The app and a page talk in small messages (`pages/stage.js`, `pages/engine.js`),
-so the scene and the checker have one implementation each, shared with the website and covered by its tests.
+The embedded pages show no controls of their own. The app and a page talk in small messages (`pages/stage.js`, `pages/engine.js`,
+`pages/writer.js`), so the scene, the checker and the writer have one implementation each, shared with the website and covered by its tests.
+
+## Asking for something that isn't in the library
+
+Only the question leaves the phone. It goes to [the writer](../writer/README.md), a small worker that asks a language model. The model
+answers with steps, and [the planner](../docs/GUIDE.md#any-request) on the phone checks them and works out the drawings. You can read the steps while that
+happens, or look at something else. The tutorial is then kept on the phone (the newest 30), so it plays again without the internet, and
+asking the same question again opens it at once.
+
+Every written tutorial says that a language model wrote it, and which steps couldn't be drawn. Work on gas, mains electricity and the
+like is refused on the phone, before anything is sent. Without a connection, or when the day's free allowance is used up, the app says so and
+offers the closest tutorial it has.
 
 ## Where things are
 
@@ -31,6 +43,8 @@ so the scene and the checker have one implementation each, shared with the websi
 |---|---|
 | `src/app/` | The screens (Expo Router): library, tutorial, check, write, photo |
 | `src/lib/engine.tsx` | One checker for the whole app, and `useChecker`: one page at a time, always the newest |
+| `src/lib/writer.tsx`, `src/app/ask.tsx` | Has a tutorial written behind the screens, and shows how far it is |
+| `src/lib/written.ts` | The tutorials written for you, kept on the phone |
 | `src/lib/usePlayer.ts` | The app's side of the 3D scene. Buttons answer at once; the scene catches up |
 | `src/lib/marks.ts` | Pins marks to a photographed page. SVG has no perspective, so each mark gets the matrix that is right at its spot |
 | `src/ui/Pad.tsx` | The writing pad. The stroke under your finger is drawn on the UI thread with Reanimated |
@@ -41,5 +55,6 @@ so the scene and the checker have one implementation each, shared with the websi
 
 - Checked as a phone-size page in Chromium, and bundled for iOS and Android. **Not yet run on a real phone.**
 - The checker downloads about 25 MB (Pyodide) the first time, so it needs the internet then. The tutorials don't.
+- A new tutorial needs the internet each time, and is only as right as the language model.
 - Timers run while the app is open. They don't send notifications.
-- Open requests, which a language model writes, and the cooking coach need the server and aren't in the app.
+- The cooking coach needs the server and isn't in the app.

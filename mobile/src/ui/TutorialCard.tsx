@@ -1,22 +1,22 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { memo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { poster, slugOf, type Tutorial } from "@/lib/library";
+import { addressOf, type Tutorial } from "@/lib/library";
 import { useTheme } from "@/lib/theme";
 import { T, tap } from "./kit";
+import { Poster } from "./Poster";
 
 /** A tutorial in the library. With `at` it is the wide one at the top: where you left off. */
-export const TutorialCard = memo(({ tutorial, at }: { tutorial: Tutorial; at?: number }) => {
+export const TutorialCard = memo(({ tutorial, at, wide = at !== undefined }: { tutorial: Tutorial; at?: number; wide?: boolean }) => {
   const c = useTheme(), n = tutorial.steps.length, going = at !== undefined;
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={going ? `Continue: ${tutorial.title}, step ${at + 1} of ${n}` : `${tutorial.title}, ${n} steps`}
-      onPress={() => { tap(); router.push(`/tutorial/${slugOf(tutorial.title)}`); }}
-      style={({ pressed }) => [going ? styles.wide : styles.card, { backgroundColor: c.surface, opacity: pressed ? 0.8 : 1 }]}
+      onPress={() => { tap(); router.push(`/tutorial/${addressOf(tutorial)}`); }}
+      style={({ pressed }) => [wide ? styles.wide : styles.card, { backgroundColor: c.surface, opacity: pressed ? 0.8 : 1 }]}
     >
-      <Image source={poster(tutorial)} style={going ? styles.side : styles.picture} contentFit="cover" transition={150} />
+      <Poster tutorial={tutorial} style={wide ? styles.side : styles.picture} />
       <View style={styles.words}>
         {going && <T size="small" soft>Carry on</T>}
         <T size="label" numberOfLines={2}>{tutorial.title}</T>

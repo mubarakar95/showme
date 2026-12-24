@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { EngineProvider } from "@/lib/engine";
 import { useTheme } from "@/lib/theme";
+import { WriterProvider } from "@/lib/writer";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -20,13 +21,16 @@ export default function Layout() {
   return (
     <GestureHandlerRootView style={styles.fill}>
       <EngineProvider>
-        <StatusBar style="auto" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="tutorial/[slug]" />
-          <Stack.Screen name="write" options={{ gestureEnabled: false }} />
-          <Stack.Screen name="photo" />
-        </Stack>
+        <WriterProvider>
+          <StatusBar style="auto" />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="ask" />
+            <Stack.Screen name="tutorial/[slug]" />
+            <Stack.Screen name="write" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="photo" />
+          </Stack>
+        </WriterProvider>
       </EngineProvider>
     </GestureHandlerRootView>
   );

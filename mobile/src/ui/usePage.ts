@@ -6,6 +6,7 @@ import { Platform } from "react-native";
 const PAGES = {
   stage: require("../../assets/pages/stage.html") as number,
   engine: require("../../assets/pages/engine.html") as number,
+  writer: require("../../assets/pages/writer.html") as number,
 };
 export type PageName = keyof typeof PAGES;
 export type PageHandle = { post: (message: object) => void };

@@ -1,6 +1,6 @@
-# The writer: any question, on the website
+# The writer: any question, on the website and in the phone app
 
-The website's 27 tutorials need no server. For anything else it asks this small worker, which passes the question to a
+The 27 tutorials of the website and the phone app need no server. For anything else they ask this small worker, which passes the question to a
 language model on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/). There is no key to keep, and the free plan can't
 send a bill: it has 10,000 units a day, and when they are gone the website says so until midnight UTC.
 
@@ -21,7 +21,8 @@ It is deployed again whenever `main` changes. Without GitHub: `npm install && np
   its blanks, each cut to a length. Other websites are turned away, and one visitor gets 4 new questions a minute.
 - Gas, mains electricity and the like are refused here as well as on the page.
 - It keeps nothing. The question goes to the model and its answer goes back.
-- What the model says is checked in the visitor's browser, by the same Python as the server's (`server/showme/planner.py`).
+- The phone app's own pages count as `https://localhost`, which is let in along with pages on your own computer.
+- What the model says is checked in the visitor's browser or on the phone, by the same Python as the server's (`server/showme/planner.py`).
 
 `src/prompts.json` comes from that Python: `python tools/build_site.py --prompts writer/src/prompts.json`. A test fails when it is out of
 date. `MODEL` in `wrangler.jsonc` picks another model.
