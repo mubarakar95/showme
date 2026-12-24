@@ -152,7 +152,7 @@ export class Stage {
   }
   placed(id, where) {                                 // where a thing stands: "rest", "hidden" or "board.main"
     if (!where || where === "rest" || where === "hidden") return pose(this.rest[id]?.p || V(), this.rest[id]?.q || new T.Quaternion());
-    const [t, n = "main"] = where.split("."), a = this.anchor(t, n), m = this.m[id], part = a.m.custom && a.m.anchors[n]?.name;
+    const [t, n = "main"] = where.split("."), a = this.anchor(t, n), m = this.m[id], part = a.m.custom && a.m.anchors[n]?.name; if (n === "in_front") a.p.z += m.r;
     if (part && a.axis.y < 0.5 && m.h > 0.35 && !m.tool && !m.wallHung) {               // on something that faces the viewer or the floor
       if (m.o.shape === "bag") return pose(a.m.g.localToWorld(a.m.anchors[n].mid.clone()).add(V(0.08 * a.axis.x, m.base - m.h * 0.5, 0.16 * a.axis.z)), euler(0, m.yaw || 0, 0));      // pulled over it
       return pose(a.p.clone().addScaledVector(a.axis, a.axis.y < -0.5 ? 0 : 0.05 + m.r * 0.5).add(V(0, m.base - m.h * (a.axis.y < -0.5 ? 1 : 0.5), 0)), euler(0, m.yaw || 0, 0));
@@ -405,7 +405,7 @@ class Act {
   label(text, v) { if (text) this.labels.push({ text, v }); }
   floorBelow(s) { for (const m of Object.values(this.S.m)) if (m.hole && Math.abs(s.x - m.g.position.x) < m.hole.x && Math.abs(s.z - m.g.position.z) < m.hole.z) { const w = this.B.parts[m.id].water; return m.g.position.y + (w === "standing" ? -0.72 : -1.4); } return 0.02; }
   elbow(P, side) { return this.yaw ? this.round(this.reach(P, side).sub(P)).add(P) : this.reach(P, side); }
-  reach(P, side) { const s = side === "right" ? 1 : -1; if (this.tm?.knot) return this.tm.pinch.low ? V(P.x + 3.9 * s, P.y - 2.0, P.z + 0.5) : V(P.x + 4.2 * s, Math.max(P.y, 0.4) + 1.3, P.z + 1.4); if (s > 0 && this.tm?.floor === "wood") return this.facing > 0.8 ? V(P.x + 3.4, P.y - 2.6, P.z + 1.7) : V(P.x + 4, Math.max(P.y, 0.2) + 1.5, P.z + 1.8); if (s < 0 && this.held?.wallHung) return V(P.x - 2.8, P.y - 2.8, P.z + 1.6); if (s < 0 && this.facing > 0.8 && P.y > 1.2) return V(P.x - 1.4, P.y - 3.6, P.z + 2.2); if (s < 0 && this.tm?.custom) return V(P.x - 4, Math.max(P.y, 0.2) + 1.5, P.z + 1.8); if (this.st.action === "crack") return V(P.x + 4 * s, P.y + 0.9, P.z + 1.6); if (this.st.action === "pump") return V(P.x + 1.3 * s, P.y + 0.9, P.z + 4.5); return P.y < -0.5 ? V(P.x + 1.5 * s, 3.4, P.z + 2.7) : V(P.x + 3.2 * s, Math.max(P.y, 0.2) + 0.7, P.z + 4.0); }
+  reach(P, side) { const s = side === "right" ? 1 : -1; if (this.tm?.knot) return this.tm.pinch.low ? V(P.x + 3.9 * s, P.y - 2.0, P.z + 0.5) : V(P.x + 4.2 * s, Math.max(P.y, 0.4) + 1.3, P.z + 1.4); if (s > 0 && this.tm?.custom) return V(P.x + 4, Math.max(P.y, 0.2) + (this.facing > 0.8 ? 0.1 : 1.2), P.z + 2); if (s > 0 && this.tm?.floor === "wood") return this.facing > 0.8 ? V(P.x + 3.4, P.y - 2.6, P.z + 1.7) : V(P.x + 4, Math.max(P.y, 0.2) + 1.5, P.z + 1.8); if (s < 0 && this.held?.wallHung) return V(P.x - 2.8, P.y - 2.8, P.z + 1.6); if (s < 0 && this.facing > 0.8 && P.y > 1.2) return V(P.x - 1.4, P.y - 3.6, P.z + 2.2); if (s < 0 && this.tm?.custom) return V(P.x - 4, Math.max(P.y, 0.2) + 1.5, P.z + 1.8); if (this.st.action === "crack") return V(P.x + 4 * s, P.y + 0.9, P.z + 1.6); if (this.st.action === "pump") return V(P.x + 1.3 * s, P.y + 0.9, P.z + 4.5); return P.y < -0.5 ? V(P.x + 1.5 * s, 3.4, P.z + 2.7) : V(P.x + 3.2 * s, Math.max(P.y, 0.2) + 0.7, P.z + 4.0); }
 
   // a hand on a thing at pose ps, by its grip; k: 1 closed, 0 open
   hand(side, g, ps, k = 1, twist = 0, about = null) {
@@ -522,7 +522,7 @@ class Act {
       const g = { type: "pinch", r: 0.03, arm: V(0.6, 0.6, 0.8), axis: V(-1, 0, 0.1), p: V() };
       // each hand takes its own side, so that no arm lies across the work: two parts at once if two move, else the other holds it still
       const mid = c.m.g.position.x, two = mv.slice(1).find((m) => m.far > 0.5 * mv[0].far && Math.abs(at(m, 0).x - a0.x) > 0.35 && (at(m, 1).x - a1.x) * (at(m, 0).x - a0.x) > -0.1);
-      const side = (two ? a0.x < at(two, 0).x : (this.tm.custom ? (a0.x + a1.x) / 2 : a0.x) < mid - 0.25) ? "left" : "right", other = side === "left" ? "right" : "left"; this.bare(pose(now, new T.Quaternion()), g, 0.34, 0.88, side);
+      const side = (two ? a0.x < at(two, 0).x : (this.tm.custom ? (this.tm.refit(c.to) ? lerp(a0.x, a1.x, 0.65) : lerp(a0.x, a1.x, 0.35)) : a0.x) < mid - 0.25) ? "left" : "right", other = side === "left" ? "right" : "left"; this.bare(pose(now, new T.Quaternion()), g, 0.34, 0.88, side);
       if (two) this.bare(pose(at(two, k), new T.Quaternion()), g, 0.34, 0.88, other);
       else if (c.m.r > 0.5) { const e = c.m.g.localToWorld(V(c.m.r * (other === "left" ? -0.62 : 0.62), Math.max(0.03, c.m.h * 0.5), 0.35)); if (e.distanceTo(now) > 0.6 && e.distanceTo(a1) > 0.6) this.bare(pose(e, new T.Quaternion()), { type: "point", r: 0.02, arm: V(0.6, 0.55, 0.75), axis: V(-1, 0, 0.1), p: V() }, 0.34, 0.88, other); }
     }
@@ -627,7 +627,7 @@ class Act {
       this.wrist = hd * 0.8; this.carry(this.above(1.15), use(0), use);
     } else if (held) {        // the held thing itself is screwed in (a bulb)
       const end = S.placed(held.id, `${st.target}.${st.at || "main"}`), use = () => pose(end.p.clone().add(V(0, rise * (1 - k / n), 0)), turn(ax0, turned).multiply(end.q)); this.wrist = hd * 0.7; this.others(p > 0.86 ? 1 : 0); this.carry(pose(end.p.clone().add(V(0, 1.4, 0)), end.q), use(), use, end); if (p > 0.86 && this.A.place[held.id] === "hidden") held.g.visible = false;
-    } else { const g = this.gripAt(), a = this.a; this.bare(pose(a.p, new T.Quaternion()), g, on ? 0.2 : 0.36, off ? 0.94 : 0.86, "right", hd); }
+    } else { const g = this.gripAt(), a = this.a; this.bare(pose(a.p, new T.Quaternion()), g, on ? 0.2 : 0.36, off ? 0.94 : 0.86, "right", hd - (this.goes && dir > 0 && this.facing > 0.8 ? 65 : 0)); }
     const r = this.a.part && m.big !== undefined && m.r > 2 ? 0.75 : this.held?.useYaw !== undefined ? 0.95 : 0.8; this.arrow("ring", fixed ? this.a.p.clone().addScaledVector(ax0, 0.12) : this.a.p.clone(), ax0, r, dir > 0 ? 1 : -1, seg(p, 0.3, 0.4) * (1 - seg(p, 0.8, 0.86)));
   }
   press() {

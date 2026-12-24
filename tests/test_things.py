@@ -89,9 +89,8 @@ def test_screws_turn_where_they_are_and_are_laid_down_together():
 
 
 def test_a_knob_keeps_turning_the_way_it_is_told():
-    b = body("toilet") if "knob" in body("toilet").names else body("guitar")
-    knob = next(n for n in b.names if n not in ("",) and len(b.of(n)) == 1 and b.of(n)[0]["form"] not in ("screw", "hex", "cord"))
-    a, c = b.step(knob, "turned", 1), b.step(knob, "turned", 1)
+    b = body("washing_machine")
+    a, c = b.step("filter", "turned", 1), b.step("filter", "turned", 1)
     assert a["move"][0]["deg"] == c["move"][0]["deg"] and a["move"][0]["axis"] == c["move"][0]["axis"]
 
 
@@ -197,3 +196,54 @@ def test_sewing_goes_round_the_last_part_worked_on():
     seam = next(iter(look.values()))["change"][0]["path"]
     xs = [q[0] for q in seam]
     assert max(xs) - min(xs) < 12                                           # not round the whole pair
+
+
+def test_only_what_is_round_turns():
+    b = body("mixer_tap")
+    assert b.step("body", "turned", 1) is None                              # the spanner goes round, the tap stays
+    assert body("washing_machine").step("filter", "turned", 1)
+
+
+def test_the_right_way_up_and_tested_in_one_step():
+    t = drawn("my office chair keeps sinking", [("office chair", "custom")], [
+        step("Turn the chair upside down", "change", "office chair", "seat", "other", becomes="it rests on its seat"),
+        step("Remove the mechanism from the seat", "remove", "office chair", "mechanism", "off"),
+        step("Place the mechanism back onto the seat", "place", "office chair", "mechanism", "on"),
+        step("Flip the chair upright and test the lever", "change", "office chair", "seat", "upright")])
+    looks = next(iter(t["objects"]))["looks"]
+    assert [s["say"] for s in t["steps"]][2].startswith("Place the mechanism") and len(t["steps"]) == 4 and len(looks) == 4
+
+
+def test_a_wall_to_hang_things_on_is_the_wall_behind():
+    hang = drawn("hang a picture on the wall", [("picture", "picture"), ("nail", "nail"), ("pencil", "pencil"), ("wall", "custom")], [
+        step("Mark the spot on the wall with the pencil", "place", "wall", "surface", "other", ["pencil"]),
+        step("Place the nail against the mark", "place", "wall", "surface", "in", ["nail"])])
+    assert {o["id"]: o["shape"] for o in hang["objects"]}["wall"] == "wall"
+    assert hang["steps"][0]["action"] == "wipe"                             # the pencil draws, and isn't left standing there
+    fill = drawn("fill a hole in the wall", [("wall", "custom"), ("putty knife", "custom")], [step("Scrape round the hole", "wipe", "wall", "hole", "still", ["putty knife"])])
+    assert next(o for o in fill["objects"] if o["id"] == "wall")["shape"] == "custom"
+
+
+def test_a_sink_whose_handle_and_washer_come_off_is_a_tap():
+    t = drawn("replace a dripping tap washer", [("sink", "sink"), ("wrench", "wrench")], [
+        step("Pull the handle off", "remove", "sink", "handle", "off"),
+        step("Take out the old washer", "remove", "sink", "washer", "off"),
+        step("Push the handle back on", "place", "sink", "handle", "on")])
+    assert [s.get("at") for s in t["steps"]] == ["handle", "washer", "handle"] and all(s.get("after") for s in t["steps"])
+
+
+def test_a_kettle_is_emptied_into_the_sink():
+    t = drawn("clean my kettle", [("kettle", "kettle"), ("vinegar", "bottle")], [
+        step("Open the lid", "open", "kettle", "lid", "open"),
+        step("Pour vinegar into the kettle", "pour", "kettle", "interior", "other", ["vinegar"]),
+        step("Boil it", "heat", "kettle", "base", "other"),
+        step("Pour the liquid out into the sink", "pour", "kettle", "interior", "gone")])
+    assert not any(s.get("words") for s in t["steps"])
+    assert t["steps"][-1]["uses"] == ["kettle"] and t["steps"][-1]["target"] == "sink"
+
+
+def test_a_bowl_under_the_filter_stands_on_the_floor():
+    t = drawn("clean the filter of my washing machine", [("washing machine", "custom"), ("shallow bowl", "bowl")], [
+        step("Place the bowl under the filter", "place", "washing machine", "body", "on", ["shallow bowl"]),
+        step("Pull the filter out", "remove", "washing machine", "filter", "off")])
+    assert t["steps"][0]["at"] == "in_front"

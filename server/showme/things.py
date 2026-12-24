@@ -132,7 +132,7 @@ def office_chair(m, c):
         m.cord("armrests", [[13 * s, 27, 2], [17 * s, 27, 2], [17.5 * s, 33, 1], [17.5 * s, 38, 0]], 1.8, BLACK, "plastic")
         m.box("armrests", (4.4, 1.8, 16), (17.5 * s, 39, 0), BLACK, "rubber", round=0.8)
     for x, z in ((-4, -4), (4, -4), (-4, 4), (4, 4)):
-        m.screw("seat screws", (x, 24.5, z), 1.6, 2, (0, -1, 0))
+        m.screw("mechanism screws", (x, 24.5, z), 1.6, 2, (0, -1, 0))
     m.joint("gas lift", up=[0, 5, 0], out=[0, -12, 0])
     m.joint("height lever", turned=25)
 
@@ -909,13 +909,13 @@ def washing_machine(m, c):
     m.box("detergent drawer", (13, 4.6, 12), (-11, 43, 9), shade(c, 0.96), "plastic", round=0.5, face=[0, 0, 1])
     m.cyl("dial", 4.6, 2, (3, 43, 15.4), STEEL, "chrome", "z", face=[0, 0, 1])
     m.box("screen", (7, 2.4, 0.3), (12.4, 43, 14.6), "#2d6b86", "screen", face=[0, 0, 1])
-    m.box("filter cover", (7, 5, 0.6), (13, 5, 14.4), shade(c, 0.85), "plastic", round=0.2, face=[0, 0, 1])
+    m.box("flap", (7, 5, 0.6), (13, 5, 14.4), shade(c, 0.85), "plastic", round=0.2, face=[0, 0, 1])
     m.cyl("filter", 4, 7, (13, 5, 11), "#3a7dc0", "plastic", "z", face=[0, 0, 1])
     m.box("hinge", (1.6, 5, 1.6), (-13.4, 24, 15.4), STEEL, "metal", face=[0, 0, 1])
     m.joint("door", open=([-14, 24, 15.4], [0, 1, 0], -105))
     m.joint("detergent drawer", out=[0, 0, 9])
     m.joint("filter", out=[0, 0, 10], turned=-90)
-    m.joint("filter cover", open=([13, 2.6, 14.6], [1, 0, 0], 95))
+    m.joint("flap", open=([13, 2.6, 14.6], [1, 0, 0], 95))
 
 
 @thing("dishwasher", "dish ?washer", "#e4e6e6", "floor")
@@ -1045,6 +1045,23 @@ def toaster(m, c):
     m.joint("crumb tray", out=[0, 0, 13])
     m.joint("lever", up=[0, 5, 0])
     m.fault("crumbs")
+
+
+@thing("kettle", "(electric |tea |water |stove ?top )?kettle|(tea|coffee|moka) ?pot", "#c9ced2", "table")
+def kettle(m, c):
+    m.cyl("base", 19, 2.2, (0, 1.1, 0), BLACK, "plastic")
+    m.add("body", "cup", c, "chrome", size=[18, 20, 18], at=[0, 12.4, 0], taper=0.82, face=[0, 0, 1])
+    m.cyl("limescale", 13, 0.5, (0, 4.2, 0), "#f2ecdc", "foam")
+    m.cord("spout", [[-7.4, 17, 0], [-9.6, 19, 0], [-11.6, 21.6, 0]], 3.2, c, "chrome")
+    m.cord("handle", [[7.4, 20.6, 0], [12.6, 20.4, 0], [14.4, 13, 0], [12.4, 5.6, 0], [8, 5, 0]], 2.2, BLACK, "plastic", face=[1, 0, 0], spot=[14.6, 13, 0])
+    m.box("switch", (3, 1, 2.4), (13, 4, 0), "#c23b34", "plastic", round=0.4)
+    m.add("lid", "dome", c, "chrome", size=[14.4, 2.6, 14.4], at=[0, 23.6, 0])
+    m.cyl("lid", 14.6, 0.8, (0, 22.4, 0), c, "chrome")
+    m.ball("lid", 2.4, (0, 25.4, 0), BLACK, "plastic")
+    m.cord("cable", [[0, 1.2, -9], [3, 0.6, -14], [12, 0.6, -15]], 1, BLACK, "rubber")
+    m.joint("lid", open=([5.6, 22.4, 0], [0, 0, 1], -105))
+    m.joint("switch", turned=20)
+    m.fault("limescale")
 
 
 @thing("blender", "blender|food processor|juicer|mixer|coffee (maker|machine|grinder)", "#3b4148", "table")
@@ -1535,7 +1552,7 @@ FIXED = {k: {a.strip().replace(" ", "_"): b.strip().replace(" ", "_") for a, b i
 }.items()}
 # What can only be reached once something else is open or off.
 BEHIND = {"fridge": {"door": "shelf, top shelf, drawer, seal"}, "dishwasher": {"door": "lower rack, upper rack, spray arm, filter"}, "oven": {"door": "rack, bulb"}, "microwave": {"door": "plate"},
-          "washing_machine": {"door": "door seal, drum", "filter cover": "filter"}, "cupboard": {"door": "shelf"}, "printer": {"lid": "cartridge, inside"}, "remote": {"battery cover": "battery, other battery, contacts"},
+          "washing_machine": {"door": "door seal, drum", "flap": "filter"}, "cupboard": {"door": "shelf"}, "printer": {"lid": "cartridge, inside"}, "remote": {"battery cover": "battery, other battery, contacts"},
           "laptop": {"bottom cover": "fan, battery, memory"}, "phone": {"back cover": "battery"}, "watch": {"back cover": "battery"}, "smoke_alarm": {"cover": "battery, circuit board"}, "torch": {"end cap": "battery"},
           "fan": {"grille": "blades, hub"}, "drain": {"cover": "hair"}, "keyboard": {"key": "switch"}, "tyre": {"tyre": "inner tube, hole"}, "toilet": {"lid": "bowl, water"}}
 
@@ -1637,8 +1654,9 @@ def mentioned(text: str) -> list[str]:
 
 ALSO = {w: v.split() for line in """cylinder piston strut: lift
 panel housing casing shell case plate: cover case body panel
-lid cap flap: cover cap lid
-cover: cap lid
+lid cap: cover cap lid
+flap hatch: flap cover lid
+cover: cap lid flap
 knob dial: handle dial knob
 lever grip: handle lever
 track rail slide guide glide: runners rail
@@ -1672,7 +1690,10 @@ jam: jammed
 tank reservoir: tank cistern
 gear: cassette derailleur
 grille guard: grille
-heater: panel""".splitlines() for w in line.split(":")[0].split() for v in [line.split(":")[1]]}
+heater: panel
+interior inside exterior outside surface: body wall
+button: switch button
+element: base""".splitlines() for w in line.split(":")[0].split() for v in [line.split(":")[1]]}
 _SKIP = {"the", "a", "an", "old", "new", "loose", "broken", "my", "your", "its", "whole", "spare", "replacement", "main", "part", "piece", "small", "metal", "plastic", "both", "all", "two", "each"}
 
 
@@ -1682,7 +1703,7 @@ def _one(w: str) -> str:
 
 def match(parts: list[str], text: str, sure: bool = False) -> str | None:
     """Which of these parts a name means: "gas cylinder" is the gas lift. ``sure``: only if its last word, what it is, fits."""
-    said = [_one(w) for w in re.findall(r"[a-z]+", re.sub(r"\b(of|for|with|in|on|from|at|to)\b.*", "", str(text).lower().replace("_", " "))) if w not in _SKIP]
+    said = [_one(w) for w in re.findall(r"[a-z]+", re.sub(r"\b(of|for|with|in|on|from|at|to)\b.*|(?<=\bfilter) (cap|plug|housing|unit|basket|cartridge)\b", "", str(text).lower().replace("_", " "))) if w not in _SKIP]
     if not said:
         return None
     best, most = None, 0.0

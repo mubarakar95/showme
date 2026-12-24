@@ -197,11 +197,12 @@ export function custom(o, { mat, grips }) {
       const b = new T.Box3(); for (const p of mine) b.expandByObject(kids[p.id]); sizes[g] ??= b.getSize(V()).length() / 2; mids[n][g] = b.getCenter(V());
     }
   }
+  m.anchors.in_front = { p: V(0, 0.02, b0.max.z + 0.25), axis: V(0, 1, 0) };                                        // on the floor before it: a bowl under a tap or a filter
   for (const g of named) m.anchors[g] = { p: V(), axis: V(0, 1, 0), name: g.replaceAll("_", " "), size: sizes[g] };
 
   const pose = (a, b, k) => {
     body.rotation.y = 0; show(a, b, k); m.mid.lerpVectors(boxes[a].getCenter(V()), boxes[b].getCenter(V()), k); m.h = lerp(boxes[a].max.y, boxes[b].max.y, k); m.anchors.main.p.lerpVectors(main[a], main[b], k);
-    for (const [id, q] of Object.entries(m.anchors)) if (id !== "main") {
+    for (const [id, q] of Object.entries(m.anchors)) if (id !== "main" && id !== "in_front") {
       q.mid = mids[b][id] || mids[a][id];
       const x = places[a][id], y = places[b][id], v = k > 0 && a !== b && q.name && x && Object.entries(stiff[a + ">" + b] || {}).find(([n]) => kids[n]?.userData.of === id)?.[1]; if (v) q.p.copy(carried(v, x, NONE, k).p); else q.p.lerpVectors(x || y || main[a], y || x || main[b], k);
       if (q.name && (faces[a][id] || faces[b][id])) { q.axis.copy(faces[a][id] || faces[b][id]); if (v && faces[a][id]?.own) q.axis.applyQuaternion(about(...v.axis, v.deg * k)); else if (k > 0.5 && faces[b][id]) q.axis.copy(faces[b][id]); }
@@ -214,7 +215,9 @@ export function custom(o, { mat, grips }) {
 
   // turns one part about its own upright axis, or the whole thing
   m.spin = (id, deg) => {
-    const n = m.anchors[id]; if (n?.name) { const r = new T.Quaternion().setFromAxisAngle(n.axis, D(deg)); for (const e of Object.values(kids)) if (e.visible && e.userData.of === id) { if (!/^(screw|hex)$/.test(e.userData.form)) e.position.sub(n.p).applyQuaternion(r).add(n.p); e.quaternion.premultiply(r); } return; }
+    const n = m.anchors[id]; if (n?.name) {
+      const one = Object.values(kids).find((e) => e.visible && e.userData.of === id); if (!one || !/^(cylinder|cone|ring|cup|dome|ball|tube|capsule|screw|hex)$/.test(one.userData.form) || Math.abs(V(0, 1, 0).applyQuaternion(one.quaternion).dot(n.axis)) < 0.9) return;      // only what is round turns
+      const r = new T.Quaternion().setFromAxisAngle(n.axis, D(deg)); for (const e of Object.values(kids)) if (e.visible && e.userData.of === id) { if (!/^(screw|hex)$/.test(e.userData.form)) e.position.sub(n.p).applyQuaternion(r).add(n.p); e.quaternion.premultiply(r); } return; }
     const e = kids[id]; if (e) e.quaternion.multiply(new T.Quaternion().setFromAxisAngle(V(0, 1, 0), D(deg))); else body.rotation.y = D(deg);
   };
   // a whole thing that is carried or turned over is held on both sides; a named part, where it is worked on

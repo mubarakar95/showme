@@ -256,6 +256,12 @@ class Body:
             return [x0, (y0 + y1) / 2, z0], [0, 1, 0], -100
         return [x1, (y0 + y1) / 2, z0], [0, 1, 0], 100 if x1 > 0 else -100
 
+    def _round(self, name: str) -> bool:
+        """Can it be turned about the way it faces: a knob or a cap, not a box?"""
+        p = self.of(name)[0]
+        up, way = app(matrix(p.get("turn")), [0, 1, 0]), p.get("face", [0, 1, 0])
+        return p.get("form") in ("cylinder", "cone", "ring", "cup", "dome", "ball", "tube", "capsule", "screw", "hex") and abs(sum(a * b for a, b in zip(up, way, strict=True))) > 0.9
+
     def _slide(self, name: str) -> Vec:
         j = self.joints.get(name, {}).get("out")
         if j:
@@ -351,6 +357,8 @@ class Body:
         elif result == "turned":
             if len(self.of(name)) > 1 and all(p.get("form") in ("screw", "hex") for p in self.of(name)):
                 return None                                   # each one turns where it is: nothing to see afterwards
+            if "turned" not in self.joints.get(name, {}) and not self._round(name):
+                return None                                   # a spanner on the body of a tap: the nut turns, not the body
             j = self.joints.get(name, {}).get("turned", 90)      # seen from outside, anticlockwise
             j = self.angle[name] = self.angle.get(name, 0) + abs(j) * way if way else 0 if was == "turned" else j       # the step said which way, or it is turned back
             first = self.of(name)[0]
