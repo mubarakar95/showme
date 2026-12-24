@@ -25,6 +25,8 @@ from showme import planner, tutor  # noqa: E402
 
 WEB = ROOT / "web"
 WRITER = "https://showme-writer.mubarakar95.workers.dev"          # writer/ on Cloudflare; with "" the website only answers from its library
+REPO = "https://github.com/mubarakar95/showme"
+CODE_IS_PUBLIC = False                                             # when it is, the website links to it
 ENGINE = json.loads((ROOT / "tools" / "engine_files.json").read_text())      # the phone app packs the same (mobile/scripts/sync.mjs)
 PLANNER = json.loads((ROOT / "tools" / "planner_files.json").read_text())    # what writes a tutorial in the browser (web/site/planner.js), and in the app
 UNKNOWN = ("That one isn't in the library. This website only plays the tutorials below; run ShowMe yourself with a language "
@@ -89,6 +91,9 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
              ("Fix a dripping tap, flip a pancake, tie a bow tie. Pick one of 27 jobs and watch hands do it in 3D, one step at a time.",
               "Fix a dripping tap, flip a pancake, tie a bow tie: 27 jobs are ready to watch in 3D, one step at a time. Ask for anything else, and "
               "a language model writes the steps and sketches them for you.")] if writer else []
+    if not CODE_IS_PUBLIC:
+        front += [(f'\n    <a class="code" href="{REPO}">Code on GitHub</a>', ""),
+                  (f"""\n      <p>The methods and data, and what didn't work, are in the <a href="{REPO}/blob/main/docs/CASE_STUDY.md">case study</a>.</p>""", "")]
     if app:
         shutil.copytree(app, out / "app", ignore=shutil.ignore_patterns("404.html", "metadata.json"))
         shutil.copy(app / "404.html", out / "404.html")                 # so an address inside the app can be opened or reloaded

@@ -175,6 +175,12 @@ def test_the_phone_app_is_on_the_site_only_when_it_was_built(site, tmp_path):
     assert 'href="app/"' not in (site / "index.html").read_text() and not (site / "static" / "media" / "app.mp4").exists()
 
 
+def test_the_site_links_to_the_code_only_when_people_can_read_it(site, tmp_path, monkeypatch):
+    assert "github.com" not in "".join(p.read_text() for p in site.glob("*.html"))
+    monkeypatch.setattr(build_site, "CODE_IS_PUBLIC", True)
+    assert (build_site.build(tmp_path / "public") / "index.html").read_text().count(build_site.REPO) == 2
+
+
 def test_the_writer_has_todays_prompts():
     """writer/src/prompts.json is made by: python tools/build_site.py --prompts writer/src/prompts.json"""
     assert json.loads((ROOT / "writer/src/prompts.json").read_text()) == json.loads(json.dumps(build_site.prompts()))
@@ -193,7 +199,7 @@ def test_the_writer_asks_what_the_server_asks():
 def test_the_writer_answers_only_what_it_is_for():
     plan = {"ask": "plan", "blanks": {"message": "my zip is stuck"}}
     home = {"origin": "https://mubarakar95.github.io"}
-    cases = [["fine", plan, home, "ok"], ["not a browser", plan, {}, "ok"], ["the phone app", plan, {"origin": "https://localhost"}, "ok"], ["no schema", plan, home, "plain"], ["used up", plan, home, "3036: You have used up your daily free allocation"],
+    cases = [["fine", plan, home, "ok"], ["not a browser", plan, {}, "ok"], ["the phone app", plan, {"origin": "https://localhost"}, "ok"], ["its own pages", plan, {"origin": "https://w.example"}, "ok"], ["no schema", plan, home, "plain"], ["used up", plan, home, "3036: You have used up your daily free allocation"],
              ["full", plan, home, "3040: Capacity temporarily exceeded, please try again."], ["broken", plan, home, "5007: No such model"], ["another site", plan, {"origin": "https://a.example"}, "ok"],
              ["gas", {"ask": "plan", "blanks": {"message": "fix a GAS leak"}}, home, "ok"], ["nothing", {"ask": "plan", "blanks": {"message": " "}}, home, "ok"],
              ["a chat", {"ask": "chat", "blanks": {"message": "hi"}}, home, "ok"], ["a trick", {"ask": "constructor", "blanks": {}}, home, "ok"], ["no blanks", {"ask": "plan", "blanks": None}, home, "ok"],
@@ -209,7 +215,10 @@ def test_the_writer_answers_only_what_it_is_for():
                  const r = await w.fetch(new Request("https://w.example", { method: "POST", headers, body: JSON.stringify(q) }), env);
                  out[name] = [r.status, await r.json(), r.headers.get("access-control-allow-origin")];
                }
+               const page = await w.fetch(new Request("https://w.example/"), { SITES: "", ASSETS: { fetch: async (r) => new Response("page " + new URL(r.url).pathname) } });
+               out.page = await page.text();
                say(out);""", cases)
+    assert got["page"] == "page /" and got["its own pages"][0] == 200                  # the website is at the same address
     assert got["fine"] == [200, {"text": '{"way": "json_schema"}'}, home["origin"]] and got["not a browser"][0] == 200
     assert got["the phone app"][0] == 200 and got["the phone app"][2] == "https://localhost"
     assert got["no schema"][1] == {"text": '{"way": "json_object"}'}

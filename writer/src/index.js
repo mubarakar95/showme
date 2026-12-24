@@ -1,4 +1,4 @@
-// Lets the ShowMe website ask a language model, without a key in the page. It isn't a door to the model for everyone: a
+// Serves the ShowMe website, and lets it ask a language model without a key in the page. It isn't a door to the model for everyone: a
 // caller names one of four prompts (prompts.json, made from server/showme/planner.py) and fills in its blanks, nothing else.
 //   POST {"ask": "plan", "blanks": {"message": "my zip is stuck"}}  ->  {"text": "{\"title\": ..."}   or   {"error": "day"}
 import prompts from "./prompts.json" with { type: "json" };
@@ -33,11 +33,11 @@ async function think(env, prompt, { schema, tokens }) {
 
 export default {
   async fetch(request, env) {
-    const from = request.headers.get("origin"), known = !from || LOCAL.test(from) || env.SITES.split(/\s+/).includes(from);
+    const from = request.headers.get("origin"), known = !from || from === new URL(request.url).origin || LOCAL.test(from) || env.SITES.split(/\s+/).includes(from);
     const headers = { "access-control-allow-origin": known && from ? from : "null", "access-control-allow-headers": "content-type", "access-control-max-age": "86400", vary: "origin" };
     const say = (body, status = 200) => Response.json(body, { status, headers });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-    if (request.method !== "POST") return say({ about: "Writes tutorials for ShowMe: https://github.com/mubarakar95/showme" });
+    if (request.method !== "POST") return env.ASSETS.fetch(request);
     if (!known) return say({ error: "site" }, 403);
     let q;
     try {
