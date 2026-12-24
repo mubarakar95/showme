@@ -82,7 +82,8 @@ measured against baselines, in a real-time product, plus a user study.
   language model
 - [x] Put the writer online and set its address
 - [ ] The same in the phone app
-- [ ] Better drawings for written tutorials: things that stay turned over, hammering on more than nails, parts that have come off
+- [x] Better drawings for written tutorials: 101 ready-made things with named parts, and movements that are worked out exactly
+- [ ] Paper folded into something hollow (a boat, a box), which is still left to words
 - [x] A phone app in React Native (`mobile/`), without a server
 - [ ] Try it on real phones, then a store build
 - [x] A case study (`docs/CASE_STUDY.md`) and a demo film of the app itself (`docs/demo.mp4`, `tools/film/`)

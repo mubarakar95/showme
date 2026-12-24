@@ -40,7 +40,7 @@ class Player {
     }
     if (tut.source === "model") {
       const n = document.createElement("span"); n.className = "note";
-      n.textContent = `Written by a language model${tut.plain ? "" : " and drawn as simple sketches"}: check each step against your own situation.`; q(".tut-foot").appendChild(n);
+      n.textContent = `Written by a language model${tut.plain ? "" : ", and drawn from its words"}: check each step against your own situation.`; q(".tut-foot").appendChild(n);
     }
     this.canvas = q("canvas"); this.ctx = this.canvas.getContext("2d"); this.svg = q("svg");
     this.dots = tut.steps.map((s, k) => {

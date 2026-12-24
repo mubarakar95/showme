@@ -166,35 +166,39 @@ export SHOWME_LLM_URL=http://localhost:11434/v1 SHOWME_LLM_MODEL=<a model you ha
 export GEMINI_API_KEY=...
 ```
 
-`server/showme/planner.py` makes a tutorial in three passes:
-1. **Plan.** The model writes the steps and names the things in them. A thing the library has a model for uses it, if the
-   name fits: a "shirt collar" can't pass as a box.
-2. **Build.** Anything else is built from simple parts (boxes, balls, rings, cups, cords, ribbons, sheets) with sizes in
-   cm, and then changed one step at a time, so that a lid lifts or a flap opens. Paper and cloth are
-   folded exactly (`server/showme/folding.py`): the model only says which corner goes where, and the crease and the
-   layers are worked out from that.
-3. **Check.** A step that can't be acted out truthfully (pouring from something that doesn't pour, a change nobody
-   described) is marked "Not drawn" and shown as words. If that is more than half of them, the answer is a plain list.
+The model is good at knowing which screw comes out first and poor at knowing where it is. So it is asked only for the first:
+1. **Plan.** The model writes the steps. For each it names the thing, the part ("hinge pin") and what happens to it in one word:
+   `off`, `on`, `open`, `turned`, `over`...
+2. **Cast.** `server/showme/things.py` has 101 ready-made things, from a radiator to a guitar, with named parts that come off, open and turn:
+   a watch has a back cover with a battery behind it. The library's own models are used where they fit. Only what is in neither is built by the model from
+   simple parts.
+3. **Move.** `server/showme/moves.py` works out where the part goes: which way a door swings, where a screw that came out is
+   laid down, that a laptop is shut before it is laid on its face, and that whatever was turned over or taken off comes back the right way. Paper and
+   cloth are folded exactly (`server/showme/folding.py`): the model says which corner goes where, and the crease and the layers follow.
+4. **Check.** Slips are put right where the words of the step settle them (the plan says "press", the step says "twist"). A step that still
+   can't be acted out truthfully is marked "Not drawn" and shown as words. If that is more than half of them, the answer is a plain list.
 
-What to expect: the drawings are simple sketches, less detailed than the library's, and only as right as the model.
-Knots and anything threaded over and under are left to words, apart from the five in the library: a language model can't work out where
-a rope runs.
+![Six steps from answers a language model wrote, with ready-made things](img/open-requests.jpg)
 
-![Six steps from answers a small free model wrote, after the fixes below](img/open-requests.jpg)
+`node tools/check_tutorials.js` also takes every ready-made thing apart and puts it back (`tools/ready_things.py`), and checks each drawn moment.
 
-A small free model on a 4-core CPU takes 1 to 4 minutes per answer. Six requests it had never been tried on, sent through the running app:
+What to expect, from the website's own model (Gemma 4 26B, free plan):
 
-| Request | Result |
-|---|---|
-| Fold a towel | 4 of 4 steps drawn, correctly |
-| Make a fruit salad | 6 of 7 drawn; the banana is a yellow block, and the wrong fruit went in the bowl (fixed since) |
-| Make a paper envelope | 3 of 3 drawn as written, but the model's folds don't make a usable envelope |
-| Clean my glasses | words only: the model couldn't build glasses |
-| Hang a picture | answered from the library |
-| Make a grilled cheese sandwich | wrongly answered with the library's cheese sandwich; since fixed, the model writes it and 7 of 8 steps are drawn |
+| Asked | Steps acted out | Time per answer |
+|---|---|---|
+| Before the ready-made things: seven answers to six repairs, 23 December 2026 | 41 of 47 | 19 to 40 s |
+| After: eight questions it had never been tried on, 24 December 2026 | 59 of 61 | 14 to 29 s |
 
-So folding and simple cooking work with a small model; for shapes and know-how a larger one should do better. Gemini is
-supported but has not been run live yet.
+The eight were a printer jam, a watch battery, a keyboard, a blocked drain, a cold radiator, leather shoes, ironing a shirt and a torn page.
+**Acted out doesn't mean right.** Five of those eight had a wrong picture in them: a drain tool drawn as the drain, an iron that came
+apart when it was put away, a cloth that rubbed the roll of tape instead of the page, a watch checked face down, and a keyboard that lost all its keys
+instead of one. Those five are fixed and tested now, but the next questions will have slips of their own. Known gaps:
+- paper folded into something hollow: a paper boat was 2 of 8 steps drawn, the rest in words;
+- knots and anything threaded over and under, apart from the five in the library;
+- an arm can cover the work for a moment, and a thing the model has to build itself looks plain (the drain tool is a grey block);
+- the steps are only as right as the model.
+
+With a small free model on a 4-core CPU of your own, an answer takes 1 to 4 minutes. Gemini is supported but has not been run live yet.
 
 `SHOWME_LLM_KEY` is sent if your server needs one, and `SHOWME_LLM_TIMEOUT` (seconds, default 900) limits each call.
 
@@ -203,10 +207,8 @@ Cloudflare worker, [`writer/`](../writer/README.md), on a free plan with no key 
 blanks, so it can't be used as a general chatbot. The steps can be read as soon as they are planned, while the things in them are still
 being drawn. It is switched on by its address, `WRITER` in `tools/build_site.py`; without one, the website plays the library.
 
-Tried on 23 December 2026 with seven answers to six repair questions (office chair, zip, mug handle, shower head, cupboard hinge, drawer): 19 to
-40 seconds each, with 41 of 47 steps acted out and the other 6 in words. Acted out doesn't mean drawn well: the things are rough,
-and a picture can miss the point of a step (a mug that has lost its handle was drawn with one). The free plan's daily allowance is enough for
-very roughly 100 to 200 answers for all visitors together; after that the page says so until midnight UTC.
+The free plan's daily allowance is enough for very roughly 100 to 200 answers for all visitors together; after that the page says so
+until midnight UTC.
 
 ### Demo without a camera
 

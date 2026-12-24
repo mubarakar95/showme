@@ -314,3 +314,143 @@ def test_a_change_nobody_can_build_shows_where_the_hand_goes():
         step("Pull the rear derailleur towards the front to make some slack", "change", "bicycle", "rear derailleur", "other", becomes="the chain is slack")])
     s = t["steps"][0]
     assert s["at"] == "rear_derailleur" and not s.get("words") and (s["action"] == "check" or s.get("after"))
+
+
+def test_a_ceiling_fan_hangs_and_its_blades_go_back_with_a_screwdriver():
+    t = drawn("my ceiling fan wobbles", [("fan", "custom"), ("screwdriver", "screwdriver")], [
+        step("Remove the blades from the hub using the screwdriver", "remove", "fan", "blades", "off", ["screwdriver"]),
+        step("Reattach the blades to the hub using the screwdriver", "insert", "fan", "blades", "on", ["screwdriver"])])
+    fan = next(o for o in t["objects"] if o["id"] == "fan")
+    assert {"ceiling", "blades"} <= {p["of"] for p in fan["build"]}
+    assert t["steps"][1]["action"] == "change" and t["steps"][1]["after"]                        # the blades go up, the screwdriver stays in the hand
+    assert things.find("desk fan") == "fan" and things.in_full("handle", "my door is stuck") == "handle"
+
+
+def test_a_blade_is_drawn_along_the_stone():
+    t = drawn("sharpen a kitchen knife", [("knife", "knife"), ("whetstone", "custom")], [
+        step("Slide the blade across the stone from heel to tip", "change", "whetstone", "surface", "other", ["knife"], becomes="the edge is keener"),
+        step("Repeat the sliding motion on the other side of the blade", "change", "whetstone", "surface", "other", ["knife"], becomes="both sides are sharp")])
+    assert [s["action"] for s in t["steps"]] == ["wipe", "wipe"]
+
+
+def test_a_square_cut_from_a_sheet_is_folded_as_a_square():
+    plan = {"title": "x", "kind": "craft", "scene": "table", "objects": [{"name": "paper", "shape": "custom"}, {"name": "scissors", "shape": "scissors"}, {"name": "glue", "shape": "glue"}], "steps": [
+        step("Cut a large square from the paper sheet", "cut", "paper", "sheet", "other", ["scissors"], becomes="a perfect square of paper"),
+        step("Rotate the square so it looks like a diamond", "change", "paper", "whole", "turned", becomes="a diamond"),
+        step("Fold the left and right corners to meet in the center", "change", "paper", "sides", "other", becomes="two side flaps meet in the middle"),
+        step("Apply glue to the edges of the bottom flap", "spray", "paper", "edges", "other", ["glue"]),
+        step("Apply a thin line of glue to the other flap", "change", "paper", "edges", "other", ["glue"], becomes="it is sticky"),
+        step("Press the bottom flap onto the side flaps", "press", "paper", "pocket", "other", becomes="a sealed pouch"),
+        step("Fold the top corner down to close the envelope", "change", "paper", "top", "other", becomes="a closed envelope")]}
+    t = planner.tidy(plan, "make a paper envelope")
+    paper = next(o for o in t["objects"] if o["id"] == "paper")
+    assert [s["action"] for s in t["steps"]] == ["cut", "check", "change", "wipe", "wipe", "press", "change"]
+    assert list(paper["looks"]) == ["step_3", "step_7"]                      # only the folds change its form
+    assert planner.sheet_of(paper).size() == (25.5, 25.5)                   # 18 cm a side, standing on its corner
+
+
+def test_a_door_that_is_worked_on_but_not_listed_is_there():
+    t = drawn("my office door squeaks", [("new oil", "bottle"), ("towel", "towel"), ("hammer", "hammer")], [
+        step("Tap the hinge pin upward with the hammer until it pops out", "hit", "door", "hinge pin", "out", ["hammer"]),
+        step("Wipe the pin with the towel", "wipe", "door", "hinge pin", "gone", ["towel"]),
+        step("Push the hinge pin back into the hinge", "insert", "door", "hinge pin", "in")])
+    assert "door" in {o["id"] for o in t["objects"]} and [s.get("at") for s in t["steps"]] == ["hinge_pin"] * 3
+    assert t["steps"][0]["after"] and t["steps"][2]["after"]
+
+
+def test_a_pin_that_is_laid_on_the_table_leaves_the_door_standing():
+    t = drawn("my office door squeaks", [("door", "custom"), ("hammer", "hammer")], [
+        step("Tap the hinge pin upward with the hammer until it pops out", "hit", "door", "hinge pin", "out", ["hammer"]),
+        step("Lay the hinge pin on the table", "place", "hinge pin", "hinge pin", "side"),
+        step("Push the hinge pin back into the top hinge", "insert", "door", "hinge pin", "in"),
+        step("Open and close the door several times", "change", "door", "door", "other", becomes="it is silent")])
+    assert [s.get("at") for s in t["steps"]] == ["hinge_pin"] * 3 + ["door"]
+    assert t["steps"][-1]["action"] == "check"
+
+
+def test_which_corner_of_a_square_that_stands_on_its_corner():
+    assert planner._tips("Fold the left and right corners to meet in the center") == ["left", "right"]
+    assert planner._tips("Fold the left side corner over to meet the right corner") == ["left"]
+    assert planner._tips("Fold the top left corner to the middle") == planner._tips("Fold the top corners down to the center line") == []
+
+
+def test_a_corner_that_is_not_in_the_top_layer_is_folded_all_the_same():
+    o = {"id": "paper", "name": "paper", "shape": "custom", "square": True, "diamond": True, "looks": {
+        f"step_{n}": {"say": say, "shows": say, "part": None, "result": None, "way": 0} for n, say in enumerate(("Fold the left corner into the center", "Fold the right corner into the center"))}}
+    job, answers = planner.building(o, "envelope"), [{"folds": [{"from": "top left corner", "to": "middle"}]}, {"folds": [{"from": "top right corner", "to": "middle", "layer": "top"}]}]
+    job.send(None)
+    try:
+        for a in answers:
+            job.send(a)
+    except StopIteration as done:
+        assert list(done.value["looks"]) == ["step_0", "step_1"]
+    else:
+        raise AssertionError("it asked again")
+
+
+def test_a_screwdriver_does_not_stay_in_the_screw():
+    t = drawn("fix a wobbly table", [("table", "custom"), ("screwdriver", "screwdriver")], [
+        step("Insert the screwdriver into a loose screw head", "insert", "table", "screw", "in", ["screwdriver"]),
+        step("Twist the screw clockwise until it is tight", "twist", "table", "screw", "turned", ["screwdriver"], direction="clockwise")])
+    assert t["steps"][0]["after"] == {"screwdriver": "rest"} and t["steps"][0]["at"] == "screw" and not t["steps"][0].get("words")
+
+
+def test_a_drain_tool_is_not_the_drain():
+    assert things.find("drain tool") is None and things.find("vacuum cleaner") == "vacuum" and things.find("keyboard key") == "keyboard"
+    t = drawn("unclog my bathroom drain", [("drain", "round"), ("cover", "round"), ("drain tool", "custom"), ("towel", "towel")], [
+        step("Remove the cover from the drain", "change", "cover", "cover", "off"),
+        step("Insert the drain tool into the drain until it hits the bottom", "insert", "drain", "drain", "other", ["drain tool"]),
+        step("Twist the drain tool clockwise to catch the hair", "twist", "drain tool", "shaft", None, ["drain tool"], direction="clockwise"),
+        step("Pull the drain tool upward slowly", "change", "drain tool", "shaft", "out", ["drain tool"])])
+    assert {o["id"] for o in t["objects"]} == {"drain", "drain_tool"}
+    assert [(s["uses"], s["target"], s.get("at")) for s in t["steps"][1:]] == [(["drain_tool"], "drain", "drain")] * 3
+    assert not any(k.startswith("drain.") for s in t["steps"][1:] for k in s.get("after", {}))                      # the drain stays where it is
+
+
+def test_the_tape_is_rubbed_where_it_was_put():
+    t = drawn("fix a ripped page in a book", [("book", "custom"), ("tape", "spool"), ("towel", "towel")], [
+        step("Place the tape strip over the tear", "press", "book", "pages", "other", ["tape"], becomes="it is taped"),
+        step("Rub the tape gently with a clean cloth", "wipe", "tape", "strip", "other", ["towel"])])
+    assert t["steps"][1]["target"] == "book" and t["steps"][1]["uses"] == ["towel"] and t["steps"][1]["action"] == "wipe"
+
+
+def test_the_last_look_is_at_a_thing_that_stands():
+    t = drawn("my watch battery is dead", [("watch", "round")], [
+        step("Lay the watch face down", "place", "watch", "case", "over"),
+        step("Lift the back cover away", "remove", "watch", "back cover", "off"),
+        step("Press the back cover on until it clicks", "press", "watch", "back cover", "on"),
+        step("Check the watch face to see if the hands are moving", "check", "watch", "hands", "other")])
+    assert t["steps"][-2]["say"] == "Turn the watch the right way up again."
+
+
+def test_a_thing_taken_off_the_table_stays_in_one_piece():
+    t = drawn("how do i iron a shirt", [("iron", "custom")], [step("Remove the iron from the table and let it cool", "remove", "iron", "body", "off", ["iron"])])
+    assert t["steps"][0]["action"] == "check" and not t["steps"][0].get("after")
+
+
+def tallest(t):
+    parts = next(o["build"] for o in t["objects"] if o["id"] == "laptop")
+    return max(p["at"][1] for p in parts if "at" in p)
+
+
+def test_a_laptop_is_shut_before_it_is_turned_over():
+    t = drawn("my laptop fan is loud", [("laptop", "custom"), ("screwdriver", "screwdriver")], [
+        step("Place the laptop face down on a soft towel", "place", "laptop", "base", "over"),
+        step("Lift the bottom cover away", "remove", "laptop", "bottom cover", "off", ["screwdriver"]),
+        step("Place the bottom cover back onto the base", "place", "laptop", "bottom cover", "on"),
+        step("Turn on the laptop and test the fan", "check", "laptop", "keyboard", "other")])
+    assert tallest(t) < 6, "the screen lies on the keyboard"
+    assert [s["say"] for s in t["steps"]][2:] == ["Place the bottom cover back onto the base", "Turn the laptop the right way up again.", "Open the laptop.", "Turn on the laptop and test the fan"]
+    assert tallest(drawn("my laptop key is stuck", [("laptop", "custom")], [step("Lift the key off", "remove", "laptop", "key", "off")])) > 10, "nobody turns it over: it stays open"
+
+
+def test_one_key_is_not_all_the_keys():
+    parts = things.names("keyboard")
+    assert things.match(parts, "key") == "key" and things.match(parts, "keys") == "keys"
+    assert things.spoken(parts, "Remove a stuck key") == "key" and things.spoken(parts, "Wipe the keys") == "keys"
+    t = drawn("clean my keyboard", [("keyboard", "custom"), ("keycap puller", "custom")], [
+        step("Flip the keyboard over on the table", "flip", "keyboard", "body", "over"),
+        step("Pull the keycap puller up to remove a stuck key", "remove", "keyboard", "key", "off", ["keycap puller"]),
+        step("Press the key back onto the switch until it clicks", "press", "keyboard", "key", "on"),
+        step("Turn the keyboard back to its upright position", "flip", "keyboard", "body", "upright")])
+    assert [s.get("at") for s in t["steps"]][1:3] == ["key", "key"] and len(t["steps"]) == 4

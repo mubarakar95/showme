@@ -427,6 +427,11 @@ class Body:
         """Puts every part where it must have been before the first thing that happens to it: what is put on was off, a door
         that nobody opens but that is reached behind was open, and what is worked on from below was turned over."""
         seen, came_off = set(), set()
+        stands_open = self.able("closed")                     # a laptop is shut before it is laid on its face
+        first = next((i for i, (n, r) in enumerate(results) if r in ("over", "side") or n and n == stands_open), None)
+        if first is not None and results[first][1] in ("over", "side") and "shut" in self.joints.get(stands_open, {}):
+            self.step(stands_open, "closed")
+            seen.add(stands_open)
         for name, result in results:
             name = "" if result in ("over", "side", "upright") else name or self.able(result) or ""
             j = self.joints.get(name, {})

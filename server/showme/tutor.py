@@ -296,5 +296,5 @@ def written(d, titles: list[str]) -> dict:
                          f"words only. {check}", "tutorial": t, "suggestions": []}
     which = f"step {words[0]} is" if len(words) == 1 else f"steps {', '.join(map(str, words[:-1]))} and {words[-1]} are" if words else ""
     drawn = f"I couldn't draw every step: {which} in words only. " if words else ""
-    return {"reply": f"Here's how: {t['title'].lower()}, in {n} step{'s' if n > 1 else ''}. The drawings are simple sketches. {drawn}{check}",
+    return {"reply": f"Here's how: {t['title'].lower()}, in {n} step{'s' if n > 1 else ''}. {drawn}{check}",
             "tutorial": t, "suggestions": []}

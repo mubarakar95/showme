@@ -346,6 +346,12 @@ def shade(c: str, k: float) -> str:
     return "#" + "".join(f"{round(min(255, x * k) if k < 1 else x + (255 - x) * (k - 1)):02x}" for x in v)
 
 
+def lifted(c: str, least: int) -> str:
+    """A colour light enough that the edges and the parts can still be told apart."""
+    v = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    return c if max(v) >= least else "#" + "".join(f"{x + least - max(v):02x}" for x in v)
+
+
 def zipper(m, x, z0, z1, y, gap=0.0, w=1.0, teeth=STEEL, at=0.35, tape=None):
     """Two rows of teeth that meet below the slider and part above it (the far side is up)."""
     zs = z1 + (z0 - z1) * at
@@ -555,6 +561,7 @@ def glasses(m, c):
 
 @thing("laptop", "laptop|notebook computer|macbook|chromebook|(laptop|computer) (fan|screen|battery|keyboard)", "#aab0b7", "table")
 def laptop(m, c):
+    c = lifted(c, 0x66)
     d = shade(c, 0.82)
     m.box("base", (38, 0.7, 26), (0, 2.1, 0), c, "metal", round=0.3)
     for x, z, w, dd in ((-18.7, 0, 0.6, 26), (18.7, 0, 0.6, 26), (0, -12.7, 38, 0.6), (0, 12.7, 38, 0.6)):
@@ -577,7 +584,7 @@ def laptop(m, c):
     m.box("battery", (30, 0.9, 8), (0, 1.1, 6), "#2c3036", "plastic", round=0.2, face=[0, -1, 0])
     m.box("memory", (9, 0.4, 3.4), (6, 0.9, -5), "#1d6b45", "plastic", face=[0, -1, 0])
     m.box("charging port", (0.3, 0.8, 2), (-19.05, 1.3, -8), BLACK, "metal", face=[-1, 0, 0])
-    m.joint("screen", shut=([0, 2.6, -13.2], [1, 0, 0], 98))
+    m.joint("screen", shut=([0, 3.5, -11.85], [1, 0, 0], 98))
     m.joint("bottom cover", flat=False)
 
 
@@ -663,7 +670,29 @@ def cable(m, c):
     m.fault("frayed part")
 
 
-@thing("fan", "(desk |standing |electric |pedestal |extractor |bathroom |ceiling )?fan", "#e8eaea", "table")
+@thing("ceiling_fan", "ceiling fan", "#8a5a34", "floor")
+def ceiling_fan(m, c):
+    m.box("wall", (84, 68, 1.6), (0, 34, -34.8), "#dfe4e2", "paint")
+    m.box("ceiling", (34, 1.6, 47), (0, 67.2, -10.6), "#f4f4f1", "paint", face=[0, -1, 0])
+    m.cyl("ceiling plate", 13, 4, (0, 64.4, 0), STEEL, "metal", taper=1.3)
+    m.cyl("rod", 2.4, 14, (0, 56, 0), STEEL, "metal")
+    m.cyl("motor", 17, 7, (0, 46, 0), STEEL, "metal", taper=0.8)
+    for i in range(5):
+        a = math.radians(72 * i - 60)
+        x, z = math.cos(a), -math.sin(a)
+        m.box("blade brackets", (8, 0.7, 3), (10.4 * x, 43.4, 10.4 * z), STEEL, "metal", [0, 72 * i - 60, 0], round=0.3, spot=[5.2, 44, 9])
+        m.box("blades", (27, 0.8, 8.4), (25 * x, 44, 25 * z), c, "wood", [0, 72 * i - 60, 0], round=0.4, spot=[17.4, 44.6, 30.2])
+        for r in (12, 14):
+            m.screw("blade screws", (r * x, 44.6, r * z), 1.5, 1.6)
+    m.add("light", "dome", "#fbf6e6", "glass", size=[13, 6, 13], at=[0, 40.4, 0], turn=[180, 0, 0], face=[0, 0, 1])
+    m.cord("pull chain", [[7, 42.6, 4.4], [7.4, 36, 4.6], [7.4, 28, 4.6]], 0.5, STEEL, "chrome", spot=[7.4, 29, 4.9])
+    m.ball("pull chain", 1.8, (7.4, 27.2, 4.6), c, "wood")
+    m.joint("blades", turned=40)
+    m.joint("pull chain", down=[0, -3, 0])
+    m.joint("ceiling plate", down=[0, -9, 0])
+
+
+@thing("fan", "(desk |standing |electric |pedestal |extractor |bathroom )?fan", "#e8eaea", "table")
 def fan(m, c):
     m.cyl("base", 18, 2, (0, 1, 0), c, "plastic", taper=0.86)
     m.cyl("base", 2.4, 12, (0, 7, 0), c, "plastic")
@@ -1540,7 +1569,7 @@ def candle(m, c):
 
 # What is fixed to what: it goes along when that opens or comes off.
 FIXED = {k: {a.strip().replace(" ", "_"): b.strip().replace(" ", "_") for a, b in (x.split(">") for x in v.split(","))} for k, v in {
-    "drawers": "handle>drawer, top handle>top drawer, bottom handle>bottom drawer", "cupboard": "handle>door", "door": "handle>door, latch>door, lock>door, handle screws>handle",
+    "ceiling_fan": "blade screws>blades", "drawers": "handle>drawer, top handle>top drawer, bottom handle>bottom drawer", "cupboard": "handle>door", "door": "handle>door, latch>door, lock>door, handle screws>handle",
     "window": "glass>sash, seal>sash, handle>sash, other seal>other sash", "shelf": "screws>bracket, other screws>other bracket", "belt": "buckle pin>buckle", "suitcase": "wheel screw>wheel",
     "bag": "buckle>strap", "glasses": "nose pad>frame", "laptop": "cover screws>bottom cover", "phone": "speaker>screen, crack>screen, camera>back cover", "headphones": "cushion>cup, other cushion>other cup",
     "printer": "paper>paper tray", "watch": "pin>strap, other pin>other strap, glass>face, hands>face", "torch": "lens>head", "smoke_alarm": "test button>cover",
@@ -1599,7 +1628,7 @@ def _made(key: str, color: str) -> tuple:
 def make(key: str, color: str = "", about: str = "") -> tuple[list[dict], dict, dict | None]:
     """(parts, joints, how it is held if it is a tool) of a ready-made thing. ``about``: what the tutorial says; a fault that it
     doesn't mention is left out."""
-    parts, joints, tool, faults = _made(key, color if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") else "")
+    parts, joints, tool, faults = _made(key, lifted(color, 0x38) if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") else "")
     off = {f for f in faults if not any(w[:5] in about.lower() for w in f.split("_") if w not in ("loose", "part", "broken"))}
     return [dict(p) for p in parts if p["of"] not in off], joints, dict(tool) if tool else None
 
@@ -1618,6 +1647,9 @@ NOT = re.compile(r"\brolling pin|\b(ice|chocolate|candy|snack|soup|tin|milk|juic
 SMALL = {"screw_part", "nut_part", "spring_part", "patch_part"}                       # loose parts: they belong to a bigger thing if there is one
 
 
+IMPLEMENT = re.compile(r"\b(tools?|puller|remover|snake|auger|opener|kit|cleaner)$")
+
+
 def find(name: str) -> str | None:
     """The ready-made thing a name stands for: the longest match wins, so "bicycle chain" is a bicycle and "smoke alarm" no alarm clock."""
     n = re.sub(r"[^a-z0-9' -]", " ", name.lower()).strip()
@@ -1629,7 +1661,16 @@ def find(name: str) -> str | None:
             got = len(m[0]) + (2 if m.end() == len(n) else 0)          # the last word says what it is
             if got > size:
                 best, size = key, got
+    if best and IMPLEMENT.search(n) and not THINGS[best]["tool"] and not re.search(rf"(?:{THINGS[best]['names'].pattern})$", n):
+        return None                                                    # a drain tool is not a drain
     return best
+
+
+def in_full(name: str, text: str) -> str:
+    """What the request calls it: "fan", after "my ceiling fan wobbles", is the ceiling fan."""
+    n, own = re.sub(r"[^a-z0-9' -]", " ", text.lower()), name.lower().strip()
+    full = [m[0] for t in THINGS.values() for m in t["names"].finditer(n) if m[0].endswith(" " + own)]
+    return max(full, key=len, default=name)
 
 
 def mentioned(text: str) -> list[str]:
@@ -1690,6 +1731,9 @@ jam: jammed
 tank reservoir: tank cistern
 gear: cassette derailleur
 grille guard: grille
+hub: motor
+canopy: ceiling plate
+downrod: rod
 heater: panel
 interior inside exterior outside surface: body wall
 button: switch button
@@ -1719,6 +1763,8 @@ def match(parts: list[str], text: str, sure: bool = False) -> str | None:
             elif w == said[-1] and sure:
                 score = -9
         score -= 0.1 * len(own) + (0.8 if own[0] == "other" and not re.search(r"\b(other|second|remaining|rest)\b", text.lower()) else 0)
+        if score > 0 and name.replace("_", " ") == str(text).lower().replace("_", " ").strip():
+            score += 0.05                                              # "key" is one of them, "keys" is all
         if score > most + 1e-6:
             best, most = name, score
     return best if most > (1.2 if sure else 0.5) else None
@@ -1732,12 +1778,12 @@ def spoken(parts: list[str], say: str) -> str | None:
         if own[0] == "other" and not re.search(r"\bother\b", text):
             continue
         for words, full in ((own, 1), (own[-1:], 0)):
-            m = re.search(r"\b" + r"[ -]?".join(re.escape(_one(w).removesuffix("y")) + (r"(?:y|ies)" if _one(w).endswith("y") else r"(?:s|es)?") for w in words) + r"\b", text)
+            m = re.search(r"\b" + r"[ -]?".join(re.escape(_one(w).removesuffix("y")) + (r"(?:ys?|ies)" if _one(w).endswith("y") else r"(?:s|es)?") for w in words) + r"\b", text)
             if m:
-                found.append((m.start(), -m.end(), -full, len(own), name))
+                found.append((m.start(), -m.end(), -full, m[0].split()[-1] != own[-1], len(own), name))
                 break
     found = [f for f in found if not any(g[0] <= f[0] and g[1] <= f[1] and g[:2] != f[:2] for g in found)]       # "hinge" in "hinge screws"
-    return min(found)[4] if found else None                                 # the same words can end two names: the plainest is meant
+    return min(found)[-1] if found else None                                 # the same words can end two names: the plainest is meant
 
 
 FASTENER = re.compile(r"(^|_)(screws?|bolts?|nuts?|kingpin)$")
