@@ -207,7 +207,13 @@ def blood_pressure_monitor(m, c):
     for p in m.parts:
         if p["of"] == "button":
             p["at"] = [-1.8, 6.5, -2]
-    m.cord("tube", [[-8, 3, -7], [-4, 1, -13], [8, 1, -12], [13, 4, -5]], 0.9, DARK, "rubber")
+    m.box("contacts", (11.4, 3.6, 0.3), (-9, 3.2, -7), DARK, "plastic", round=0.1, face=[0, 0, -1])
+    m.cyl("battery", 2, 9, (-9, 3.2, -7.2), "#d08a2a", "metal", "x", face=[0, 0, -1])
+    m.cyl("battery", 0.8, 0.8, (-4.2, 3.2, -7.2), STEEL, "metal", "x")
+    m.box("battery cover", (12, 4.2, 0.5), (-9, 3.2, -8.5), shade(c, 0.9), "plastic", round=0.2, face=[0, 0, -1])
+    m.joint("battery cover", out=[0, 0, -12])
+    m.joint("battery", behind="battery_cover", out=[0, 0, -9])
+    m.cord("tube", [[0, 3, -7], [1, 1, -13], [8, 1, -12], [13, 4, -5]], 0.9, DARK, "rubber")
     m.add("cuff", "tube", "#3f5f8a", "cloth", size=[15, 14, 15], at=[15, 7.4, 0], thick=1, face=[0, 0, 1])
 
 

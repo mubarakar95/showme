@@ -848,3 +848,51 @@ def bath_scale(m, c):
     m.box("battery cover", (8, 0.4, 5), (0, 0.3, 4), BLACK, "plastic", face=[0, -1, 0])
     m.cyl("battery", 4, 0.7, (0, 0.9, 4), STEEL, "chrome", face=[0, -1, 0])
     m.joint("battery", behind="battery_cover")
+
+
+@thing("hookah", r"hookahs?|shishas?( pipe)?|water pipe", "#2d6b86", "table")
+def hookah(m, c):
+    m.ball("base", (17, 15, 17), (0, 8, 0), c, "glass", face=[0, 0, 1])
+    m.cyl("base", 13, 1.4, (0, 0.8, 0), shade(c, 0.8), "glass")
+    m.cyl("base", (6, 9), 7, (0, 17, 0), c, "glass")
+    m.ball("water", (13, 8, 13), (0, 5.6, 0), "#a9d3e2", "clear")
+    m.cyl("grommet", 5.4, 1.4, (0, 20.8, 0), BLACK, "rubber", face=[0, 1, 0])
+    m.cyl("stem", 2, 34, (0, 24, 0), STEEL, "chrome", face=[0, 0, 1], spot=[0, 30, 1])
+    for y, d in ((23, 5.6), (27, 4), (33, 4.4)):
+        m.ball("stem", (d, 3, d), (0, y, 0), "#c9a24b", "brass")
+    m.cyl("tray", 13, 0.7, (0, 38.6, 0), "#c9a24b", "brass", face=[0, 1, 0])
+    m.cyl("bowl", (6.4, 3), 5.4, (0, 42, 0), "#a5522f", "ceramic", face=[0, 1, 0])
+    m.cyl("bowl", 5.2, 0.3, (0, 44.7, 0), "#3a2a22", "ceramic")
+    m.cord("hose", [[1.4, 26, 0], [6, 28, 2], [14, 20, 5], [17, 6, 8], [22, 1, 10], [30, 1, 8], [32, 1, 0], [26, 1, -5]], 1.5, "#7a2230", "cloth", spot=[14, 20, 5])
+    m.cord("mouthpiece", [[26, 1, -5], [21, 1.2, -8], [15, 1.4, -9]], 1.3, STEEL, "chrome")
+    m.joint("mouthpiece", **{"with": "hose"})
+    m.joint("hose", out=[10, 0, 4])
+    m.joint("bowl", out=[0, 8, 0], **{"with": "stem"})
+    m.joint("tray", behind="bowl", out=[0, 8, 0], **{"with": "stem"})
+    m.joint("stem", out=[0, 30, 0])
+
+
+@thing("typewriter", r"type ?writers?", "#3f6f73", "table")
+def typewriter(m, c):
+    m.box("body", (36, 6, 34), (0, 4, 0), c, "paint", round=1.6, face=[0, 0, 1])
+    m.box("body", (36, 6, 17), (0, 9.6, -8), c, "paint", round=1.4)
+    F.feet(m, "body", 30, 28)
+    for r in range(4):
+        y, z = 10.4 - 1.1 * r, 3.4 + 3.4 * r
+        m.row("keys", [[-13.6 + 0.8 * r, y, z], [13 + 0.8 * r, y, z]], (2.1, 0.9, 2.1), "#f2eee0", "plastic", gap=2.75, piece="round", face=[0, 1, 0])
+    m.box("space bar", (17, 0.9, 1.8), (0, 7.4, 15.8), "#f2eee0", "plastic", round=0.4, face=[0, 1, 0])
+    m.cyl("platen", 4.4, 32, (0, 16.4, -11), BLACK, "rubber", "x", face=[0, 0, 1])
+    for x, of in ((-1, "platen knob"), (1, "other platen knob")):
+        m.cyl(of, 3.6, 2.6, (x * 18, 16.4, -11), DARK, "plastic", "x", face=[x, 0, 0])
+    m.box("carriage", (34, 2, 6), (0, 13.6, -12), STEEL, "metal", round=0.4)
+    m.cord("return lever", [[-15, 15, -8.6], [-20, 17, -6], [-23, 18, -3]], 0.8, STEEL, "chrome")
+    m.band("paper", [[0, 14.6, -8.7], [0, 17, -8.6], [0, 19.4, -10], [0, 26, -13], [0, 33, -15]], 21, 0.15, "#fbfaf4", "paper", face=[0, 0, 1])
+    m.box("spool holder", (28, 0.8, 7), (0, 12.9, -2.6), "#2f3439", "metal", round=0.3)
+    m.row("type bars", [[x, 14.2, z] for x, _, z in arc(16, 4.2, start=200, end=340, cz=2.4)], (0.5, 0.5, 3), "#c5cacf", "chrome", gap=0.8, face=[0, 1, 0])
+    for x, of in ((-1, "ribbon spool"), (1, "other ribbon spool")):
+        m.cyl(of, 7.4, 0.5, (x * 10.4, 13.8, -2.6), STEEL, "metal")
+        m.cyl(of, 5.8, 1.4, (x * 10.4, 14.6, -2.6), BLACK, "cloth")
+        m.cyl(of, 7.4, 0.5, (x * 10.4, 15.5, -2.6), STEEL, "metal", face=[0, 1, 0])
+        m.screw("screw" if x < 0 else "other screw", (x * 10.4, 16.2, -2.6), 1.8, 1.2)
+        m.joint(of, out=[x * 14, 12, 8], behind="screw" if x < 0 else "other_screw")
+    m.cord("ribbon", [[-7.6, 14.7, -3.4], [-3.4, 15.4, -7.6], [3.4, 15.4, -7.6], [7.6, 14.7, -3.4]], 0.9, "#1c1c1f", "cloth", spot=[0, 15.4, -7.4])

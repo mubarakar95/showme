@@ -273,3 +273,42 @@ def test_mesh_lies_on_the_table():
     b = moves.Body(*things.make("air_conditioner")[:2])
     b.step("filter", "off")
     assert -0.3 < min(moves.extent(p)[0][1] for p in b.now("filter") if p["form"] != "row") < 1
+
+
+def test_the_remote_of_the_ac_is_opened_and_not_the_ac():
+    battery = [{"say": "Open the battery cover on the back of the remote.", "action": "open", "target": "remote", "part": "battery cover", "result": "open"},
+               {"say": "Remove the old battery from the remote.", "action": "remove", "target": "remote", "part": "battery", "result": "off"}]
+    things_ = [("air conditioner", "box"), ("remote", "button")]
+    t = steps(things_, [*battery, {"say": "Open the front panel.", "action": "open", "target": "air conditioner", "part": "front panel"}], "AC is not turning on")
+    assert [(s["target"], s["at"]) for s in t["steps"]] == [("remote", "battery_cover"), ("remote", "battery"), ("air_conditioner", "front_panel")]
+    t = steps(things_, [{"say": "Press the button on the remote.", "action": "press", "target": "remote", "part": "button"}], "AC is not turning on")
+    assert t["steps"][0]["target"] == "air_conditioner"                     # it hangs next to it
+
+
+def test_a_cork_is_pulled_and_not_pushed():
+    t = steps([("wine bottle", "bottle"), ("foil", "custom"), ("corkscrew", "lever"), ("cork", "round")], [
+        {"say": "Cut the foil around the neck of the bottle.", "action": "cut", "uses": ["corkscrew"], "target": "wine bottle", "part": "neck", "result": "other"},
+        {"say": "Insert the screw into the center of the cork.", "action": "insert", "uses": ["corkscrew"], "target": "cork", "part": "center", "result": "in"},
+        {"say": "Pull the lever upwards to lift the cork out of the bottle.", "action": "change", "uses": ["corkscrew"], "target": "cork", "part": "center", "result": "off"}], "how do I open a wine bottle")
+    b = next(o for o in t["objects"] if o["id"] == "wine_bottle")
+    assert b["thing"] == "wine_bottle" and [(k["part"], k["result"]) for k in b["looks"].values()] == [("foil", "off"), ("cork", "off")]
+    t = steps([("wine bottle", "bottle"), ("pan", "pan")], [{"say": "Pour a splash of wine into the pan.", "action": "pour", "uses": ["wine bottle"], "target": "pan"}], "how to deglaze a pan")
+    assert t["objects"][0]["shape"] == "bottle" and "thing" not in t["objects"][0]
+
+
+def test_what_is_back_on_is_not_put_back_twice():
+    t = steps([("skateboard", "board"), ("wrench", "wrench"), ("new wheel", "round"), ("new bearing", "round")], [
+        {"say": "Place the skateboard upside down on the table.", "action": "flip", "target": "skateboard", "result": "over"},
+        {"say": "Twist the nut anticlockwise until it comes off.", "action": "twist", "uses": ["wrench"], "target": "skateboard", "part": "nut", "direction": "anticlockwise"},
+        {"say": "Pull the old wheel off the axle.", "action": "remove", "target": "skateboard", "part": "wheel", "result": "off"},
+        {"say": "Press the new bearing into the new wheel.", "action": "press", "uses": ["new bearing"], "target": "new wheel", "part": "bearing", "result": "in"},
+        {"say": "Slide the new wheel onto the axle.", "action": "insert", "uses": ["new wheel"], "target": "skateboard", "part": "wheel", "result": "on"},
+        {"say": "Twist the nut clockwise until it is tight.", "action": "twist", "uses": ["wrench"], "target": "skateboard", "part": "nut", "direction": "clockwise"},
+        {"say": "Flip the skateboard back over.", "action": "flip", "target": "skateboard", "result": "upright"}], "how to replace a skateboard wheel")
+    looks = [(k["part"], k["result"]) for k in t["objects"][0]["looks"].values()]
+    assert looks == [(None, "over"), ("nut", "off"), ("wheel", "off"), ("new_bearing", "on"), ("new_wheel", "on"), ("nut", "on"), (None, "upright")]
+
+
+def test_a_button_was_there_all_along():
+    t = steps([("monitor", "custom")], [{"say": "Press the start button on the monitor.", "action": "press", "uses": ["monitor"], "target": "monitor", "part": "button", "result": "other", "becomes": "The display lights up."}], "how to use a blood pressure monitor")
+    assert "after" not in t["steps"][0] and t["steps"][0]["at"] == "button"

@@ -1210,17 +1210,16 @@ def bicycle(m, c):
 
 @thing("skateboard", "skate ?board|longboard|(kick ?|push )?scooter|roller ?(blade|skate)s?", "#a8552e", "table")
 def skateboard(m, c):
-    """Wheels up."""
-    m.slab("deck", [(-27, 0), (-24, -5.6), (-15, -7), (15, -7), (24, -5.6), (27, 0), (24, 5.6), (15, 7), (-15, 7), (-24, 5.6)], 1.4, (0, 0.8, 0), c, "wood", round=0.5, smooth=True)
+    m.slab("deck", [(-27, 0), (-24, -5.6), (-15, -7), (15, -7), (24, -5.6), (27, 0), (24, 5.6), (15, 7), (-15, 7), (-24, 5.6)], 1.4, (0, 7.6, 0), c, "wood", round=0.5, smooth=True)
     for x, k in ((-15, "other "), (15, "")):
-        m.box(k + "truck", (6, 1.6, 6), (x, 2.4, 0), STEEL, "metal", round=0.4)
-        m.cyl(k + "truck", 2.4, 13, (x, 5.4, 0), STEEL, "metal", "z")
-        m.cyl(k + "kingpin", 2, 3.4, (x - 2.4, 5, 0), BRASS, "brass", form="hex")
+        m.box(k + "truck", (6, 1.6, 6), (x, 6.2, 0), STEEL, "metal", round=0.4)
+        m.cyl(k + "truck", 2.4, 13, (x, 3.3, 0), STEEL, "metal", "z")
+        m.cyl(k + "kingpin", 2, 3.4, (x - 2.4, 3.8, 0), BRASS, "brass", form="hex")
         for z in (-7.6, 7.6):
             of = "wheel" if x > 0 < z else "other wheels"
-            m.cyl(of, 6.4, 4, (x, 5.4, z), "#efe9d8", "rubber", "z", face=[0, 0, 1] if z > 0 else None)
-            m.cyl("bearing" if of == "wheel" else of, 2.8, 4.3, (x, 5.4, z), STEEL, "chrome", "z", face=[0, 0, 1] if z > 0 else None)
-            m.cyl("nut" if of == "wheel" else of, 1.6, 1.4, (x, 5.4, z + (2.8 if z > 0 else -2.8)), BRASS, "brass", "z", form="hex", face=[0, 0, 1] if z > 0 else None)
+            m.cyl(of, 6.4, 4, (x, 3.3, z), "#efe9d8", "rubber", "z", face=[0, 0, 1] if z > 0 else None)
+            m.cyl("bearing" if of == "wheel" else of, 2.8, 4.3, (x, 3.3, z), STEEL, "chrome", "z", face=[0, 0, 1] if z > 0 else None)
+            m.cyl("nut" if of == "wheel" else of, 1.6, 1.4, (x, 3.3, z + (2.8 if z > 0 else -2.8)), BRASS, "brass", "z", form="hex", face=[0, 0, 1] if z > 0 else None)
     m.joint("wheel", out=[0, 0, 9])
 
 

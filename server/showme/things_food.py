@@ -320,7 +320,7 @@ def peeler(m, c):
     m.box("blade", (5.4, 0.4, 1.4), (0, 0.6, 0), "#e4e7ea", "chrome", round=0.1)
 
 
-@thing("can_opener", r"(can|tin|bottle|jar|wine) ?openers?|cork ?screw|garlic (press|crusher)|nut ?cracker|ice cream scoop", "#c0392b", tool={"grip": [0, 13, 0], "thick": 4.4, "hold": "upright"})
+@thing("can_opener", r"(can|tin|bottle|jar|wine) ?openers?|garlic (press|crusher)|nut ?cracker|ice cream scoop", "#c0392b", tool={"grip": [0, 13, 0], "thick": 4.4, "hold": "upright"})
 def can_opener(m, c):
     for x in (-1, 1):
         m.cord("handles", [[0.4 * x, 5, 0], [1.8 * x, 10, 0], [2 * x, 18, 0]], 1.4, c, "rubber")
@@ -355,9 +355,34 @@ def measuring_cup(m, c):
     m.cord("handle", [[8.4, 16, 0], [14, 15, 0], [14, 5, 0], [8.4, 4, 0]], 1.6, c, "clear")
 
 
-@thing("wine", r"(wine|champagne|cocktail|martini|beer|drinking|tall|pint)[- ]?glass(es)?|glass of (wine|water|beer|juice|milk)|cocktail( shaker)?|smoothie|(iced |bubble )?(tea|coffee|latte)(?= (glass|drink))|champagne|cork", "#8c2f45", "kitchen")
+@thing("wine", r"(wine|champagne|cocktail|martini|beer|drinking|tall|pint)[- ]?glass(es)?|glass of (wine|water|beer|juice|milk)|cocktail( shaker)?|smoothie|(iced |bubble )?(tea|coffee|latte)(?= (glass|drink))|champagne", "#8c2f45", "kitchen")
 def wine(m, c):
     m.cyl("foot", 13, 0.7, (0, 0.4, 0), "#dfeaee", "clear")
     m.cyl("stem", 1.3, 13, (0, 7, 0), "#dfeaee", "clear")
     m.ball("bowl", (15, 20, 15), (0, 22, 0), "#dfeaee", "clear", face=[0, 0, 1])
     m.ball("drink", (13.6, 11, 13.6), (0, 18.4, 0), c, "glass", face=[0, 1, 0])
+
+
+@thing("wine_bottle", r"(red |white )?(wine|champagne|prosecco|cava|sparkling wine) bottles?|bottles? of ((red|white|sparkling) )?(wine|champagne|prosecco|cava)", "#2f4a37", "kitchen")
+def wine_bottle(m, c):
+    """Corked, with the foil over it."""
+    m.cyl("bottle", 9, 20, (0, 10.2, 0), c, "glass", round=0.8, face=[0, 0, 1])
+    m.cyl("bottle", (3.4, 9), 5, (0, 22.6, 0), c, "glass")
+    m.cyl("neck", 3.3, 8, (0, 29, 0), c, "glass", face=[0, 0, 1])
+    m.cyl("rim", 3.9, 1.2, (0, 32.4, 0), c, "glass", face=[0, 1, 0])
+    m.cyl("label", 9.15, 10, (0, 10.5, 0), "#f2ead6", "paper", face=[0, 0, 1])
+    m.text("label", "WINE", (6, 2.4), (0, 11, 4.62), "#f2ead6", "#6d2233")
+    m.cyl("cork", 2.6, 5.4, (0, 30.7, 0), "#c99f6b", "wood", face=[0, 1, 0])
+    m.cyl("foil", 4.2, 5, (0, 31.3, 0), "#7d2436", "metal", face=[0, 0, 1])
+    m.joint("cork", behind="foil", out=[0, 14, 0])
+    m.joint("foil", out=[0, 12, 0])
+
+
+@thing("corkscrew", r"((winged|waiter'?s?|lever|wing) )?(cork ?screw|wine key|(wine|cork) (opener|puller|remover))s?", "#c0392b", tool={"grip": [0, 17, 0], "thick": 3.4, "hold": "upright"})
+def corkscrew(m, c):
+    m.cord("screw", [[0.9 * math.cos(a * 1.05), 0.4 + 0.42 * a, 0.9 * math.sin(a * 1.05)] for a in range(22)], 0.5, STEEL, "chrome", spot=[0, 4, 1])
+    m.cyl("body", 1.4, 8, (0, 12.6, 0), STEEL, "chrome")
+    m.cyl("collar", 4.6, 3, (0, 8.6, 0), "#b8bec4", "metal")
+    for x in (-1, 1):
+        m.cord("arms" if x < 0 else "lever", [[1.4 * x, 9.6, 0], [3.4 * x, 9, 0], [4.6 * x, 4, 0], [5, 0.8, 0] if x > 0 else [-5, 0.8, 0]], 1, STEEL, "metal")
+    m.box("handle", (11, 2.6, 2.6), (0, 17, 0), c, "wood", round=1.2)
