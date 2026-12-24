@@ -163,6 +163,18 @@ def test_the_site_says_where_a_question_goes(tmp_path):
     assert json.loads((asks / "static/library.json").read_text())["writer"] == "https://w.example"
 
 
+def test_the_phone_app_is_on_the_site_only_when_it_was_built(site, tmp_path):
+    app = tmp_path / "dist"
+    app.mkdir()
+    for f in ("index.html", "404.html", "metadata.json"):
+        (app / f).write_text(f)
+    has = build_site.build(tmp_path / "has", app=app)
+    assert 'href="app/"' in (has / "index.html").read_text() and (has / "static" / "media" / "app.mp4").exists()
+    assert (has / "app" / "index.html").exists() and (has / "404.html").read_text() == "404.html"      # any address in the app can be reloaded
+    assert not (has / "app" / "metadata.json").exists()
+    assert 'href="app/"' not in (site / "index.html").read_text() and not (site / "static" / "media" / "app.mp4").exists()
+
+
 def test_the_writer_has_todays_prompts():
     """writer/src/prompts.json is made by: python tools/build_site.py --prompts writer/src/prompts.json"""
     assert json.loads((ROOT / "writer/src/prompts.json").read_text()) == json.loads(json.dumps(build_site.prompts()))

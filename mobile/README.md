@@ -16,6 +16,9 @@ npx expo start       # scan the code with Expo Go, or press i / a / w for iOS si
 
 Checks: `npm test` (29 tests) and `npm run typecheck`.
 
+It is also [on the website](https://mubarakar95.github.io/showme/app/), to try without installing anything: `npm run site` makes that copy in `dist/`,
+and `tools/build_site.py --app` puts it there. On a wide screen it is shown at the size of a phone.
+
 ## What is native and what is embedded
 
 | | |

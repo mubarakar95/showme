@@ -14,7 +14,7 @@
     },
     "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
     "plugins": [
-      "expo-router",
+      ["expo-router", { "asyncRoutes": false }],
       ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#f3f5fa", "dark": { "backgroundColor": "#0b0d12" } }],
       ["expo-camera", { "cameraPermission": "ShowMe uses the camera to read the maths on your page. The picture stays on your phone.", "recordAudioAndroid": false }],
       ["expo-image-picker", { "photosPermission": "ShowMe opens the photo you choose to read the maths on it. The picture stays on your phone." }]

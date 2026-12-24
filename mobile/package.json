@@ -54,6 +54,7 @@
     "web": "expo start --web",
     "sync": "node scripts/sync.mjs",
     "postinstall": "node scripts/sync.mjs",
+    "site": "node scripts/site.mjs",
     "typecheck": "tsc --noEmit",
     "test": "jest"
   },

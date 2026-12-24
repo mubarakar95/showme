@@ -222,10 +222,12 @@ chromium --use-fake-device-for-media-stream --use-file-for-fake-video-capture=de
 ```bash
 python tools/build_site.py site
 python -m http.server -d site 8080
+# with the phone app in it, at /app/
+(cd mobile && npm install && SHOWME_BASE=/app npm run site) && python tools/build_site.py site --app mobile/dist
 ```
 
-The same app as plain files for any static host: the 27 tutorials, and the homework checker running in the visitor's
-browser. The checker is the server's own Python (Pyodide), with the handwriting reader in ONNX Runtime Web, so what people
+The same app as plain files for any static host: the 27 tutorials, the homework checker running in the visitor's
+browser, and [the phone app](https://mubarakar95.github.io/showme/app/) to try out. The checker is the server's own Python (Pyodide), with the handwriting reader in ONNX Runtime Web, so what people
 write and what their camera sees stays on their device. The first visit downloads about 25 MB from a public CDN and took
 about 11 seconds to be ready here, with a fast connection. Open requests need [the writer](#any-request), and the cooking coach needs the server.
 

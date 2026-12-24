@@ -5,6 +5,7 @@
   index.html      the front page (web/site/index.html)
   ask.html        the chat, answering from the library
   homework.html   the maths checker: the same Python as the server's, running in the visitor's browser
+  app/            with --app mobile/dist: the phone app (cd mobile && npm run site makes it)
 
 Python for the browser (Pyodide) and ONNX Runtime Web come from a public CDN when the homework page first needs them;
 --cdn points somewhere else, for tests.
@@ -66,7 +67,7 @@ def page(src: Path, changes: list[tuple[str, str]], app: bool = True) -> str:
     return s
 
 
-def build(out: Path, cdn: str | None = None, writer: str = WRITER) -> Path:
+def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | None = None) -> Path:
     if out.exists() and not (out / "static" / "library.json").exists() and any(out.iterdir()):
         raise SystemExit(f"{out} exists and isn't an earlier build of the site")
     shutil.rmtree(out, ignore_errors=True)
@@ -88,6 +89,14 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER) -> Path:
              ("Fix a dripping tap, flip a pancake, tie a bow tie. Pick one of 27 jobs and watch hands do it in 3D, one step at a time.",
               "Fix a dripping tap, flip a pancake, tie a bow tie: 27 jobs are ready to watch in 3D, one step at a time. Ask for anything else, and "
               "a language model writes the steps and sketches them for you.")] if writer else []
+    if app:
+        shutil.copytree(app, out / "app", ignore=shutil.ignore_patterns("404.html", "metadata.json"))
+        shutil.copy(app / "404.html", out / "404.html")                 # so an address inside the app can be opened or reloaded
+    else:
+        s = (WEB / "site" / "index.html").read_text()
+        front.append((s[s.index('    <a class="phone"'):s.index('    <section class="how">')], ""))
+        for f in ("app.mp4", "app.jpg"):
+            (static / "media" / f).unlink()
     asking = [("""\n      <div id="starters"></div>""", """\n      <p class="small">These are ready to play. Ask for anything else and a language model writes it, in about a minute; """
                """your question is sent to it.</p>\n      <div id="starters"></div>""")] if writer else []
     (out / "index.html").write_text(page(WEB / "site" / "index.html", front, app=False))
@@ -110,6 +119,7 @@ if __name__ == "__main__":
     ap.add_argument("--library", metavar="FILE", help="only write library.json there: the phone app keeps it as mobile/src/shared/library.json")
     ap.add_argument("--prompts", metavar="FILE", help="only write prompts.json there: the writer keeps it as writer/src/prompts.json")
     ap.add_argument("--writer", default=WRITER, help="the address of writer/, for tests")
+    ap.add_argument("--app", type=Path, metavar="DIR", help="put the phone app on the site: mobile/dist, which npm run site makes")
     ap.add_argument("--cdn", help="where Pyodide and ONNX Runtime Web are, instead of cdn.jsdelivr.net")
     a = ap.parse_args()
     if a.library:
@@ -118,5 +128,5 @@ if __name__ == "__main__":
         Path(a.prompts).write_text(json.dumps(prompts(), ensure_ascii=False, indent=1) + "\n")
     if a.library or a.prompts:
         raise SystemExit
-    d = build(Path(a.out), a.cdn, a.writer)
+    d = build(Path(a.out), a.cdn, a.writer, a.app)
     print(f"{d}: {sum(f.stat().st_size for f in d.rglob('*') if f.is_file()) / 1e6:.1f} MB in {sum(f.is_file() for f in d.rglob('*'))} files")
