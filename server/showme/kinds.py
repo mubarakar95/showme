@@ -525,7 +525,7 @@ TYPES = {
     "bracket": (_bracket, "back", (50, 80), (40, 12), r"brackets?|mounts?|mounting .*|hangers?|rail mount|holders?"),
     "tip": (_tip, "front", (50, 50), (10, None), r"tips?|points?|needles?|probes?|spikes?|bits?|nibs?|stylus"),
     "magnet": (_magnet, "inside", (50, 50), (16, 12), r"magnets?"),
-    "string": (_rope, "top", (50, 50), (8, 40), r"strings?|laces?|ropes?|tassels?|tails?|drawstring|cords?"),
+    "string": (_rope, "top", (50, 50), (8, 40), r"strings?|wicks?|laces?|ropes?|tassels?|tails?|drawstring|cords?"),
     "bag": (_bag, "inside", (50, 45), (56, 66), r"(dust ?)?bags?|sacks?|pouch|pockets?|bladder"),
     "stuff": (_stuff, "inside", (50, 12), (60, 16), r"contents|filling|soil|sand|powder|pellets?|beans?|food|litter|salt|debris|dust|dirt|leaves|crumbs|ice|gravel|granules|grounds"),
     "liquid": (_water, "inside", (50, 20), (70, 24), r"water|liquid|oil|fluid|paint|juice|coolant|ink|glue"),

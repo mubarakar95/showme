@@ -327,6 +327,72 @@ def hedge_trimmer(m, c):
         F.cap(m, "oil cap", 3.6, BLACK, 0, 1)
 
 
+@thing("cage", r"((hamster|gerbil|mouse|rat|rabbit|guinea ?pig|pet|bird|budgie|parrot|dog|chinchilla|small|new|old) )*(cage|hutch|crate(?= .*(dog|pet)))|(hamster|gerbil|rabbit) (home|house|run)", "#4a7fb0", "table")
+def cage(m, c):
+    """A tray, bars all round, a lid of bars, a door in front; inside a wheel, and a bottle on the side."""
+    w, d, h = 46, 28, 30
+    m.box("base", (w + 2, 1, d + 2), (0, 0.6, 0), c, "plastic", round=0.4, face=[0, 0, 1])
+    for x, z, a, b in ((0, d / 2 + 0.6, w + 2, 1), (0, -d / 2 - 0.6, w + 2, 1), (w / 2 + 0.6, 0, 1, d + 2), (-w / 2 - 0.6, 0, 1, d + 2)):
+        m.box("base", (a, 7, b), (x, 4, z), c, "plastic", round=0.3, face=[0, 0, 1] if z > 0 else None)
+    m.box("floor", (w - 0.6, 2.4, d - 0.6), (0, 2.4, 0), "#e3c48f", "foam", round=0.8, face=[0, 1, 0])
+    for a, b, z in ((-w / 2, w / 2, -d / 2), (-w / 2, -8, d / 2), (8, w / 2, d / 2)):
+        m.row("bars", [[a, 3.7 + h / 2, z], [b, 3.7 + h / 2, z]], (0.35, h - 7.4, 0.35), STEEL, "metal", gap=1.9)
+    m.row("bars", [[-8, 27, d / 2], [8, 27, d / 2]], (0.35, 6, 0.35), STEEL, "metal", gap=1.9)
+    for x in (-w / 2, w / 2):
+        m.row("bars", [[x, 7.4 + (h - 7.4) / 2, -d / 2], [x, 7.4 + (h - 7.4) / 2, d / 2]], (0.35, h - 7.4, 0.35), STEEL, "metal", gap=1.9)
+    for y in (18, h):
+        m.cord("bars", [[-w / 2, y, -d / 2], [w / 2, y, -d / 2]], 0.5, STEEL, "metal")
+        for x in (-w / 2, w / 2):
+            m.cord("bars", [[x, y, -d / 2], [x, y, d / 2]], 0.5, STEEL, "metal")
+    m.cord("bars", [[-w / 2, h, d / 2], [w / 2, h, d / 2]], 0.5, STEEL, "metal", face=[0, 0, 1], spot=[-16, 20, d / 2])
+    m.row("lid", [[-w / 2, h + 0.8, 0], [w / 2, h + 0.8, 0]], (0.35, 0.35, d), STEEL, "metal", gap=1.9)
+    for z in (-d / 2, d / 2):
+        m.box("lid", (w + 1, 0.8, 0.8), (0, h + 0.8, z), c, "plastic", round=0.2, face=[0, 1, 0])
+    for x in (-w / 2, w / 2):
+        m.box("lid", (0.8, 0.8, d), (x, h + 0.8, 0), c, "plastic", round=0.2)
+    m.cord("handle", [[-5, h + 1.4, 0], [-4, h + 4.6, 0], [4, h + 4.6, 0], [5, h + 1.4, 0]], 1.1, c, "plastic")
+    m.joint("handle", **{"with": "lid"})
+    m.joint("lid", open=([0, h + 0.8, -d / 2], [1, 0, 0], -100))
+    m.row("door", [[-7.4, 15.8, d / 2 + 0.7], [7.4, 15.8, d / 2 + 0.7]], (0.35, 15.6, 0.35), STEEL, "metal", gap=1.8)
+    for y in (8, 23.6):
+        m.box("door", (15.6, 0.7, 0.7), (0, y, d / 2 + 0.7), c, "plastic", round=0.2, face=[0, 0, 1])
+    m.box("latch", (2, 3, 1), (6.4, 16, d / 2 + 1.4), c, "plastic", round=0.3, face=[0, 0, 1])
+    m.joint("latch", **{"with": "door"})
+    m.joint("door", open=([-7.8, 16, d / 2 + 0.7], [0, 1, 0], -110))
+    m.ring("wheel", 14, 3, (-13, 13, -5), "#e0a03c", "plastic", [90, 0, 0], face=[0, 0, 1])
+    m.row("wheel", [[-13 + 6.4 * math.cos(a / 3), 13 + 6.4 * math.sin(a / 3), -5] for a in range(20)], (0.4, 0.4, 4), "#c9822a", "plastic", closed=True, gap=1.6, face=[0, 0, 1])
+    m.cord("wheel", [[-13, 13, -7], [-16, 3.6, -8]], 0.8, STEEL, "metal")
+    m.cord("wheel", [[-13, 13, -7], [-10, 3.6, -8]], 0.8, STEEL, "metal")
+    m.cyl("water bottle", 5, 11, (w / 2 + 3.2, 21, 2), "#a9d4ea", "clear", face=[1, 0, 0])
+    m.cyl("water bottle", 5.2, 1.6, (w / 2 + 3.2, 15, 2), c, "plastic")
+    m.cord("water bottle", [[w / 2 + 3.2, 14.4, 2], [w / 2 + 2, 12.4, 2], [w / 2 - 2.6, 10.6, 2]], 0.8, STEEL, "chrome")
+    m.add("food bowl", "cup", "#c0392b", "clay", size=[8, 3.4, 8], at=[9, 5.2, 4], face=[0, 1, 0])
+    for n in ("wheel", "food bowl", "floor"):
+        m.joint(n, behind="lid")
+
+
+@thing("bee_smoker", r"(bee|beehive|hive|beekeep\w*('s)?|apiary) ?smoker", "#b9bec4", "outdoors")
+def bee_smoker(m, c):
+    """A can with a spout on a hinged lid, and the bellows behind it."""
+    m.add("can", "cup", c, "metal", size=[13, 22, 13], at=[-5, 11.4, 0], face=[0, 0, 1], spot=[-5, 11, 6.6])
+    for y in (1, 21.8):
+        m.ring("can", 13.4, 0.6, (-5, y, 0), shade(c, 0.85), "metal")
+    m.cyl("grate", 11.4, 0.6, (-5, 4, 0), DARK, "metal", face=[0, 1, 0])
+    m.joint("grate", behind="lid")
+    m.ball("fuel", (10.6, 8, 10.6), (-5, 9, 0), "#8a6a42", "foam", face=[0, 1, 0])
+    m.joint("fuel", behind="lid")
+    m.add("lid", "cone", c, "metal", size=[13.6, 11, 13.6], at=[-5, 27.8, 0], taper=0.34, face=[0, 0, 1], spot=[-5, 26, 6])
+    m.cyl("spout", 4.4, 6, (-7.8, 33.4, 0), c, "metal", [0, 0, 52], face=[-1, 0.4, 0])
+    m.joint("spout", **{"with": "lid"})
+    m.joint("lid", open=([1.8, 22.4, 0], [0, 0, 1], -105))
+    m.box("bellows", (1.4, 17, 12), (3.4, 12, 0), WOOD, "wood", round=0.4)
+    for i in range(4):
+        m.box("bellows", (1.1, 14.4 - (i % 2) * 1.4, 10.4 - (i % 2) * 1.4), (4.6 + 1.1 * i, 12, 0), "#5a3a26", "leather", round=0.4, face=[0, 0, 1] if i == 1 else None)
+    m.box("bellows", (1.4, 17, 12), (9.4, 12, 0), WOOD, "wood", round=0.4)
+    m.cyl("air holes", 1.2, 1.2, (2.4, 4.4, 0), BLACK, "metal", "x", face=[0, 0, 1], spot=[-5, 4, 6.6])
+    m.cord("hook", [[-11.6, 17, 0], [-14, 18, 0], [-14, 13, 0]], 0.7, STEEL, "metal")
+
+
 @thing("wheelbarrow", r"wheel ?barrow|garden cart|hand truck|sack truck|trolley", "#3f7f5a", "outdoors")
 def wheelbarrow(m, c):
     m.slab("tray", [[-18, -10], [15, -14], [15, 14], [-18, 10]], 1.2, (0, 13, 0), c, "metal", round=0.4)
@@ -491,7 +557,7 @@ def pressure_washer(m, c):
     m.cyl("nozzle", 2.2, 3.4, (22, 46.4, 0.8), "#c0392b", "plastic", face=[0, 0, 1])
 
 
-@thing("bird_feeder", r"bird (feeder|house|box|table|cage|bath)|nest box|cage", WOOD, "outdoors")
+@thing("bird_feeder", r"bird (feeder|house|box|table|bath)|nest box", WOOD, "outdoors")
 def bird_feeder(m, c):
     m.box("body", (17, 19, 14), (0, 32, 0), c, "wood", face=[0, 0, 1])
     m.cyl("hole", 5, 0.2, (0, 34, 7.05), BLACK, "paint", "z", face=[0, 0, 1])

@@ -231,9 +231,37 @@ def test_the_screws_of_a_pump_come_out_before_its_base_does():
 
 
 def test_other_heaters_are_no_radiators_and_a_bee_smoker_is_no_barbecue():
-    for name, asked in (("heater", "replace the wick in a paraffin heater"), ("smoker", "how to clean a beehive smoker")):
+    for name, asked, key in (("heater", "replace the wick in a paraffin heater", None), ("smoker", "how to clean a beehive smoker", "bee_smoker"), ("smoker", "clean my smoker", "bbq")):
         t = steps([(name, "custom")], [{"say": "Look at it.", "action": "check", "target": name}], asked)
-        assert "thing" not in t["objects"][0]
+        assert t["objects"][0].get("thing") == key
+
+
+def test_a_towel_under_the_drain_pan_and_not_the_ac_on_a_jug():
+    t = steps([("air conditioner", "custom"), ("towel", "towel"), ("water jug", "jug")], [{"say": "Place the towel under the drain pan to catch any residual water.", "action": "place", "uses": ["towel"], "target": "air conditioner", "part": "drain pan"}],
+              "why is water dripping from my split AC")
+    assert (t["steps"][0]["uses"], t["steps"][0]["target"]) == (["towel"], "air_conditioner")
+
+
+def test_what_is_poured_comes_in_something():
+    t = steps([("hamster cage", "box"), ("bedding", "bag"), ("lid", "plate"), ("water bottle", "bottle")], [
+        {"say": "Pour the bedding into the cage.", "action": "pour", "uses": ["bedding"], "target": "hamster cage", "part": "bottom"}, {"say": "Put the lid back onto the cage.", "action": "place", "uses": ["lid"], "target": "hamster cage", "part": "top"}])
+    shapes = {o["id"]: o["shape"] for o in t["objects"]}
+    assert shapes["bedding"] == "bag" and t["steps"][0]["uses"] == ["bedding"] and "water_bottle" not in t["steps"][1]["uses"]
+    t = steps([("stick", "custom"), ("pot", "pot")], [{"say": "Fill the pot halfway with water", "action": "pour", "uses": ["stick"], "target": "pot"},
+                                                 {"say": "Take the stick off the pot rim", "action": "remove", "uses": ["stick"], "target": "pot", "part": "clip", "result": "off"}], "how do I use a sous vide machine")
+    assert t["steps"][0]["uses"] == ["water"] and "after" not in t["steps"][1] and next(o for o in t["objects"] if o["id"] == "stick")["thing"] == "sous_vide"
+
+
+def test_a_plan_that_is_no_json_is_asked_for_again():
+    p, n = plan([("AC", "custom")], [{"say": "Open the front panel.", "action": "open", "target": "AC", "part": "front panel"}, {"say": "Slide out the filter.", "action": "remove", "target": "AC", "part": "filter"}, {"say": "Look inside.", "action": "check", "target": "AC"}]), []
+
+    def call(prompt, schema):
+        n.append(prompt)
+        return json.loads('{"title": "T", "wait_s": 5000' if len(n) == 1 else json.dumps(p))
+    assert len(planner.write("clean my AC", call)["steps"]) == 3 and len(n) == 2
+    n.clear()
+    with pytest.raises(json.JSONDecodeError):
+        planner.write("clean my AC", lambda *_: json.loads("{"))
 
 
 def test_the_stove_is_out_while_it_is_cleaned():

@@ -1484,6 +1484,30 @@ def saw(m, c):
     m.box("handle", (7, 9, 2), (14, 4.6, 0), c, "wood", round=1)
 
 
+@thing("mitre_saw", r"((sliding|compound|electric|power) )*(mit(re|er)|chop|table|circular|bench|radial arm|rip) saw( blade)?", "#3a6ea5", "table")
+def mitre_saw(m, c):
+    """A round blade in a head that swings down onto the table."""
+    m.cyl("base", 30, 3, (0, 2, 2), "#8d949b", "metal", face=[0, 0, 1])
+    m.box("base", (46, 3, 13), (0, 2, 2), "#aab1b7", "metal", round=0.5)
+    m.box("fence", (44, 6, 1.6), (0, 6.4, -5), "#c5cacf", "metal", round=0.3, face=[0, 0, 1])
+    m.box("arm", (5, 22, 5), (0, 13, -11), DARK, "metal", [12, 0, 0], round=0.8)
+    m.cyl("blade", 25, 0.5, (0, 23, 3), "#d5dade", "chrome", "x", face=[1, 0, 0], spot=[0.4, 17, 6])
+    m.row("blade", [[0, 23 + 12.6 * math.cos(a / 8), 3 + 12.6 * math.sin(a / 8)] for a in range(51)], (0.8, 1, 0.6), "#c5cacf", "chrome", closed=True, gap=1.5, face=[1, 0, 0])
+    m.cyl("washer", 6, 0.6, (0.6, 23, 3), "#8d949b", "metal", "x", face=[1, 0, 0])
+    m.add("bolt", "hex", "#59626a", "metal", size=[2.8, 1.8, 2.8], at=[1.8, 23, 3], turn=[0, 0, 90], face=[1, 0, 0])
+    m.joint("washer", behind="bolt", out=[12, 0, 0])
+    m.joint("blade", behind="washer", out=[18, 0, 0])
+    m.joint("bolt", behind="guard", out=[14, 0, 0])
+    m.add("guard", "dome", c, "paint", size=[27, 14, 5], at=[-0.6, 29.6, 3], face=[0, 0, 1])
+    m.cyl("motor", 10, 13, (-9.4, 25, 1), c, "plastic", "x", face=[0, 0, 1])
+    m.cyl("motor", 10.4, 2, (-15, 25, 1), BLACK, "plastic", "x")
+    m.cord("handle", [[0, 35, 6], [0, 39, 11], [0, 35, 17], [0, 30, 15]], 2.6, BLACK, "rubber")
+    m.box("trigger", (1.6, 3, 1.4), (0, 34, 13), RED, "plastic", round=0.4)
+    m.cord("power cord", [[-14, 24, -4], [-16, 4, -12], [-24, 0.6, -8], [-32, 0.6, 2]], 0.9, BLACK, "rubber")
+    for n in ("trigger",):
+        m.joint(n, **{"with": "handle"})
+
+
 @thing("file", "(nail |metal |wood )?(file|rasp)|emery board|chisel", "#8d949b", tool={"grip": [0, 18, 0], "thick": 2.4, "hold": "upright", "tilt": 40})
 def file_(m, c):
     m.box("blade", (2, 14, 0.6), (0, 7, 0), c, "metal", round=0.1)

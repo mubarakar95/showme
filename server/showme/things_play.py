@@ -333,7 +333,7 @@ def violin(m, c):
     m.cord("bow", [[-24, 0.6, 16], [25, 0.6, 16]], 0.4, WHITE, "cloth")
 
 
-@thing("piano", r"((grand|upright|digital|electric) )?(piano|organ|synthesi[sz]er|accordion)( (keys?|pedals?|strings?))?|midi keyboard|xylophone", "#26201e", "floor")
+@thing("piano", r"((grand|upright|digital|electric) )?(piano|organ|synthesi[sz]er)( (keys?|pedals?|strings?))?|midi keyboard|xylophone", "#26201e", "floor")
 def piano(m, c):
     m.box("body", (52, 38, 14), (0, 21, -6), c, "plastic", round=0.6, face=[0, 0, 1])
     m.box("lid", (54, 1.4, 16), (0, 40.8, -6), c, "plastic", round=0.4, face=[0, 1, 0])
@@ -346,6 +346,40 @@ def piano(m, c):
         m.box("legs", (2.4, 18, 2.4), (x, 9, 8), c, "plastic")
     for x in (-3, 0, 3):
         m.box("pedals", (1.4, 0.8, 5), (x, 2, 3), BRASS, "brass", round=0.35)
+
+
+@thing("accordion", r"((piano|button) )?(accordion|concertina|squeeze ?box)( (keys?|bellows|straps?|buttons?|reeds?))?", "#a3262a", "table")
+def accordion(m, c):
+    for s, w in ((-1, 9), (1, 9)):
+        m.box("body" if s < 0 else "keyboard side", (w, 34, 18), (s * 16, 17.4, 0), c, "paint", round=1.4, face=[0, 0, 1])
+        for i in range(5):
+            m.box("grille", (0.8, 16, 0.3), (s * 16 - 3 + 1.5 * i, 19, 9.1), "#e6c13d", "brass", face=[0, 0, 1] if i == 2 else None)
+    for i in range(12):
+        big = i % 2 == 0
+        m.box("bellows", (1.9, 33 if big else 30.4, 17.4 if big else 15), (-10.5 + 1.9 * i, 17.4, 0), BLACK if big else "#c9c2b0", "leather", round=0.4, face=[0, 0, 1] if i == 6 else None)
+    m.box("keyboard", (7, 32, 2), (24, 17.4, 6), BLACK, "plastic", round=0.3)
+    m.row("keys", [[24.4, 3, 7.4], [24.4, 32, 7.4]], (1.75, 0.9, 6.8), "#f6f5f0", "plastic", gap=1.9, face=[0, 0, 1])
+    m.row("black keys", [[22.4, 4, 8.1], [22.4, 31, 8.1]], (0.9, 0.9, 3.6), BLACK, "plastic", gap=2.9, face=[0, 0, 1])
+    m.row("buttons", [[-22, 5, 3], [-22, 30, 3]], (1.1, 0.9, 1.1), WHITE, "plastic", gap=2, piece="round", up=[-1, 0, 0], face=[-1, 0, 0])
+    m.row("buttons", [[-22, 5, -1], [-22, 30, -1]], (1.1, 0.9, 1.1), WHITE, "plastic", gap=2, piece="round", up=[-1, 0, 0])
+    m.cord("straps", [[14, 33, -9], [14, 28, -15], [14, 8, -15], [14, 2, -9]], 1.8, BLACK, "leather")
+    m.joint("keys", up=[0, 0, -1])
+
+
+@thing("yo_yo", r"yo[- ]?yos?", "#c0392b", "table")
+def yo_yo(m, c):
+    """Two halves on an axle, seen from the side, with the string coming out of the gap."""
+    m.cyl("axle", 2, 6, (0, 13, 0), STEEL, "chrome", "x", face=[0, 0, 1])
+    m.cyl("bearing", 4.4, 2, (0, 13, 0), "#8d949b", "chrome", "x", face=[0, 0, 1])
+    for s, of in ((-1, "body"), (1, "other half")):
+        m.cyl(of, 24, 5, (s * 5.4, 13, 0), c, "plastic", "x", face=[s, 0, 0], round=1.6)
+        m.cyl(of, 15, 1, (s * 8, 13, 0), shade(c, 1.5), "plastic", "x")
+        m.cyl(of, 6, 1, (s * 2.6, 13, 0), shade(c, 0.7), "plastic", "x")
+    m.joint("other half", out=[22, 0, 0])
+    m.joint("bearing", behind="other_half", out=[14, 0, 8])
+    m.ring("string", 5.4, 1.4, (0, 13, 0), WHITE, "cloth", [0, 0, 90])
+    m.cord("string", [[0, 13, 2.8], [0, 22, 7], [0, 14, 14], [2, 4, 17], [7, 1.2, 19], [13, 0.7, 19], [18, 0.7, 16]], 0.5, WHITE, "cloth", spot=[0, 20, 8])
+    m.ring("string", 4, 0.5, (20, 0.6, 15), WHITE, "cloth")
 
 
 @thing("drum", r"((snare|bass|kick|african) )?(drums?( (kit|set|skin|head|key|stick))?|bongos?|djembe|tambourine|cymbals?)", "#b5342c", "floor")

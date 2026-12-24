@@ -63,6 +63,8 @@ FLATS = {"plate", "board", "bowl", "pan", "fryingpan", "pot", "cup"}
 HOSTS = FLATS | {"jug", "board", "press", "colander", "planter"}
 BLADES = re.compile(r"knife|blade|cutter|scissor|shears|secateur|pruner|saw|peeler|scalpel")
 POWDER = re.compile(r"powder|soda|salt|sand|soil|compost|gravel|grit|feed|fertili[sz]er|pellets?|granules?|litter|flour|sugar|seeds?|cement|plaster|grout|mulch|crystals|flakes")
+DRY = re.compile(r"bedding|shavings|chips?\b|straw|hay|rice|beans?|grain|oats|pebbles|stones|beads|ash|dirt|dust|mix\b")
+VESSEL = re.compile(r"cup|can|pot|jug|pan|bowl|bucket|tray|ladle|container|glass|beaker|flask|tank|tin|tub|hose|kettle|syringe|siphon")
 LIQUID = re.compile(r"\b(\w*clean(er|ser)|descaler|degreaser|detergent|disinfectant|sanitizer|coolant|antifreeze|lubricant|grease|remover|stripper|conditioner|softener|sealer|sealant|primer|thinner|hardener|activator|developer|"
                     r"fertili[sz]er|bleach|polish|wax|resin|dye|ink|stain|varnish|paint|soap|gel|lotion|cream|serum|toner|shampoo|syrup|broth|stock|beer|cola|coffee|tea|soup|batter|sauce|juice|acid|chemicals?|water|liquid|fluid|"
                     r"solution|mixture|slurry|spirits?|petrol|gasoline|diesel|fuel|oil|starter|booster|additive|treatment|dressing|marinade|rinse aid|chlorine|algaecide|bubble bath|medicine|drops|perfume)$")
@@ -437,7 +439,7 @@ HANDHELD = {"brush", "towel", "knife", "scissors", "spoon", "spatula", "glue", "
 EITHER = {"mug", "bag", "oven", "plate", "kettle"}                                                # drawn from parts when it is what gets repaired
 AT_THE_STOVE = {"kettle", "oven", "microwave", "toaster", "blender", "fridge", "bucket", "funnel"}
 FROM_THE_LIBRARY = {"mug", "gas_stove", "measuring_cup", "ceiling_light", "broom", "cardboard_box"}                      # good enough there, or better: it has a flame, it pours
-COOKS = things.FOOD | {"rice_cooker", "air_fryer", "stand_mixer", "coffee_machine", "bbq", "gas_stove", "baking_tray", "grater", "rolling_pin", "peeler", "can_opener", "kitchen_scales", "ice_maker", "water_dispenser", "campfire", "sink_unit"}      # and what the library has no model of
+COOKS = things.FOOD | {"rice_cooker", "air_fryer", "stand_mixer", "coffee_machine", "bbq", "gas_stove", "baking_tray", "grater", "rolling_pin", "peeler", "can_opener", "kitchen_scales", "ice_maker", "water_dispenser", "sous_vide", "campfire", "sink_unit"}      # and what the library has no model of
 NEW = re.compile(r"\b(new|replacement|spare|fresh)\b")
 LEFTOVER = re.compile(r"\b(old|dried|excess|residue|leftover|dead)\b")
 PAIR = re.compile(r"\b(dead|flat|good|donor|working|charged|first|second|left|right|front|rear|big|small|large|empty|full|clean|dirty|red|black|blue|green|white|other)\b")
@@ -452,7 +454,9 @@ def cast(plan: dict, message: str) -> tuple[dict[str, dict], dict[str, tuple]]:
     for o in plan.get("objects") or []:
         if isinstance(o, dict) and (oid := slug(o.get("name") or o.get("id"))) and oid not in objects:
             shape, name = str(o.get("shape", "custom")).lower(), str(o.get("name") or oid.replace("_", " "))
-            shape = shape if fits(name, shape) else library_shape(name) or "custom"
+            shape, said = shape if fits(name, shape) else library_shape(name) or "custom", name
+            if re.search(r"\bsous ?vide|\bimmersion circ", message.lower()) and re.fullmatch(r"((the|cooking|heating) )?(stick|machine|device|circulator|cooker|wand|heater)", name.lower().strip()):
+                said, name = name, "sous vide stick"
             key = things.find(things.in_full(name, message)) if things.find(name) else None
             own = things.called(name.lower().strip())                                     # "rice cooker" is one, and not a cooker
             worked = " ".join(f"{x.get('part')} {x.get('say')}" for x in plan.get("steps") or [] if isinstance(x, dict) and slug(x.get("target")) == oid)
@@ -469,7 +473,12 @@ def cast(plan: dict, message: str) -> tuple[dict[str, dict], dict[str, tuple]]:
                 shape = "custom"
             if key and (key not in AT_THE_STOVE and not (key in COOKS and shape == "custom") if cooking else shape != "custom" and (key not in EITHER or key not in about or not any(isinstance(x, dict) and slug(x.get("target")) == oid for x in plan.get("steps") or []))):
                 key = None
-            objects[oid] = {"id": oid, "name": name, "shape": shape, "color": o.get("color"), "looks": {}, **({"thing": key} if key else {})}
+            objects[oid] = {"id": oid, "name": said, "shape": shape, "color": o.get("color"), "looks": {}, **({"thing": key} if key else {})}
+    for o in objects.values():                                # "old blade", next to a saw that has one, is no knife
+        if o.get("thing") == "knife_tool" and re.fullmatch(r"((the|old|new|worn|dull|sharp|spare|replacement|round|saw|mower|metal) )*blades?", o["name"].lower()) \
+                and any(h.get("thing") not in (None, "knife_tool") and things.match(things.names(h["thing"]), "blade", sure=True) for h in objects.values()):
+            del o["thing"]
+            o["shape"] = "custom"
     if not re.search(ON_A_WALL, " ".join([message, *(str(x.get("say")) for x in plan.get("steps") or [] if isinstance(x, dict))]).lower()):
         for o in objects.values():                            # a wall to hang something on is no wall to repair
             if o.get("thing") == "wall":
@@ -516,6 +525,8 @@ def cast(plan: dict, message: str) -> tuple[dict[str, dict], dict[str, tuple]]:
             exact = " " in o["name"].strip() and slug(o["name"]) in map(slug, parts)     # a "water tank" is the coffee machine's, a "brush" may be any
             if tool or o.get("thing") == "garden_bed" or o["shape"] in HANDHELD and not exact or things.IMPLEMENT.search(o["name"].lower()) and not o.get("thing"):
                 continue
+            if h.get("thing") not in about and o.get("thing") != h["thing"] and not new and any(o["id"] in map(slug, x.get("uses") or []) and slug(x.get("target")) in objects and slug(x.get("target")) not in (h["id"], o["id"]) for x in steps):
+                continue                                      # the lid of the cage is not the lid of the bottle that hangs in it
             if BY_ITSELF.search(o["name"].lower()) and not _words(o["name"]) & _words(things.match(parts, o["name"], sure=True) or ""):
                 continue                                      # a garden hose is not the drain pipe of what it is held at
             if part := things.match(parts, o["name"], sure=True) or (o.get("thing") and things.match(parts, o["thing"], sure=True)):
@@ -784,8 +795,8 @@ def tidy(plan: dict, message: str = "") -> dict:
             if not _words(objects[target]["name"]) & _words(re.split(r"\b(?:from|off)\b", say.lower())[0]):
                 target, part = uses[0], None                                              # "take the rubber band off the bag"
             uses = []
-        into = re.search(r"\b(?:in|into|to|onto|on|over)\s+(?:the|a|your)?\s*([a-z ]+)", say.lower())
-        host = _find(into[1], objects) if into and action in ("scoop", "pour", "sprinkle", "place") else None
+        into = re.search(r"\b(?:in|into|to(?= (?:the|a|an|your)\b)|onto|on|over)\s+(?:the|a|your)?\s*([a-z ]+)", say.lower())
+        host = _find(into[1], objects) if into and not BESIDE.search(say.lower()) and action in ("scoop", "pour", "sprinkle", "place") else None
         if host and host != target and target and not part and objects[host]["shape"] in HOSTS and objects[target]["shape"] not in HOSTS - {"jug"}:      # "add sugar to the jug", with the sugar as target
             uses, target = [*(u for u in uses if u != host), target][-1:] if action != "scoop" else [target], host
             action = "sprinkle" if action == "scoop" and objects[uses[0]]["shape"] in POURS else action
@@ -795,6 +806,16 @@ def tidy(plan: dict, message: str = "") -> dict:
         if not uses and target and not brought and not (objects[target].get("thing") and (part or s.get("part") and things.match(things.names(objects[target]["thing"]), str(s["part"]), sure=True))) and action in ("place", "insert", "pour", "sprinkle", "scoop"):       # "serve on the plate": what was just made
             what = _find(say, {k: o for k, o in objects.items() if k != target}) or next((d for d in reversed(done) if d != target and objects[d] not in built and not TOOLS.search(objects[d]["name"].lower())), None)
             uses = [what] if what else []
+        if action == "pour" and target and re.search(r"\bwater\b", say.lower()) and not re.search(r"\b(out|away|empty|drain)\b", say.lower()) and objects[target]["shape"] != "jug" \
+                and (not uses or not _words(objects[uses[0]]["name"]) & _words(say) and objects[uses[0]]["shape"] not in POURS and not VESSEL.search(objects[uses[0]]["name"].lower()) and uses[0] != target):
+            jug = next((k for k, o in objects.items() if o["shape"] == "jug"), "water")               # "fill the pot with water", with the spoon in hand
+            objects.setdefault(jug, {"id": "water", "name": "water", "shape": "jug", "color": "", "looks": {}})
+            uses = [jug]
+        if action == "pour" and target and uses and uses[0] != target and objects[uses[0]]["shape"] == "custom" and not objects[uses[0]].get("thing") and not objects[uses[0]]["looks"] \
+                and not VESSEL.search(objects[uses[0]]["name"].lower()):
+            dry = DRY.search(objects[uses[0]]["name"].lower())
+            if dry or re.search(r"paraffin|kerosene|vinegar|alcohol|wine|milk|honey", objects[uses[0]]["name"].lower()):
+                objects[uses[0]]["shape"] = "bag" if dry else "bottle"
         if action == "wipe" and len(uses) > 1 and LAID.search(objects[uses[1]]["name"].lower()) and not TOOLS.search(objects[uses[0]]["name"].lower()):
             uses = uses[::-1]                                                             # with alcohol and a cloth: it is the cloth that wipes
         if action in ("place", "change", "press") and uses and re.search(r"\b(pencil|pen|marker|chalk|crayon)\b", objects[uses[0]]["name"].lower()) and re.search(r"\b(mark|draw|trace|outline|line)\b", say.lower()):
@@ -912,6 +933,8 @@ def tidy(plan: dict, message: str = "") -> dict:
                 result = None                                                             # it is the thing in the hand that goes there
             elif uses and action in ("place", "insert") and not named and result:
                 action = "change"                                                         # it is only what the hand does it with
+            if action == "remove" and part and o.get("thing") and all(slug(n) == part or j.get(slug(n), {}).get("with") == part for j in [things.make(o["thing"])[1]] for n in things.names(o["thing"])):
+                result, part = None, None                                                 # everything hangs on that part: it is the whole thing
             if cut or gesture or (action == "remove" and part and slug(o["name"]) != part and re.search(rf"^(\w+ly )?(remove|take|lift) (the|your) {re.escape(o['name'].lower())} (from|off)\b", say.lower())
                                   and slug(o["name"]) not in [slug(n) for n in (things.names(o["thing"]) if o.get("thing") else [])]):
                 result = None                                                             # "remove the iron from the table": all of it, not its body
@@ -1378,7 +1401,7 @@ def building(o: dict, title: str, others: list[str] = ()):
 def alike(same: str, name: str, wanted: list[str], moving: list[str]) -> str | None:
     """The ready-made thing that the model says this one is, if it has the parts that the steps move and most of those they name."""
     key = slug(same) if slug(same) in things.THINGS else things.find(same) if same.strip().lower() not in ("", "none", "no", "other") else None
-    if not key or key in GROUND or key in things.SMALL:
+    if not key or key in GROUND or key in things.SMALL or key == "house" and "house" not in name.lower():
         return None
     has = things.names(key)
     known = [bool(things.match(has, w.removeprefix("new_").replace("_", " "))) for w in wanted]
@@ -1503,7 +1526,7 @@ def planning(message: str):
     plan = yield {"ask": "plan", "blanks": blanks}
     if isinstance(plan, dict) and not plan.get("refuse") and not plan.get("steps") and not plan.get("objects") and isinstance(plan.get("safety"), list) and plan["safety"]:
         plan["refuse"] = f"I can't help with that one. {plan['safety'][0]}"               # a warning and nothing to do is a no, wherever it is put
-    if isinstance(plan, dict) and not str(plan.get("refuse") or "").strip() and len(plan.get("steps") or []) < 3:
+    if plan is None or isinstance(plan, dict) and not str(plan.get("refuse") or "").strip() and len(plan.get("steps") or []) < 3:
         plan = yield {"ask": "plan", "blanks": blanks, "again": True}
     return plan
 
@@ -1566,8 +1589,8 @@ def write(message: str, call=call) -> dict:
                 ask = job.send(answer)
                 try:
                     answer = call(filled(ask), asks()[ask["ask"]]["schema"])
-                except Exception:                             # no JSON, no network: a thing that can't be built is said in words
-                    if need:
+                except Exception as e:                        # no JSON, no network: a thing that can't be built is said in words
+                    if need and (ask.get("again") or not isinstance(e, json.JSONDecodeError)):           # an answer that isn't JSON is asked for once more
                         raise
                     answer = None
         except StopIteration as done:
@@ -1590,8 +1613,8 @@ async def awrite(message: str, call, tell=lambda t: None) -> dict:
                 ask = job.send(answer)
                 try:
                     answer = read(await call(ask))
-                except Exception:
-                    if need:
+                except Exception as e:
+                    if need and (ask.get("again") or not isinstance(e, json.JSONDecodeError)):
                         raise
                     answer = None
         except StopIteration as done:

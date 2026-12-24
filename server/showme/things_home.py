@@ -628,24 +628,20 @@ def rice_cooker(m, c):
 
 @thing("sous_vide", r"(sous ?vide|immersion)( (machine|stick|cooker|circulator|device|wand|heater|precision cooker))?|(water|immersion) circulator|precision cooker", "#2b3036", "kitchen")
 def sous_vide(m, c):
-    """A stick that hangs on the rim of a pot of water."""
-    m.add("pot", "cup", "#b9c0c6", "metal", size=[30, 20, 30], at=[0, 10, 0], face=[0, 0, 1], spot=[0, 8, 15])
-    m.cyl("water", 28, 0.4, (0, 15, 0), "#9fd0e6", "clear")
-    for s in (-1, 1):
-        m.cord("pot", [[s * 15, 16, -3.4], [s * 18.6, 16.4, -3.4], [s * 18.6, 16.4, 3.4], [s * 15, 16, 3.4]], 1.2, "#8d949b", "metal")
-    m.cyl("stick", 5.2, 15, (0, 12, -11.4), STEEL, "chrome", face=[0, 0, 1])
-    m.row("stick", [[0, 5.4, -11.4], [0, 9, -11.4]], (0.5, 5.6, 5.6), DARK, "metal", gap=1.1, piece="round")
-    m.cyl("stick", 6.6, 15, (0, 26.6, -11.4), c, "plastic")
-    m.cyl("control panel", 6.7, 1, (0, 34.4, -11.4), BLACK, "plastic", face=[0, 1, 0])
-    with m.on("front", (0, 29.6, -8.3)):
+    """The stick that hangs in a pot of water."""
+    m.cyl("body", 5.2, 15, (0, 7.6, 0), STEEL, "chrome", face=[0, 0, 1])
+    m.row("body", [[0, 1, 0], [0, 4.6, 0]], (0.5, 5.6, 5.6), DARK, "metal", gap=1.1, piece="round")
+    m.cyl("body", 6.6, 15, (0, 22.2, 0), c, "plastic")
+    m.cyl("control panel", 6.7, 1, (0, 30, 0), BLACK, "plastic", face=[0, 1, 0])
+    with m.on("front", (0, 25.2, 3.1)):
         F.screen(m, "display", 4, 2.6, "56.5", 0.6)
-    m.cyl("button", 1.4, 0.6, (0, 26, -8), "#e08a2b", "plastic", "z", face=[0, 0, 1])
-    m.box("clip", (3, 9, 1.4), (0, 17.6, -16.4), DARK, "plastic", round=0.4, face=[0, 0, -1])
-    m.box("clip", (3, 1.6, 4), (0, 21.6, -14.8), DARK, "plastic", round=0.4)
-    for n in ("control panel", "display", "button", "clip", "power cable"):
-        m.joint(n, **{"with": "stick"})
-    m.joint("stick", out=[30, 10, 6])
-    F.cable(m, "power cable", [[0, 33, -14], [6, 20, -20], [20, 0.6, -20], [30, 0.6, -10]], BLACK)
+    m.cyl("button", 1.4, 0.6, (0, 21.6, 3.4), "#e08a2b", "plastic", "z", face=[0, 0, 1])
+    m.box("clip", (3, 9, 1.4), (0, 13.2, -5), DARK, "plastic", round=0.4, face=[0, 0, -1])
+    m.box("clip", (3, 1.6, 4), (0, 17.2, -3.4), DARK, "plastic", round=0.4)
+    m.cord("power cable", [[0, 29, -2.6], [2, 18, -7], [5, 5, -9], [12, 1.4, -9], [22, 1, -4]], 0.8, BLACK, "rubber")
+    m.box("power cable", (3, 2, 2.4), (23, 1.1, -3.6), BLACK, "plastic", round=0.4)
+    for n in ("control panel", "display", "button", "power cable", "clip"):
+        m.joint(n, **{"with": "body"})
 
 
 @thing("coffee_machine", r"(coffee|espresso|cappuccino|nespresso|pod|capsule|filter coffee|drip)[- ]?(machine|maker)|(espresso|coffee) (machine|maker) (head|filter|basket)|portafilter|coffee ?maker|keurig", "#33383d", "table")
