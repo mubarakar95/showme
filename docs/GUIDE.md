@@ -230,7 +230,7 @@ that number is a guard against making things worse, not a measure of new questio
 
 Open http://localhost:8000/maths and type a problem, such as `integrate x cos(x^2)`, `inverse of [[1, 2], [3, 4]]` or
 `share 60 in the ratio 2:3`. Every step gets a sentence and a line of maths. Words such as "how do I add fractions" open a topic
-instead: the method, the equations and worked examples. There are 127 topics in 17 areas, from the order of operations to
+instead: the method, the equations and worked examples. There are 179 topics in 22 areas, from the order of operations to
 category theory. In a terminal: `cd server && python -m showme.maths "2x + 3 = 11"`.
 
 This part isn't a trained model, and it can't guess. `server/showme/maths` reads the problem with its own small parser (what people type is
@@ -253,8 +253,25 @@ gap in the function is tested first: SymPy's own numerical answer for cos(x)/ln(
 and a check of its result, but a question of your own about them only finds the topic. Word problems aren't read. Some equations are only solved
 between -20 and 20, and the page says so. A question that takes more than 10 seconds on the server (20 in the browser) is stopped.
 
-A topic is a few lines in `topics_school.py` or `topics_more.py`; after a change, `python -m showme.maths` writes `library.json`, which the page loads.
-The phone app doesn't have this part yet.
+A topic is a few lines in `topics_school.py`, `topics_more.py` or `topics_advanced.py`; after a change, `python -m showme.maths` writes `library.json`,
+which the page loads. The phone app doesn't have this part yet.
+
+### Lectures at the board
+
+Open http://localhost:8000/lectures, or "Watch it on the board" on a topic. Every topic has a lecture of 2 to 7 minutes, eight hours in all, in the order a teacher
+would take it: the idea, why it works, how to do it, an example, the usual mistake, a problem for you, and what to remember. The board is written
+line by line, with drawings, while a voice says the sentence and reads the formula out. You can pause, go back a step, jump to a part, change the
+speed or switch the voice off. At your problem it stops until you ask for the answer. "Read the whole lecture" has it all in writing, for paper too.
+Space plays and pauses, the arrow keys go one step. Which lectures you have watched is only kept in your browser.
+
+The words are fixed text, not a language model's. The idea, the reasons and the mistakes are written by hand in `server/showme/maths/lectures/*.txt`,
+and `lectures.py` says how; the methods, examples and answers come from the topic, so they are the ones the solver or a check has worked out.
+The hand-written explanations have been checked by reading, and by comparing the equations SymPy can read with their numbers, not by a mathematician.
+If you find a mistake in one, it is one line to change.
+
+**What to expect.** The voice is your browser's own: how good it is depends on your device, and where there is no English voice the words appear
+under the board at reading speed. Lectures at university level are an introduction to the subject, not a course: they give the main idea and one
+example, and proofs are sketched. The phone app doesn't have them.
 
 ### Demo without a camera
 

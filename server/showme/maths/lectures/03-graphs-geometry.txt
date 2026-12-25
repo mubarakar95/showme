@@ -1,0 +1,182 @@
+# functions
+@idea
+A function is a machine. Put a number in, and exactly one comes out. !! arrow 0 0 2 0; yellow; poly 2 -1 5 -1 5 1 2 1; white; arrow 5 0 7 0; text -0.4 -0.1 3; text 3.5 -0.1 2x + 1; text 7.5 -0.1 7
+We write f of three equals seven. The bracket doesn't mean times: it says what goes in. || f(x) = 2x + 1, \quad f(3) = 7
+@why Machines in a row, and backwards
+Send the output of one into another. The one next to x works first. || f(g(x)): \quad x \to g \to f
+With g squaring, that gives || f(g(x)) = 2x^2 + 1, \quad g(f(x)) = (2x + 1)^2
+So the order matters. || f(g(x)) \ne g(f(x))
+The inverse runs the machine backwards. Call the output y, and solve for x. || y = 2x + 1 \implies x = \frac{y - 1}{2}
+Squaring can't be run back without help: nine could have come from three or minus three. So keep only the half with x at least zero. || x \ge 0: \; f^{-1}(x) = \sqrt{x}
+@watch
+x The little minus one isn't a power. || f^{-1}(x) = \frac{1}{f(x)}
+v It means: undo f. || f^{-1}(f(x)) = x
+
+# straight-lines
+@idea
+Go one step to the right. How far do you go up? If it is always the same, you are on a straight line. !! axes -1 5 -1 8; yellow; plot 1.5*x+1; white; dash 1 2.5 2 2.5; dash 2 2.5 2 4; text 2.55 2.9 1.5
+That number is the gradient, m. Where the line crosses the y axis is c. || y = mx + c
+@why One slope between any two points
+Take two points on the line. Up divided by along is the same wherever you measure, because the triangles are the same shape. || m = \frac{y_2 - y_1}{x_2 - x_1}
+Write that for one known point and any other, and you have the line. || y - y_1 = m(x - x_1)
+Parallel lines have the same slope. || m_1 = m_2
+Turn a line by a right angle: along becomes up, and up becomes minus along. || m_1 = \frac{a}{b}, \quad m_2 = -\frac{b}{a}
+So the two slopes multiply to minus one: || m_1 \cdot m_2 = -1
+@watch
+x Keep the same order above and below. || (1, 2), (4, 8): \; m = \frac{8 - 2}{1 - 4} = -2
+v || m = \frac{8 - 2}{4 - 1} = 2
+
+# graphs
+@idea
+You don't need a hundred points to draw a curve. You need to know where it does something. || "crosses – turns – runs away
+Here is the plain parabola. !! axes -4 6 -2 8; plot x^2
+Now replace x by x minus two, and add one. The whole curve moves, two right and one up. !+ yellow; plot (x-2)^2+1; dash 0 0 2 1; dot 2 1 (2, 1)
+@why Why minus two moves it to the right
+The new curve does at x what the old one did at x minus two. || g(x) = f(x - 2)
+So what happened at zero now happens at two. It is late by two. || g(2) = f(0)
+A number outside works on the height: plus lifts, times stretches, minus turns upside down. || f(x) + 1, \quad 3f(x), \quad -f(x)
+Inside the bracket it works on x, and always the other way round: two x is twice as fast, so half as wide. || f(2x)
+For a fraction, look where the bottom is zero, and what happens far away. !! axes -4 6 -5 5; yellow; plot 1/(x-1)+1; white; dash 1 -5 1 5; dash -4 1 6 1
+@watch
+x || y = (x + 3)^2 \text{ is moved 3 to the right}
+v The bracket is zero at minus three, so that is where the lowest point is. || y = (x + 3)^2 \text{ is moved 3 to the left}
+
+# circles-and-conics
+@idea
+A circle is all the points at the same distance from the middle. !! map -5 5 -2.4 2.4; yellow; curve 2*cos(t) , 2*sin(t) 0 6.2832; dash 0 0 1.6 1.2; dot 1.6 1.2 (x, y); white; text 0.6 0.75 r
+Pythagoras says how long that distance is: || x^2 + y^2 = r^2
+@why Move it, stretch it, cut it
+Shift the middle to a, b: measure from there. || (x - a)^2 + (y - b)^2 = r^2
+If the squares are multiplied out, complete them to find the middle. || x^2 + y^2 - 4x = 5 \implies (x - 2)^2 + y^2 = 9
+Stretch a circle differently both ways, and you get an ellipse. || \frac{x^2}{a^2} + \frac{y^2}{b^2} = 1
+Change plus into minus, and it opens up into a hyperbola. || \frac{x^2}{a^2} - \frac{y^2}{b^2} = 1
+All of these are slices of one cone. Cut level: a circle. Tilted: an ellipse. Along its side: a parabola. Steeper: a hyperbola. !! line -2 -3 0 0; line 0 0 2 -3; curve 2*cos(t) , 0.35*sin(t)-3 0 6.2832; blue; line -1.5 -1.75 1.5 -1.75; yellow; line -1.6 -2.4 0.9 -1.35
+@watch
+x The number on the right is the radius squared. || x^2 + y^2 = 9 \implies r = 9
+v || x^2 + y^2 = 9 \implies r = 3
+
+# parametric-polar
+@idea
+An ant walks over the table. At each moment t we note where it is. That gives two functions instead of one. || x = \cos t, \quad y = \sin t
+Together they draw a path, and the path may cross itself or come back, which y equals f of x can't. !! yellow; curve sin(2*t) , sin(3*t) 0 6.2832
+Polar coordinates say: which way, and how far. !! line 0 0 4 0; yellow; line 0 0 3 2.2; dot 3 2.2 P; white; arc 0 0 1 0 36; text 1.4 0.35 θ; text 1.4 1.5 r
+@why From one description to the other
+Drop a line down from P. The triangle gives both sides. || x = r\cos\theta, \quad y = r\sin\theta
+And back, with Pythagoras: || r^2 = x^2 + y^2, \quad \tan\theta = \frac{y}{x}
+How steep is a path? Compare how fast y changes with how fast x does. || \frac{dy}{dx} = \frac{dy/dt}{dx/dt}
+Area in polar coordinates is made of thin slices of cake, each half r squared times the angle. || A = \int \frac{1}{2}r^2 \, d\theta
+@watch
+x The tangent can't tell a point from the one opposite. || (-1, -1): \; \theta = \arctan 1 = 45°
+v Look which quarter it is in. || (-1, -1): \; \theta = 225°
+
+# angles
+@idea
+An angle is a turn. All the way round is 360 degrees, half way is 180. !! line -4 0 4 0; line 0 0 2 2.4; arc 0 0 1 0 50; arc 0 0 0.7 50 180; text 1.4 0.6 a; text -0.6 1 b
+On a straight line two angles share half a turn: || a + b = 180°
+@why Why a triangle has 180 degrees
+Draw a triangle, and through its top a line parallel to the base. !! line 0 0 6 0 2 3 0 0; dash -1.5 3 6.5 3; text 0.75 0.3 a; text 4.9 0.2 b; text 2.1 2.1 c
+The angles at the base turn up again at the top, because the lines are parallel. !+ yellow; text 0.9 2.5 a; text 3.4 2.55 b
+Now a, c and b together make a straight line: || a + b + c = 180°
+Any polygon can be cut into triangles from one corner: two fewer than it has sides. !! poly 1 0 4 0 5 2.4 2.5 4 0 2.4; yellow; line 1 0 5 2.4; line 1 0 2.5 4
+So for five sides: || (5 - 2) \cdot 180° = 540°
+@watch
+x Angles between lines are only equal when the lines are parallel. || "looks parallel, so equal
+v Check that you are told so, or show it. || "parallel: equal corresponding angles
+
+# pythagoras
+@idea
+A triangle with a right angle. Two short sides, and a long one across from the corner. !! poly 0 0 4 0 4 3; text 2 -0.7 4; text 4.4 1.3 3; yellow; text 1.6 1.7 ?; white; line 3.7 0 3.7 0.3 4 0.3
+Put a square on each side. The two small ones together have exactly the area of the big one. || 3^2 + 4^2 = 9 + 16 = 25 = 5^2
+@why A proof you can see
+Take a big square, and put the same triangle in it four times. !! poly 0 0 7 0 7 7 0 7; yellow; poly 3 0 7 3 4 7 0 4; white; text 1.3 -0.8 a; text 5 -0.8 b; text 7.6 1.4 a; yellow; text 3.5 3.3 c²
+In the middle is a square on the long side. The big square has side a plus b. || (a + b)^2 = c^2 + 4 \cdot \frac{ab}{2}
+Multiply out the left. || a^2 + 2ab + b^2 = c^2 + 2ab
+Two a b is on both sides. Take it away, and there it stands: || a^2 + b^2 = c^2
+It gives every distance too. Between two points, the differences are the short sides. || d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}
+@watch
+x Looking for a short side, don't add. || c = 13, a = 5: \; b = \sqrt{169 + 25}
+v The long side is the one that is alone. Take away. || b = \sqrt{169 - 25} = 12
+
+# area
+@idea
+Area counts squares. A rectangle five by three holds fifteen. !! poly 0 0 5 0 5 3 0 3; line 1 0 1 3; line 2 0 2 3; line 3 0 3 3; line 4 0 4 3; line 0 1 5 1; line 0 2 5 2
+The perimeter is something else: how far you walk round it. || \text{area} = 15, \quad \text{perimeter} = 16
+@why Everything comes from the rectangle
+Cut the corner off a slanted shape and move it across. It is a rectangle again. !! poly 0 0 5 0 6.5 3 1.5 3; yellow; dash 1.5 0 1.5 3; fill 0 0 1.5 0 1.5 3; blue; dash 5 0 6.5 0; dash 6.5 0 6.5 3
+So a parallelogram is base times height. || A = b \cdot h
+Two equal triangles make a parallelogram. So a triangle is half. || A = \frac{1}{2}bh
+Cut a circle into thin slices and lay them head to tail. You get nearly a rectangle: half the way round long, and r high. !! poly 0 0 0.4 2 0.8 0 1.2 2 1.6 0 2 2 2.4 0 2.8 2 3.2 0 3.6 2 4 0 4.4 2 4.8 0; yellow; text 2.2 -0.6 πr; text 5.1 0.9 r
+Half of two pi r, times r: || A = \pi r \cdot r = \pi r^2
+@watch
+x The height isn't the slanted side. || A = \text{base} \times \text{slanted side}
+v It stands at a right angle to the base. || A = \text{base} \times \text{height}
+
+# volume
+@idea
+Volume counts cubes. In a box, work out one layer and then count the layers. || V = \text{base} \times \text{height}
+That works for anything that has the same slice all the way up: a prism, a tin. !! curve 2*cos(t) , 0.5*sin(t)+3 0 6.2832; curve 2*cos(t) , 0.5*sin(t) 3.1416 6.2832; line -2 0 -2 3; line 2 0 2 3; yellow; text 0 2.7 πr²; text 2.5 1.4 h
+@why Where the third comes from
+A cube can be cut into three equal pyramids, each with a face of the cube as its base and its tip in the same corner. || 3 \text{ pyramids} = 1 \text{ cube}
+So a pyramid is a third of the box round it, and a cone is a third of the tin. || V = \frac{1}{3} \pi r^2 h
+A ball: Archimedes showed that it fills two thirds of the tin that just holds it. || V = \frac{2}{3} \cdot \pi r^2 \cdot 2r = \frac{4}{3}\pi r^3
+For the surface of a tin, unroll it. Two circles, and a rectangle as long as the way round. || S = 2\pi r^2 + 2\pi r h
+@watch
+x Twice as long in every direction isn't twice the volume. || 2 \text{ times as long} \implies 2 \text{ times the volume}
+v It is two, times two, times two. || 2^3 = 8 \text{ times}
+
+# similarity
+@idea
+Put a photo on the copier at double size. Every length doubles, and every angle stays. That is similar. !! poly 0 0 2 0 0.5 1.5; yellow; poly 3 0 7 0 4 3
+The same shape and the same size as well: that is congruent. || "similar: same angles – congruent: same everything
+@why Two angles are enough
+If two triangles share two angles, they share the third, because all three make 180. || 180° - a - b
+And then all sides grow by the same factor. || \frac{a'}{a} = \frac{b'}{b} = \frac{c'}{c} = k
+Use it to measure what you can't reach. A stick of one metre has a shadow of half a metre. The tree's shadow is six metres. || \frac{h}{6} = \frac{1}{0.5}
+So the tree is || h = 12 \text{ m}
+Areas grow with the square of the factor, volumes with its cube. || k, \; k^2, \; k^3
+@watch
+x Three equal angles don't make triangles congruent. || "same angles, so same triangle
+v One may be a blown-up copy of the other. You need a side. || "a side as well
+
+# circle-theorems
+@idea
+Take two points on a circle, A and B. From a third point on the circle, look at them. !! circle 0 0 3; dot -2.6 -1.5 A; dot 2.6 -1.5 B; dot 0 3 P; line -2.6 -1.5 0 3 2.6 -1.5
+Move P along the circle. The angle stays the same, wherever you are. !+ yellow; dot -2.3 1.93 Q; line -2.6 -1.5 -2.3 1.93 2.6 -1.5
+From the centre, it is exactly twice as big. !+ blue; line -2.6 -1.5 0 0 2.6 -1.5
+@why Because radii are equal
+Draw the line from P through the centre. It makes two triangles with two equal sides each. !! circle 0 0 3; line -2.6 -1.5 0 3 2.6 -1.5; yellow; line -2.6 -1.5 0 0 2.6 -1.5; line 0 3 0 0; white; text -0.45 1.7 a; text 0.45 1.7 b; text -1.8 -0.75 a; text 1.8 -0.75 b
+In such a triangle the angles at the base are equal. The outside angle at the centre is both together. || a + a = 2a, \quad b + b = 2b
+Add the two halves: || 2a + 2b = 2(a + b)
+If A and B are opposite each other, the angle at the centre is 180, so at the circle it is 90. That is Thales. || \frac{180°}{2} = 90°
+And a tangent always stands at a right angle to the radius. || "tangent ⊥ radius
+@watch
+x The angle at the circle is the small one. || \text{centre } 100° \implies \text{circle } 200°
+v Half of it. || \text{centre } 100° \implies \text{circle } 50°
+
+# transformations
+@idea
+Slide it, turn it, flip it: the shape stays as it was. Enlarge it, and only the size changes. !! poly 0 0 1 0 0 2; yellow; poly 3 0 4 0 3 2; blue; poly -1 0 -2 0 -1 2; pink; poly 5 0 7 0 5 4; white; text 3.4 -0.7 slide; text -1.4 -0.7 flip; text 6 -0.7 enlarge
+To describe one fully, say all of it: which line, which centre, how far, which way. || "turn: centre + angle + direction
+@why A matrix is two arrows
+Ask only what happens to the arrow one along and the arrow one up. || (1, 0) \to ?, \quad (0, 1) \to ?
+Everything else is built from those two, so it follows. || (3, 2) = 3(1, 0) + 2(0, 1)
+A quarter turn to the left sends along to up, and up to back. Write the two results as columns: || \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+Two after another is a product of matrices, and the first one stands on the right. || B(A\vec{v}) = (BA)\vec{v}
+How much areas grow is the determinant. || |\det A|
+@watch
+x Flip then turn isn't the same as turn then flip. || AB = BA
+v Do them in the order you are told, from the right. || BA\vec{v}: \text{ first } A, \text{ then } B
+
+# vectors
+@idea
+A vector is a walk: so far along, so far up. Where you start doesn't matter. !! arrow 0 0 3 1; arrow 1 2 4 3; text 1.7 0.2 a; text 2.7 2.2 a
+Two walks one after the other make one. !! arrow 0 0 3 1; arrow 3 1 4 3.5; yellow; arrow 0 0 4 3.5; white; text 1.7 0.15 a; text 4 2 b; yellow; text 1.4 2 a + b
+Just add the numbers: || \begin{pmatrix} 3 \\ 1 \end{pmatrix} + \begin{pmatrix} 1 \\ 2.5 \end{pmatrix} = \begin{pmatrix} 4 \\ 3.5 \end{pmatrix}
+@why From A to B
+To get from A to B, go back from A to the origin, then out to B. || \vec{AB} = -\vec{a} + \vec{b} = \vec{b} - \vec{a}
+The length is Pythagoras: || |\vec{v}| = \sqrt{x^2 + y^2 + z^2}
+Times a number makes it longer, and a minus turns it round. So parallel means: one is a multiple of the other. || \vec{b} = k\vec{a} \iff \text{parallel}
+Walk to a point, then as far as you like in one direction: that is a line. || \vec{r} = \vec{a} + t\vec{d}
+@watch
+x || \vec{AB} = \vec{a} - \vec{b}
+v End minus start. || \vec{AB} = \vec{b} - \vec{a}

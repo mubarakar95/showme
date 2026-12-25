@@ -12,7 +12,7 @@ _SYMBOLS = {
     "ell": "ℓ", "emptyset": "∅", "hbar": "ħ", "aleph": "ℵ", "dots": "…", "ldots": "…", "cdots": "⋯", "vdots": "⋮", "ddots": "⋱"}
 _OPERATORS = {
     "cdot": "·", "times": "×", "div": "÷", "pm": "±", "mp": "∓", "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥", "ne": "≠", "neq": "≠", "approx": "≈",
-    "equiv": "≡", "sim": "∼", "cong": "≅", "propto": "∝", "to": "→", "rightarrow": "→", "mapsto": "↦", "Rightarrow": "⇒", "implies": "⇒", "iff": "⇔",
+    "equiv": "≡", "sim": "∼", "cong": "≅", "propto": "∝", "to": "→", "rightarrow": "→", "mapsto": "↦", "leftarrow": "←", "leftrightarrow": "↔", "ll": "≪", "supset": "⊃", "rightleftarrows": "⇄", "Rightarrow": "⇒", "implies": "⇒", "iff": "⇔",
     "Leftrightarrow": "⇔", "in": "∈", "notin": "∉", "subset": "⊂", "subseteq": "⊆", "cup": "∪", "cap": "∩", "setminus": "∖", "wedge": "∧", "land": "∧",
     "vee": "∨", "lor": "∨", "neg": "¬", "forall": "∀", "exists": "∃", "partial": "∂", "nabla": "∇", "mid": "|", "vert": "|", "lvert": "|", "rvert": "|",
     "|": "‖", "Vert": "‖", "circ": "∘", "oplus": "⊕", "otimes": "⊗", "perp": "⊥", "parallel": "∥", "angle": "∠", "langle": "⟨", "rangle": "⟩",

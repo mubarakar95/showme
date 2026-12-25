@@ -86,6 +86,13 @@ def test_the_number_of_topics_is_told_right(site):
     assert f"[{n} topics]" in (ROOT / "README.md").read_text() and f"There are {n} topics in {len(topics.areas())} areas" in (ROOT / "docs" / "GUIDE.md").read_text()
 
 
+def test_every_lecture_is_on_the_site(site):
+    given = json.loads((site / "static/lectures/index.json").read_text())
+    ids = [k["id"] for c in given["courses"] for k in c["lectures"]]
+    assert sorted(ids) == sorted(topics.by_id())
+    assert all(json.loads((site / f"static/lectures/{i}.json").read_text())["id"] == i for i in ids)
+
+
 @needs_node
 def test_chat_answers_as_the_server_does(site, monkeypatch):
     for k in ("GEMINI_API_KEY", "SHOWME_LLM_URL"):

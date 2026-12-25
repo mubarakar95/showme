@@ -1,5 +1,8 @@
-// The maths page without a server: the topics are packed with the site, and a typed problem is worked out by the same Python in a worker.
-export const library = () => fetch(new URL("./maths.json", import.meta.url)).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+// The maths and lectures pages without a server: the topics are packed with the site, and a typed problem is worked out by the same Python in a worker.
+const got = (r) => { if (!r.ok) throw new Error(r.status); return r.json(); };
+export const library = () => fetch(new URL("./maths.json", import.meta.url)).then(got);
+export const lectures = () => fetch(new URL("./lectures/index.json", import.meta.url)).then(got);
+export const lecture = (id) => fetch(new URL(`./lectures/${encodeURIComponent(id)}.json`, import.meta.url)).then(got);
 
 const LIMIT = 20000, SLOW = "That one takes too long to work out exactly. Try a simpler one, or one part of it.";
 let worker, last = 0;

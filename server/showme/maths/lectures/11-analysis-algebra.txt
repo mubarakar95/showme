@@ -1,0 +1,210 @@
+# real-analysis
+@idea
+The fractions have holes. These come closer and closer to root two, but root two isn't a fraction. || 1, \; 1.4, \; 1.41, \; 1.414, \; 1.4142, \dots
+The real numbers are the line with all the holes filled. That one property carries the whole of calculus. || \mathbb{Q} \to \mathbb{R}
+@why Settling down, said exactly
+A sequence goes to L if it gets into any tube round L, however narrow, and stays in. !! axes 0 16 0 2.2 n; yellow; dot 1 2; dot 2 0.5; dot 3 1.33; dot 4 0.75; dot 5 1.2; dot 6 0.83; dot 7 1.14; dot 8 0.875; dot 9 1.11; dot 10 0.9; dot 11 1.09; dot 12 0.92; dot 13 1.08; dot 14 0.93; pink; dash 0 1.16 16 1.16; dash 0 0.84 16 0.84; white; dash 6.5 0 6.5 2; text 7 1.95 N
+You give the tube, I give the N from which on they are all inside. || n > N \implies |a_n - L| < \varepsilon
+What if you don't know L? Cauchy: show that the terms get close to each other. || |a_m - a_n| < \varepsilon
+On a line without holes that is enough. There is a limit. || \text{Cauchy} \implies \text{convergent in } \mathbb{R}
+Rising, and never over a roof: that settles too. There is a lowest roof, and no lower one holds. || a_n \le a_{n+1} \le M \implies \lim a_n = \sup a_n
+And every bounded sequence has a part that settles. Halve the interval, and keep a half with infinitely many terms, again and again. || "Bolzano–Weierstrass
+@watch
+x Steps that shrink to zero aren't enough. || a_{n+1} - a_n \to 0 \implies \text{convergent}
+v These steps shrink, and it still runs away. || 1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n} \to \infty
+
+# uniform-convergence
+@idea
+Each of these curves is smooth. Look where they go. !! axes 0 1.05 0 1.1; plot x^2 0 1; plot x^4 0 1; plot x^8 0 1; yellow; plot x^40 0 1; pink; dot 1 1
+In the limit it is zero everywhere, and suddenly one at the end. A jump, out of continuous functions! || \lim x^n = 0 \; (x < 1), \quad 1 \; (x = 1)
+@why Everybody at the same time
+Point by point, each one arrives. But the closer to the end, the later. There is no moment when all are there. || N \text{ depends on } x
+Uniform means: one N for all x. The whole curve lies in a tube round the limit. !! axes 0 6.3 -1.7 1.7; pink; plot sin(x)+0.3; plot sin(x)-0.3; yellow; plot sin(x)+0.2*sin(9*x); white; text 5.2 1.2 2ε
+Then the limit is continuous. Go from x to a in three short steps. || |f(x) - f(a)| \le |f(x) - f_n(x)| + |f_n(x) - f_n(a)| + |f_n(a) - f(a)|
+The first and the last are small by the tube, the middle one because f n is continuous. || < \frac{\varepsilon}{3} + \frac{\varepsilon}{3} + \frac{\varepsilon}{3} = \varepsilon
+For series there is an easy test. Find a bound for each term that doesn't contain x. If the bounds have a finite sum, all is well. || |\sin(n^2x)/n^2| \le \frac{1}{n^2}
+So power series may be differentiated and integrated term by term, inside their radius. || \int\sum = \sum\int
+@watch
+x Uniform convergence of the functions says nothing about the slopes. || f_n \to f \implies f_n' \to f'
+v Small wiggles can be steep. || f_n = \frac{\sin(n^2x)}{n} \to 0, \quad f_n' = n\cos(n^2x)
+
+# fourier-transform
+@idea
+Play a chord. The ear hears three notes, though only one pressure reaches it. How does it take them apart? !! axes 0 12.6 -3 3 t; yellow; plot sin(2*x)+sin(2.52*x)+sin(3*x)
+The Fourier transform does the same: from a curve in time to a list of frequencies. !! axes 0 5 0 1.2 ω; yellow; line 2 0 2 1; line 2.52 0 2.52 1; line 3 0 3 1
+@why From a series to an integral
+A repeating function is a sum of waves with fixed steps between them. || \omega = \frac{2\pi n}{T}
+Let the period grow without end. The steps shrink, and the sum becomes an integral. || \sum c_ne^{i\omega_nt} \to \frac{1}{2\pi}\int\hat{f}(\omega)e^{i\omega t} \, d\omega
+How much of a frequency is in it? Turn against it, and add up. What doesn't turn along cancels out. || \hat{f}(\omega) = \int f(t)e^{-i\omega t} \, dt
+Differentiating only brings a factor down. So the heat equation becomes an easy one for each frequency. || \hat{u}_t = -\omega^2\hat{u} \implies \hat{u} = \hat{u}_0e^{-\omega^2t}
+And smearing one function with another becomes an ordinary product. || \hat{(f * g)} = \hat{f} \cdot \hat{g}
+A short click contains all frequencies, a pure tone lasts for ever. You can't have both short: that is Heisenberg's uncertainty. || \Delta t \cdot \Delta\omega \ge \frac{1}{2}
+@watch
+x Books put the two pi in different places. || "all tables agree
+v Look which definition they use before you copy a formula. || \frac{1}{2\pi}, \; \frac{1}{\sqrt{2\pi}}, \; e^{-2\pi i\xi t}
+
+# distributions
+@idea
+A hammer hits a ball. An enormous force, for no time at all, and yet the push is one. !! axes -2 2 0 4.4; line -1 0 -1 0.5 1 0.5 1 0; blue; line -0.5 0 -0.5 1 0.5 1 0.5 0; yellow; line -0.125 0 -0.125 4 0.125 4 0.125 0
+Narrower and higher, always with area one. There is no function at the end of that. || \delta(x) = 0 \; (x \ne 0), \quad \int\delta = 1
+@why Ask what it does
+Nobody can measure at a point. Every instrument takes an average with some smooth weight phi. || \int f(x)\varphi(x) \, dx
+So describe f by all those averages. Then the delta is quite harmless: it reads off phi at zero. || \delta: \varphi \mapsto \varphi(0)
+For a smooth f, integrate by parts. Far away phi is zero, so nothing is left at the ends. || \int f'\varphi = -\int f\varphi'
+Take that as the definition. The right side makes sense for every f, even one with a jump. || \langle f', \varphi\rangle = -\langle f, \varphi'\rangle
+So the step has the derivative delta. And everything can be differentiated, as often as you like. || H' = \delta
+What for? Find the answer to a single hammer blow. Any force is many blows one after another, so add the answers. || L G = \delta \implies u = G * f \text{ solves } Lu = f
+@watch
+x You can't multiply them freely. || \delta \cdot \delta = \delta^2
+v There is no sensible meaning for that. Only for a smooth function times delta. || g(x)\delta(x) = g(0)\delta(x)
+
+# spectral-theory
+@idea
+A guitar string can't swing as it likes. Its ends are fixed. One arch fits, or two, or three. !! axes 0 3.1416 -1.2 1.2; yellow; plot sin(x); blue; plot sin(2*x); pink; plot sin(3*x)
+So only certain tones are possible. Those are the eigenvalues of the string. || -u'' = \lambda u, \quad u(0) = u(\pi) = 0
+@why As with matrices
+For a symmetric matrix, eigenvectors to different eigenvalues are at right angles. Here too. Move the operator across. || \langle Au, v\rangle = \langle u, Av\rangle
+|| \lambda\langle u, v\rangle = \mu\langle u, v\rangle \implies \langle u, v\rangle = 0
+For the string, moving it across is integrating by parts twice. The ends give nothing, because both are zero there. || \int u''v = \int uv''
+So the arches are axes at right angles, and every shape of the string is made of them. || f = \sum\langle f, u_n\rangle u_n
+Then the operator is easy: it just multiplies each part by its eigenvalue. || Af = \sum\lambda_n\langle f, u_n\rangle u_n
+In quantum mechanics the eigenvalues are what you can measure. The lines in the light of hydrogen are differences of them. || E_n = -\frac{13.6 \text{ eV}}{n^2}
+@watch
+x On an endless line there needn't be any eigenvalue. || \text{every operator has eigenvalues}
+v Then the spectrum is a whole stretch. || -u'' \text{ on } \mathbb{R}: \; [0, \infty)
+
+# calculus-of-variations
+@idea
+A ball rolls from A down to B. On which slide is it there first? Not on the straight one. !! dot 0 0 A; dot 3.1416 -2 B; line 0 0 3.1416 -2; yellow; curve t-sin(t) , cos(t)-1 0 3.1416
+Bernoulli asked that in 1696. We aren't looking for a number, but for a whole curve. || J[y] = \int L(x, y, y') \, dx
+@why Nudge the best curve
+Suppose y is the best. Add a little bump that is zero at both ends. || y + \varepsilon\eta, \quad \eta(a) = \eta(b) = 0
+Then J, as a function of epsilon, has its lowest point at zero. So its slope is zero there. || \int\left(\frac{\partial L}{\partial y}\eta + \frac{\partial L}{\partial y'}\eta'\right)dx = 0
+Move the derivative off the bump, by parts. || \int\left(\frac{\partial L}{\partial y} - \frac{d}{dx}\frac{\partial L}{\partial y'}\right)\eta \, dx = 0
+This holds for every bump. If the bracket were not zero somewhere, put the bump just there. So it is zero everywhere. || \frac{\partial L}{\partial y} - \frac{d}{dx}\frac{\partial L}{\partial y'} = 0
+That is the Euler-Lagrange equation. For the slide it gives a cycloid: the path of a point on a rolling wheel. || x = r(t - \sin t), \quad y = r(1 - \cos t)
+Soap films, light rays, planets and the arch of a chain all follow the same equation. || "nature is economical
+@watch
+x It is only a necessary condition, like f prime equals zero. || \text{Euler-Lagrange} \implies \text{smallest}
+v Two ways along a great circle: only one is the shortest. || \text{Euler-Lagrange} \implies \text{stationary}
+
+# gamma-function
+@idea
+Three factorial is six, four factorial is twenty-four. What would two and a half factorial be? !! axes 0.2 5 0 26; yellow; plot gamma(x+1) 0.2 4.1; white; dot 1 1 1; dot 2 2 2; dot 3 6 6; dot 4 24 24
+There is one natural curve through these points. Euler found it, as an integral. || \Gamma(s) = \int_0^{\infty}x^{s-1}e^{-x} \, dx
+@why Why it is the factorial
+For s equal to one: || \int_0^{\infty}e^{-x} \, dx = 1
+Go up by one, and integrate by parts. || \Gamma(s + 1) = \left[-x^se^{-x}\right]_0^{\infty} + s\int_0^{\infty}x^{s-1}e^{-x} \, dx
+The bracket is zero at both ends. What is left is s times the one before. || \Gamma(s + 1) = s \, \Gamma(s)
+So whole numbers give factorials, moved along by one. || \Gamma(4) = 3 \cdot 2 \cdot 1 = 3!
+At a half, put x equal to t squared, and the bell curve appears. || \Gamma\left(\frac{1}{2}\right) = 2\int_0^{\infty}e^{-t^2} \, dt = \sqrt{\pi}
+So half a factorial has pi in it. And balls in n dimensions have a volume with a gamma in it. || V_n = \frac{\pi^{n/2}}{\Gamma\left(\frac{n}{2} + 1\right)}r^n
+@watch
+x || \Gamma(5) = 5!
+v It is late by one. || \Gamma(5) = 4! = 24
+
+# asymptotics
+@idea
+Two programs. One takes a hundred n steps, the other n squared. For small n the second is quicker. And for a million? !! axes 0 180 0 30000 n steps; plot 100*x; yellow; plot x^2; dot 100 10000 100
+In the long run only the kind of growth counts, not the numbers in front. || \ln n \ll n \ll n\ln n \ll n^2 \ll 2^n \ll n!
+@why Compare by dividing
+Two functions grow alike if their ratio goes to one. || \frac{n^2 + 5n}{n^2} = 1 + \frac{5}{n} \to 1
+Big O is looser: at most a constant times that. || 3n^2 + 5n = O(n^2)
+Why does the exponential beat every power? With each step the power grows by a factor near one, but two to the n always doubles. || \left(\frac{n + 1}{n}\right)^{100} \to 1 < 2
+How big is n factorial? Take the logarithm, and compare the sum with an integral. || \ln n! = \sum\ln k \approx \int_1^n\ln x \, dx = n\ln n - n + 1
+The exact result is Stirling's, and it is good even for small n. || 10! = 3\,628\,800, \quad \sqrt{20\pi}\left(\frac{10}{e}\right)^{10} \approx 3\,598\,696
+For integrals with a big number in the exponent, only the highest point matters. Put a bell there. || \int e^{nf(x)} \, dx \approx e^{nf(x_0)}\sqrt{\frac{2\pi}{n|f''(x_0)|}}
+@watch
+x You can't take the exponential of both sides. || f \sim g \implies e^f \sim e^g
+v A difference that didn't matter becomes a factor. || n + 1 \sim n, \quad e^{n+1} = e \cdot e^n
+
+# group-actions
+@idea
+Colour the corners of a square black or white. That gives sixteen. But turn the square, and some are the same. How many are really different? !! poly 0 0 2 0 2 2 0 2; yellow; dot 0 0; dot 2 0; white; poly 4 0 6 0 6 2 4 2; yellow; dot 6 0; dot 6 2; white; text 3 1 =
+Sixteen divided by four? That would be four, and is wrong. Some look the same after a turn already. || \frac{16}{4} \ne \text{answer}
+@why Where it can go, and what keeps it
+The orbit of a colouring: all it turns into. Its stabiliser: the turns that leave it alone. || \text{orbit}, \quad \text{stabiliser}
+All black: orbit one, stabiliser four. One white corner: orbit four, stabiliser one. The product is always the size of the group. || |\text{orbit}| \cdot |\text{stabiliser}| = |G|
+Now count all pairs of a turn and a colouring that it leaves alone, in two ways. By colourings, each orbit gives exactly the size of G. || \sum_x|\text{stab}(x)| = |G| \cdot \text{number of orbits}
+By turns: how many colourings does each leave alone? || \sum_g|X^g| = 16 + 2 + 4 + 2 = 24
+So divide: || \frac{24}{4} = 6
+That is Burnside's lemma. It counts necklaces, dice and molecules. || \frac{1}{|G|}\sum_g|X^g|
+@watch
+x Don't forget the turn by nothing. It leaves everything alone. || \frac{2 + 4 + 2}{4}
+v || \frac{16 + 2 + 4 + 2}{4} = 6
+
+# galois-theory
+@idea
+For degree two there is a formula, for three and four as well. For five, people searched for three hundred years. || x^5 - x - 1 = 0
+Galois, not yet twenty-one, saw why there is none. Don't look at the roots. Look at how they may be swapped. || "the symmetry of the roots
+@why Swaps that nothing can notice
+Take the root of two and its negative. With fractions alone you can't tell them apart: every equation true for one is true for the other. || x^2 = 2: \quad \sqrt{2} \leftrightarrow -\sqrt{2}
+All such swaps make the Galois group. For root two and root three there are four of them. || \pm\sqrt{2}, \; \pm\sqrt{3}
+Every field in between belongs to a subgroup: to those swaps that leave it alone. The bigger the field, the smaller the group. !! dot 0 2 Q(√2, √3); dot -2 1 Q(√2); dot 0 1 Q(√6); dot 2 1 Q(√3); dot 0 0 Q; line 0 2 -2 1 0 0 2 1 0 2; line 0 2 0 0
+Taking a root is one step in that ladder, and its group is commuting. So a formula with roots means: the group can be taken apart into commuting pieces. || G \supset G_1 \supset G_2 \supset \dots \supset \{e\}
+For this equation the group is all 120 ways to shuffle five things. Inside sits a group of 60 that can't be taken apart at all. || S_5 \supset A_5, \quad A_5 \text{ simple}
+So no formula with roots exists for it. Not: nobody has found one. There is none. || "no formula, ever
+@watch
+x It doesn't mean the equation has no solutions. || "x⁵ − x − 1 = 0 has no root
+v It has five. You just can't write them with root signs. || x \approx 1.1673
+
+# modules
+@idea
+In a vector space you can stretch by any number. What if only whole numbers are allowed? || 2v, \; -3v, \text{ but not } \frac{1}{2}v
+Then new things happen. An arrow can go to zero, though the number isn't zero. || 3 \cdot \bar{2} = 0 \text{ in } \mathbb{Z}/6
+@why Take them apart
+Over the whole numbers, a module is just a commuting group. Three times v means v plus v plus v. || 3v = v + v + v
+Describe one by generators, and by the relations between them. Those make a matrix. || 2a + 4b = 0, \quad 6b = 0: \quad \begin{pmatrix} 2 & 4 \\ 0 & 6 \end{pmatrix}
+Clear it by row and column steps, with whole numbers only. You get a diagonal, where each number divides the next. || \begin{pmatrix} 2 & 0 \\ 0 & 6 \end{pmatrix}
+Read off the pieces. Every finitely made commuting group is a sum of circles, and perhaps some free copies of the whole numbers. || \mathbb{Z}/2 \oplus \mathbb{Z}/6
+The same theorem over polynomials gives the Jordan form of a matrix. One theorem, two harvests. || k[x]\text{-modules} \to \text{Jordan form}
+How do two pieces fit together? That is what an exact sequence keeps track of. || 0 \to A \to B \to C \to 0
+@watch
+x The two outer ones don't fix the middle. || B = A \oplus C
+v Both of these have a half and a half. || \mathbb{Z}/4 \text{ or } \mathbb{Z}/2 \oplus \mathbb{Z}/2
+
+# representation-theory
+@idea
+Groups are abstract. Matrices you can calculate with. So let every group element be a matrix. || g \mapsto \rho(g), \quad \rho(gh) = \rho(g)\rho(h)
+Turning a triangle by a third is a matrix two by two. Flipping it is another. !! poly 0 2 -1.73 -1 1.73 -1; yellow; dash 0 2.4 0 -1.4; arc 0 0 0.7 30 150; text 1.5 1.2 turn; text 0.6 -1.6 flip
+@why Break it into the smallest pieces
+Let the group shuffle three coordinates. The vector one, one, one stays where it is. || (1, 1, 1) \mapsto (1, 1, 1)
+And what is at right angles to it is kept as well. So the three dimensions fall apart: one and two. || 3 = 1 + 2
+You can always do that: average over the group, and you get a right angle that the group respects. || \langle u, v\rangle' = \frac{1}{|G|}\sum_g\langle gu, gv\rangle
+Now the trace of each matrix. It doesn't depend on the basis, and is the same for elements that look alike. || \chi(g) = \text{tr}\,\rho(g)
+For the triangle that makes a small table, and it knows everything. The rows are at right angles, if you count each column as often as it has elements. || \begin{matrix} & e & \text{2 turns} & \text{3 flips} \\ \chi_1 & 1 & 1 & 1 \\ \chi_2 & 1 & 1 & -1 \\ \chi_3 & 2 & -1 & 0 \end{matrix}
+The squares of the first column add up to the size of the group: || 1 + 1 + 4 = 6
+Physics uses it to sort particles, chemistry to predict which vibrations of a molecule one can see. || "symmetry → table → prediction
+@watch
+x It isn't always possible to take things apart. For some infinite groups it fails. || \begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix} = 1 \oplus 1
+v This one has a fixed line, but no partner for it. || "finite group, complex numbers: always
+
+# lie-groups
+@idea
+A square has eight symmetries. A circle has endlessly many: one for every angle, and they flow into each other. !! circle 0 0 2; yellow; arc 0 0 2.4 10 80; arrow 0.55 2.34 0.35 2.38; line 0 0 2 0; line 0 0 1.41 1.41
+A group and a smooth shape at the same time. All turns in space are one too, with three dimensions. || SO(2), \; SO(3), \; SU(2), \dots
+@why Everything is in the smallest move
+Turn by a tiny angle. That is the identity plus a little. || R(\varepsilon) \approx I + \varepsilon J, \quad J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+A big turn is many tiny ones, one after the other. || \left(I + \frac{\theta}{n}J\right)^n \to e^{\theta J}
+So the tiny moves decide everything, and they make a flat vector space: the Lie algebra. || \text{group} \leftarrow \exp \leftarrow \text{algebra}
+What is left of the group's product down there? Go along X, along Y, back along X, back along Y. You don't quite come home. || e^{\varepsilon X}e^{\varepsilon Y}e^{-\varepsilon X}e^{-\varepsilon Y} \approx I + \varepsilon^2(XY - YX)
+That gap is the bracket. For turns in space it is the cross product. || [J_x, J_y] = J_z
+And Noether: every continuous symmetry of nature gives something that never changes. Turning gives angular momentum. || "symmetry → conservation
+@watch
+x Exponentials don't add up as usual. || e^Xe^Y = e^{X + Y}
+v Only if X and Y commute. || e^Xe^Y = e^{X + Y + \frac{1}{2}[X, Y] + \dots}
+
+# algebraic-geometry
+@idea
+An equation is a shape, and a shape is an equation. This one has a point where it crosses itself. !! axes -1.6 2 -2.2 2.2; yellow; curve t^2-1 , t*(t^2-1) -1.65 1.65
+Descartes began that. Today we go further: every ring is a space, even the whole numbers. || y^2 = x^2(x + 1)
+@why The dictionary
+To a shape belong all polynomials that vanish on it. They make an ideal. || V \to I(V)
+To an ideal belongs the shape where all of them vanish. || I \to V(I)
+Bigger shape, smaller ideal. A point belongs to an ideal that can't be made bigger. || (a, b) \iff (x - a, y - b)
+Do both ways undo each other? Nearly. x squared vanishes where x does. So take roots: Hilbert's theorem on zeros. || I(V(J)) = \sqrt{J}
+Now count where a line meets a curve of degree n. Put it in: a polynomial of degree n. So n times. || y = mx + c \implies p(x) = 0
+If you count with complex numbers, with multiplicity and at infinity, it is always exact. Degrees multiply. || |C \cap D| = \deg C \cdot \deg D
+@watch
+x Over the reals there can be nothing to see. || x^2 + y^2 = -1: \text{ no shape}
+v Over the complex numbers it is a fine curve. || x^2 + y^2 = -1: \text{ a sphere without two points}

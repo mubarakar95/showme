@@ -6,6 +6,7 @@
   ask.html        the chat, answering from the library
   homework.html   the maths checker: the same Python as the server's, running in the visitor's browser
   maths.html      how to do maths: the topics, and a solver in the visitor's browser
+  lectures.html   maths at the board: a lecture for every topic
   app/            with --app mobile/dist: the phone app (cd mobile && npm run site makes it)
 
 Python for the browser (Pyodide) and ONNX Runtime Web come from a public CDN when the homework page first needs them;
@@ -26,7 +27,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "server"))
 from showme import planner, ready, tutor  # noqa: E402
-from showme.maths import topics  # noqa: E402
+from showme.maths import lectures, topics  # noqa: E402
 
 WEB = ROOT / "web"
 POSTERS = ROOT / "mobile" / "assets" / "posters"
@@ -132,6 +133,9 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
     pack(static / "planner.zip", PLANNER)
     pack(static / "maths.zip", ["__init__.py", "maths/*.py"])
     shutil.copy(ROOT / "server" / "showme" / "maths" / "library.json", static / "maths.json")
+    (static / "lectures").mkdir()
+    for name, given in {"index": lectures.index(), **{t: lectures.lecture(t) for t in lectures.topics()}}.items():
+        (static / "lectures" / f"{name}.json").write_text(json.dumps(given, ensure_ascii=False, separators=(",", ":")))
     if app:
         shutil.copytree(app, out / "app", ignore=shutil.ignore_patterns("404.html", "metadata.json"))
         shutil.copy(app / "404.html", out / "404.html")                 # so an address inside the app can be opened or reloaded
@@ -155,10 +159,12 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
         ("<h1>Show<span>Me</span></h1>", '<h1><a href="./">Show<span>Me</span></a></h1>'),
         ('<p class="small" id="start-err"></p>', '<p class="small" id="start-err"></p>\n      <p class="private">Runs in your browser. '
          "What you write, and what your camera sees, stays on your device.</p>"),
-        ('href="/maths"', 'href="maths.html"'),
+        ('href="/maths"', 'href="maths.html"'), ('href="/lectures"', 'href="lectures.html"'),
         ('  <script src="/static/pad.js"></script>', '  <script src="/static/local.js"></script>\n  <script src="/static/pad.js"></script>')]))
     (out / "maths.html").write_text(page(WEB / "maths.html", [
-        ('<a class="brand" href="/">', '<a class="brand" href="./">'), ('<nav><a href="/">', '<nav><a href="homework.html">')]))
+        ('<a class="brand" href="/">', '<a class="brand" href="./">'), ('href="/lectures"', 'href="lectures.html"'), ('<a href="/">Check', '<a href="homework.html">Check')]))
+    (out / "lectures.html").write_text(page(WEB / "lectures.html", [
+        ('<a class="brand" href="/">', '<a class="brand" href="./">'), ('href="/maths"', 'href="maths.html"'), ('<a href="/">Check', '<a href="homework.html">Check')]))
     (out / ".nojekyll").touch()
     (out / "_headers").write_text(HEADERS)
     return out

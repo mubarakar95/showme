@@ -38,6 +38,7 @@ function topic(t) {
   examples[0].open = true;
   $("topic").replaceChildren(make("a", { className: "back", href: "#topics", textContent: "All topics" }), make("h2", { textContent: t.title }),
     make("p", { className: "level", textContent: `${t.area}. ${LEVEL[t.level]}.` }),
+    make("p", { className: "watch" }, make("a", { href: `${$("to-lectures").getAttribute("href")}#${t.id}`, textContent: "Watch it on the board" })),
     make("h3", { textContent: "How to do it" }), steps(t.how.map((say) => ({ say }))),
     make("h3", { textContent: t.equations.length > 1 ? "Equations" : "Equation" }), make("ul", { className: "equations" }, ...t.equations.map((e) => make("li", {}, maths(e)))),
     make("h3", { textContent: examples.length > 1 ? "Worked examples" : "Worked example" }), ...examples);

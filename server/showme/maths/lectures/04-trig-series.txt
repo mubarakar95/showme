@@ -1,0 +1,153 @@
+# trig-ratios
+@idea
+Two right-angled triangles with the same angle are the same shape. So their sides have the same ratios. !! poly 0 0 4 0 4 3; yellow; dash 2 0 2 1.5; white; arc 0 0 0.9 0 37; text 1.25 0.32 θ; text 2 -0.6 adjacent; text 4.95 1.4 opposite; text 1.2 1.9 hypotenuse
+The ratios only depend on the angle, so they get names. || \sin\theta = \frac{\text{opp}}{\text{hyp}}, \quad \cos\theta = \frac{\text{adj}}{\text{hyp}}, \quad \tan\theta = \frac{\text{opp}}{\text{adj}}
+@why The angles worth knowing
+Cut a square along its diagonal. Sides one and one, so the long side is root two. !! poly 0 0 2 0 2 2; text 1 -0.45 1; text 2.4 0.9 1; yellow; text 0.7 1.2 √2
+So for 45 degrees: || \sin 45° = \cos 45° = \frac{1}{\sqrt{2}}
+Now halve a triangle whose sides are all two. That gives one, root three, and two. !! poly 0 0 1 0 1 1.732; text 0.5 -0.35 1; text 1.35 0.8 √3; yellow; text 0.25 1.05 2
+Read off: || \sin 30° = \frac{1}{2}, \quad \cos 30° = \frac{\sqrt{3}}{2}, \quad \tan 60° = \sqrt{3}
+To get an angle from two sides, go backwards. || \theta = \arcsin\frac{\text{opp}}{\text{hyp}}
+@watch
+x Opposite and adjacent depend on which angle you use. || "opposite is always the upright side
+v Stand at the angle. The side you look across to is opposite. || "stand at the angle first
+
+# sine-cosine-rule
+@idea
+Sine and cosine need a right angle. Most triangles haven't got one. So make one: drop a height. !! poly 0 0 6 0 2 3; yellow; dash 2 0 2 3; white; text 0.6 1.7 b; text 4.3 1.9 a; text 3 -0.6 c; text 0.75 0.3 A; text 5 0.2 B; yellow; text 2.35 1.2 h
+@why Both rules from one height
+From the left the height is b sine A. From the right it is a sine B. || h = b\sin A = a\sin B
+Divide by both sines. That is the sine rule: || \frac{a}{\sin A} = \frac{b}{\sin B}
+For the other one, use Pythagoras on the right half. Its base is c minus b cosine A. || a^2 = (b\sin A)^2 + (c - b\cos A)^2
+Multiply out. Sine squared plus cosine squared is one. || a^2 = b^2 + c^2 - 2bc\cos A
+It is Pythagoras with a correction. At 90 degrees the cosine is zero, and the correction vanishes. || A = 90° \implies a^2 = b^2 + c^2
+Two sides and the angle between, or three sides: cosine rule. Otherwise: sine rule. || "SAS, SSS → cosine – ASA, SSA → sine
+@watch
+x Two angles can have the same sine. The sine rule only shows you the small one. || \sin B = \frac{1}{2} \implies B = 30°
+v Try 180 minus it as well, and see whether it fits. || B = 30° \text{ or } 150°
+
+# radians
+@idea
+Why 360 degrees? Because someone chose it. Let's measure an angle with the circle itself. !! circle 0 0 3; line 0 0 3 0; line 0 0 1.62 2.52; yellow; arc 0 0 3 0 57.3; text 3.3 1.6 r; white; text 1.5 -0.45 r; text 0.9 0.4 1
+Lay one radius along the edge. The angle it makes is one radian. || 1 \text{ radian} \approx 57.3°
+@why Why the formulas get simple
+The way round is two pi radii. So a full turn is two pi radians. || 360° = 2\pi, \quad 180° = \pi
+And an arc is the angle times the radius, with nothing else in it: || s = r\theta
+A sector is the same part of the circle as its angle is of a full turn. || A = \frac{\theta}{2\pi} \cdot \pi r^2 = \frac{1}{2}r^2\theta
+And for small angles, the sine is nearly the angle itself. That is why calculus wants radians. || \sin 0.1 = 0.0998
+@watch
+x The formula for the arc needs radians. || r = 3, \; 60°: \; s = 180
+v Change first. || 60° = \frac{\pi}{3}, \quad s = 3 \cdot \frac{\pi}{3} = \pi
+
+# trig-identities
+@idea
+An equation is true for some x. An identity is true for all of them. || \sin^2\theta + \cos^2\theta = 1
+Look at a circle with radius one. A point on it has cosine and sine for its coordinates. !! map -2.5 2.5 -1.2 1.2; curve cos(t) , sin(t) 0 6.2832; yellow; line 0 0 0.8 0.6; dash 0.8 0 0.8 0.6; dot 0.8 0.6 (cos θ, sin θ)
+Pythagoras in that little triangle is the first identity. || \cos^2\theta + \sin^2\theta = 1^2
+@why Turning twice
+Turn by a, then by b. That must be the same as turning by a plus b. || \begin{pmatrix} \cos a & -\sin a \\ \sin a & \cos a \end{pmatrix}\begin{pmatrix} \cos b & -\sin b \\ \sin b & \cos b \end{pmatrix}
+Multiply the matrices and read off the first column: both addition formulas at once. || \cos(a + b) = \cos a\cos b - \sin a\sin b
+|| \sin(a + b) = \sin a\cos b + \cos a\sin b
+Put b equal to a, and you have the double angle: || \sin 2a = 2\sin a\cos a, \quad \cos 2a = \cos^2 a - \sin^2 a
+To prove an identity, take the harder side and change it, step by step, until it is the other side. || \frac{\sin\theta}{\cos\theta} = \tan\theta
+@watch
+x You can't share out a sine. || \sin(a + b) = \sin a + \sin b
+v Try 90 and 90: the left is zero, the right is two. || \sin 180° = 0 \ne 1 + 1
+
+# trig-equations
+@idea
+Where is the sine one half? Draw the wave, and a line at that height. !! axes 0 12.57 -1.3 1.3; plot sin(x); yellow; dash 0 0.5 12.57 0.5; dot 0.5236 0.5; dot 2.618 0.5; dot 6.807 0.5; dot 8.901 0.5
+They meet again and again. So there are endless answers, in a pattern. || \sin x = \frac{1}{2}
+@why Two in each turn
+The calculator gives one answer. || x = \frac{\pi}{6}
+The wave is the same from the left and from the right, so there is a second one: || x = \pi - \frac{\pi}{6} = \frac{5\pi}{6}
+Then everything comes back after a full turn. || + 2\pi k
+For cosine, the partner is minus the angle. For tangent, half a turn on. || \cos: \; -x, \quad \tan: \; x + \pi
+If there are two functions, use an identity to leave one. || 2\sin^2 x + \cos x = 1 \implies 2(1 - \cos^2 x) + \cos x = 1
+@watch
+x Don't divide by a sine. It might be zero, and those answers are lost. || \sin x\cos x = \sin x \implies \cos x = 1
+v Bring it over and factorise. || \sin x(\cos x - 1) = 0
+
+# hyperbolic
+@idea
+Hang a chain between two posts. It isn't a parabola. It is a hyperbolic cosine. !! axes -2.2 2.2 0 4; yellow; plot cosh(x)
+It is made of two exponentials, one growing and one dying. || \cosh x = \frac{e^x + e^{-x}}{2}, \quad \sinh x = \frac{e^x - e^{-x}}{2}
+@why Why they are called after sine and cosine
+Square both and take away. Nearly everything cancels. || \cosh^2 x - \sinh^2 x = e^x \cdot e^{-x} = 1
+For sine and cosine it is a plus, and the point runs round a circle. Here it is a minus, and the point runs along a hyperbola. || x^2 + y^2 = 1 \qquad x^2 - y^2 = 1
+Differentiate one and you get the other, with no minus sign to remember. || (\sinh x)' = \cosh x, \quad (\cosh x)' = \sinh x
+To undo sinh, solve a quadratic for e to the x. || y = \frac{e^x - e^{-x}}{2} \implies e^{2x} - 2ye^x - 1 = 0
+That is why the inverse is a logarithm: || \text{arsinh}\, y = \ln\left(y + \sqrt{y^2 + 1}\right)
+@watch
+x || \cosh^2 x + \sinh^2 x = 1
+v The sign changes. || \cosh^2 x - \sinh^2 x = 1
+
+# sequences
+@idea
+Three, seven, eleven, fifteen. What comes next, and what is the hundredth? || 3, 7, 11, 15, \dots
+Each step adds four. On a graph the points lie on a line. !! axes 0 6 0 24 n value; dot 1 3 3; dot 2 7 7; dot 3 11 11; dot 4 15 15; yellow; dash 0 -0 0 0; plot 4*x-1 0.25 6
+@why Count the steps, not the numbers
+To reach the hundredth, you make ninety-nine steps, because you already stand on the first. || a_{100} = 3 + 99 \cdot 4 = 399
+In general: || a_n = a + (n - 1)d
+To add them all, write the sum forwards and backwards. Every pair has the same total. || \begin{matrix} 1 + 2 + \dots + 100 \\ 100 + 99 + \dots + 1 \end{matrix}
+A hundred pairs of a hundred and one, and we counted double. Gauss did this at school. || \frac{100 \cdot 101}{2} = 5050
+If the differences aren't equal but their differences are, there is an n squared, with half that number in front. || 2, 5, 10, 17: \quad 3, 5, 7: \quad 2, 2 \implies n^2 + 1
+@watch
+x || a_n = a + nd
+v The first term has no step yet. || a_n = a + (n - 1)d
+
+# geometric-sequences
+@idea
+Fold a sheet of paper. One layer, two, four, eight. Each time you multiply. || 1, 2, 4, 8, \dots
+Now cut instead. A half, then a quarter, then an eighth. The pieces never fill more than one sheet. !! poly 0 0 4 0 4 4 0 4; line 2 0 2 4; line 2 2 4 2; line 3 0 3 2; line 3 1 4 1; yellow; text 1 1.8 1/2; text 3 2.85 1/4; text 2.5 0.85 1/8
+So endlessly many numbers can have a sum: || \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \dots = 1
+@why The trick that sums them
+Call the sum S, and multiply it by r. All terms move along by one. || S = a + ar + ar^2 + \dots + ar^{n-1}
+|| rS = ar + ar^2 + \dots + ar^{n-1} + ar^n
+Take one from the other. Only the first and the last are left. || S - rS = a - ar^n
+So: || S = \frac{a(1 - r^n)}{1 - r}
+If r is between minus one and one, its powers die out, and for ever has a value: || S_{\infty} = \frac{a}{1 - r}
+@watch
+x That last formula is nonsense when r is two. || 1 + 2 + 4 + \dots = \frac{1}{1 - 2} = -1
+v It needs a ratio smaller than one in size. || |r| < 1
+
+# series
+@idea
+The big sigma means: add up. Below it stands where to start, above it where to stop. || \sum_{k=1}^{4} k^2 = 1 + 4 + 9 + 16 = 30
+@why Why the sum of the first n numbers is a triangle
+Stack one, two, three, four dots. Then a second triangle on top makes a rectangle. !! dot 0 0; dot 1 0; dot 2 0; dot 3 0; dot 0 1; dot 1 1; dot 2 1; dot 0 2; dot 1 2; dot 0 3; yellow; dot 4 0; dot 3 1; dot 4 1; dot 2 2; dot 3 2; dot 4 2; dot 1 3; dot 2 3; dot 3 3; dot 4 3
+Four rows of five, halved. || 1 + 2 + 3 + 4 = \frac{4 \cdot 5}{2} = 10
+Another way to sum: write each term as a difference. || \frac{1}{k(k + 1)} = \frac{1}{k} - \frac{1}{k + 1}
+Then neighbours cancel, like a telescope sliding together. || \left(1 - \frac{1}{2}\right) + \left(\frac{1}{2} - \frac{1}{3}\right) + \dots = 1 - \frac{1}{n + 1}
+And constants and sums can be pulled apart. || \sum(3k + 2) = 3\sum k + 2n
+@watch
+x A sum of products isn't a product of sums. || \sum k^2 = \left(\sum k\right)^2
+v For one and two: five, not nine. || 1 + 4 = 5 \ne (1 + 2)^2 = 9
+
+# convergence
+@idea
+If you add for ever, does the total settle, or grow without end? || \sum_{n=1}^{\infty} a_n
+Of course the terms must go to zero. But that isn't enough. || a_n \to 0 \text{ is needed, not sufficient}
+@why The harmonic series grows for ever
+One, a half, a third, a quarter. The terms go to zero. || 1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} + \dots
+Put them in groups, each twice as long. A third and a quarter are more than two quarters. The next four are more than four eighths. || \frac{1}{3} + \frac{1}{4} > \frac{1}{2}, \quad \frac{1}{5} + \dots + \frac{1}{8} > \frac{1}{2}
+So you add a half, for ever and ever. It has no end. || 1 + \frac{1}{2} + \frac{1}{2} + \frac{1}{2} + \dots = \infty
+With squares below it does settle. Compare the terms with the area under a curve. !! axes 0 7 0 1.1; yellow; plot 1/x^2 0.96 7; white; line 1 0 1 0.25 2 0.25 2 0; line 2 0.111 3 0.111 3 0; line 3 0.0625 4 0.0625 4 0
+The ratio test asks: does it shrink like a geometric series in the end? || \lim\left|\frac{a_{n+1}}{a_n}\right| < 1 \implies \text{converges}
+@watch
+x || a_n \to 0 \implies \sum a_n \text{ converges}
+v The harmonic series is the warning. || \sum \frac{1}{n} = \infty
+
+# taylor-series
+@idea
+A calculator can only add and multiply. So how does it know the sine? It uses a polynomial that hugs the curve. !! axes -5 5 -2 2; plot sin(x); yellow; plot x; blue; plot x-x^3/6; pink; plot x-x^3/6+x^5/120
+The more terms you take, the longer it stays close. || \sin x \approx x - \frac{x^3}{6} + \frac{x^5}{120}
+@why Match every derivative
+Suppose the function is a polynomial without end. Find its numbers. || f(x) = c_0 + c_1x + c_2x^2 + c_3x^3 + \dots
+Put zero in. Everything goes but the first. || f(0) = c_0
+Differentiate, then put zero in. The next one is left alone. || f'(0) = c_1, \quad f''(0) = 2c_2, \quad f'''(0) = 3 \cdot 2 \cdot c_3
+So each number is a derivative over a factorial: || c_n = \frac{f^{(n)}(0)}{n!}
+For e to the x every derivative at zero is one: || e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \dots
+@watch
+x A series may only be true near the middle. || \frac{1}{1 - x} = 1 + x + x^2 + \dots \text{ at } x = 2
+v Give the radius where it holds. || |x| < 1

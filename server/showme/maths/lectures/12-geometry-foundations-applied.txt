@@ -1,0 +1,322 @@
+# non-euclidean-geometry
+@idea
+Walk from the North Pole down to the equator, a quarter of the way along it, and back up. Three right angles, in one triangle. !! circle 0 0 2; curve 2*cos(t) , 0.55*sin(t) 3.1416 6.2832; yellow; curve 0.8*sin(t) , 2*cos(t) 0 1.83; curve -1.2*sin(t) , 2*cos(t) 0 1.8; dot 0 2 pole
+On a sphere the angles make more than 180 degrees. || 90° + 90° + 90° = 270°
+@why The rule about parallels
+Euclid asked: through a point beside a line, there is exactly one parallel. For two thousand years people tried to prove it from the other rules. || "one parallel?
+They failed because it doesn't follow. On a sphere there is none: two great circles always meet. || \text{sphere}: \; 0 \text{ parallels}
+And in the hyperbolic plane there are endlessly many. Here is all of it, in one disc. Lines are arcs that meet the edge at right angles. !! circle 0 0 2; yellow; line -2 0 2 0; blue; arc 0 2.5 1.5 217 323; arc 1.5 2.5 2.1213 195.7 282.4; white; text 0 -0.4 a line; dot 0 1 P
+There triangles have less than 180, and what is missing is their area. || \pi - (\alpha + \beta + \gamma) = A
+On the sphere it is the other way. Extend the sides, and three pairs of slices cover the sphere: the triangle and its twin opposite three times each, the rest once. Count the areas. || \alpha + \beta + \gamma - \pi = \frac{A}{R^2}
+Which one is our space? That isn't a question for mathematics. You have to measure. Near masses, it is bent. || "Einstein, 1915
+@watch
+x In curved space you can't enlarge a figure. || "same angles, so similar
+v The angles fix the size as well. || "same angles, so congruent
+
+# manifolds
+@idea
+The Earth looks flat from where you stand. An atlas shows it on flat pages, and tells you how they join. !! circle 0 0 1.6; yellow; curve -0.5+0.6*cos(t) , 0.4+0.5*sin(t) 0 6.2832; blue; curve 0.1+0.6*cos(t) , 0.2+0.5*sin(t) 0 6.2832; white; arrow 1.8 0.4 3 0.8; arrow 1.8 -0.2 3 -0.7; yellow; poly 3.2 0.3 4.7 0.3 4.7 1.4 3.2 1.4; blue; poly 3.2 -1.5 4.7 -1.5 4.7 -0.4 3.2 -0.4
+That is a manifold: a space made of flat pages, glued smoothly together. || \varphi_2 \circ \varphi_1^{-1} \text{ is smooth}
+@why Calculus without coordinates
+At each point there is a flat space of directions, the tangent space. || T_pM
+What can you integrate? Something that eats little pieces of the surface. Swap the sides of a piece, and it changes its sign. || dx \wedge dy = -dy \wedge dx
+So the same thing twice is nothing. || dx \wedge dx = 0
+Differentiate a form, and its degree goes up by one. In this one d are hidden gradient, curl and divergence. || df = \frac{\partial f}{\partial x}dx + \frac{\partial f}{\partial y}dy + \frac{\partial f}{\partial z}dz
+Twice gives zero, because mixed derivatives are equal and the wedge changes its sign. || d(d\omega) = 0
+And then all the great theorems are one line. The change inside is what you see on the edge. || \int_Md\omega = \int_{\partial M}\omega
+@watch
+x If d omega is zero, omega needn't be the d of something. || d\omega = 0 \implies \omega = d\eta
+v Round a hole it fails. So forms can feel holes. || \omega = \frac{x \, dy - y \, dx}{x^2 + y^2}
+
+# tensors
+@idea
+You measure a wind in metres per second. I turn my axes and use feet. Different numbers, but the same wind. !! arrow 0 0 3 0; arrow 0 0 0 2.4; blue; arrow 0 0 2.7 1.3; arrow 0 0 -1 2.1; yellow; arrow 0 0 2.2 2.4; white; text 3.3 -0.1 x; blue; text 3 1.4 x′; yellow; text 2.5 2.6 v
+A tensor is something that is really there. Its numbers change with the axes by a fixed rule. || v'^i = \frac{\partial x'^i}{\partial x^j}v^j
+@why The metric knows it all
+How long is a tiny step? On paper it is Pythagoras. || ds^2 = dx^2 + dy^2
+On a globe a degree of longitude is shorter near the pole. So the numbers in front depend on the place. || ds^2 = R^2(d\theta^2 + \sin^2\theta \, d\varphi^2)
+Those numbers are the metric, a small matrix at every point. || ds^2 = g_{ij} \, dx^idx^j
+From it comes the straightest path. Planes fly like that. || \ddot{x}^k + \Gamma^k_{ij}\dot{x}^i\dot{x}^j = 0
+Is space curved? Carry an arrow round a small loop and keep it parallel. If it comes back turned, yes. || \Delta v^k = R^k_{lij}v^l \, \Delta x^i\Delta y^j
+Einstein: matter tells space how to curve, and curved space tells matter how to move. || R_{ij} - \frac{1}{2}Rg_{ij} = \frac{8\pi G}{c^4}T_{ij}
+@watch
+x Not every table of numbers is a tensor. || \Gamma^k_{ij} \text{ is a tensor}
+v In flat space gamma is zero with straight axes and not with round ones. A tensor that is zero stays zero. || \Gamma = 0 \to \Gamma \ne 0
+
+# fundamental-group
+@idea
+Lay a rubber band on a ball. You can always pull it together to a point. Now on a ring: round the hole, you can't. !! curve 3*cos(t) , 1.6*sin(t) 0 6.2832; curve 1.1*cos(t) , 0.45*sin(t) 0 6.2832; yellow; curve 2*cos(t) , sin(t) 0 6.2832; pink; curve 2.05+0.35*cos(t) , 0.8+0.2*sin(t) 0 6.2832
+So the loops know that there is a hole, without leaving the surface. || "yellow: stuck – pink: shrinks
+@why Loops can be multiplied
+Go round one loop, then the other. That is their product. The way back is the inverse. || \alpha \cdot \beta, \quad \alpha^{-1}
+Loops that can be slid into each other count as the same. Then it is a group. || \pi_1(X)
+On a circle only the number of turns counts, and which way. || \pi_1(S^1) = \mathbb{Z}
+Why can't two turns be slid into one? Unroll the circle into a spiral stair. The end is two floors up, and a small push can't change the floor. !! curve 1.5*cos(t) , 0.35*sin(t)+0.16*t 0 18.85; arrow 0 -0.7 0 -1.5; yellow; curve 1.5*cos(t) , 0.35*sin(t)-2.1 0 6.2832
+Now a proof you can hold: stir a cup of tea. Some drop ends up where it was. || f: D \to D \implies f(x) = x \text{ for some } x
+If not, push each point away from its image to the edge. The disc would be pulled on to its rim, though in the disc every loop shrinks and on the rim it doesn't. || 0 \to \mathbb{Z} \text{: impossible}
+@watch
+x No loops doesn't mean no holes. || \pi_1(\text{sphere}) = 0 \implies \text{no hole}
+v A sphere is hollow. You need balloons instead of rubber bands to feel it. || \pi_2(\text{sphere}) = \mathbb{Z}
+
+# homology
+@idea
+A cube: eight corners, twelve edges, six faces. A pyramid: five, eight, five. Take corners minus edges plus faces. || 8 - 12 + 6 = 2, \quad 5 - 8 + 5 = 2
+Always two, for everything that can be blown up to a ball. || V - E + F = 2
+@why Cutting doesn't change it
+Draw a new line across a face. One more edge, one more face. || -1 + 1 = 0
+Put a new corner on an edge. One more corner, and one more edge. || +1 - 1 = 0
+So the number belongs to the shape, not to the way you cut it. A ring has zero. || \chi(\text{torus}) = 0
+Each hole costs two. || \chi = 2 - 2g
+Finer: look at closed loops of edges. Is the loop the edge of some faces? Then it is filled, and doesn't count. !! poly 0 0 1.6 0 0.8 1.4; yellow; fill 3 0 4.6 0 3.8 1.4; white; text 0.8 -0.45 a hole; text 3.8 -0.45 filled
+An edge of an edge is nothing: a loop has no ends. That small fact makes the theory run. || \partial\partial = 0
+So homology is: closed ones, modulo edges. It counts the holes in every dimension, with ordinary linear algebra. || H_n = \ker\partial_n / \text{im}\,\partial_{n+1}
+@watch
+x The same number doesn't mean the same shape. || \chi(\text{torus}) = \chi(\text{Klein bottle}) = 0
+v Homology can tell them apart. || H_1 = \mathbb{Z} \oplus \mathbb{Z}, \quad H_1 = \mathbb{Z} \oplus \mathbb{Z}/2
+
+# knot-theory
+@idea
+Tie a knot in a string, and glue the ends together. Can you ever undo it without scissors? !! yellow; curve sin(t)+2*sin(2*t) , cos(t)-2*cos(2*t) 0.362 2.277; curve sin(t)+2*sin(2*t) , cos(t)-2*cos(2*t) 2.457 4.371; curve sin(t)+2*sin(2*t) , cos(t)-2*cos(2*t) 4.551 6.465
+You try for an hour. That proves nothing. You need something that can't change, however you pull. || "an invariant
+@why Three moves are enough
+Reidemeister: whatever you do to a string, in the drawing it is only three moves. A twist, two strands over each other, and one strand past a crossing. || "I – II – III
+So if something survives these three, it survives everything. || \text{same under I, II, III} \implies \text{invariant}
+Colour each arc with one of three colours. At every crossing all three alike, or all three different. || a + b + c \equiv 0 \quad (\text{mod } 3)
+Take the twist: the arcs must be alike. Check the other two in the same way. The number of colourings never changes. || \text{colourings} = \text{constant}
+The plain loop has one arc, so three colourings. The trefoil has nine. || 3 \ne 9
+So the trefoil can't be undone. Stronger tools give each knot a polynomial. || V(t) = t + t^3 - t^4
+Enzymes that cut and tie DNA are studied with these. || "knots in cells
+@watch
+x No colouring doesn't mean no knot. || \text{figure eight}: \; 3 \implies \text{unknotted}
+v It just needs five colours instead of three. || \text{figure eight}: \; 25 \text{ colourings with } 5
+
+# fractals
+@idea
+How long is the coast of Britain? With a shorter ruler you catch more bays, and it gets longer. For ever. || 200 \text{ km}: 2400 \qquad 50 \text{ km}: 3400
+Take a line, put a tent on its middle third, and do that again with every piece. !! line 0 1.2 9 1.2; yellow; line 0 0 3 0 4.5 0.9 6 0 9 0; pink; line 0 -1.6 1 -1.6 1.5 -1.3 2 -1.6 3 -1.6 3.5 -1.2 3.2 -1 4 -1 4.5 -0.7 5 -1 5.8 -1 5.5 -1.2 6 -1.6 7 -1.6 7.5 -1.3 8 -1.6 9 -1.6
+Each time it gets a third longer. The curve is endlessly long, in a small space. || \left(\frac{4}{3}\right)^n \to \infty
+@why A dimension between one and two
+Make a line three times as big: three copies. A square: nine. A cube: twenty-seven. || 3^1, \; 3^2, \; 3^3
+The power is the dimension. For our curve three times as big gives four copies. || 3^D = 4
+So the dimension is more than a line's and less than a surface's. || D = \frac{\ln 4}{\ln 3} \approx 1.26
+And the most famous one. Take a number c, start at zero, square and add c, again and again. || z \to z^2 + c
+For c equal to minus one it hops for ever. For one it runs away. The Mandelbrot set holds all c that stay. || 0, -1, 0, -1, \dots \qquad 0, 1, 2, 5, 26, \dots
+As soon as one value is further than two from zero, it is lost. So a computer can decide it. || |z| > 2 \implies \to \infty
+@watch
+x Rough isn't the same as fractal, and a fractal's dimension can be whole. || D \text{ whole} \implies \text{no fractal}
+v The edge of the Mandelbrot set has dimension two. || D = 2
+
+# infinite-sizes
+@idea
+A hotel with endlessly many rooms is full. A guest arrives. Everybody moves one room up, and room one is free. || n \to n + 1
+Endlessly many guests arrive. Everybody moves to twice their number, and all the odd rooms are free. || n \to 2n
+@why Not all infinities are equal
+Same size means: you can pair them off. Fractions can be listed, along the diagonals of a table. || \frac{1}{1}, \frac{1}{2}, \frac{2}{1}, \frac{1}{3}, \frac{2}{2}, \frac{3}{1}, \dots
+Now suppose somebody had listed all the reals. || \begin{matrix} 0.\mathbf{5}21\dots \\ 0.4\mathbf{7}0\dots \\ 0.33\mathbf{3}\dots \end{matrix}
+Go down the diagonal, and change every digit. || 0.573\dots \to 0.655\dots
+The new number differs from the first in the first place, from the second in the second. It isn't on the list. Whatever the list. || |\mathbb{R}| > |\mathbb{N}|
+The same trick works for every set. Its subsets are always more. So there is no greatest infinity. || |A| < |P(A)| < |P(P(A))| < \dots
+Is there a size between the whole numbers and the reals? Gödel and Cohen: from our axioms this can be neither proved nor disproved. || \aleph_1 = 2^{\aleph_0} \; ?
+@watch
+x The set of all sets is a trap. || R = \{x : x \notin x\}
+v Is R in R? If yes, then no, and if no, then yes. That is why sets need axioms. || R \in R \iff R \notin R
+
+# incompleteness
+@idea
+Hilbert wanted a set of rules from which every truth of arithmetic follows, by calculation alone. || "axioms → all truths
+In 1931 Gödel, aged twenty-five, showed that it can't be done. Not with these rules, and not with better ones. || "never all
+@why A sentence that speaks of itself
+Formulas are strings of signs. Give each string a number, by using it as powers of the primes. || (1, 5, 2) \to 2^1 \cdot 3^5 \cdot 5^2 = 12150
+Then a proof is a number too. And being a proof of something is a fact about numbers, which arithmetic can express. || \text{Proof}(m, n)
+Now, with a trick, build a sentence G that says of its own number: there is no proof of me. || G: \quad \neg\exists m \; \text{Proof}(m, G)
+Suppose G could be proved. Then what it says would be false, and the rules would prove something false. || \text{proof of } G \implies G \text{ false}
+So if the rules are sound, there is no proof. But that is just what G says. G is true, and can't be proved. || G \text{ true, unprovable}
+Add G as a new rule? Then there is a new G. And one of the things that can't be proved is that the rules never contradict themselves. || T \text{ doesn't prove Con}(T)
+@watch
+x It doesn't say that nothing is certain, or that minds beat machines. || "mathematics is unsure
+v What is proved stays proved. Only: no list of rules gets everything. || "no complete list of rules
+
+# computability
+@idea
+A tape of squares, a head that reads and writes, and a small table of rules. That is all. || "read → write → move → next state
+Turing said in 1936: whatever can be calculated at all, this can calculate. Nobody has found a counterexample. !! poly 0 0 8 0 8 1 0 1; line 1 0 1 1; line 2 0 2 1; line 3 0 3 1; line 4 0 4 1; line 5 0 5 1; line 6 0 6 1; line 7 0 7 1; text 0.5 0.35 0; text 1.5 0.35 1; text 2.5 0.35 1; text 3.5 0.35 0; text 4.5 0.35 1; text 5.5 0.35 0; yellow; arrow 3.5 2 3.5 1.1; text 4.4 1.7 head
+@why One question no program can answer
+Will this program ever stop, or run for ever? Suppose there were a tester H that always knows. || H(P, x) = \text{stops / runs for ever}
+Then build D from it. D takes a program P and asks: does P stop when it is given itself? || H(P, P)
+If the tester says it stops, D runs for ever. If it says for ever, D stops at once. || D(P) = \text{the opposite}
+Now give D to itself. If D stops, it runs for ever. If it runs for ever, it stops. || D(D) \text{ stops} \iff D(D) \text{ doesn't}
+That can't be. Everything in D was harmless, except H. So there is no H. || "the halting problem can't be decided
+From that follow many others. Whether an equation with whole numbers has a solution: there is no general method. || "Hilbert's tenth problem
+@watch
+x For many programs you can tell very well. || "it's never possible to know
+v There is just no method that works for all. || "no single method for every program
+
+# complexity
+@idea
+Here is a finished sudoku. Is it right? You can check that in a minute. Solving it takes much longer. || "check: easy – find: hard?
+Is finding really harder than checking? That is the question of P and NP, and a prize of a million dollars. || P = NP \; ?
+@why Steps that explode
+A salesman visits ten towns. How many round trips are there? || \frac{9!}{2} = 181\,440
+With twenty it is sixty thousand million million. || \frac{19!}{2} \approx 6 \cdot 10^{16}
+P is what can be done in n, n squared or n to some fixed power of steps. There a faster computer really helps. || n, \; n^2, \; n^3 \qquad \text{against} \qquad 2^n
+NP is what can be checked in such a time, if someone gives you the answer. || P \subseteq NP
+Cook and Karp, about 1971: thousands of these problems are really one. A quick method for one is a quick method for all. || "sudoku ⇄ salesman ⇄ timetable
+How do you show that? Translate one into the other, quickly. || A \le B: \quad B \text{ easy} \implies A \text{ easy}
+In practice one takes what is good enough: a trip that is certainly at most half as long again as the best one. || \le \frac{3}{2} \cdot \text{best (triangle inequality)}
+@watch
+x NP doesn't mean not polynomial. || NP = \text{not in } P
+v It means: checked in polynomial time. Everything in P is in it. || P \subseteq NP
+
+# boolean-algebra
+@idea
+Two values: true and false, or one and zero, or current and no current. And three operations. || a \wedge b, \quad a \vee b, \quad \neg a
+Two switches one after the other: both must be on. Side by side: one is enough. !! line 0 0 1 0; line 1 0 1.7 0.45; line 1.9 0 3 0; line 3 0 3.7 0.45; line 3.9 0 5 0; text 2.4 -0.6 and; line 6 0 7 0; line 7 0 7 0.7 7.6 0.7 8.2 1.1; line 8.5 0.7 9 0.7 9 0; line 7 0 7 -0.7 7.6 -0.7 8.2 -0.3; line 8.5 -0.7 9 -0.7 9 0 10 0; text 8 -1.4 or
+@why Calculate with truth
+With two values you can check every law by trying it out. This one looks odd, but holds. || a \vee (b \wedge c) = (a \vee b) \wedge (a \vee c)
+Not both means: at least one is missing. That is de Morgan. || \neg(a \wedge b) = \neg a \vee \neg b
+With such laws a circuit gets smaller. || (a \wedge b) \vee (a \wedge \neg b) = a \wedge (b \vee \neg b) = a
+One kind of gate is enough for everything: not and. A whole processor can be built from it. || \neg a = \text{nand}(a, a)
+Adding two bits: the sum is one or the other but not both, and the carry is both. || s = a \oplus b, \quad c = a \wedge b
+Sets behave in the same way, with intersection and union. So do the divisors of thirty. The common pattern is a lattice. !! dot 0 0 1; dot -2 1 2; dot 0 1 3; dot 2 1 5; dot -2 2 6; dot 0 2 10; dot 2 2 15; dot 0 3 30; line 0 0 -2 1 -2 2 0 3 2 2 2 1 0 0; line 0 0 0 1 -2 2; line 0 1 2 2; line -2 1 0 2 0 3; line 2 1 0 2
+@watch
+x Everyday or often means one of the two. || "tea or coffee?" \to a \oplus b
+v In mathematics both may be true. || 1 \vee 1 = 1
+
+# dynamical-systems
+@idea
+Rabbits on an island. Few: they multiply. Many: they starve. Next year's number depends on this year's. || x_{n+1} = rx_n(1 - x_n)
+Such a harmless line. With r at 2.5 it settles. !! axes 0 24 0 1 n; yellow; line 0 0.2 1 0.4 2 0.6 3 0.6 4 0.6 24 0.6
+With r at 3.9 it does this. !! axes 0 24 0 1 n; pink; line 0 0.2 1 0.624 2 0.915 3 0.303 4 0.824 5 0.566 6 0.958 7 0.156 8 0.514 9 0.974 10 0.098 11 0.345 12 0.881 13 0.409 14 0.943 15 0.210 16 0.647 17 0.891 18 0.379 19 0.918 20 0.293 21 0.807 22 0.607 23 0.930 24 0.253
+@why Does it come back?
+First find what doesn't change. || x = rx(1 - x) \implies x^* = 1 - \frac{1}{r}
+Now stand a little beside it. In the next step the distance is multiplied by the slope. || d_{n+1} \approx f'(x^*) \cdot d_n
+Smaller than one in size: it comes back. Bigger: it runs away. || f'(x^*) = 2 - r
+So up to r equal to three it settles. Then it hops between two values, then four, then eight. || 1 \to 2 \to 4 \to 8 \to \dots
+And past 3.57 there is chaos. No chance is in it, every step is fixed. But the smallest difference doubles again and again. || d_n \approx d_0e^{\lambda n}
+A millionth part becomes everything after about thirty steps. That is why the weather can't be foretold for a month. || 2^{30} \approx 10^9
+@watch
+x Chaos isn't chance. || "chaotic = random
+v The same start gives the same path. You just never know the start exactly. || "chaotic = sensitive
+
+# optimisation
+@idea
+You stand on a mountain in fog and want to go down. You can only feel the slope under your feet. !! axes -3 3 0 9.5; yellow; plot x^2; white; dot 2.8 7.84; dot 1.68 2.82; dot 1 1; dot 0.6 0.36; pink; line 2.8 7.84 1.68 2.82 1 1 0.6 0.36
+So take a step where it goes down most steeply, feel again, and take the next. || x_{k+1} = x_k - \eta\nabla f(x_k)
+@why How big a step?
+For x squared each step multiplies x by the same number. || x - \eta \cdot 2x = (1 - 2\eta)x
+A small eta: slowly, but surely. At a half you are there at once. || \eta = \frac{1}{2}: \; x \to 0
+Above one the number is bigger than one in size, and you jump higher up the other side each time. || \eta = 1.1: \; x \to -1.2x
+In a long narrow valley you zigzag. Remember the last direction, as a heavy ball would, and it gets better. || v \to \beta v - \eta\nabla f, \quad x \to x + v
+Could you get stuck in a small hollow? Not if the function is convex: every chord lies above the curve. !! axes -2 3 -0.5 7; yellow; plot x^2-x+1; pink; line -1.5 4.75 2.5 4.75; white; text 0.5 5.3 chord above
+Then there is only one bottom, and downhill always leads to it. || \text{convex}: \; \text{local} = \text{global}
+@watch
+x A gradient of zero needn't be a bottom. || \nabla f = 0 \implies \text{minimum}
+v In many dimensions it is mostly a saddle. || \text{convex} + \nabla f = 0 \implies \text{minimum}
+
+# numerical-linear-algebra
+@idea
+Ask a computer for this. It says zero. || (10^{16} + 1) - 10^{16}
+It keeps about sixteen digits. The one was the seventeenth, and fell off the end. || 1.0000000000000000 | 1
+@why Two kinds of trouble
+First, cancelling. Two numbers agree in ten digits. Take one from the other, and only six good ones are left. || 1.234567890\,123456 - 1.234567890\,000000
+Often you can write it in another way, so that nothing cancels. || \sqrt{x + 1} - \sqrt{x} = \frac{1}{\sqrt{x + 1} + \sqrt{x}}
+Second, the problem itself. Two lines that are nearly parallel: a tiny change, and they cross far away. !! axes 0 6 0 4; yellow; plot 0.5*x+0.5; plot 0.42*x+0.74; white; dot 3 2; pink; dash 0 0.62 6 3.14; dot 1.5 1.25
+How bad that is, is measured by the condition number. || \kappa = \|A\| \cdot \|A^{-1}\|
+Each power of ten in it costs one digit. || \kappa = 10^{10}: \quad 16 - 10 = 6 \text{ digits}
+When you eliminate, never divide by a tiny number. Swap rows, so that the largest comes on top. || \begin{pmatrix} 10^{-20} & 1 \\ 1 & 1 \end{pmatrix} \to \begin{pmatrix} 1 & 1 \\ 10^{-20} & 1 \end{pmatrix}
+@watch
+x || \vec{x} = A^{-1}\vec{b}
+v Don't work out the inverse. Solving the system is quicker and more exact. || PA = LU, \quad \text{then } L\vec{y} = P\vec{b}, \; U\vec{x} = \vec{y}
+
+# finite-differences
+@idea
+How do you calculate the wind round a car? Nobody can solve that equation. So put a net over it, and only ask at the knots. !! axes 0 3.3 0 1.2; yellow; plot sin(x) 0 3.1416; pink; line 0 0 0.785 0.707 1.571 1 2.356 0.707 3.1416 0; white; dot 0.785 0.707; dot 1.571 1; dot 2.356 0.707
+Between the knots we take it as straight. The finer the net, the better. || x_0, x_1, x_2, \dots, x_n
+@why Slopes from neighbours
+Look at Taylor to the right and to the left. || f(x \pm h) = f \pm hf' + \frac{h^2}{2}f'' \pm \frac{h^3}{6}f''' + \dots
+Add the two. The odd ones cancel. || f(x + h) + f(x - h) = 2f + h^2f'' + O(h^4)
+Solve for the second derivative: || f'' \approx \frac{f(x + h) - 2f(x) + f(x - h)}{h^2}
+Now write that at every knot. The differential equation has become a big system with only three numbers in each row. || \begin{pmatrix} -2 & 1 & 0 \\ 1 & -2 & 1 \\ 0 & 1 & -2 \end{pmatrix}\vec{u} = h^2\vec{f}
+Finite elements do it a bit differently. They build the solution from little tents, and ask that the error is at right angles to every tent. || u \approx \sum u_i\varphi_i(x)
+That works for any shape, with triangles. So bridges and hearts are calculated like that. || "mesh → matrix → solve
+@watch
+x In time you can't take steps as large as you like. || \Delta t = h
+v For heat this must hold, or it explodes. || \Delta t \le \frac{h^2}{2k}
+
+# control-theory
+@idea
+Balance a broomstick on your hand. Left alone, it falls. But you look, and move your hand. !! line -1.5 0 1.5 0; line -0.4 0 -0.4 0.5 0.4 0.5 0.4 0; yellow; line 0 0.5 0.7 3; pink; arrow 0.5 0.25 1.4 0.25; white; arc 0 0.5 1.6 74 90; text 0.35 2.5 θ
+That is feedback: measure, compare, correct. It is in every thermostat and every rocket. || \text{error} \to \text{correction}
+@why Feedback moves the eigenvalues
+Left alone: it grows, because two is bigger than zero. || \dot{x} = 2x \implies x = e^{2t}
+Push against it in proportion to the error. || u = -kx: \quad \dot{x} = (2 - k)x
+With k equal to five it dies away. You have moved the eigenvalue from two to minus three. || \lambda = 2 \to -3
+With several quantities it is a matrix, and the same idea. || \dot{x} = (A - BK)x
+Can you always put the eigenvalues where you like? Yes, if the push reaches every direction in the end. || \text{rank}(B, AB, A^2B, \dots) = n
+In practice one takes three parts: against the error now, against what has piled up, and against how fast it grows. || u = -\left(k_Pe + k_I\int e \, dt + k_D\dot{e}\right)
+@watch
+x More push isn't always better. || k \to \infty
+v If the measurement comes a little late, strong feedback makes it swing. Think of the shower: too hot, too cold. || "delay + strong feedback = swinging
+
+# lagrangian-mechanics
+@idea
+A pendulum. With forces you have to think about the pull in the rod. But who cares about the rod? !! line -1 3 1 3; line 0 3 1.3 0.6; yellow; circle 1.45 0.35 0.28; white; dash 0 3 0 0.2; arc 0 3 1 270 298; text 0.3 1.55 θ; text 1 1.95 l
+One number says it all: the angle. Lagrange lets you calculate with just that. || L = T - V
+@why Nature picks the stationary path
+Of all ways from here to there, in a given time, the real one makes this integral stationary. || S = \int_{t_1}^{t_2}(T - V) \, dt
+That is a problem of the calculus of variations, and we know the answer. || \frac{d}{dt}\frac{\partial L}{\partial\dot{q}} = \frac{\partial L}{\partial q}
+Test it on a falling stone. || L = \frac{1}{2}m\dot{y}^2 - mgy \implies m\ddot{y} = -mg
+Newton's law comes out. But this form works in all coordinates, without forces that hold things in place. || "any coordinates, no rods, no rails
+If a coordinate doesn't appear in L, the right side is zero, and something stays constant. || \frac{\partial L}{\partial q} = 0 \implies p = \frac{\partial L}{\partial\dot{q}} = \text{constant}
+Hamilton takes place and momentum as equals. That form leads on to quantum mechanics. || H = T + V: \quad \dot{q} = \frac{\partial H}{\partial p}, \quad \dot{p} = -\frac{\partial H}{\partial q}
+@watch
+x It is minus, not the total energy. || L = T + V
+v T plus V is the Hamiltonian. || L = T - V, \quad H = T + V
+
+# financial-maths
+@idea
+You buy the right to get a share for a hundred in a year. If it stands at 130, you win thirty. If it stands at 80, you just don't use it. !! axes 60 140 0 45 S; yellow; line 60 0 100 0 140 40; pink; plot 8*log(1+exp((x-100)/8)); white; text 124 12 at the end; text 97 13 today
+What is such a right worth today? || \max(S - K, 0)
+@why A price without any forecast
+Take a toy world. The share is at 100 and goes to 120 or to 80. || 120 \leftarrow 100 \to 80
+The option is then worth twenty, or nothing. Buy half a share, and sell the option. || \frac{1}{2} \cdot 120 - 20 = 40, \quad \frac{1}{2} \cdot 80 - 0 = 40
+Forty either way! The risk is gone. Without interest that must cost forty today. || 50 - C = 40 \implies C = 10
+We never needed the chance of going up. That is the great surprise. || "no forecast needed
+Make the steps smaller and smaller. The share becomes a Brownian motion, and Itô's extra term comes in. || dV = V_t \, dt + V_S \, dS + \frac{1}{2}\sigma^2S^2V_{SS} \, dt
+Hold V S of the share, and the chance part cancels. What is left must earn the bank's interest. || V_t + \frac{1}{2}\sigma^2S^2V_{SS} + rSV_S - rV = 0
+In other clothes, that is the heat equation. || "Black–Scholes, 1973
+@watch
+x The model takes sigma as constant and leaps as impossible. || \sigma = \text{constant}
+v Real markets leap. It has ruined people who forgot that. || "a model, not the market
+
+# neural-networks
+@idea
+A neuron takes numbers, weighs them, adds them up, and lets the result through a bend. !! line 0 2 3 1; line 0 1 3 1; line 0 0 3 1; yellow; circle 3.6 1 0.6; white; arrow 4.2 1 5.6 1; text 3.6 0.9 σ; text -0.3 1.9 x₁; text -0.3 0.9 x₂; text -0.3 -0.1 x₃; text 1.5 1.75 w₁; text 6 0.9 a
+Why the bend? Without it, many layers would be no more than one matrix. || W_2(W_1x) = (W_2W_1)x
+With it, enough neurons can come as close as you like to any continuous function. || a = \sigma(w \cdot x + b)
+@why How it learns
+Compare the output with what should have come. That is one number, the loss. || C = (a - y)^2
+Now ask for every weight: if I turn you up a little, what happens to the loss? || \frac{\partial C}{\partial w} = \; ?
+A weight works on the sum, the sum on the output, the output on the loss. So it is the chain rule. || \frac{\partial C}{\partial w} = \frac{\partial C}{\partial a} \cdot \frac{\partial a}{\partial z} \cdot \frac{\partial z}{\partial w}
+Start at the end and go backwards. Each layer uses what the next has already worked out. So all slopes together cost only a little more than one run. || \delta_l = W_l^T\delta_{l+1} \cdot \sigma'(z_l)
+Then a small step downhill for every weight, and the next example. || w \to w - \eta\frac{\partial C}{\partial w}
+That is all: matrices, the chain rule, and going downhill. The rest is size. || "linear algebra + calculus + patience
+@watch
+x Being good on the examples isn't the goal. || C_{\text{training}} = 0 \implies \text{good}
+v Keep some examples back, and test on those. || C_{\text{unseen}} \text{ small} \implies \text{good}
+
+# discrete-fourier-transform
+@idea
+In a film, the wheels of a coach seem to turn backwards. The camera takes too few pictures. !! axes 0 10 -1.2 1.4 t; plot sin(5.65*x); yellow; dot 0 0; dot 1 -0.592; dot 2 -0.954; dot 3 -0.946; dot 4 -0.571; dot 5 0.026; dot 6 0.613; dot 7 0.962; dot 8 0.937; dot 9 0.548; pink; plot -sin(0.6332*x)
+The fast wave and the slow one go through the same dots. After sampling, nobody can tell them apart. || f_{\text{sample}} > 2f_{\text{max}}
+That is why music on a disc has 44 100 samples a second: the ear hears up to 20 000. || 44\,100 > 2 \cdot 20\,000
+@why From N squared to N log N
+N samples, and N waves that fit in exactly. Compare with each. || X_k = \sum_{n=0}^{N-1}x_nw^{kn}, \quad w = e^{-2\pi i/N}
+That is a matrix times a vector: N squared steps. For a million samples a million million. || N^2 = 10^{12}
+Now sort the samples: even places and odd places. || X_k = \sum x_{2m}w^{2km} + w^k\sum x_{2m+1}w^{2km}
+Each part is a transform of half the length. And for k plus N half only the sign changes, so you get two results for the price of one. || X_k = E_k + w^kO_k, \quad X_{k+N/2} = E_k - w^kO_k
+Halve again, and again. There are log N levels, with N steps on each. || N\log_2N \approx 2 \cdot 10^7
+Fifty thousand times faster. Without that there would be no mobile phones, no MRI and no compressed music. || "the FFT, 1965 – Gauss knew it in 1805
+@watch
+x Too low a rate can't be repaired afterwards. || "sample first, filter later
+v Take out the high frequencies before you sample. || "filter first, then sample

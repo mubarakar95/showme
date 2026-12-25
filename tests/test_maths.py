@@ -11,11 +11,13 @@ from xml.etree import ElementTree
 import pytest
 import sympy as sp
 
-from showme.maths import serve
+from showme.maths import lectures, serve
 from showme.maths.howto import answer, work
+from showme.maths.chalk import CHALKS, ChalkError, Picture
 from showme.maths.parse import MathsError, expression
 from showme.maths.tex import mathml
 from showme.maths.topics import LEVELS, by_id, search
+from showme.maths.words import sentence, spoken
 
 TOPICS = by_id()
 x = sp.Symbol("x")
@@ -125,7 +127,7 @@ def test_what_people_type_is_never_markup():
     assert mathml(r"\text{<b>}") == '<math display="block"><mtext>&lt;b&gt;</mtext></math>'
 
 
-@pytest.mark.parametrize("q, first", [("how do I add fractions", "fractions"), ("pythagoras theorem", "pythagoras"), ("quadratic formula", "quadratic-equations"), ("galois theory", "rings-fields"),
+@pytest.mark.parametrize("q, first", [("how do I add fractions", "fractions"), ("pythagoras theorem", "pythagoras"), ("quadratic formula", "quadratic-equations"), ("galois theory", "galois-theory"),
                                       ("group theory", "groups"), ("how to integrate by parts", "integration"), ("bodmas", "order-of-operations"), ("statistics", "averages"), ("venn diagram", "sets")])
 def test_search(q, first):
     assert answer(q)["topics"][0] == first
@@ -153,3 +155,74 @@ def test_a_long_calculation_is_stopped_and_the_next_one_answered():
         w.stop()
     with pytest.raises(MathsError):
         expression("2 +")
+
+
+# ---------------------------------------------------------------- lectures at the board
+
+@pytest.mark.parametrize("name", TOPICS)
+def test_lecture(name):
+    """Every topic has one, with all its parts; what is written can be drawn and stays on the board, and what is said is words."""
+    k = lectures.lecture(name)
+    json.dumps(k, allow_nan=False)
+    titles = [p["title"] for p in k["parts"]]
+    assert {kind for kind, _, _ in lectures.texts()[name]} == {"idea", "why", "watch"}
+    assert "How to do it" in titles and "An example" in titles and titles[-1] == "Remember this" and 2 <= k["minutes"] <= 9
+    steps = [s for p in k["parts"] for s in p["steps"]]
+    assert all(p["steps"] for p in k["parts"]) and {s.get("mark") for s in steps} == {None, "wrong", "right"}
+    frame = None
+    for s in steps:
+        drawn(s.get("maths", "") + s.get("problem", ""))
+        voice = s.get("voice", s["say"])
+        assert voice.strip() and not re.search(r"[\\<>{}|=^_]|!!|!\+", voice), voice
+        for m in s.get("draw", {}).get("marks", []):
+            frame = (s["draw"]["w"], s["draw"]["h"]) if "w" in s["draw"] else frame
+            at = [(m["x"], m["y"])] if "x" in m else [tuple(map(float, p.split())) for p in re.split("[ML]", m["d"]) if p]
+            assert m["c"] in CHALKS and all(-12 <= a <= frame[0] + 12 and -12 <= b <= frame[1] + 12 for a, b in at), (name, m)
+
+
+def test_lectures_are_about_topics_and_listed_once():
+    assert set(lectures.texts()) == set(TOPICS)
+    listed = [k["id"] for c in lectures.index()["courses"] for k in c["lectures"]]
+    assert sorted(listed) == sorted(TOPICS)
+
+
+def test_the_answer_waits_for_the_student():
+    turns = [p for name in TOPICS for p in lectures.lecture(name)["parts"] if p["title"] == "Your turn"]
+    assert len(turns) > 60
+    for p in turns:
+        assert [bool(s.get("wait")) for s in p["steps"]] == [True] + [False] * (len(p["steps"]) - 1) and "answer" not in p["steps"][0] and p["steps"][-1]["answer"]
+
+
+@pytest.mark.parametrize("tex, words", [(r"x^2 + 3", "x squared plus 3"), (r"\frac{a}{b}", "a over b"), (r"\sqrt{2}", "the square root of 2")])
+def test_formulas_are_read_aloud(tex, words):
+    assert spoken(mathml(tex)) == words
+
+
+def test_signs_in_a_sentence_are_words():
+    assert "=" not in sentence("so x = 3") and "3" in sentence("so x = 3")
+
+
+def test_a_drawing_keeps_its_shape_unless_it_has_axes():
+    def size(src):
+        p = Picture()
+        p.add(src)
+        xy = [tuple(map(float, q.split())) for q in re.split("[ML]", next(m for m in p.marks()[2][0] if m["c"] == "blue")["d"]) if q]
+        return [max(v) - min(v) for v in zip(*xy)]
+    for src in ("blue; circle 0 0 1", "map -4 4 -1 1; blue; circle 0 0 1"):
+        a, b = size(src)
+        assert abs(a - b) < 1
+    a, b = size("axes -4 4 -1 1; blue; circle 0 0 1")
+    assert b > a * 1.5
+    for bad in ("squiggle 1 2", "line 1 2 3", "plot __import__(x) 0 1"):
+        with pytest.raises(ChalkError):
+            Picture().add(bad)
+
+
+def test_lectures_over_the_web():
+    from fastapi.testclient import TestClient
+
+    from showme.app import app
+    web = TestClient(app)
+    assert web.get("/lectures").status_code == 200 and web.get("/api/maths/lectures").json() == lectures.index()
+    assert web.get("/api/maths/lectures/fractions").json() == lectures.lecture("fractions")
+    assert web.get("/api/maths/lectures/nonsense").status_code == 404

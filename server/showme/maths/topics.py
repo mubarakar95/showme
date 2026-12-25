@@ -1,4 +1,5 @@
-"""The topics: how to do each one, its equations, and examples. What they say is in topics_school.py and topics_more.py.
+"""The topics: how to do each one, its equations, and examples. What they say is in topics_school.py, topics_more.py and
+topics_advanced.py.
 
 An example is a question that howto.answer() works out, or, where a computer algebra system has no say (a proof, a group), one
 that is written out here with a check: a function that works the result out again. tests/test_maths.py runs every one of them.
@@ -58,9 +59,13 @@ def T(id: str, title: str, level: str, how: str, equations: list[str], asks=(), 
 
 @lru_cache(1)
 def areas() -> dict[str, list[Topic]]:
+    from .topics_advanced import ADVANCED
     from .topics_more import MORE
     from .topics_school import SCHOOL
-    out = {**SCHOOL, **MORE}
+    out: dict[str, list[Topic]] = {}
+    for part in (SCHOOL, MORE, ADVANCED):
+        for name, ts in part.items():
+            out[name] = out.get(name, []) + ts
     for name, ts in out.items():
         for t in ts:
             t.area = name

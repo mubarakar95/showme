@@ -1,0 +1,241 @@
+# averages
+@idea
+Five people earn 2, 3, 3, 4 and 38. What is a typical wage? || 2, 3, 3, 4, 38
+The mean shares it all out equally: ten each. But nobody here earns ten. || \frac{2 + 3 + 3 + 4 + 38}{5} = 10
+The median is the one in the middle when they line up. That is three. || 2, 3, \mathbf{3}, 4, 38
+@why What each one is
+The mean is where a ruler balances if you put a weight at each number. !! line 0 0 11 0; dot 2 0.35 2; dot 3 0.35 3; dot 4 0.35; dot 10 0.35 10; yellow; line 4.4 -1 4.75 0 5.1 -1; text 4.75 -1.6 4.75
+What lies left pulls as hard as what lies right. || (2 - 4.75) + (3 - 4.75) + (4 - 4.75) + (10 - 4.75) = 0
+So one far-off number moves the mean a lot, and the median not at all. || "outliers: use the median
+In a table, each value counts as often as it occurs. || \bar{x} = \frac{\sum f x}{\sum f}
+@watch
+x The middle of a list only makes sense in order. || 7, 1, 5: \text{ median } 1
+v Sort first. || 1, 5, 7: \text{ median } 5
+
+# standard-deviation
+@idea
+Two classes have the same mean mark. In one everybody got about six, in the other half got three and half nine. || 5, 6, 7 \qquad 3, 6, 9
+So we also need to know how far things scatter. || "spread
+@why Why we square
+Take each distance from the mean. Add them up, and you get zero every time. Useless. || -3 + 0 + 3 = 0
+Square them first. Then nothing cancels, and far away counts more. || 9 + 0 + 9 = 18
+The mean of those squares is the variance. || \sigma^2 = \frac{18}{3} = 6
+Its units are squared too, so take the root to come back. || \sigma = \sqrt{6} \approx 2.45
+There is a quicker form: the mean of the squares minus the square of the mean. || \sigma^2 = \frac{\sum x^2}{n} - \bar{x}^2
+If you only have a sample, divide by n minus one. You measured from the sample's own mean, which lies a little too close to the data. || s^2 = \frac{\sum(x - \bar{x})^2}{n - 1}
+@watch
+x Adding ten to every number doesn't change the spread. || \sigma \to \sigma + 10
+v Everything moved together. || \sigma \to \sigma
+
+# probability
+@idea
+Throw a die. Six things can happen, all equally likely. Two of them are more than four. || P(\text{more than } 4) = \frac{2}{6} = \frac{1}{3}
+Zero means never, one means certain. || 0 \le P \le 1
+@why And multiplies, or adds
+Two coins. Draw what can happen as a tree. !! line 0 0 2 1.4; line 0 0 2 -1.4; line 2.6 1.4 4.6 2.1; line 2.6 1.4 4.6 0.7; line 2.6 -1.4 4.6 -0.7; line 2.6 -1.4 4.6 -2.1; text 2.3 1.3 H; text 2.3 -1.5 T; text 4.9 2 H; text 4.9 0.6 T; text 4.9 -0.8 H; text 4.9 -2.2 T; yellow; text 0.9 1.05 ½; text 3.5 2.15 ½
+Along a branch you take a part of a part, so multiply. || P(HH) = \frac{1}{2} \cdot \frac{1}{2} = \frac{1}{4}
+Different branches can't both happen, so add. || P(\text{one of each}) = \frac{1}{4} + \frac{1}{4} = \frac{1}{2}
+If two things can happen together, you counted both twice. Take it off once. || P(A \cup B) = P(A) + P(B) - P(A \cap B)
+At least one is often easier backwards: one minus none. || P(\text{a six in 4 throws}) = 1 - \left(\frac{5}{6}\right)^4 \approx 0.52
+@watch
+x After five heads, tails isn't due. The coin has no memory. || P(T) > \frac{1}{2}
+v || P(T) = \frac{1}{2}
+
+# conditional-probability
+@idea
+News changes chances. You draw a card: the chance of a king is four in fifty-two. Now I tell you it is a picture card. || \frac{4}{52} \to \frac{4}{12}
+The line means given: we only look at the cases where B is true. || P(A \mid B) = \frac{P(A \cap B)}{P(B)}
+@why The test that is right 99 times in 100
+One person in a thousand is ill. A test is right 99 times in a hundred. You test positive. How worried should you be? || P(\text{ill}) = \frac{1}{1000}
+Think of a hundred thousand people. A hundred are ill, and 99 of them test positive. || 100\,000: \quad 100 \text{ ill} \to 99 \text{ positive}
+But of the 99 900 healthy ones, one in a hundred tests positive too. || 99\,900 \text{ healthy} \to 999 \text{ positive}
+So among all the positives, the ill are few: || \frac{99}{99 + 999} \approx 9\%
+That is Bayes' theorem, done with people instead of letters. || P(A \mid B) = \frac{P(B \mid A)P(A)}{P(B)}
+@watch
+x Don't turn it round. || P(\text{ill} \mid \text{positive}) = P(\text{positive} \mid \text{ill})
+v One is 9 percent, the other 99. || 0.09 \ne 0.99
+
+# counting
+@idea
+Three shirts, two pairs of trousers. For each shirt there are two choices. || 3 \times 2 = 6
+Now line up five people. Five choices for the first place, then four, then three. || 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1 = 5! = 120
+@why Does the order matter?
+First, second and third prize among five runners: the order matters. || 5 \cdot 4 \cdot 3 = 60
+But choose three of them for a team, and Ann, Bob, Cy is the same as Cy, Ann, Bob. || ABC = ACB = BAC = BCA = CAB = CBA
+Each team was counted six times, once for every order. So divide. || \frac{60}{3!} = 10
+That number is called five choose three: || \binom{5}{3} = \frac{5!}{3! \cdot 2!} = 10
+The same for equal letters in a word: swapping them changes nothing. || \text{LEVEL}: \; \frac{5!}{2! \cdot 2!} = 30
+@watch
+x Two people out of ten shaking hands. || 10 \cdot 9 = 90
+v One handshake belongs to both. || \frac{10 \cdot 9}{2} = 45
+
+# random-variables
+@idea
+A game: pay two, throw a die, and get what it shows if it is even. Is it worth playing? || 2, 4 \text{ or } 6, \text{ else } 0
+Play six hundred times. Each number comes about a hundred times. || \frac{100(2 + 4 + 6)}{600} = 2
+So on average you get back exactly what you pay. That average is the expected value. || E(X) = \sum x \, P(X = x)
+@why Expected values add up
+If you play two games, you get the sum on average. Always, even if the games depend on each other. || E(X + Y) = E(X) + E(Y)
+So for ten dice there is no need for a big table. || 10 \cdot 3.5 = 35
+The variance says how much it scatters: || \text{Var}(X) = E(X^2) - E(X)^2
+Doubling X doubles the distances, and so makes the squares four times as big. || \text{Var}(aX + b) = a^2 \, \text{Var}(X)
+Variances only add up when the things don't influence each other. || X, Y \text{ independent}: \; \text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y)
+@watch
+x || E(X^2) = E(X)^2
+v For a coin worth nought or two the first is two, the second one. || \frac{0 + 4}{2} = 2 \ne 1^2
+
+# binomial-distribution
+@idea
+Shoot ten times, and hit with chance 0.3 each time. How many hits? Mostly about three. !! axes 0 11 0 0.3 hits chance; yellow; bars 0.028 0.121 0.233 0.267 0.2 0.103 0.037 0.009 0.001
+It needs four things: a fixed number of tries, two results, the same chance, and no influence between tries. || X \sim B(n, p)
+@why Count the ways
+Two hits in three shots. One way is hit, hit, miss. || p \cdot p \cdot (1 - p) = p^2(1 - p)
+But the miss could come first or second just as well. Three ways, all equally likely. || 3p^2(1 - p)
+For k hits out of n: choose which tries were the hits. || P(X = k) = \binom{n}{k}p^k(1 - p)^{n-k}
+Each shot is worth p hits on average, and averages add: || E(X) = np, \quad \text{Var}(X) = np(1 - p)
+@watch
+x At least one is not the same as exactly one. || P(X \ge 1) = P(X = 1)
+v One minus none. || P(X \ge 1) = 1 - (1 - p)^n
+
+# poisson-distribution
+@idea
+A shop gets three customers in an average minute. How likely is a minute with none? || \lambda = 3
+Nothing says when they come. They come one at a time, at random, at a steady rate. !! arrow 0 0 10 0; dot 0.6 0; dot 1.1 0; dot 2.9 0; dot 4.8 0; dot 5 0; dot 5.3 0; dot 7.9 0; dot 9.1 0
+@why A binomial cut very fine
+Cut the minute into n tiny pieces. In each there is one customer, with a tiny chance, or none. || p = \frac{\lambda}{n}
+No customer in any of them: || \left(1 - \frac{\lambda}{n}\right)^n
+Let the pieces get smaller and smaller. That is how e is made. || \to e^{-\lambda}
+For k customers the same limit gives || P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}
+So an empty minute has chance e to the minus three. || e^{-3} \approx 0.05
+Mean and variance are the same number. If your data aren't like that, it isn't Poisson. || E(X) = \text{Var}(X) = \lambda
+@watch
+x The rate belongs to a stretch of time. || 3 \text{ a minute, for 5 minutes: } \lambda = 3
+v Longer time, more customers. || \lambda = 15
+
+# normal-distribution
+@idea
+Heights, measuring errors, weights of loaves. Very often you see the same bell. !! axes -4 4 0 0.45 z; yellow; plot exp(-x^2/2)/sqrt(2*pi); dash -1 0 -1 0.242; dash 1 0 1 0.242; white; text 0 0.14 68%
+Two numbers fix it: the middle, and how wide it is. || X \sim N(\mu, \sigma^2)
+About 68 percent lie within one standard deviation, 95 within two, and 99.7 within three. || 68 - 95 - 99.7
+@why Why one table is enough
+All bells are the same bell, moved and stretched. So ask: how many standard deviations from the middle am I? || z = \frac{x - \mu}{\sigma}
+Heights with mean 170 and deviation 8. Somebody measures 186. || z = \frac{186 - 170}{8} = 2
+Two deviations above. Look that up: about 2.3 percent are taller. || P(Z > 2) \approx 0.023
+Why does the bell turn up everywhere? Because a sum of many small independent effects always looks like it. || "many small causes → a bell
+@watch
+x The second number in the brackets is the variance. || N(170, 64) \implies \sigma = 64
+v Take its root. || \sigma = 8
+
+# regression
+@idea
+Plot hours of study against marks. The points don't lie on a line, but they lean one way. !! axes 0 7 0 10 hours mark; dot 1 2.6; dot 2 3.1; dot 3 5.4; dot 4 5.2; dot 5 7.4; dot 6 8.1; yellow; plot 1.149*x+1.28
+Which line fits best? || y = a + bx
+@why Least squares
+For each point, look how far it is above or below the line. !! axes 0 7 0 10 hours mark; yellow; plot 1.149*x+1.28; white; dot 1 2.6; dot 2 3.1; dot 3 5.4; dot 4 5.2; dot 5 7.4; dot 6 8.1; pink; line 2 3.1 2 3.57; line 3 5.4 3 4.72; line 4 5.2 4 5.87; line 5 7.4 5 7.03
+Square those distances and add them up. The best line makes that sum as small as it can be. || \sum (y_i - a - bx_i)^2 \to \min
+Differentiate and set to zero. The slope comes out as || b = \frac{S_{xy}}{S_{xx}}
+And the line goes through the middle of everything. || a = \bar{y} - b\bar{x}
+How well does it fit? The correlation r lies between minus one and one, and zero means no straight-line link. || r = \frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}
+@watch
+x Ice cream sales and drownings go up together. || "ice cream causes drowning
+v Both come with hot weather. Going together isn't causing. || "summer causes both
+
+# hypothesis-tests
+@idea
+A coin shows 60 heads in 100 throws. Is it bent, or was that luck? || 60 \text{ of } 100
+Do as a court does. Assume it is innocent, and ask how surprising the evidence would be. || H_0: p = 0.5
+@why How surprising is it?
+If the coin were fair, you would expect 50, give or take 5. || \mu = 50, \quad \sigma = \sqrt{100 \cdot 0.5 \cdot 0.5} = 5
+Sixty is two deviations away. !! axes 34 66 0 0.09 heads; yellow; plot exp(-(x-50)^2/50)/12.533; pink; area exp(-(x-50)^2/50)/12.533 60 66; area exp(-(x-50)^2/50)/12.533 34 40
+As far out as that, on either side, happens in about 5 or 6 percent of all fair cases. That is the p-value. || p \approx 0.057
+You said beforehand: under five percent I stop believing. It isn't quite. || 0.057 > 0.05 \implies \text{not enough evidence}
+A confidence interval says the same differently: all values that the data don't make look odd. || 0.6 \pm 1.96\sqrt{\frac{0.6 \cdot 0.4}{100}} = 0.50 \text{ to } 0.70
+@watch
+x The p-value isn't the chance that the coin is fair. || p = 0.057 = P(H_0)
+v It is the chance of such data if it were. || P(\text{data this extreme} \mid H_0)
+
+# continuous-distributions
+@idea
+When will the bus come? Any moment is possible, so one exact moment has chance zero. || P(X = 3.000\dots) = 0
+Ask about a stretch instead. The chance is the area under a curve, the density. !! axes 0 6 0 0.6 t; yellow; plot 0.5*exp(-0.5*x); area 0.5*exp(-0.5*x) 1 3; white; text 2 0.07 P
+@why From sums to integrals
+Take a bar chart and make the bars thinner and thinner. The heights turn into a curve, and the sum into an integral. || \sum P(X = x) \to \int f(x) \, dx
+Something must happen, so the whole area is one. || \int_{-\infty}^{\infty} f(x) \, dx = 1
+The mean is again value times weight, added up. || E(X) = \int x f(x) \, dx
+Area up to x is the distribution function. Its slope is the density. || F(x) = P(X \le x), \quad F' = f
+Waiting has no memory: having waited an hour, you wait as long again as a newcomer. || P(X > s + t \mid X > s) = P(X > t) = e^{-\lambda t}
+@watch
+x A density isn't a probability. It can be bigger than one. || f(x) = 2 \text{ is impossible}
+v Only areas are probabilities. Two high and a half wide is fine. || 2 \cdot \frac{1}{2} = 1
+
+# central-limit-theorem
+@idea
+One die is flat: all six equally likely. !! axes 0 7 0 0.3 points chance; yellow; line 1 0 1 0.167; line 2 0 2 0.167; line 3 0 3 0.167; line 4 0 4 0.167; line 5 0 5 0.167; line 6 0 6 0.167
+Add two dice, and there is a peak at seven. !! axes 0 13 0 0.2 points chance; yellow; line 2 0 2 0.028; line 3 0 3 0.056; line 4 0 4 0.083; line 5 0 5 0.111; line 6 0 6 0.139; line 7 0 7 0.167; line 8 0 8 0.139; line 9 0 9 0.111; line 10 0 10 0.083; line 11 0 11 0.056; line 12 0 12 0.028
+Add ten, and it is a bell. Whatever you start with, you end there. !! axes 15 55 0 0.08 points; yellow; plot exp(-(x-35)^2/58.3)/13.53
+@why Why the error shrinks like a root
+Take n independent measurements. Their variances add up. || \text{Var}(X_1 + \dots + X_n) = n\sigma^2
+The average divides the sum by n, so the variance by n squared. || \text{Var}(\bar{X}) = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n}
+Take the root: the scatter of an average is || \frac{\sigma}{\sqrt{n}}
+Why a bell? In the middle there are very many combinations, at the ends only one. || 10 \text{ sixes: } 1 \text{ way}, \quad \text{total } 35: \; 4\,395\,456 \text{ ways}
+So a survey of a thousand people is good to about three percent, however large the country. || \frac{1}{\sqrt{1000}} \approx 0.03
+@watch
+x Twice as many people doesn't halve the error. || 2n \implies \frac{\text{error}}{2}
+v You need four times as many. || 4n \implies \frac{\text{error}}{2}
+
+# maximum-likelihood
+@idea
+A bag holds red and white balls. You draw ten times, putting back, and see seven red. What is your best guess for the share of red? || 7 \text{ of } 10
+You'd say 0.7. But why? Because that value makes what you saw most likely. !! axes 0 1 0 0.3 p L; yellow; plot 120*x^7*(1-x)^3; dash 0.7 0 0.7 0.267; dot 0.7 0.267 0.7
+@why Turn the question round
+Usually you know p and ask about the data. Now the data are fixed, and p moves. || L(p) = \binom{10}{7}p^7(1 - p)^3
+Products are nasty to differentiate. The logarithm has its peak in the same place and makes them sums. || \ln L = 7\ln p + 3\ln(1 - p) + \text{constant}
+At the peak the slope is zero: || \frac{7}{p} = \frac{3}{1 - p} \implies p = \frac{7}{10}
+A sharp peak means the data are sure, a flat one that much is possible. The curvature there measures the information. || I = -E\left(\frac{d^2}{dp^2}\ln L\right)
+With more data the peak gets narrower and moves to the true value. || \hat{p} \to p
+@watch
+x The likelihood isn't the probability of p. || L(p) = P(p \mid \text{data})
+v It is the probability of the data, for that p. || L(p) = P(\text{data} \mid p)
+
+# bayesian-inference
+@idea
+You already believe something. Then you see something. What should you believe now? || \text{prior} \to \text{data} \to \text{posterior}
+Before any throw, every bias of a coin is equally likely to you: a flat line. !! axes 0 1 0 3.2 p; plot 1; white; text 0.12 1.35 before
+Seven heads and three tails later, you lean towards 0.7. !+ yellow; plot 1320*x^7*(1-x)^3; text 0.86 2.9 after
+@why Multiply and rescale
+Bayes' theorem, read as a recipe: || P(p \mid \text{data}) = \frac{P(\text{data} \mid p) \cdot P(p)}{P(\text{data})}
+The bottom doesn't contain p. It only makes the area one. So leave it until the end. || \text{posterior} \propto p^7(1 - p)^3 \cdot 1
+That shape has a name, the beta distribution, and heads and tails simply add on. || \text{Beta}(1 + 7, 1 + 3) = \text{Beta}(8, 4)
+Its mean is pulled a little towards the middle. With ten throws you shouldn't be too sure. || \frac{8}{12} \approx 0.67
+And now you may say: with 95 percent probability p lies between here and there. || P(0.39 < p < 0.89 \mid \text{data}) \approx 95\%
+@watch
+x A prior of zero can never be changed by any data. || 0 \cdot \text{likelihood} > 0
+v So don't rule out what is merely unlikely. || 0 \cdot \text{anything} = 0
+
+# chi-squared
+@idea
+A die is thrown sixty times. You expect ten of each. You get 5, 8, 9, 8, 10 and 20. !! axes 0 6.4 0 22 number times; yellow; bars 5 8 9 8 10 20; white; dash 0 10 6 10
+Something is always off. Is this too much to be chance? || "how far off is far?
+@why One number for all the differences
+Take the differences. They add up to zero, so square them. || (O - E)^2
+Being off by ten matters if you expected ten, and hardly if you expected a thousand. So divide by what you expected. || \frac{(O - E)^2}{E}
+Add over all cells: || \chi^2 = \sum\frac{(O - E)^2}{E}
+How free were the numbers? Five of them could be anything, then the sixth was fixed, because all make sixty. || 6 - 1 = 5 \text{ degrees of freedom}
+Pure chance would give about five, and more than 11.07 only once in twenty times. || \chi^2 > 11.07 \implies \text{reject at } 5\%
+@watch
+x Don't use percentages in the formula. || O = 33\%, \; E = 17\%
+v Use counts, and expect at least about five in each cell. || O = 20, \; E = 10
+
+# stochastic-processes
+@idea
+A drunkard takes a step left or right, at random, again and again. Where is he after a hundred steps? !! axes 0 24 -5 5 steps; yellow; line 0 0 1 1 2 0 3 1 4 2 5 1 6 0 7 -1 8 0 9 -1 10 -2 11 -3 12 -2 13 -3 14 -2 15 -1 16 0 17 1 18 2 19 1 20 2 21 3 22 2 23 3 24 4
+On average where he began. But he hardly ever is exactly there. || E(S_n) = 0
+@why He drifts like a square root
+Each step squared is one. The mixed products cancel on average. || E(S_n^2) = 1 + 1 + \dots + 1 = n
+So the typical distance is the root of n: after a hundred steps, about ten. || \sqrt{100} = 10
+Make steps smaller and more frequent, so that this stays right. The limit is Brownian motion, the dance of pollen in water. || B_t - B_s \sim N(0, t - s)
+In a short time dt it moves about root dt, and that is much more than dt. So its square can't be ignored. || (dB)^2 = dt
+That is why the chain rule gets one more term. This is Itô's formula. || df = f' \, dB + \frac{1}{2}f'' \, dt
+@watch
+x For a random path the ordinary rule fails. || d(B^2) = 2B \, dB
+v The square leaves something behind. || d(B^2) = 2B \, dB + dt

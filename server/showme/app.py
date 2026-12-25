@@ -144,6 +144,23 @@ def maths_topics() -> FileResponse:
     return FileResponse(Path(__file__).with_name("maths") / "library.json", media_type="application/json")
 
 
+@app.get("/lectures")
+def lectures_page() -> FileResponse:
+    return FileResponse(WEB / "lectures.html")
+
+
+@app.get("/api/maths/lectures")
+def maths_lectures() -> JSONResponse:
+    from .maths.lectures import index
+    return JSONResponse(index())
+
+
+@app.get("/api/maths/lectures/{id}")
+def maths_lecture(id: str) -> JSONResponse:
+    from .maths.lectures import lecture, topics
+    return JSONResponse(lecture(id)) if id in topics() else JSONResponse({"error": "no such lecture"}, 404)
+
+
 @app.post("/api/maths")
 async def maths(body: dict) -> JSONResponse:
     from .maths.serve import ask

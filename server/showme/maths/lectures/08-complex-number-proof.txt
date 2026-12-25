@@ -1,0 +1,191 @@
+# complex-numbers
+@idea
+No number on the line gives minus one when squared. So go off the line. !! map -3.6 3.6 -1.7 1.7 real imaginary; yellow; arrow 0 0 1 0; arrow 0 0 0 1; white; text 1.3 0.35 1; text 0.3 1.2 i; pink; arrow 0 0 -1 0
+Multiplying by minus one is half a turn. Then i is a quarter turn: do it twice, and you have turned half way. || i \cdot i = -1
+Now every number has a part along and a part up. || z = 3 + 2i
+@why Calculate as usual
+Add part by part, like arrows. Multiply out like brackets, and replace i squared by minus one. || (3 + 2i)(1 - i) = 3 - 3i + 2i - 2i^2 = 5 - i
+To divide, get rid of the i below. Multiply by the mirror image: the conjugate. || (a + bi)(a - bi) = a^2 + b^2
+So: || \frac{1}{1 + 2i} = \frac{1 - 2i}{1 + 4} = \frac{1}{5} - \frac{2}{5}i
+Now every quadratic has its answers. || x^2 + 4 = 0 \implies x = \pm 2i
+Even more: every polynomial of degree n has n roots here, counted with their multiplicity. No further numbers are needed. || "the fundamental theorem of algebra
+@watch
+x || \sqrt{-2} \cdot \sqrt{-3} = \sqrt{6}
+v Take the i out first. || i\sqrt{2} \cdot i\sqrt{3} = -\sqrt{6}
+
+# polar-form
+@idea
+A point in the plane: say how far, and in which direction. !! map -1 5.4 -0.4 2.7 Re Im; yellow; arrow 0 0 3 2; white; dash 3 0 3 2; arc 0 0 0.9 0 33.7; text 1.3 0.3 θ; text 1.3 1.35 r; dot 3 2 3 + 2i
+The distance is the modulus, the direction the argument. || r = |z| = \sqrt{a^2 + b^2}, \quad \tan\theta = \frac{b}{a}
+@why Multiplying is turning
+Write two numbers with cosine and sine, and multiply. || (\cos a + i\sin a)(\cos b + i\sin b)
+|| = (\cos a\cos b - \sin a\sin b) + i(\sin a\cos b + \cos a\sin b)
+Those are the addition formulas. The angles have been added. || = \cos(a + b) + i\sin(a + b)
+Adding while multiplying: only exponentials do that. That is Euler's formula. || e^{i\theta} = \cos\theta + i\sin\theta
+So multiply the lengths, and add the angles: || r_1e^{ia} \cdot r_2e^{ib} = r_1r_2e^{i(a + b)}
+And half a turn gives the most famous line in mathematics. || e^{i\pi} + 1 = 0
+@watch
+x Look at the quarter before you trust the calculator. || -1 - i: \; \theta = \arctan 1 = 45°
+v || -1 - i: \; \theta = -135°
+
+# de-moivre
+@idea
+To the power ten, by multiplying out? Nobody wants that. || (1 + i)^{10}
+In polar form a power is easy: the length to that power, the angle that many times. || (re^{i\theta})^n = r^ne^{in\theta}
+@why And roots go backwards
+One plus i has length root two and angle 45 degrees. || (\sqrt{2})^{10} = 32, \quad 10 \cdot 45° = 450° = 90°
+So the answer is || (1 + i)^{10} = 32i
+Now a root. Which numbers, cubed, give eight? The angle times three must be a full number of turns. || 3\theta = 0°, \; 360°, \; 720°
+So three directions, evenly round a circle. !! map -5 5 -2.4 2.4 Re Im; curve 2*cos(t) , 2*sin(t) 0 6.2832; yellow; arrow 0 0 2 0; arrow 0 0 -1 1.732; arrow 0 0 -1 -1.732; white; dot 2 0 2; dot -1 1.732; dot -1 -1.732
+The n-th root always has n answers, and they make a regular polygon. || z_k = r^{1/n}e^{i(\theta + 2\pi k)/n}
+@watch
+x || z^3 = 8 \implies z = 2
+v That is only one of them. || z = 2, \; -1 \pm i\sqrt{3}
+
+# complex-analysis
+@idea
+A function that takes complex numbers and has a derivative. That sounds harmless. || f'(z) = \lim_{h \to 0}\frac{f(z + h) - f(z)}{h}
+But h may come from any side, and always the same must come out. That is a very strong demand. || "one derivative, from every direction
+@why What follows from it
+Come along the real axis, then along the imaginary one. Compare: the Cauchy-Riemann equations. || u_x = v_y, \quad u_y = -v_x
+Put them into Green's theorem. Every closed path gives zero. || \oint f(z) \, dz = 0
+Unless there is a hole inside. One over z round zero: || z = e^{it}: \quad \oint\frac{dz}{z} = \int_0^{2\pi}\frac{ie^{it}}{e^{it}} \, dt = 2\pi i
+So an integral only counts the holes it goes round, each with its residue. !! axes -4 4 -2 2.2; yellow; curve 3*cos(t) , 1.7*sin(t) 0 6.2832; arrow 0.4 1.69 0 1.7; pink; dot -1.4 0.5; dot 1.2 -0.4; white; dot 3.7 1.3
+|| \oint f \, dz = 2\pi i\sum\text{Res}
+With that you can do hard real integrals: close the path with a big half circle, and count what is inside. || \int_{-\infty}^{\infty}\frac{dx}{1 + x^2} = 2\pi i \cdot \frac{1}{2i} = \pi
+@watch
+x Smooth in the real sense isn't enough. || f(z) = \bar{z} \text{ is differentiable}
+v From the right you get one, from above minus one. || \bar{z} \text{ has no derivative}
+
+# modular-arithmetic
+@idea
+It is ten o'clock. What time is it in five hours? Not fifteen, but three. !! circle 0 0 2; text 0 1.55 12; text 1.55 -0.05 3; text 0 -1.65 6; text -1.55 -0.05 9; yellow; arrow 0 0 -1 0.6; pink; arrow 0 0 1.2 0
+On the clock, only the remainder after twelve counts. || 10 + 5 = 15 \equiv 3 \quad (\text{mod } 12)
+@why You can calculate with remainders
+Two numbers are the same if they differ by a multiple of n. || a = b + kn
+Multiply two of them. Everything with an n in it disappears. || (a + kn)(b + ln) = ab + n(\dots) \equiv ab
+So reduce as early as you like. What is the last digit of seven to the hundred? || 7^2 = 49 \equiv -1 \quad (\text{mod } 10)
+|| 7^{100} = (7^2)^{50} \equiv (-1)^{50} = 1
+Why does the sum of the digits tell you about nine? Because ten leaves one. || 10 \equiv 1 \implies 100a + 10b + c \equiv a + b + c \quad (\text{mod } 9)
+Dividing means multiplying by an inverse. It exists when the number shares no factor with n. || 3 \cdot 5 = 15 \equiv 1 \quad (\text{mod } 7) \implies \frac{1}{3} \equiv 5
+@watch
+x You can't always cancel. || 2x \equiv 2 \cdot 4 \quad (\text{mod } 6) \implies x \equiv 4
+v Two and six share a factor. One works as well. || 2 \cdot 1 = 2 \equiv 8 \quad (\text{mod } 6)
+
+# fermat-euler
+@idea
+Take a prime, seven, and the powers of three. They run round in a circle. || 3, 2, 6, 4, 5, 1, \; 3, 2, 6, \dots \quad (\text{mod } 7)
+After six steps you are back at one. That isn't an accident. || a^{p-1} \equiv 1 \quad (\text{mod } p)
+@why Shuffle the remainders
+Write the remainders one to six. Multiply each by three. || 1, 2, 3, 4, 5, 6 \to 3, 6, 2, 5, 1, 4
+The same numbers in another order: none can come twice, because you could divide by three. || 3a \equiv 3b \implies a \equiv b
+So both products are equal. || 3^6 \cdot (1 \cdot 2 \cdots 6) \equiv 1 \cdot 2 \cdots 6
+Cancel, and there is Fermat's little theorem: || 3^6 \equiv 1 \quad (\text{mod } 7)
+If n isn't prime, use only the remainders that share no factor with it. There are phi of n of them. || a^{\varphi(n)} \equiv 1 \quad (\text{mod } n)
+So huge powers shrink. Only the exponent's remainder matters. || 3^{100} = 3^{6 \cdot 16 + 4} \equiv 3^4 = 81 \equiv 4 \quad (\text{mod } 7)
+@watch
+x Reduce the exponent by p minus one, not by p. || 100 \equiv 2 \quad (\text{mod } 7) \implies 3^{100} \equiv 3^2
+v || 100 \equiv 4 \quad (\text{mod } 6) \implies 3^{100} \equiv 3^4
+
+# chinese-remainder
+@idea
+A general counts his soldiers. In threes, two are left. In fives, three. In sevens, two. How many? || x \equiv 2 \; (3), \quad x \equiv 3 \; (5), \quad x \equiv 2 \; (7)
+This puzzle is about 1700 years old. The answer is twenty-three, or a hundred and five more. || 23, \; 128, \; 233, \dots
+@why Build a switch for each condition
+Suppose you had a number that leaves one for three, and nothing for five and seven. || 70 \equiv 1 \; (3), \quad 0 \; (5), \quad 0 \; (7)
+And one for each of the others. || 21 \equiv 1 \; (5), \qquad 15 \equiv 1 \; (7)
+Then mix them with the remainders you want. Each switch only touches its own condition. || 2 \cdot 70 + 3 \cdot 21 + 2 \cdot 15 = 233
+Take off a hundred and five, which is three times five times seven, as often as you can. || 233 - 2 \cdot 105 = 23
+To find a switch: take the product of the others, and multiply until it leaves one. || 35 \equiv 2 \; (3), \quad 2 \cdot 35 = 70 \equiv 1
+@watch
+x The numbers must share no factor. || x \equiv 1 \; (4), \quad x \equiv 2 \; (6)
+v One says odd, the other even. There is no answer. || \gcd(4, 6) = 2
+
+# diophantine
+@idea
+Stamps of six and of ten. Can you make 34? And 35? Only whole numbers are allowed. || 6x + 10y = 34
+35 can't work: six and ten are even, so every sum is even. || 6x + 10y = 35 \text{ : impossible}
+@why When it works, and all the answers
+The left can always be divided by the highest common factor. So the right must be too. || \gcd(a, b) \mid c
+Is that enough? Yes. Euclid's method, read backwards, writes the common factor as a mixture. || 10 = 1 \cdot 6 + 4, \quad 6 = 1 \cdot 4 + 2
+|| 2 = 6 - 4 = 6 - (10 - 6) = 2 \cdot 6 - 1 \cdot 10
+Multiply up to 34: || 34 = 34 \cdot 6 - 17 \cdot 10
+Trade ten steps of six for six steps of ten, or five for three, and nothing changes. So: || x = 34 - 5k, \quad y = -17 + 3k
+With k equal to six, both are positive: || x = 4, \quad y = 1
+Higher powers are far harder. That this has no solution took 350 years to prove. || x^n + y^n = z^n, \quad n > 2
+@watch
+x Steps of the full numbers miss half the answers. || x + 10k, \quad y - 6k
+v Divide by the common factor first. || x + 5k, \quad y - 3k
+
+# logic
+@idea
+If it rains, the street gets wet. The street is wet. Did it rain? You can't tell: maybe someone washed a car. || P \implies Q
+But if the street is dry, it certainly didn't rain. || \neg Q \implies \neg P
+@why When is an if-then false?
+Only in one case: it rains, and the street stays dry. If it doesn't rain, I haven't lied. || \begin{matrix} P & Q & P \implies Q \\ 1 & 1 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{matrix}
+So it says the same as: not P, or Q. || P \implies Q \quad \text{is} \quad \neg P \vee Q
+To say no to an and, one of the two must fail. || \neg(P \wedge Q) = \neg P \vee \neg Q
+All swans are white. To say no, you need a single black one. || \neg(\forall x \; W(x)) = \exists x \; \neg W(x)
+The order of the two signs matters. Everybody has a mother. But not: one is everybody's mother. || \forall x \; \exists y \quad \ne \quad \exists y \; \forall x
+@watch
+x || (P \implies Q) \text{ gives } (Q \implies P)
+v Only the turned and negated form follows. || (P \implies Q) \text{ gives } (\neg Q \implies \neg P)
+
+# sets
+@idea
+A set is a bag of things, without order and without doubles. || \{1, 2, 3\} = \{3, 1, 2, 2\}
+Draw two of them as circles that overlap. !! circle 0 0 2; circle 2.4 0 2; text -0.8 0 A; text 3.2 0 B; yellow; text 1.2 0 A ∩ B
+In both: the lens in the middle. In at least one: everything together. || A \cap B, \quad A \cup B
+@why Don't count twice
+Twenty play football, fifteen tennis, five do both. How many do something? || 20 + 15 = 35 \; ?
+The five were counted twice. Take them off once. || |A \cup B| = |A| + |B| - |A \cap B| = 30
+How many subsets does a set of three have? Each thing is in or out: two choices, three times. || 2 \cdot 2 \cdot 2 = 2^3 = 8
+To show that two sets are equal, show both directions. || A \subseteq B \text{ and } B \subseteq A \implies A = B
+Pairs, one from each, make the product. That is how the plane is made. || \mathbb{R} \times \mathbb{R} = \{(x, y)\}
+@watch
+x || 2 \subset \{1, 2, 3\}
+v Two is a member. The set with two in it is a subset. || 2 \in \{1, 2, 3\}, \quad \{2\} \subset \{1, 2, 3\}
+
+# proof
+@idea
+A thousand examples don't prove anything. This gives primes for n from 0 to 39. || n^2 + n + 41
+And at forty it fails. || 40^2 + 40 + 41 = 41^2
+A proof is an argument that leaves no way out, for any case at all. || "for all, not for many
+@why Three ways to do it
+Directly: say what you know in symbols, and calculate. The sum of two odd numbers: || (2a + 1) + (2b + 1) = 2(a + b + 1)
+Turned round: instead of P gives Q, show that not Q gives not P. || n^2 \text{ even} \implies n \text{ even}: \quad n \text{ odd} \implies n^2 \text{ odd}
+By contradiction: suppose it is false, and run into nonsense. Suppose root two were a fraction in lowest terms. || \sqrt{2} = \frac{a}{b} \implies a^2 = 2b^2
+Then a is even, say two c. || 4c^2 = 2b^2 \implies b^2 = 2c^2
+So b is even as well. But the fraction was in lowest terms. That can't be, so root two isn't a fraction. || \sqrt{2} \notin \mathbb{Q}
+To show something is false, one counterexample is enough. || n = 40
+@watch
+x Don't begin with what you want to show. || 1 = -1 \implies 1^2 = (-1)^2 \implies 1 = 1
+v From something false, true things can follow. Go from what you know to what you want. || "known → … → wanted
+
+# induction
+@idea
+A row of dominoes. Each one knocks the next one over. If the first falls, they all fall. !! line 0 0 0 1.6; line 0.8 0 0.8 1.6; line 1.6 0 1.6 1.6; line 2.4 0 2.4 1.6; line 3.2 0 3.2 1.6; line 4 0 4 1.6; yellow; arrow -1.2 1.2 -0.2 1.2; line -0.4 0 5 0
+So two things have to be shown: the first falls, and each brings down the next. || P(1), \quad P(k) \implies P(k + 1)
+@why Do one
+We claim: the first n odd numbers add up to n squared. || 1 + 3 + 5 + \dots + (2n - 1) = n^2
+The first one: || 1 = 1^2
+Now suppose it is true for k. That is allowed: we only ask what would follow. || 1 + 3 + \dots + (2k - 1) = k^2
+Add the next odd number to both sides. || k^2 + (2k + 1) = (k + 1)^2
+That is the claim for k plus one. So it is true for all. || n = 1, 2, 3, \dots
+@watch
+x Without a start, you can prove nonsense. || n = n + 1 \implies n + 1 = n + 2
+v The step works, but no domino ever falls. || 1 \ne 2
+
+# relations
+@idea
+When are two things the same for your purpose? Fractions, for example. || \frac{1}{2} \sim \frac{2}{4} \sim \frac{3}{6}
+A sensible idea of the same has three properties. || a \sim a, \quad a \sim b \implies b \sim a, \quad a \sim b \sim c \implies a \sim c
+@why It cuts the set into heaps
+Put together all that are the same. Two heaps are equal or have nothing in common: one shared thing would join them. !! poly 0 0 6 0 6 2.4 0 2.4; line 2 0 2.4 2.4; line 4.3 0 3.9 2.4; dot 0.6 0.6; dot 1.3 1.6; dot 1 1; yellow; dot 3 0.7; dot 3.3 1.7; blue; dot 5 1; dot 5.4 1.8; dot 4.7 1.7
+Whole numbers with the same remainder after three make three heaps. || \{0, 3, 6, \dots\}, \; \{1, 4, 7, \dots\}, \; \{2, 5, 8, \dots\}
+Counting is a relation too. Two sets are the same size if you can pair them off. || 1 \to 2, \; 2 \to 4, \; 3 \to 6, \; \dots
+So there are as many even numbers as whole numbers. That is how infinite sets behave. || |\{2, 4, 6, \dots\}| = |\mathbb{N}|
+But the reals can't be listed: change the n-th digit of the n-th number, and you have one that is missing. || |\mathbb{R}| > |\mathbb{N}|
+@watch
+x Close to isn't a sameness. || a \approx b \approx c \implies a \approx c
+v Many small steps lead far away. || 0 \approx 0.1 \approx 0.2 \approx \dots \approx 100

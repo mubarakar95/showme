@@ -1,0 +1,120 @@
+# groups
+@idea
+A square, and everything you can do to it so that it looks the same after. Turn it, flip it. !! poly 0 0 2 0 2 2 0 2; yellow; dash -0.5 1 2.5 1; dash 1 -0.5 1 2.5; blue; dash -0.4 -0.4 2.4 2.4; dash -0.4 2.4 2.4 -0.4; white; text 3.6 1.3 4 turns; text 3.6 0.5 4 flips
+Do one after the other, and it is again one of the eight. Every one can be undone. That is a group. || g \cdot h, \quad e, \quad g^{-1}
+@why Four rules, and what they force
+Closed, brackets don't matter, a neutral one, and inverses. Nothing else is asked. || (ab)c = a(bc), \quad ea = a, \quad aa^{-1} = e
+So whatever we prove from these holds for turns, for numbers and for shuffled cards at once. || ax = ay \implies x = y
+Take a smaller group H inside, and move it about: g times H. Each copy has the same size, and no two overlap. !! poly 0 0 8 0 8 2 0 2; line 2 0 2 2; line 4 0 4 2; line 6 0 6 2; yellow; text 1 0.85 H; white; text 3 0.85 aH; text 5 0.85 bH; text 7 0.85 cH
+So they tile the group, and the size of H divides the size of G. That is Lagrange. || |G| = |H| \cdot \text{number of copies}
+A group with a prime number of elements therefore has no parts, and is made by any one of them. || |G| = 7 \implies G = \{e, g, g^2, \dots, g^6\}
+A map that keeps the product may squash things together. What goes to e is the kernel, and G over the kernel is what you see. || G/\ker\varphi \cong \varphi(G)
+@watch
+x The order usually matters. || gh = hg
+v Turn then flip isn't flip then turn. || gh \ne hg
+
+# rings-fields
+@idea
+Whole numbers: you can add, take away and multiply, but not always divide. That is a ring. || \mathbb{Z}, \quad \text{polynomials}, \quad \text{matrices}
+Fractions: you can divide as well, except by zero. That is a field. || \mathbb{Q}, \; \mathbb{R}, \; \mathbb{C}, \; \mathbb{Z}/p
+@why Make new numbers
+Take remainders modulo six. Two times three is zero, though neither is zero. So you can't divide by two. || 2 \cdot 3 \equiv 0 \quad (\text{mod } 6)
+Modulo a prime that can't happen, and every number has an inverse. || p \mid ab \implies p \mid a \text{ or } p \mid b
+Now the same with polynomials. Which one plays the part of a prime? One that can't be factorised. || x^2 + 1 \text{ over } \mathbb{R}
+Calculate with polynomials, but count multiples of that one as zero. || x^2 + 1 = 0 \implies x^2 = -1
+Look: x has become i. We have built the complex numbers out of nothing but remainders. || \mathbb{R}[x]/(x^2 + 1) \cong \mathbb{C}
+The things you may count as zero are called ideals. And there are finite fields for every power of a prime, and no other. || 2, 3, 4, 5, 7, 8, 9, 11, \dots
+@watch
+x The field with four elements isn't the remainders modulo four. || F_4 = \mathbb{Z}/4
+v Two times two would be zero there. || F_4 = F_2[x]/(x^2 + x + 1)
+
+# metric-spaces
+@idea
+A cup and a ring are the same thing, says the topologist. You can knead one into the other without tearing. !! circle 0 0 1.5; circle 0 0 0.6; yellow; arrow 2 0 3.2 0; white; line 4 1 4 -1.2 6 -1.2 6 1; line 4 1 6 1; curve 6+0.8*sin(t) , 0.6*cos(t) 0 3.1416; curve 6+0.45*sin(t) , 0.3*cos(t) 0 3.1416
+Lengths don't matter there. Only what is near what. || "stretching allowed, tearing not
+@why Near, without a ruler
+First with a distance. Three things are asked of it. || d(x, y) \ge 0, \quad d(x, y) = d(y, x), \quad d(x, z) \le d(x, y) + d(y, z)
+A set is open if each of its points has a little room on all sides. || B(x, r) \subseteq U
+Now say continuous in that language. The old one with epsilon and delta turns into one line. || f^{-1}(\text{open}) = \text{open}
+There is no distance in it any more! So start with the open sets themselves, and you have topology. || \emptyset, X \text{ open}, \quad \bigcup U_i \text{ open}, \quad U \cap V \text{ open}
+Compact: any cover by open sets can do with finitely many of them. On the line that is: closed and bounded. || [0, 1] \text{ is}, \quad (0, 1) \text{ isn't}
+What is it good for? A continuous function on a compact set reaches its largest value. || \max_{[a, b]} f \text{ exists}
+@watch
+x Not open doesn't mean closed. || [0, 1) \text{ not open} \implies \text{closed}
+v It can be neither, and the whole space is both. || [0, 1): \text{ neither}
+
+# measure
+@idea
+How long is the set of all fractions between nought and one? They are everywhere, and still there is almost nothing of them. || \mathbb{Q} \cap [0, 1]
+Cover the first with an interval of length a half epsilon, the second with a quarter, and so on. || \frac{\varepsilon}{2} + \frac{\varepsilon}{4} + \frac{\varepsilon}{8} + \dots = \varepsilon
+Epsilon can be as small as you like. So their length is zero. || \mu(\mathbb{Q}) = 0
+@why A new way to integrate
+Riemann cuts the x axis. For the function that is one on fractions and zero elsewhere, that never settles. || f(x) = 1 \text{ on } \mathbb{Q}, \; 0 \text{ elsewhere}
+Lebesgue counts like a shopkeeper with coins. Not in the order they came, but sorted by value. !! axes 0 6.3 0 2.4; yellow; plot 1.2+sin(x); blue; dash 0 0.5 6.3 0.5; dash 0 1 6.3 1; dash 0 1.5 6.3 1.5; dash 0 2 6.3 2
+For each value: how big is the set where the function takes it? Times the value, added up. || \int f \, d\mu = \sum \text{value} \cdot \mu(\text{where})
+For our strange function: || 1 \cdot 0 + 0 \cdot 1 = 0
+The reward: limits and integrals may change places, as long as one function with a finite integral stays above them all. || |f_n| \le g \implies \lim\int f_n = \int\lim f_n
+And probability turns out to be simply a measure whose total is one. || P(\Omega) = 1
+@watch
+x Without the bound it goes wrong. A block of height n and width one over n: || \int f_n = 1 \to \int\lim f_n = 1
+v At each place it dies out, but the area stays one. || \int f_n = 1, \quad \int\lim f_n = 0
+
+# functional-analysis
+@idea
+A function is a vector with endlessly many coordinates, one for every x. || f = (\dots, f(0), \dots, f(0.5), \dots)
+So let's do geometry with functions: lengths, angles, shadows. || \|f\| = \sqrt{\int f^2}, \quad \langle f, g\rangle = \int fg
+@why What goes wrong, and what saves it
+In endlessly many dimensions a sequence can stay in the unit ball and never settle anywhere. Each unit vector is root two from all the others. || \|e_n - e_m\| = \sqrt{2}
+So we have to ask for one thing: no gaps. Whatever wants to converge has something to converge to. || \text{complete}: \text{ Banach, Hilbert}
+A first gift. A map that brings all things closer together has one fixed point. || \|Tx - Ty\| \le q\|x - y\|, \quad q < 1
+Start anywhere and repeat. The steps shrink like a geometric series, so they settle. || \|x_{n+1} - x_n\| \le q^n\|x_1 - x_0\|
+Lay a map of the town on the ground in that town. One point lies exactly on the place it shows. || Tx^* = x^*
+And that is how one proves that differential equations have solutions: turn them into a fixed point. || y(t) = y_0 + \int_0^t f(s, y(s)) \, ds
+@watch
+x Closer isn't enough. It must be by a fixed factor. || |Tx - Ty| < |x - y|
+v This one always brings things closer, and has no fixed point. || Tx = \sqrt{x^2 + 1}
+
+# category-theory
+@idea
+Don't ask what a thing is made of. Ask how it is connected with everything else. !! dot 0 0 A; dot 4 0 B; dot 4 -2.6 C; yellow; arrow 0.3 0 3.7 0; arrow 4 -0.3 4 -2.3; pink; arrow 0.3 -0.25 3.7 -2.35; white; text 2 0.35 f; text 4.5 -1.3 g; text 1.4 -1.6 g ∘ f
+Things and arrows. Sets with functions, groups with homomorphisms, spaces with continuous maps. || h \circ (g \circ f) = (h \circ g) \circ f
+@why Say it with arrows only
+What is a product of A and B? Not: a set of pairs. But: something with an arrow to each. || A \leftarrow P \to B
+And the best of its kind: whatever else has arrows to both goes through P, in exactly one way. || X \to P \text{ unique}
+That one sentence gives pairs for sets, the product of groups, and even the highest common factor, if arrows mean divides. || \gcd(a, b)
+Two things that both fit it can be turned into each other in one way. So P is as good as fixed. || P \cong P'
+A functor carries one whole world into another and keeps the arrows. Topology becomes algebra that way. || F(g \circ f) = F(g) \circ F(f)
+And Yoneda: a thing is known completely by the arrows into it. || \text{Hom}(-, A) \cong \text{Hom}(-, B) \implies A \cong B
+@watch
+x An arrow needn't be a function. || a \le b: \; a \to b
+v It only has to be composable. Here it just says: at most. || a \to b \to c \implies a \to c
+
+# motion
+@idea
+A car speeds up evenly. Draw its speed against time. !! axes 0 6 0 20 t v; yellow; plot 4+2.4*x 0 5.5; area 4+2.4*x 0 5.5; white; text 0.45 5.9 u; text 5.2 18.2 v; text 2.7 3.5 distance
+The slope is the acceleration, and the area below is the distance. That's all there is to it. || a = \text{slope}, \quad s = \text{area}
+@why All the formulas from one picture
+The slope tells you the speed after a time t. || v = u + at
+The area is a rectangle with a triangle on top. || s = ut + \frac{1}{2}t \cdot at = ut + \frac{1}{2}at^2
+Don't know the time? Take it from the first and put it into: the average speed, times time. || s = \frac{u + v}{2} \cdot \frac{v - u}{a}
+Multiply out: || v^2 = u^2 + 2as
+A thrown ball has two motions that don't disturb each other. Sideways steady, downwards falling. !! axes 0 6 0 3.8; yellow; plot 2.4*x-0.42*x^2 0 5.72; white; arrow 0 0 0.9 2.0; dash 2.857 0 2.857 3.43
+When the acceleration changes, go back to calculus. || v = \frac{ds}{dt}, \quad a = \frac{dv}{dt}
+@watch
+x At the top the speed is zero, but not the acceleration. || v = 0 \implies a = 0
+v Gravity doesn't take a break. || v = 0, \quad a = -g
+
+# forces
+@idea
+Push a trolley, and it gets faster. Push twice as hard: twice as fast it speeds up. Load it double: half. || F = ma
+No force: then it doesn't stop, it goes on as before. That is what surprises people. || F = 0 \implies v \text{ constant}
+@why From force to energy and momentum
+Always draw it first. A block on a slope: weight, the push of the ground, friction. !! poly 0 0 6 0 0 3; yellow; arrow 3 1.5 3 0; pink; arrow 3 1.5 3.75 3; blue; arrow 3 1.5 2 2; white; text 3.45 0.3 mg; text 4.1 2.8 N; text 1.7 2.35 F
+Split the weight along the slope and across it. || mg\sin\alpha, \quad mg\cos\alpha
+Now let the force act along a way. By v squared equals two a s: || Fs = mas = \frac{1}{2}mv^2 - \frac{1}{2}mu^2
+Work turns into energy of motion. And let it act for a time: || Ft = mat = mv - mu
+That is momentum. When two things collide, each pushes the other equally hard, for the same time, in opposite directions. || F_{12} = -F_{21}
+So what one loses the other gains, and the sum stays. || m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2
+@watch
+x Momentum always stays. Energy of motion doesn't. || \text{sticking together: } \frac{1}{2}mv^2 \text{ stays}
+v Some goes into heat and dents. || \text{only } \sum mv \text{ stays}

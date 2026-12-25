@@ -1,0 +1,246 @@
+# first-order-odes
+@idea
+The more rabbits there are, the faster there are more. The change depends on the thing itself. || \frac{dy}{dt} = ky
+Such an equation doesn't ask for a number but for a function. At every point it says which way to go. !! axes 0 4 0 4.2 t; line 0.3 0.5 0.7 0.7; line 0.3 1.4 0.7 1.95; line 0.25 2.4 0.6 3.2; line 1.3 0.5 1.7 0.7; line 1.3 1.4 1.7 1.95; line 1.25 2.4 1.6 3.2; line 2.3 0.5 2.7 0.7; line 2.3 1.4 2.7 1.95; line 2.25 2.4 2.6 3.2; line 3.3 0.5 3.7 0.7; line 3.3 1.4 3.7 1.95; line 3.25 2.4 3.6 3.2; yellow; plot 0.4*exp(0.6*x)
+@why Sort the letters
+Bring everything with y to one side, and everything with t to the other. || \frac{dy}{y} = k \, dt
+Now integrate both: || \ln y = kt + C
+Take the exponential. The constant comes down as a factor. || y = Ae^{kt}
+If y and t can't be separated but y stands alone, look for a factor that makes the left side one derivative. || y' + py = q, \quad \mu = e^{\int p \, dt}
+Because by the product rule, || (\mu y)' = \mu y' + \mu p y = \mu q
+Integrate, divide by mu, and you are done. || y = \frac{1}{\mu}\int \mu q \, dt
+@watch
+x The constant belongs in at once, not at the end. || \ln y = x \implies y = e^x + C
+v || \ln y = x + C \implies y = Ae^x
+
+# second-order-odes
+@idea
+A weight on a spring. The further you pull it, the harder it is pulled back. || my'' = -ky
+Friction slows it down as well: || ay'' + by' + cy = 0
+Depending on the friction it swings and dies away, or creeps back. !! axes 0 12 -1.1 1.2 t; yellow; plot exp(-0.25*x)*cos(2*x); blue; plot (1+x)*exp(-x)
+@why Why we try an exponential
+We need a function whose derivatives look like itself, so that they can cancel. || y = e^{rx}, \quad y' = re^{rx}, \quad y'' = r^2e^{rx}
+Put it in. The exponential is never zero, so divide by it. || ar^2 + br + c = 0
+The differential equation has become a quadratic. Two real roots: two exponentials. || y = Ae^{r_1x} + Be^{r_2x}
+Complex roots mean swinging, because of Euler's formula. || r = p \pm qi: \quad y = e^{px}(A\cos qx + B\sin qx)
+One double root: then x times the exponential is the second solution. || y = (A + Bx)e^{rx}
+If something stands on the right, find any one solution that fits, and add it. || y = y_{\text{hom}} + y_{\text{part}}
+@watch
+x Two constants, always. || y = Ae^{2x}
+v Second order needs two: where it starts, and how fast. || y = Ae^{2x} + Be^{3x}
+
+# initial-value-problems
+@idea
+An equation like this has a whole family of solutions, one for every constant. !! axes 0 3 -3 6; plot exp(0.6*x); plot 2*exp(0.6*x); plot -exp(0.6*x); plot 0.5*exp(0.6*x); plot -0.4*exp(0.6*x); yellow; dot 0 2 start
+To know which one is yours, you need to know where it starts. !+ plot 2*exp(0.6*x)
+@why First solve, then fit
+General solution first: || y' = 2y \implies y = Ae^{2x}
+Now use the start. At zero it is three. || 3 = Ae^0 \implies A = 3
+For the second order you need two facts, the place and the speed. || y(0) = 1, \quad y'(0) = 0
+So differentiate the general solution before you put zero in. || y = A\cos x + B\sin x, \quad y' = -A\sin x + B\cos x
+Which gives || A = 1, \quad B = 0
+If the equation is smooth, exactly one curve goes through each point. Two solutions never cross. || "one start, one future
+@watch
+x Fit the constants only when the whole solution is there. || y_{\text{hom}}(0) = 1
+v With the particular part included. || y_{\text{hom}}(0) + y_{\text{part}}(0) = 1
+
+# laplace-transforms
+@idea
+Logarithms turn multiplying into adding. This turns differentiating into multiplying. || L\{f'\} = sF(s) - f(0)
+So a differential equation becomes an ordinary one. Solve that, and go back. || \text{ODE} \to \text{algebra} \to \text{solution}
+@why Where the rule comes from
+The transform weighs the function with a dying exponential, and adds up. || F(s) = \int_0^{\infty} f(t)e^{-st} \, dt
+For the exponential itself: || \int_0^{\infty} e^{at}e^{-st} \, dt = \frac{1}{s - a}
+Now for a derivative, by parts. || \int_0^{\infty} f'e^{-st} \, dt = \left[fe^{-st}\right]_0^{\infty} + s\int_0^{\infty} fe^{-st} \, dt
+The bracket leaves minus f of zero. So the start is built in from the beginning. || L\{f'\} = -f(0) + sF(s)
+Use it: y prime plus y is zero, starting at five. || sY - 5 + Y = 0 \implies Y = \frac{5}{s + 1} \implies y = 5e^{-t}
+On the way back you nearly always need partial fractions. || \frac{1}{s(s + 1)} = \frac{1}{s} - \frac{1}{s + 1}
+@watch
+x || L\{fg\} = L\{f\} \cdot L\{g\}
+v A product of transforms belongs to a convolution. || L\{f * g\} = L\{f\} \cdot L\{g\}
+
+# systems-of-odes
+@idea
+Foxes eat rabbits. The change of each depends on both. So the equations are tied together. || x' = ax + by, \quad y' = cx + dy
+Write them with a matrix, and it looks like one: || \vec{x}\,' = A\vec{x}
+@why Look for straight ways out
+For one equation the solution was an exponential. Try one with a fixed direction. || \vec{x} = e^{\lambda t}\vec{v}
+Put it in: || \lambda e^{\lambda t}\vec{v} = e^{\lambda t}A\vec{v} \implies A\vec{v} = \lambda\vec{v}
+So the directions are the eigenvectors, and the eigenvalues say how fast. || \vec{x} = c_1e^{\lambda_1t}\vec{v}_1 + c_2e^{\lambda_2t}\vec{v}_2
+Both negative: everything runs into zero. One of each: a saddle. !! line -3 -1.5 3 1.5; line -2 2 2 -2; yellow; curve 2*exp(t)-0.4*exp(-t) , exp(t)+0.4*exp(-t) -1.2 0.4; curve -2*exp(t)+0.4*exp(-t) , -exp(t)-0.4*exp(-t) -1.2 0.4; pink; curve 2*exp(t)+0.4*exp(-t) , exp(t)-0.4*exp(-t) -1.2 0.4; curve -2*exp(t)-0.4*exp(-t) , -exp(t)+0.4*exp(-t) -1.2 0.4
+Complex: it goes round, inwards or outwards. || \lambda = p \pm qi: \quad p < 0 \text{ spirals in}
+@watch
+x One eigenvalue is enough to run away. || \lambda = -5, \; 0.1: \text{ stable}
+v All of them must be left of zero. || \lambda = -5, \; 0.1: \text{ unstable}
+
+# numerical-odes
+@idea
+You can't solve it, but you know at every point which way to go. So take a small step that way, and ask again. !! axes 0 2.1 0 7.5; yellow; plot exp(x); white; line 0 1 0.5 1.5 1 2.25 1.5 3.375 2 5.06; dot 0 1; dot 0.5 1.5; dot 1 2.25; dot 1.5 3.375; dot 2 5.06
+That is Euler's method: || y_{n+1} = y_n + h \cdot f(x_n, y_n)
+@why Why it lags behind
+The slope at the start of a step isn't right for the whole step. The curve bends away. || \text{error of one step} \approx \frac{h^2}{2}y''
+There are one over h steps, so altogether the error goes like h. Half the step, half the error. || \text{error} \sim h
+Better: try a half step, look at the slope in the middle, and use that for the whole. || k_1 = f(x, y), \quad k_2 = f\left(x + \frac{h}{2}, y + \frac{h}{2}k_1\right)
+|| y_{n+1} = y_n + h \cdot k_2, \quad \text{error} \sim h^2
+Runge and Kutta take four looks. Then half the step means a sixteenth of the error. || \text{error} \sim h^4
+@watch
+x If a part dies out very fast, big steps blow up. || y' = -100y, \; h = 0.1: \; y_{n+1} = -9y_n
+v Take the slope at the end of the step instead. || y_{n+1} = y_n - 100h \, y_{n+1} = \frac{y_n}{1 + 100h}
+
+# fourier-series
+@idea
+Every sound is made of pure tones. Every repeating curve is made of sines and cosines. Even one with corners. !! axes -3.3 6.5 -1.6 1.6; line -3.14 -1 0 -1 0 1 3.14 1 3.14 -1 6.28 -1; yellow; plot 4/pi*(sin(x)+sin(3*x)/3)
+With more of them, it fits better. !+ pink; plot 4/pi*(sin(x)+sin(3*x)/3+sin(5*x)/5+sin(7*x)/7+sin(9*x)/9)
+@why How to hear one tone out of many
+Multiply two different waves, and add up over a period. You get zero. || \int_{-\pi}^{\pi}\sin(mx)\sin(nx) \, dx = 0 \quad (m \ne n)
+The same one with itself gives pi. || \int_{-\pi}^{\pi}\sin^2(nx) \, dx = \pi
+They are like axes at right angles. So multiply the function by one wave and add up, and all the others vanish. || b_n = \frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx) \, dx
+For the square wave: || b_n = \frac{4}{\pi n} \text{ for odd } n, \text{ otherwise } 0
+At a jump the series goes through the middle, and beside it always shoots over by nine percent of the jump. || \frac{f(x^-) + f(x^+)}{2}
+@watch
+x An odd function has no cosines. Don't work out zeros. || f(-x) = -f(x): \; a_n = \; ?
+v || f(-x) = -f(x) \implies a_n = 0
+
+# pdes
+@idea
+A metal bar, hot in the middle. Its temperature depends on the place and on the time. !! axes -3 3 0 1.1; yellow; plot exp(-4*x^2); pink; plot 0.6*exp(-1.4*x^2); blue; plot 0.35*exp(-0.5*x^2)
+Heat runs from hot to cold, until all is even. || \frac{\partial u}{\partial t} = k\frac{\partial^2 u}{\partial x^2}
+@why What the equation says
+The second derivative compares a place with its neighbours. Colder than their average: it is positive, and the place warms up. || u'' \approx \frac{\text{left} - 2 \cdot \text{here} + \text{right}}{h^2}
+To solve it, guess that place and time are separate. || u(x, t) = X(x)T(t)
+Put it in, and sort. The left has only t, the right only x. So both are one constant. || \frac{T'}{kT} = \frac{X''}{X} = -\lambda
+Now there are two ordinary equations. Waves in space, dying in time. || u = \sin(nx)e^{-kn^2t}
+Fine wiggles die first, because of the n squared. Then add up such solutions to match the start: a Fourier series. || u(x, 0) = \sum b_n\sin(nx)
+Three kinds rule physics: heat spreads, waves travel, and Laplace's is what is left when all is calm. || u_t = u_{xx}, \quad u_{tt} = u_{xx}, \quad u_{xx} + u_{yy} = 0
+@watch
+x An equation alone isn't a problem yet. || u_t = u_{xx}
+v It needs the start and the edges. || u(x, 0) = f(x), \quad u(0, t) = u(\pi, t) = 0
+
+# matrix-multiplication
+@idea
+A matrix is a table of numbers that does something: it takes a vector and gives another. || \begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 2 \\ 0 \end{pmatrix}
+One along goes to the first column. One up goes to the second. !! dash 0 0 0 1; arrow 0 0 1 0; arrow 0 0 0 1; yellow; arrow 0 0 2 0; pink; arrow 0 0 1 3; white; text 2.7 0 (2, 0); text 1.8 3 (1, 3)
+@why Why row times column
+Any vector is so much along plus so much up. So it goes to the same mixture of the columns. || A\begin{pmatrix} x \\ y \end{pmatrix} = x\begin{pmatrix} 2 \\ 0 \end{pmatrix} + y\begin{pmatrix} 1 \\ 3 \end{pmatrix} = \begin{pmatrix} 2x + y \\ 3y \end{pmatrix}
+Look at the first line: that is the first row, times the column. || (2 \; 1) \cdot (x \; y) = 2x + y
+For a product of two matrices, do that with every column of the second one. || AB = (A\vec{b}_1 \; \; A\vec{b}_2)
+So AB means: first B, then A. And the order matters, as with socks and shoes. || AB \ne BA
+The sizes have to fit: as many columns in the first as rows in the second. || (m \times n)(n \times p) = m \times p
+@watch
+x Not place by place. || \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}^2 = \begin{pmatrix} 1 & 4 \\ 9 & 16 \end{pmatrix}
+v || \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}^2 = \begin{pmatrix} 7 & 10 \\ 15 & 22 \end{pmatrix}
+
+# determinants
+@idea
+A matrix turns the unit square into a slanted one. How big is it? !! dash 0 0 1 0; poly 0 0 1 0 1 1 0 1; yellow; poly 0 0 3 1 4 3 1 2; white; text 3.4 0.8 (3, 1); text 0.5 2.2 (1, 2)
+That number is the determinant. This matrix makes areas five times as big. || \det\begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix} = 3 \cdot 2 - 1 \cdot 1 = 5
+@why Where ad minus bc comes from
+Put the slanted shape in a box, and take off the corners. || (a + b)(c + d) - ac - bd - 2bc = ad - bc
+If the determinant is zero, the square has been squashed flat. || \begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}: \; 4 - 4 = 0
+Then you can't undo it, and equations with that matrix have no answer or endlessly many. || \det A = 0 \iff \text{no inverse}
+Two after another: the factors multiply. || \det(AB) = \det A \cdot \det B
+For bigger ones, go along a row and cross out. The signs change like a chessboard. || \begin{pmatrix} + & - & + \\ - & + & - \\ + & - & + \end{pmatrix}
+Adding a multiple of one row to another slides the shape without changing its volume. So make zeros first. || \det \text{ of a triangle} = \text{product of the diagonal}
+@watch
+x || \det(2A) = 2\det A
+v Every direction is doubled. For three by three: || \det(2A) = 2^3\det A
+
+# inverse-matrix
+@idea
+To solve this, you divide by three. || 3x = 12 \implies x = \frac{1}{3} \cdot 12
+With a matrix you do the same: multiply by the one that undoes it. || A\vec{x} = \vec{b} \implies \vec{x} = A^{-1}\vec{b}
+@why How to find it
+For two by two there is a recipe: swap the diagonal, change the signs of the others, divide by the determinant. || \begin{pmatrix} a & b \\ c & d \end{pmatrix}^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}
+Try it, and you see why. Off the diagonal it all cancels. || \begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix} = \begin{pmatrix} ad - bc & 0 \\ 0 & ad - bc \end{pmatrix}
+For bigger ones, write the identity beside it. || (A \mid I)
+Turn the left into the identity by row steps. The same steps turn the right into the inverse. || (I \mid A^{-1})
+Because each row step is a matrix, and together they are what undoes A. || E_k \cdots E_1A = I \implies E_k \cdots E_1 = A^{-1}
+@watch
+x || (AB)^{-1} = A^{-1}B^{-1}
+v Shoes off before socks. || (AB)^{-1} = B^{-1}A^{-1}
+
+# row-reduction
+@idea
+Three equations, three unknowns. Leave out the letters: only the numbers matter. || \begin{pmatrix} 1 & 1 & 1 & 6 \\ 0 & 2 & 5 & -4 \\ 2 & 5 & -1 & 27 \end{pmatrix}
+We want a staircase, with zeros below it. Then the last line has only one unknown. || \begin{pmatrix} * & * & * & * \\ 0 & * & * & * \\ 0 & 0 & * & * \end{pmatrix}
+@why Three steps that change nothing
+Swap two equations. Multiply one by a number that isn't zero. Add a multiple of one to another. || R_3 \to R_3 - 2R_1
+Each can be undone, so no answer is lost and none is added. || R_3 \to R_3 + 2R_1
+Start in the top left corner. Clear the column below it, then move down and right. || \begin{pmatrix} 1 & 1 & 1 & 6 \\ 0 & 2 & 5 & -4 \\ 0 & 3 & -3 & 15 \end{pmatrix}
+At the end, look at the last line. This says: nought equals one. No answer. || (0 \; 0 \; 0 \mid 1)
+And this says nothing. One unknown is free, so there are endlessly many. || (0 \; 0 \; 0 \mid 0)
+The number of lines that aren't zero is the rank: how many equations really say something. || \text{rank} + \text{free unknowns} = \text{unknowns}
+@watch
+x Don't use two rows on each other at the same time. || R_1 \to R_1 - R_2, \; R_2 \to R_2 - R_1
+v One after the other, always with the new rows. || "one step at a time
+
+# dot-product
+@idea
+Push a cart. Only the part of your push along the road helps. !! arrow 0 0 4 0; arrow 0 0 2.6 2; yellow; dash 2.6 0 2.6 2; line 0 0 2.6 0; white; text 4.3 0.05 b; text 1 1.4 a; text 0.95 0.3 θ
+The dot product is that part, times the length of the road. || \vec{a} \cdot \vec{b} = |a||b|\cos\theta
+@why Why it is so easy to work out
+Take the triangle with sides a, b and b minus a. The cosine rule says: || |b - a|^2 = |a|^2 + |b|^2 - 2|a||b|\cos\theta
+Write the squares out with coordinates. All the squares cancel, and there remains: || |a||b|\cos\theta = a_1b_1 + a_2b_2 + a_3b_3
+So multiply and add, and you know the angle. || \cos\theta = \frac{\vec{a} \cdot \vec{b}}{|a||b|}
+Zero means a right angle. This is the quickest test there is. || \vec{a} \cdot \vec{b} = 0 \iff \vec{a} \perp \vec{b}
+And the shadow of a on b is || \text{proj} = \frac{\vec{a} \cdot \vec{b}}{\vec{b} \cdot \vec{b}} \, \vec{b}
+@watch
+x The result isn't a vector. || (1, 2) \cdot (3, 4) = (3, 8)
+v It is a number. || (1, 2) \cdot (3, 4) = 3 + 8 = 11
+
+# cross-product
+@idea
+Two arrows in space. Which direction is at right angles to both? !! arrow 0 0 3 -0.4; arrow 0 0 1.8 1; yellow; arrow 0 0 0 2.6; white; dash 3 -0.4 4.8 0.6; dash 1.8 1 4.8 0.6; text 3.3 -0.6 a; text 1.75 1.35 b; text 0.75 2.5 a × b
+That is what the cross product gives. Its length is the area of the slanted shape between them. || |\vec{a} \times \vec{b}| = |a||b|\sin\theta
+@why The pattern
+For the first number, cover the first line and cross-multiply the rest. The same for the others, going round. || \vec{a} \times \vec{b} = \begin{pmatrix} a_2b_3 - a_3b_2 \\ a_3b_1 - a_1b_3 \\ a_1b_2 - a_2b_1 \end{pmatrix}
+Is it really at right angles? Dot it with a. Everything cancels in pairs. || a_1a_2b_3 - a_1a_3b_2 + a_2a_3b_1 - a_2a_1b_3 + a_3a_1b_2 - a_3a_2b_1 = 0
+Two directions in a plane give its normal, and so its equation. || \vec{n} \cdot (\vec{r} - \vec{p}) = 0
+Dot a third vector with it, and you have the volume of a slanted box. || V = |\vec{c} \cdot (\vec{a} \times \vec{b})|
+Which of the two sides does it point to? Curl the fingers of your right hand from a to b. The thumb shows it. || "right hand
+@watch
+x || \vec{a} \times \vec{b} = \vec{b} \times \vec{a}
+v The other way round it points down. || \vec{a} \times \vec{b} = -\vec{b} \times \vec{a}
+
+# vector-spaces
+@idea
+Arrows can be added and stretched. So can polynomials, and functions, and matrices. || (x^2 + 1) + (3x) = x^2 + 3x + 1
+Whatever can do both, and follows the usual rules, is a vector space. One theory then fits them all. || \vec{u} + \vec{v}, \quad c\vec{v}
+@why How many do you need?
+With two arrows that aren't on one line you reach every point of the plane. They span it. !! arrow 0 0 2 0.5; arrow 0 0 0.6 1.5; yellow; dash 2 0.5 4 1; dash 4 1 4.6 2.5; arrow 0 0 4.6 2.5; white; text 2 0.1 u; text 0.3 1.7 v; yellow; text 3.3 2.4 2u + v
+A third one would be no help: it is already a mixture of the two. That is called dependent. || \vec{w} = 2\vec{u} + \vec{v}
+Enough of them, and none to spare: that is a basis. || \text{spans} + \text{independent} = \text{basis}
+Every basis of a space has equally many. That number is the dimension. || \dim(\text{polynomials up to } x^2) = 3
+What a matrix squashes to zero, and what it can reach, share the dimensions between them. || \dim\ker A + \text{rank} A = n
+@watch
+x A line that misses the origin isn't a subspace. || y = 2x + 1
+v It has no zero vector. || y = 2x
+
+# eigenvalues
+@idea
+A matrix moves nearly every arrow to a new direction. A few only get longer or shorter. !! dash -1 -1 3.4 3.4; arrow 0 0 1 0; arrow 0 0 2 1; yellow; arrow 0 0 1 1; arrow 0 0 3 3; white; text 1.35 -0.3 v; text 2.6 0.9 Av; yellow; text 0.5 1.1 u; text 2.2 3 3u
+Those are the eigenvectors, and the factor is the eigenvalue. || A\vec{v} = \lambda\vec{v}
+@why How to find them
+Bring everything to one side. || (A - \lambda I)\vec{v} = 0
+This matrix squashes v to zero, though v isn't zero. So it squashes flat, and its determinant is zero. || \det(A - \lambda I) = 0
+For this matrix: || \det\begin{pmatrix} 2 - \lambda & 1 \\ 1 & 2 - \lambda \end{pmatrix} = (2 - \lambda)^2 - 1 = 0
+So lambda is one or three. For each, solve for the direction. || \lambda = 3: (1, 1), \quad \lambda = 1: (1, -1)
+Along these directions the matrix only stretches. In that basis it is diagonal. || A = PDP^{-1}
+And then high powers are easy, because the inner parts cancel. || A^{100} = PD^{100}P^{-1}
+@watch
+x The zero vector is never an eigenvector. || A\vec{0} = \lambda\vec{0}
+v But the eigenvalue may be zero. || \lambda = 0 \iff \det A = 0
+
+# orthogonality
+@idea
+It is much easier to work with axes at right angles. Suppose yours are slanted. Straighten them. !! arrow 0 0 3 0; arrow 0 0 2 1.8; yellow; dash 2 0 2 1.8; arrow 0 0 0 1.8; pink; line 0 0 2 0; white; text 3.3 0 u; text 2.3 1.9 v; yellow; text -0.4 1.6 w
+Take from v its shadow on u. What is left is at right angles. || \vec{w} = \vec{v} - \frac{\vec{v} \cdot \vec{u}}{\vec{u} \cdot \vec{u}}\vec{u}
+@why Check it, then use it
+Dot it with u: || \vec{w} \cdot \vec{u} = \vec{v} \cdot \vec{u} - \frac{\vec{v} \cdot \vec{u}}{\vec{u} \cdot \vec{u}}\vec{u} \cdot \vec{u} = 0
+With a third vector, take off both its shadows. That is Gram-Schmidt. || \vec{v}_3 - \text{proj}_1 - \text{proj}_2
+What is it for? Suppose equations can't all be true, because there are too many measurements. || A\vec{x} = \vec{b} \text{ has no solution}
+Then take the nearest thing you can reach. The error stands at right angles to everything reachable. || A^T(\vec{b} - A\vec{x}) = 0
+That gives the best answer, in the sense of least squares: || A^TA\vec{x} = A^T\vec{b}
+@watch
+x Take the shadows on the new vectors, not on the old ones. || \text{proj of } \vec{v}_3 \text{ on } \vec{v}_2
+v || \text{proj of } \vec{v}_3 \text{ on } \vec{w}_2

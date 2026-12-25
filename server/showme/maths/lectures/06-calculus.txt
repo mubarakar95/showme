@@ -1,0 +1,230 @@
+# limits
+@idea
+What is this at x equals two? Nought over nought: it has no value there. || \frac{x^2 - 4}{x - 2}
+But look at the values close by. 1.9 gives 3.9. 2.01 gives 4.01. They are heading somewhere. !! axes -1 5 -1 7; yellow; plot x+2 -1 1.93; plot x+2 2.07 5; circle 2 4 0.07; white; dash 2 0 2 4; dash 0 4 2 4
+The limit is where they are heading, whatever happens at the point itself. || \lim_{x \to 2}\frac{x^2 - 4}{x - 2} = 4
+@why Why cancelling is allowed
+As long as x isn't two, the bracket isn't zero and you may cancel it. || \frac{(x - 2)(x + 2)}{x - 2} = x + 2
+And the limit never asks about two itself, only about near two. || x + 2 \to 4
+A famous one: the sine of a small angle over the angle. The arc lies between the upright line and the tangent. || \sin x < x < \tan x
+Divide by the sine and turn over: || \cos x < \frac{\sin x}{x} < 1
+The cosine goes to one, so what is squeezed between has no choice. || \lim_{x \to 0}\frac{\sin x}{x} = 1
+@watch
+x Infinity isn't a number to calculate with. || \infty - \infty = 0
+v Look which part grows faster. || x^2 - x = x(x - 1) \to \infty
+
+# continuity
+@idea
+Draw it without lifting the chalk: that is a continuous function, roughly said. !! axes -3 3 -2 4; yellow; plot 0.5*x^2-1 -3 0.98; plot 0.5*x^2+1 1.02 3; pink; dash 1 -0.5 1 1.5
+Here there is a jump. The value doesn't match what comes from the left. || \lim_{x \to a}f(x) = f(a) \text{ fails}
+@why What epsilon and delta say
+Think of it as a game. You name how close the output must be: epsilon. || |f(x) - L| < \varepsilon
+I have to find how close the input must be for that: delta. || |x - a| < \delta
+If I can always answer, however small you choose, the limit is L. !! axes -0.5 4 -0.5 5; yellow; plot x+1; white; dash 0 2.4 1.4 2.4; dash 0 3.6 2.6 3.6; dash 1.4 0 1.4 2.4; dash 2.6 0 2.6 3.6; text -0.25 3 ε; text 2 0.3 δ
+Continuous functions can't jump over a value. Below zero here, above zero there: there is a root between. || f(a) < 0 < f(b) \implies f(c) = 0
+@watch
+x Delta may depend on epsilon, never the other way round. || \exists \delta \; \forall \varepsilon
+v First your epsilon, then my delta. || \forall \varepsilon \; \exists \delta
+
+# differentiation
+@idea
+How steep is a curve? A straight line has one slope. A curve has another one at every point. !! axes -1 4 -1 9; yellow; plot x^2
+Take two points and join them. That slope is easy: up over along. !+ blue; plot 4*x-3; white; dot 1 1; dot 3 9
+Now let the second point slide towards the first. The line turns into the tangent. !+ pink; plot 2*x-1
+@why Work one out
+For x squared, go from x to x plus h. || \frac{(x + h)^2 - x^2}{h}
+Multiply out. The x squared cancels. || \frac{2xh + h^2}{h} = 2x + h
+Now let h go to zero: || f'(x) = 2x
+Do the same with x to the n, and you find the power rule. || (x^n)' = nx^{n-1}
+For a product, think of a rectangle u by v that grows a little. Two thin strips are added. !! poly 0 0 4 0 4 2.6 0 2.6; yellow; fill 4 0 4.4 0 4.4 2.6 4 2.6; fill 0 2.6 4 2.6 4 2.9 0 2.9; white; text 2 1.2 u v; text 5 1.2 v du; text 2 3.4 u dv
+So: || (uv)' = u'v + uv'
+And with one function inside another, the speeds multiply. || \frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}
+@watch
+x || (\sin(x^2))' = \cos(x^2)
+v Don't forget the inside. || (\sin(x^2))' = \cos(x^2) \cdot 2x
+
+# tangents
+@idea
+Look at a curve through a strong lens. The closer you get, the straighter it is. !! axes 0 5 -1 12; yellow; plot x^2; pink; plot 6*x-9; white; dot 3 9 (3, 9)
+The straight line that it turns into is the tangent. || "touches, with the same slope
+@why A point and a slope
+A line needs a point and a slope. The point is on the curve. || (3, 3^2) = (3, 9)
+The slope is the derivative there. || f'(x) = 2x, \quad f'(3) = 6
+Put both in: || y - 9 = 6(x - 3) \implies y = 6x - 9
+The normal stands at a right angle to it, so its slope is minus one over that. || -\frac{1}{6}
+Close to the point the tangent is nearly the curve. So you can use it to estimate. || 3.1^2 \approx 9 + 6 \cdot 0.1 = 9.6 \quad (9.61)
+@watch
+x Don't leave the x in the slope. || y - 9 = 2x(x - 3)
+v Put the number in first. || y - 9 = 6(x - 3)
+
+# stationary-points
+@idea
+At the top of a hill, the ground is level for a moment. The same at the bottom of a valley. !! axes -2.5 2.5 -3 5; yellow; plot x^3-3*x+1; pink; dash -1.7 3 -0.3 3; dash 0.3 -1 1.7 -1; white; dot -1 3 top; dot 1 -1 bottom
+So the slope there is zero. That is where to look for the biggest and the smallest. || f'(x) = 0
+@why Hill or valley?
+Going over a hill, the slope is first up, then level, then down. The slope is falling. || f' : + \; 0 \; - \implies f'' < 0
+In a valley it is the other way round. || f' : - \; 0 \; + \implies f'' > 0
+For a real problem, first write what you want as a function of one variable. A hundred metres of fence round a rectangle: || A = x(50 - x)
+Then differentiate, and set to zero: || 50 - 2x = 0 \implies x = 25
+A square. And the ends of the range? There the area is zero, so this is the largest. || A = 625
+@watch
+x Level doesn't always mean a top or a bottom. || f'(0) = 0 \text{ for } x^3 \implies \text{turning point}
+v There it only rests, and goes on climbing. || x^3: \text{ slope } + \; 0 \; +
+
+# implicit-differentiation
+@idea
+This circle isn't y equals something. But it still has a slope at every point. !! map -12 12 -5.9 5.9; yellow; curve 5*cos(t) , 5*sin(t) 0 6.2832; pink; line 0.5 5.875 6 1.75; white; dot 3 4 (3, 4)
+So don't solve for y. Differentiate the equation as it stands. || x^2 + y^2 = 25
+@why y moves when x moves
+y depends on x, even if we haven't said how. So y squared is a function inside a function. || \frac{d}{dx}y^2 = 2y \cdot \frac{dy}{dx}
+Differentiate both sides. || 2x + 2y\frac{dy}{dx} = 0
+Solve for the slope: || \frac{dy}{dx} = -\frac{x}{y}
+At the point three, four: || -\frac{3}{4}
+The same with time. A balloon is blown up: how fast does the radius grow? || V = \frac{4}{3}\pi r^3 \implies \frac{dV}{dt} = 4\pi r^2\frac{dr}{dt}
+@watch
+x A product of x and y needs the product rule. || (xy)' = \frac{dy}{dx}
+v || (xy)' = y + x\frac{dy}{dx}
+
+# integration
+@idea
+Differentiating asks for the slope. Integrating asks: whose slope is this? || ? \to 2x
+x squared has the slope two x. But so has x squared plus seven. || (x^2)' = (x^2 + 7)' = 2x
+So there is always a constant that we can't know. || \int 2x \, dx = x^2 + C
+@why Every rule is a derivative read backwards
+The power rule took one off the power. So add one, and divide by it. || \int x^n \, dx = \frac{x^{n+1}}{n + 1} + C
+Only minus one doesn't work. There it is the logarithm. || \int \frac{1}{x} \, dx = \ln|x| + C
+The chain rule backwards is substitution. Look for a function with its derivative standing beside it. || \int 2x\cos(x^2) \, dx = \int \cos u \, du = \sin(x^2) + C
+The product rule backwards is integration by parts. || (uv)' = u'v + uv' \implies \int uv' = uv - \int u'v
+Choose for u what gets simpler when you differentiate. || \int xe^x \, dx = xe^x - \int e^x \, dx = xe^x - e^x + C
+You can always check: differentiate, and see whether the start comes back. || (xe^x - e^x)' = xe^x
+@watch
+x A product can't be integrated piece by piece. || \int x\cos x \, dx = \frac{x^2}{2}\sin x
+v By parts. || \int x\cos x \, dx = x\sin x + \cos x + C
+
+# definite-integrals
+@idea
+How big is the area under a curve? Cover it with thin rectangles. !! axes 0 3.4 0 10; yellow; plot x^2; white; line 0.5 0 0.5 0.25 1 0.25 1 0; line 1 0 1 1 1.5 1 1.5 0; line 1.5 0 1.5 2.25 2 2.25 2 0; line 2 0 2 4 2.5 4 2.5 0; line 2.5 0 2.5 6.25 3 6.25 3 0
+The thinner they are, the less is missing. The long S stands for the sum of all of them. || \int_0^3 x^2 \, dx
+@why Why the antiderivative gives the area
+Let F of x be the area up to x. Move x a tiny bit further. What is added? !! axes 0 4 0 6; yellow; plot 0.5*x^2-0.2*x+1; area 0.5*x^2-0.2*x+1 0 2.5; pink; area 0.5*x^2-0.2*x+1 2.5 2.8; white; text 1.4 0.5 F(x)
+A strip as high as the curve, and h wide. || F(x + h) - F(x) \approx f(x) \cdot h
+Divide by h, and let it go to zero. The derivative of the area is the curve. That is the fundamental theorem. || F'(x) = f(x)
+So find an antiderivative, and take the start from the end: || \int_0^3 x^2 \, dx = \left[\frac{x^3}{3}\right]_0^3 = 9
+Between two curves, the height of a strip is the difference. || \int_a^b (f - g) \, dx
+@watch
+x Below the axis the integral is negative, so parts cancel. || \text{area} = \int_0^{2\pi} \sin x \, dx = 0
+v For the area, split at the zeros. || \int_0^{\pi}\sin x \, dx + \left|\int_{\pi}^{2\pi}\sin x \, dx\right| = 4
+
+# volumes-of-revolution
+@idea
+Turn a curve round the axis, as a potter does. You get a solid. !! axes 0 4.4 -2.4 2.4; yellow; plot sqrt(x); plot -sqrt(x); white; curve 4+0.25*cos(t) , 2*sin(t) 0 6.2832; blue; curve 2+0.18*cos(t) , 1.414*sin(t) 0 6.2832
+Cut it into thin slices. Each one is a round disc. || "slice – disc – add up
+@why One slice at a time
+The radius of the disc at x is the height of the curve. || r = y
+Its area is pi y squared, its thickness dx. || dV = \pi y^2 \, dx
+Add up all the discs: || V = \pi\int_a^b y^2 \, dx
+For the length of a curve, take a tiny piece. It is the long side of a tiny triangle. || ds^2 = dx^2 + dy^2
+Take dx out of the root: || L = \int_a^b \sqrt{1 + \left(\frac{dy}{dx}\right)^2} \, dx
+Does it work for a ball? Turn a half circle. || \pi\int_{-r}^{r}(r^2 - x^2) \, dx = \frac{4}{3}\pi r^3
+@watch
+x Square first, then integrate. || V = \pi\left(\int y \, dx\right)^2
+v || V = \pi\int y^2 \, dx
+
+# numerical-methods
+@idea
+Most equations can't be solved with a formula. This one, for example. || x = \cos x
+But you can get as close as you like. Computers do nothing else. || 0.7390851\dots
+@why Follow the tangent
+Start with a guess. Draw the tangent there, and go down to the axis. That is a better guess. !! axes 0.6 3.2 -2 8; yellow; plot x^2-2; pink; line 3 7 1.833 0; white; dash 3 0 3 7; dot 3 0 x₀; dot 1.833 0 x₁; dash 1.833 0 1.833 1.361; pink; line 1.833 1.361 1.462 0
+The slope is height over distance. || f'(x_0) = \frac{f(x_0)}{x_0 - x_1}
+Solve for the new guess. That is Newton's method: || x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}
+For root two it gives this. The number of right digits doubles each time. || 1, \; 1.5, \; 1.4167, \; 1.414216, \; 1.41421356237
+For areas, join the points by straight lines: trapeziums. || \frac{h}{2}(y_0 + 2y_1 + 2y_2 + \dots + y_n)
+@watch
+x Newton can run away, if the tangent is nearly level. || f'(x_n) \approx 0
+v Look for a change of sign first, and start near it. || f(a) < 0 < f(b)
+
+# partial-derivatives
+@idea
+The height of a hill depends on two numbers: how far east, how far north. || z = f(x, y)
+Walk due east, and only x changes. How steep is it that way? That is the partial derivative by x. || \frac{\partial f}{\partial x}: \; y \text{ stays fixed}
+@why Which way is steepest?
+Take a small step, dx east and dy north. The two climbs add up. || df = \frac{\partial f}{\partial x}dx + \frac{\partial f}{\partial y}dy
+That is a dot product: the gradient with your step. || df = \nabla f \cdot (dx, dy)
+A dot product is largest when both point the same way. So the gradient points straight uphill. !! yellow; curve 3*cos(t) , 1.8*sin(t) 0 6.2832; curve 2*cos(t) , 1.2*sin(t) 0 6.2832; curve cos(t) , 0.6*sin(t) 0 6.2832; pink; arrow 2.12 1.27 1.35 0.3; white; text 2.8 1.6 ∇f
+Along a contour line nothing changes. So the gradient is at right angles to it. || \nabla f \cdot (dx, dy) = 0
+At a top or a bottom it is level both ways. || \nabla f = 0
+@watch
+x Both slopes zero needn't be a top. || f = x^2 - y^2: \; (0, 0) \text{ is a minimum}
+v It goes up one way and down the other: a saddle. || (0, 0) \text{ is a saddle}
+
+# lagrange-multipliers
+@idea
+You walk on a path across a hill. What is the highest point of the path? It is usually not the top of the hill. !! yellow; curve 3*cos(t) , 1.8*sin(t) 0 6.2832; curve 2*cos(t) , 1.2*sin(t) 0 6.2832; curve cos(t) , 0.6*sin(t) 0 6.2832; white; line -3.4 2.4 3.4 0.2; pink; dot 0.52 1.15
+As long as the path crosses contour lines, you are still going up or down. || "crossing → can do better
+At the best point, the path just touches a contour. || "touching → the best
+@why Touching means parallel gradients
+The gradient of f is at right angles to the contour, that of g at right angles to the path. || \nabla f \perp \text{contour}, \quad \nabla g \perp \text{path}
+Where the two touch, they have the same direction, so the gradients are parallel. || \nabla f = \lambda\nabla g
+Together with the condition, you have enough equations. Biggest x y with x plus y equal to ten: || (y, x) = \lambda(1, 1) \implies x = y = 5
+Lambda says something too: how much the best value grows if the limit is moved by one. || \lambda = \frac{df_{\max}}{dc} = 5
+@watch
+x Don't forget the condition itself. || \nabla f = \lambda\nabla g \text{ alone}
+v Three unknowns need three equations. || \nabla f = \lambda\nabla g, \quad g = c
+
+# multiple-integrals
+@idea
+How much sand is in a heap? Its height changes from place to place. || V = \iint f(x, y) \, dA
+Cut it into upright columns, thin ones, and add them all. || f(x, y) \cdot dx \cdot dy
+@why Slice, then add the slices
+Slice like bread. For a fixed x, a slice has an area, and that is an ordinary integral. || A(x) = \int f(x, y) \, dy
+Then add the slices: || V = \int A(x) \, dx = \int\left(\int f(x, y) \, dy\right)dx
+You may slice the other way as well. The heap is the same. But the limits change, so draw the region. !! axes 0 2.6 0 2.3; yellow; fill 0 0 2 0 2 2; pink; line 1.2 0 1.2 1.2; white; text 1.5 -0.15 x; text 0.75 1.05 y = x; text 1.62 0.5 dy
+For round things use polar coordinates. A little piece is dr by r dtheta. || dA = r \, dr \, d\theta
+With that, a famous integral comes out that nothing else can do: || \int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi}
+@watch
+x The r is easily forgotten. || dA = dr \, d\theta
+v Far out, the pieces are wider. || dA = r \, dr \, d\theta
+
+# vector-calculus
+@idea
+Wind: at every place an arrow, which says how it blows. That is a vector field. !! arrow 0 0 1 0.2; arrow 1.5 0 2.5 0.4; arrow 3 0 4 0.7; arrow 0 1 1 1.1; arrow 1.5 1 2.5 1.3; arrow 3 1 4 1.6; arrow 0 2 1 2; arrow 1.5 2 2.5 2.1; arrow 3 2 4 2.4
+Two questions: does it spread out from here, and does it turn round here? || \text{div} \vec{F}, \quad \text{curl} \vec{F}
+@why What the formulas measure
+Put a tiny box in the wind. More comes out on the right than goes in on the left, if the first component grows with x. || \frac{\partial F_1}{\partial x}
+Do that for all three directions, and you have what comes out altogether. || \nabla \cdot \vec{F} = \frac{\partial F_1}{\partial x} + \frac{\partial F_2}{\partial y} + \frac{\partial F_3}{\partial z}
+Put in a tiny paddle wheel. It turns if the wind on one side is stronger than on the other. || \frac{\partial F_2}{\partial x} - \frac{\partial F_1}{\partial y}
+A line integral adds up the help you get along a path: || W = \int \vec{F} \cdot d\vec{r}
+If the field is a gradient, it never turns, and only the start and the end count. || \vec{F} = \nabla f \implies \int_A^B \vec{F} \cdot d\vec{r} = f(B) - f(A)
+@watch
+x || \nabla \times (\nabla f) \ne 0
+v You can't walk uphill all the way round and be back. || \nabla \times (\nabla f) = 0
+
+# integral-theorems
+@idea
+The fundamental theorem says: add up the changes inside, and you get the difference at the ends. || \int_a^b f' \, dx = f(b) - f(a)
+These three theorems say the same, with surfaces and solids for the interval. || "all that happens inside = what shows at the edge
+@why Neighbours cancel
+Cut a region into little squares, and go round each of them. !! poly 0 0 4 0 4 2 0 2; line 2 0 2 2; yellow; arc 1 1 0.55 0 300; arrow 1.2 0.45 1.45 0.65; arc 3 1 0.55 0 300; arrow 3.2 0.45 3.45 0.65; pink; arrow 1.9 0.4 1.9 1.6; arrow 2.1 1.6 2.1 0.4
+On a side that two squares share, one goes up and the other down. They cancel. || + \; - = 0
+Only the outer edge has no partner. So all the little turnings add up to the walk round the outside. That is Green's theorem: || \oint P \, dx + Q \, dy = \iint\left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right)dA
+On a bent surface it is called Stokes: || \oint \vec{F} \cdot d\vec{r} = \iint (\nabla \times \vec{F}) \cdot d\vec{S}
+With boxes instead of squares, what flows out through the skin comes from the sources inside. That is Gauss. || \iint \vec{F} \cdot d\vec{S} = \iiint \nabla \cdot \vec{F} \, dV
+@watch
+x Gauss needs a closed surface, with no way out. || "a cup without a lid
+v Put a lid on, and take its share off at the end. || "close it, then subtract
+
+# curvature
+@idea
+Drive along a road and hold the wheel still. You go round a circle. A tight circle means a strong bend. || \kappa = \frac{1}{R}
+At every point of a curve there is one circle that fits best. !! map -3 3 -0.4 2.6; yellow; plot 0.5*x^2; pink; curve sin(t) , 1-cos(t) 0 6.2832; white; dash 0 1 0.95 0.7; text 0.42 1.05 R
+@why Speed doesn't count
+Bending means: the direction changes. Let T be the direction, with length one, and s the way travelled. || \kappa = \left|\frac{dT}{ds}\right|
+With time as the parameter, acceleration has two parts: along the road, and across it. Only across bends you. || \kappa = \frac{|\vec{r}\,' \times \vec{r}\,''|}{|\vec{r}\,'|^3}
+For an ordinary graph: || \kappa = \frac{|f''|}{(1 + f'^2)^{3/2}}
+For half x squared at zero the second derivative is one and the slope is zero. || \kappa = 1, \quad R = 1
+A surface bends in two directions. Multiply the strongest and the weakest: Gauss's curvature. A ball has it, a rolled sheet doesn't. || K = \kappa_1\kappa_2: \quad \text{ball } \frac{1}{R^2}, \quad \text{cylinder } 0
+That is why no flat map of the Earth can be right. || \frac{1}{R^2} \ne 0
+@watch
+x || \kappa = |f''|
+v Only where the curve is level. || \kappa = \frac{|f''|}{(1 + f'^2)^{3/2}}

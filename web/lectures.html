@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ShowMe: maths lectures at the board</title>
+  <meta name="description" content="Every topic of maths as a short lecture: written on the board line by line while a voice explains it." />
+  <meta name="theme-color" content="#1b3354" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=Kalam:wght@400;700&family=STIX+Two+Math&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/maths.css" />
+  <link rel="stylesheet" href="/static/lectures.css" />
+</head>
+<body>
+  <div class="ask">
+    <header>
+      <a class="brand" href="/">Show<b>Me</b></a>
+      <nav><a id="to-maths" href="/maths">Solve a problem</a> <a href="/">Check my working</a></nav>
+    </header>
+    <div id="hall">
+      <h1>Maths at the board</h1>
+      <p id="lead">Short lectures, written up line by line while a voice explains.</p>
+      <form id="form" role="search">
+        <label for="q">Find a lecture</label>
+        <div><input id="q" name="q" type="search" maxlength="80" autocomplete="off" spellcheck="false" placeholder="fractions, integrals, groups" /></div>
+      </form>
+    </div>
+  </div>
+  <main>
+    <p id="status" role="status" hidden></p>
+    <article id="lecture" hidden>
+      <a class="back" href="#">All lectures</a>
+      <h1 id="title" tabindex="-1"></h1>
+      <p id="about"></p>
+      <div class="room">
+        <div class="desk">
+          <div id="board" tabindex="0" role="region" aria-label="The board"><div id="chalk"></div><button id="start" type="button">Start the lecture</button></div>
+          <div id="bar" aria-hidden="true"><i></i></div>
+          <div class="controls">
+            <button id="back" type="button" aria-label="One step back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+            <button id="play" type="button">Play</button>
+            <button id="next" type="button" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+            <label class="switch"><input id="voice" type="checkbox" checked /> Voice</label>
+            <label>Speed <select id="speed"><option value="0.75">Slow</option><option value="1" selected>Normal</option><option value="1.25">Quick</option><option value="1.5">Fast</option></select></label>
+          </div>
+          <p id="caption"></p>
+          <p id="mute" hidden></p>
+        </div>
+        <nav id="parts" aria-label="Parts of this lecture"></nav>
+      </div>
+      <div id="after"></div>
+      <details id="notes"><summary>Read the whole lecture</summary><div></div></details>
+    </article>
+    <section id="courses"></section>
+  </main>
+  <script type="module" src="/static/lectures.js"></script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+# expanding
+@idea
+Letters stand for numbers we don't know yet. A bracket next to a number means: all of this, that many times. || 3(x + 2)
+Draw it as a rectangle, three high, and x plus two wide. !! poly 0 0 7 0 7 3 0 3; line 4.5 0 4.5 3; text 2.2 1.4 3x; text 5.7 1.4 6; yellow; text 2.2 -0.7 x; text 5.7 -0.7 2; text -0.6 1.4 3
+The area is both parts together: || 3(x + 2) = 3x + 6
+@why Two brackets
+Now both sides are sums. The rectangle falls into four pieces. !! poly 0 0 7 0 7 5 0 5; line 4.5 0 4.5 5; line 0 2 7 2; text 2.2 3.4 x²; text 5.7 3.4 2x; text 2.2 0.9 3x; text 5.7 0.9 6; yellow; text 2.2 -0.7 x; text 5.7 -0.7 2; text -0.6 3.4 x; text -0.6 0.9 3
+So everything in the first bracket meets everything in the second. || (x + 2)(x + 3) = x^2 + 3x + 2x + 6
+Add up what is of the same kind. || = x^2 + 5x + 6
+You can only add like to like: x squared is an area, x is a length. || 3x + 2x = 5x, \quad x^2 + 5x \text{ stays}
+@watch
+x Squaring a bracket isn't squaring each part. || (x + 3)^2 = x^2 + 9
+v There are two pieces in the middle as well. || (x + 3)^2 = x^2 + 6x + 9
+
+# factorising
+@idea
+Expanding takes brackets away. Factorising puts them back. || x^2 + 5x + 6 \iff (x + 2)(x + 3)
+Why would you want that? Because a product tells you when it is zero. || (x + 2)(x + 3) = 0 \implies x = -2 \text{ or } x = -3
+@why Where the two numbers come from
+Multiply out two brackets with unknown numbers, and look at what comes. || (x + p)(x + q) = x^2 + (p + q)x + pq
+So the middle number is their sum, and the last one their product. || p + q = 5, \quad pq = 6
+Go through the products: one times six adds to seven. Two times three adds to five. That is it. || (x + 2)(x + 3)
+Always look first for something that is in every term. || 6x^2 + 9x = 3x(2x + 3)
+And know this one by sight: a square minus a square. || a^2 - b^2 = (a + b)(a - b)
+@watch
+x When the last number is minus, the two signs differ. || x^2 - x - 6 = (x - 2)(x - 3)
+v Minus three and plus two: they multiply to minus six and add to minus one. || x^2 - x - 6 = (x - 3)(x + 2)
+
+# linear-equations
+@idea
+An equation is a pair of scales that balances. || 2x + 3 = 11
+On the left two unknown weights and three, on the right eleven. !! line 0 0 8 0; line 4 0 4 -1.6; line 3 -1.6 5 -1.6; yellow; poly 0.6 0 1.6 0 1.6 1 0.6 1; poly 1.8 0 2.8 0 2.8 1 1.8 1; text 1.1 0.35 x; text 2.3 0.35 x; white; text 3.3 0.35 + 3; text 6.3 0.35 11
+Whatever you do to one side, do to the other, and it still balances. || "same to both sides
+@why Undo it, last thing first
+What happened to x? It was multiplied by two, then three was added. || x \to 2x \to 2x + 3
+You put on socks, then shoes. You take off the shoes first. So take three away: || 2x = 8
+Then halve: || x = 4
+When there is x on both sides, take the smaller lot away from both. || 5x - 2 = 3x + 8 \implies 2x - 2 = 8
+Put the answer back into the first line. If both sides agree, you know it is right. || 2 \cdot 4 + 3 = 11
+@watch
+x A number that crosses over changes its sign. It isn't magic: you took it from both sides. || 2x + 3 = 11 \implies 2x = 14
+v Take three from both. || 2x = 11 - 3 = 8
+
+# rearranging
+@idea
+A formula is a recipe. This one makes a speed out of a distance and a time. || v = \frac{s}{t}
+But what if you know the speed and the time, and want the distance? Turn the recipe round. || s = \; ?
+@why The same moves as in an equation
+Letters are numbers we haven't filled in. So do the same thing to both sides. Here: times t. || vt = s
+A longer one. Which steps were done to t? Times a, then plus u. || v = u + at
+Undo the last first. Take u away, then divide by a: || t = \frac{v - u}{a}
+If the letter you want is in two places, bring both to one side and take it out as a factor. || ax = bx + c \implies x(a - b) = c \implies x = \frac{c}{a - b}
+To get out of a square, take the root. To get out of a root, square. || A = \pi r^2 \implies r = \sqrt{\frac{A}{\pi}}
+@watch
+x Divide the whole side, not a piece of it. || v = u + at \implies t = v - \frac{u}{a}
+v || t = \frac{v - u}{a}
+
+# quadratic-equations
+@idea
+Throw a ball. Its height follows a curve with an x squared in it. When does it hit the ground? !! axes -1 5 -3 5; yellow; plot -x^2+4*x-0; dot 0 0; dot 4 0 here
+Asking where such a curve crosses the axis is solving a quadratic equation. || ax^2 + bx + c = 0
+It can cross twice, touch once, or miss. So there are two, one or no real answers. !! axes -3 3 -2 5; yellow; plot x^2-1; blue; plot x^2; pink; plot x^2+1; yellow; text -2.75 3.2 two; blue; text 0.45 -0.6 one; pink; text 0.5 2.2 none
+@why Where the formula comes from
+The trouble is that x is there twice. Let's get it down to once. Divide by a first. || x^2 + \frac{b}{a}x = -\frac{c}{a}
+Half of the middle number, squared, turns the left into a perfect square. Add it to both sides. || \left(x + \frac{b}{2a}\right)^2 = \frac{b^2 - 4ac}{4a^2}
+Now x is there once. Take the root, and don't forget that there are two. || x + \frac{b}{2a} = \pm\frac{\sqrt{b^2 - 4ac}}{2a}
+Move the last piece over. That is the formula: || x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+What is under the root decides everything. Plus: two answers. Zero: one. Minus: none among the real numbers. || b^2 - 4ac
+@watch
+x Don't divide by x. You throw an answer away. || x^2 = 5x \implies x = 5
+v Bring it all to one side and factorise. || x(x - 5) = 0 \implies x = 0 \text{ or } x = 5
+
+# completing-the-square
+@idea
+Take x squared and six x. As areas, that is a square and a strip. !! yellow; poly 0 0 3 0 3 3 0 3; blue; poly 3 0 5 0 5 3 3 3; white; text 1.5 1.4 x²; text 4 1.4 6x
+Cut the strip in half, and put the halves along two sides. Now it is nearly a square. !! yellow; poly 0 1 3 1 3 4 0 4; blue; poly 3 1 4 1 4 4 3 4; poly 0 0 3 0 3 1 0 1; white; text 1.5 2.4 x²; text 3.5 2.4 3x; text 1.5 0.4 3x; dash 3 0 4 0; dash 4 0 4 1
+What is missing is a small square, three by three. || x^2 + 6x + 9 = (x + 3)^2
+@why What it is good for
+We added nine, so take it off again. || x^2 + 6x + 2 = (x + 3)^2 - 9 + 2 = (x + 3)^2 - 7
+Now x is there only once. And a square is never negative, so the smallest value is minus seven, where the bracket is zero. || \text{lowest point } (-3, -7)
+You can solve with it as well: || (x + 3)^2 = 7 \implies x = -3 \pm \sqrt{7}
+With a number in front of x squared, take it out of the first two terms. || 2x^2 + 12x = 2(x^2 + 6x) = 2(x + 3)^2 - 18
+@watch
+x The lowest point isn't at plus three. || (x + 3)^2 - 7 \implies x = 3
+v It is where the bracket is zero. || x + 3 = 0 \implies x = -3
+
+# simultaneous-equations
+@idea
+One equation with two unknowns has many answers. They make a line. || x + y = 5
+A second equation makes a second line. We want the point that is on both. !! axes -1 6 -2 6; plot 5-x; yellow; plot x-1; dot 3 2 (3, 2)
+So we ask: which pair makes both true at once? || x + y = 5, \quad x - y = 1
+@why Why you may add equations
+Both sides of an equation are the same number. So adding one equation to another adds the same to both sides. || (x + y) + (x - y) = 5 + 1
+The y is gone, and one unknown is left. || 2x = 6 \implies x = 3
+Put it back in either line to get the other one. || 3 + y = 5 \implies y = 2
+If no letter cancels, multiply an equation first until the numbers match. || 2x + 3y = 12, \quad x + y = 5 \; (\times 2)
+Lines that run side by side never meet: no answer. The same line twice: endless answers. || x + y = 5, \; x + y = 7
+@watch
+x Taking away a minus is adding. || (x + y) - (x - y) = 0
+v Change every sign in the second one. || x + y - x + y = 2y
+
+# inequalities
+@idea
+At least eighteen. Under thirty. Often the answer isn't one number but a whole stretch. || x \ge 18, \quad x < 30
+On the number line: a filled dot if the end belongs to it, an open one if not. !! arrow 10 0 40 0; yellow; dot 18 0 18; line 18 0.8 30 0.8; circle 30 0 0.5; text 30 -3 30
+You may add, take away, multiply and divide as in an equation, with one exception. || 2x + 1 < 9 \implies x < 4
+@why Why the sign turns round
+Two is less than five. That is certainly true. || 2 < 5
+Multiply both by minus one. On the other side of zero, everything is mirrored. !! arrow -6 0 6 0; dot 0 0 0; dot 2 0 2; dot 5 0 5; yellow; dot -2 0 -2; dot -5 0 -5
+Now minus two is on the right. So the sign has to turn. || -2 > -5
+For a quadratic, find where it is zero, and then look at the curve. Below the axis is between the two. !! axes -1 6 -3 5; yellow; plot (x-1)*(x-4); dot 1 0 1; dot 4 0 4; area (x-1)*(x-4) 1 4
+Between one and four it is negative. || (x - 1)(x - 4) < 0 \iff 1 < x < 4
+@watch
+x || -2x < 6 \implies x < -3
+v Dividing by a negative number turns the sign. || -2x < 6 \implies x > -3
+
+# algebraic-fractions
+@idea
+These are ordinary fractions with letters inside, and they follow the same rules. || \frac{x^2 - 9}{x + 3}
+The only new thing: the bottom must not be zero. So say which x are forbidden. || x \ne -3
+@why Why you may cancel factors
+A number over itself is one. That is all cancelling is. || \frac{6}{8} = \frac{2 \cdot 3}{2 \cdot 4} = \frac{2}{2} \cdot \frac{3}{4} = \frac{3}{4}
+So factorise above and below until you see the same bracket twice. || \frac{x^2 - 9}{x + 3} = \frac{(x - 3)(x + 3)}{x + 3} = x - 3
+To add, make the bottoms alike, as always. Each fraction gets what the other one has. || \frac{1}{x} + \frac{1}{x + 1} = \frac{(x + 1) + x}{x(x + 1)}
+In an equation you can do better. Multiply everything by all the bottoms, and there are no fractions left. || \frac{2}{x} = \frac{3}{x + 1} \implies 2(x + 1) = 3x
+@watch
+x You can't cancel a piece of a sum. || \frac{x + 3}{3} = x
+v Only factors cancel. || \frac{3(x + 1)}{3} = x + 1
+
+# polynomials
+@idea
+A polynomial is a sum of powers of x with numbers in front. The highest power is its degree. || p(x) = x^3 - 6x^2 + 11x - 6
+A curve of degree three can cross the axis three times, not more. !! axes 0 4 -3 3; yellow; plot (x-1)*(x-2)*(x-3); dot 1 0 1; dot 2 0 2; dot 3 0 3
+@why Why every root gives a bracket
+Divide by x minus a. You get something, and a remainder that is only a number. || p(x) = (x - a)q(x) + r
+Put a in for x. The bracket is zero, so only the remainder is left. || p(a) = r
+So if a is a root, the remainder is zero and the bracket divides exactly. That is the factor theorem. || p(a) = 0 \iff (x - a) \text{ is a factor}
+Where do you look for the first root? Among the divisors of the last number. Try one: || 1 - 6 + 11 - 6 = 0
+Take that bracket out, and a quadratic is left, which you can already do. || (x - 1)(x^2 - 5x + 6)
+@watch
+x A root at two doesn't mean x plus two. || p(2) = 0 \implies (x + 2)
+v The bracket has to be zero at two. || p(2) = 0 \implies (x - 2)
+
+# polynomial-division
+@idea
+You know long division with numbers. How often does it go, multiply, take away, bring down. || 156 \div 12 = 13
+With polynomials it is the same dance. The powers of x play the part of tens and hundreds. || (x^2 + 5x + 6) \div (x + 2)
+@why Only the first terms matter
+How often does x go into x squared? x times. Write x. || x \cdot (x + 2) = x^2 + 2x
+Take that away from what you had. The highest power is gone: that was the point. || (x^2 + 5x) - (x^2 + 2x) = 3x
+Again. x goes into three x three times. || 3 \cdot (x + 2) = 3x + 6
+Nothing is left, so it went exactly: || x^2 + 5x + 6 = (x + 2)(x + 3)
+If a power is missing, write it with a zero, so that everything keeps its column. || x^3 - 1 = x^3 + 0x^2 + 0x - 1
+@watch
+x Take away the whole line, not only its first term. || (x^2 - 3x) - (x^2 - 5x) = -8x
+v Minus minus five is plus five. || -3x + 5x = 2x
+
+# partial-fractions
+@idea
+Adding two fractions is easy. || \frac{1}{x - 1} + \frac{2}{x + 1} = \frac{3x - 1}{(x - 1)(x + 1)}
+Partial fractions go the other way: from the big one back to the two small ones. Small ones are far easier to integrate. || \frac{3x - 1}{(x - 1)(x + 1)} = \frac{A}{x - 1} + \frac{B}{x + 1}
+@why Choosing x cleverly
+Multiply through by the bottom. This has to hold for every x. || 3x - 1 = A(x + 1) + B(x - 1)
+For every x: so take one that makes a bracket disappear. Put one in. || 2 = 2A \implies A = 1
+Then minus one: || -4 = -2B \implies B = 2
+A squared bracket needs a fraction for each power. || \frac{\dots}{(x - 1)^2} = \frac{A}{x - 1} + \frac{B}{(x - 1)^2}
+A quadratic that can't be factorised gets an x on top. || \frac{\dots}{x^2 + 1} = \frac{Ax + B}{x^2 + 1}
+@watch
+x If the top is of the same degree as the bottom, or higher, this doesn't work yet. || \frac{x^2}{x^2 - 1} = \frac{A}{x - 1} + \frac{B}{x + 1}
+v Divide first. || \frac{x^2}{x^2 - 1} = 1 + \frac{1}{x^2 - 1}
+
+# modulus
+@idea
+The modulus is the distance from zero. A distance has no sign. || |{-3}| = 3, \quad |3| = 3
+Its graph is a V: the left half has been folded up. !! axes -4 4 -1 4; yellow; plot abs(x)
+So the modulus of x minus two is the distance between x and two. || |x - 2| = \text{distance from } 2
+@why Two ways to be five away
+Which numbers are five away from two? Go right, or go left. !! arrow -5 0 9 0; dot 2 0 2; yellow; dot 7 0 7; dot -3 0 -3; arrow 2 1 6.8 1; arrow 2 1 -2.8 1
+So one modulus equation is two ordinary ones: || x - 2 = 5 \quad \text{or} \quad x - 2 = -5
+And both have to be tried in the first line, because a modulus can't equal something negative. || |x| = 2x - 3: \; x = 3 \text{ works}, \; x = 1 \text{ doesn't}
+Less than means close by, more than means far out. || |x - 2| < 5 \iff -3 < x < 7
+@watch
+x A distance can't be minus four. || |x| = -4 \implies x = \pm 4
+v There is no answer. || |x| \ge 0 \text{ always}
+
+# radical-equations
+@idea
+A square root holds x prisoner. To let it out, square both sides. || \sqrt{x + 3} = x - 3
+But squaring forgets signs, and that can bring in answers which aren't true. || 3 \ne -3, \text{ but } 3^2 = (-3)^2
+@why Why a false answer slips in
+The curve of the root is only the upper half of a lying parabola. !! axes -4 8 -4 5; yellow; plot sqrt(x+3); plot x-3 -1 8; blue; plot -sqrt(x+3); dot 6 3 6; pink; dot 1 -2 1
+After squaring, you ask about the whole parabola. The line meets it at six and also at one, below. || x + 3 = (x - 3)^2 \implies x = 6 \text{ or } x = 1
+But the lower half was never in the question. Put both in and see. || \sqrt{9} = 3 \text{, true} \qquad \sqrt{4} = -2 \text{, false}
+So six is the answer. || x = 6
+With two roots, get one alone, square, then do it again with the other. || \sqrt{x + 5} = 1 + \sqrt{x}
+@watch
+x Don't square term by term. || (1 + \sqrt{x})^2 = 1 + x
+v There is a middle term. || (1 + \sqrt{x})^2 = 1 + 2\sqrt{x} + x
+
+# logarithms
+@idea
+Two to what power is eight? The answer has a name: the logarithm of eight to base two. || 2^3 = 8 \iff \log_2 8 = 3
+So a logarithm is a power. It undoes the exponential, and the two curves are mirror images. !! axes -4 5 -4 5; plot 2^x; yellow; plot log(x)/log(2) 0.04 5; dash -4 -4 5 5; white; text 1.2 4.5 2ˣ; yellow; text 4.2 1.4 log₂ x
+@why The rules are the power rules
+When you multiply powers, you add the exponents. || 2^3 \cdot 2^4 = 2^7
+A logarithm is an exponent. So logarithms turn times into plus. || \log(ab) = \log a + \log b
+And a power comes down to the front. || \log(a^n) = n\log a
+That is their great trick: an unknown up in the exponent comes down where you can reach it. || 2^x = 10 \implies x\log 2 = \log 10
+To change the base, divide: || \log_2 10 = \frac{\ln 10}{\ln 2} \approx 3.32
+@watch
+x There is no rule for the logarithm of a sum. || \log(a + b) = \log a + \log b
+v Only for a product. || \log(ab) = \log a + \log b
+
+# exponential-equations
+@idea
+Bacteria double every hour. When are there a thousand? The unknown is up in the power. || 2^x = 1000
+Between nine and ten hours, because five hundred and twelve is too few and a thousand and twenty-four too many. !! axes 0 11 0 1200 hours number; yellow; plot 2^x; white; dash 0 1000 9.97 1000; dash 9.97 0 9.97 1000
+@why Three ways in
+If both sides are powers of the same number, compare the powers. || 4^x = 32 \implies 2^{2x} = 2^5 \implies x = \frac{5}{2}
+If not, take logarithms. The x comes down. || x\ln 2 = \ln 1000 \implies x = \frac{\ln 1000}{\ln 2} \approx 9.97
+If you see a power and its square, there is a quadratic hiding. || 4^x - 6 \cdot 2^x + 8 = 0, \quad u = 2^x
+Solve that, then go back to x: || u^2 - 6u + 8 = 0 \implies u = 2, 4 \implies x = 1, 2
+@watch
+x A power of two is never negative. || 2^x = -3 \implies x = \dots
+v So throw that branch away. || 2^x > 0 \text{ for every } x
+
+# binomial-theorem
+@idea
+Multiply out a bracket, again and again, and look at the numbers. || (a + b)^2 = a^2 + 2ab + b^2
+They make a triangle, where each number is the sum of the two above it. !! text 0 4 1; text -1 3 1; text 1 3 1; text -2 2 1; text 0 2 2; text 2 2 1; text -3 1 1; text -1 1 3; text 1 1 3; text 3 1 1; yellow; text -4 0 1; text -2 0 4; text 0 0 6; text 2 0 4; text 4 0 1
+So the fourth power has one, four, six, four, one. || (a + b)^4 = a^4 + 4a^3b + 6a^2b^2 + 4ab^3 + b^4
+@why The numbers count choices
+Write out three brackets. To multiply out, you take one letter from each. || (a + b)(a + b)(a + b)
+How do you get a, a, b? The b can come from the first, the second or the third bracket. Three ways. || a^2b: \; 3 \text{ ways}
+In general: from n brackets, choose the k that give a b. || \binom{n}{k} = \frac{n!}{k!(n - k)!}
+And that is the theorem: || (a + b)^n = \sum_{k=0}^{n} \binom{n}{k} a^{n-k}b^k
+@watch
+x The number inside takes part in the power too. || (1 + 2x)^3 = 1 + 6x + 6x^2 + 2x^3
+v Square and cube the two as well. || (1 + 2x)^3 = 1 + 3(2x) + 3(2x)^2 + (2x)^3 = 1 + 6x + 12x^2 + 8x^3

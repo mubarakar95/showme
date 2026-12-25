@@ -1,0 +1,256 @@
+# prime-distribution
+@idea
+The primes come without any visible order. But step back, count them, and a smooth curve appears. !! axes 0 100 0 27 x π(x); line 0 0 2 0 2 1 3 1 3 2 5 2 5 3 7 3 7 4 11 4 11 5 13 5 13 6 17 6 17 7 19 7 19 8 23 8 23 9 29 9 29 10 31 10 31 11 37 11 37 12 41 12 41 13 43 13 43 14 47 14 47 15 53 15 53 16 59 16 59 17 61 17 61 18 67 18 67 19 71 19 71 20 73 20 73 21 79 21 79 22 83 22 83 23 89 23 89 24 97 24 97 25 100 25; yellow; plot x/log(x) 4 100
+Near x, about one number in log x is prime. || \pi(x) \sim \frac{x}{\ln x}
+@why What an endless sum knows about primes
+First: they never stop. Suppose these were all of them. || p_1, p_2, \dots, p_n
+Multiply them and add one. No prime on the list divides that, because each leaves one. So one was missing. || p_1p_2 \cdots p_n + 1
+Now Euler's idea. Write one geometric series for each prime. || \frac{1}{1 - p^{-s}} = 1 + \frac{1}{p^s} + \frac{1}{p^{2s}} + \dots
+Multiply them all. Every whole number comes up exactly once, because it splits into primes in exactly one way. || \prod_p\frac{1}{1 - p^{-s}} = \sum_{n=1}^{\infty}\frac{1}{n^s} = \zeta(s)
+So this sum knows all about the primes. Riemann allowed s to be complex, and found that the zeros say how far the primes stray from the curve. || \zeta(s) = 0
+Are all the interesting zeros on one line? Everything points to it. Nobody can prove it. || \text{Re}\, s = \frac{1}{2} \; ?
+@watch
+x The product plus one needn't be prime itself. || 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 + 1 \text{ is prime}
+v It only has a new prime inside. || 30031 = 59 \cdot 509
+
+# quadratic-residues
+@idea
+On the clock with seven hours, which numbers are squares? || 1^2 = 1, \; 2^2 = 4, \; 3^2 = 2, \; 4^2 = 2, \; 5^2 = 4, \; 6^2 = 1
+One, two and four are, three, five and six are not. Always half and half. || 1, 2, 4 \mid 3, 5, 6
+@why Half and half, and a quick test
+A number and its negative have the same square, so squares come in pairs. || a^2 = (-a)^2
+By Fermat, this is one. So its square root is one or minus one. || a^{p-1} \equiv 1 \implies a^{(p-1)/2} \equiv \pm 1
+If a is a square, it is plus one, by Fermat again. || a = b^2 \implies a^{(p-1)/2} = b^{p-1} \equiv 1
+The equation can't have more roots than its degree. So the others all give minus one. That is Euler's test. || \left(\frac{a}{p}\right) \equiv a^{(p-1)/2}
+And then the jewel, which Gauss proved in six ways. Two primes know about each other. || \left(\frac{p}{q}\right)\left(\frac{q}{p}\right) = (-1)^{\frac{p-1}{2} \cdot \frac{q-1}{2}}
+So turn a big question into a small one. || \left(\frac{3}{101}\right) = \left(\frac{101}{3}\right) = \left(\frac{2}{3}\right) = -1
+@watch
+x When both leave three after dividing by four, the sign turns. || \left(\frac{3}{7}\right) = \left(\frac{7}{3}\right) = 1
+v || \left(\frac{3}{7}\right) = -\left(\frac{7}{3}\right) = -1
+
+# continued-fractions
+@idea
+Pi is 3 and a bit. Turn the bit upside down: 7 and a bit. Again: 15 and a bit. || \pi = 3 + \frac{1}{7 + \frac{1}{15 + \dots}}
+Cut it off after the seven, and you have the fraction that everybody knows. || 3 + \frac{1}{7} = \frac{22}{7}
+@why Why it is so good
+For a fraction it is Euclid's method, and it stops. || \frac{43}{30} = 1 + \frac{1}{2 + \frac{1}{3 + \frac{1}{4}}}
+For a number that isn't a fraction it goes on for ever. For square roots, in a circle. || \sqrt{2} = 1 + \frac{1}{2 + \frac{1}{2 + \dots}}
+There is a quick way to get the next fraction from the last two. || p_n = a_np_{n-1} + p_{n-2}, \quad q_n = a_nq_{n-1} + q_{n-2}
+They lie by turns above and below, and each is closer. !! arrow 0 0 10 0; pink; dot 4.14 0 √2; yellow; dot 0 0 1; dot 5 0 3/2; dot 4 0; text 3.7 -0.6 7/5
+The error is smaller than one over the square of the bottom. No other fraction with so small a bottom does better. || \left|x - \frac{p}{q}\right| < \frac{1}{q^2}
+The hardest number to catch is the golden ratio: it has only ones. || \varphi = 1 + \frac{1}{1 + \frac{1}{1 + \dots}}
+@watch
+x A decimal cut off isn't the best fraction. || \pi \approx \frac{314}{100}
+v This one is six thousand times as close, with about the same bottom. || \pi \approx \frac{355}{113}
+
+# algebraic-numbers
+@idea
+Take the whole numbers and add one new thing, the square root of minus one. You get a grid in the plane. !! map -3.4 3.4 -1.6 1.6 Re Im; yellow; dot -2 0; dot -1 0; dot 0 0; dot 1 0; dot 2 0; dot -2 1; dot -1 1; dot 0 1 i; dot 1 1; dot 2 1; dot -2 -1; dot -1 -1; dot 0 -1; dot 1 -1; dot 2 -1
+Here five isn't prime any more. || 5 = (2 + i)(2 - i)
+@why Use the size to see inside
+Give each number a size that keeps products. || N(a + bi) = a^2 + b^2, \quad N(zw) = N(z)N(w)
+If five splits, the sizes must split too. || N(5) = 25 = 5 \cdot 5
+So we need two squares that make five: four and one. For three there are none, so three stays prime. || 3 \ne a^2 + b^2
+That is why exactly the primes that leave one after dividing by four are sums of two squares. || 13 = 4 + 9, \quad 17 = 1 + 16, \quad 29 = 4 + 25
+But add the root of minus five instead, and something breaks. Six splits in two really different ways. || 6 = 2 \cdot 3 = (1 + \sqrt{-5})(1 - \sqrt{-5})
+Kummer and Dedekind mended it. Not numbers but whole ideals split in one way only. || (6) = P_1^2 \, P_2 \, P_3
+@watch
+x Every number is a root of some polynomial with whole coefficients. || \pi
+v Pi is not, and neither is e. They are transcendental. So nobody can square the circle. || \pi, \; e \text{ transcendental}
+
+# elliptic-curves
+@idea
+Take this curve. You can add points on it, as if they were numbers. !! axes -2.6 4 -5 5; yellow; curve t , sqrt(max(t^3-3*t+3,0)) -2.103 3; curve t , -sqrt(max(t^3-3*t+3,0)) -2.103 3; line -2.103 -0.2 -2.103 0.2; white; dot -1.5 2.031 P; dot 0.2 1.55 Q
+Draw the line through both. It meets the curve once more. Reflect that point: this is P plus Q. !+ pink; line -2.6 2.342 3 0.758; dot 1.38 1.216; dash 1.38 1.216 1.38 -1.216; dot 1.38 -1.216 P + Q
+@why Why there is a third point
+Put the line into the curve: a cubic for x. || (mx + c)^2 = x^3 + ax + b
+You know two of its roots. The three add up to m squared, so the third is there, and it is a fraction if the others are. || x_1 + x_2 + x_3 = m^2
+If both points are the same, use the tangent. If the line is upright, the third point is at infinity: that is the zero. || P + (-P) = O
+The hard part is that brackets don't matter. But it is true. || (P + Q) + R = P + (Q + R)
+Mordell showed that all fractional points come from finitely many. How many of them are needed? Worth a million dollars. || E(\mathbb{Q}) \cong \mathbb{Z}^r \oplus \text{finite}
+Over remainders it guards your phone. P times a huge number is quick to work out. To find the number from the result is hopeless. || Q = kP: \quad k \; ?
+@watch
+x It isn't an ellipse. || \frac{x^2}{a^2} + \frac{y^2}{b^2} = 1
+v It got the name from the integral for an ellipse's length. || y^2 = x^3 + ax + b
+
+# p-adic
+@idea
+What if close meant something else? Say: two numbers are close if their difference can be divided by a high power of five. || |x|_5 = 5^{-v}
+Then one and one hundred and twenty-six are close, and one and two are far apart. || |126 - 1|_5 = \frac{1}{125}, \quad |2 - 1|_5 = 1
+@why A sum that grows and still settles
+Add the powers of five. In the usual sense that runs away. || 1 + 5 + 25 + 125 + \dots
+But here the terms get small. So use the formula for a geometric series. || = \frac{1}{1 - 5} = -\frac{1}{4}
+Check: four times the first terms, plus one, is a high power of five, so nearly nothing. || 4(1 + 5 + 25) + 1 = 125
+In this world triangles always have two equal sides, and every point of a disc is its centre. || |x + y| \le \max(|x|, |y|)
+What is it for? Solve an equation first modulo five, then improve it. Here is a root of minus one: || 2^2 \equiv -1 \; (5), \quad 7^2 \equiv -1 \; (25), \quad 57^2 \equiv -1 \; (125)
+Each step adds a digit, for ever. So among the five-adic numbers minus one has a square root. || i = \dots 212_5
+@watch
+x A big number needn't be big here. || |625|_5 = 625
+v || |625|_5 = \frac{1}{625}
+
+# cryptography
+@idea
+Send me a box with an open padlock. I put my letter in and snap it shut. Only you have the key. || "anyone can close it, one can open it
+We need a calculation like that: easy forwards, hopeless backwards. || 61 \cdot 53 = 3233 \qquad 3233 = \; ? \cdot ?
+@why Why the right key opens it
+Your lock is n, the product of two secret primes, and e. I raise my message to e. || c \equiv m^e \quad (\text{mod } n)
+Now recall Euler: raise a number to this, and you get one. || m^{(p-1)(q-1)} \equiv 1
+So look for a d with e times d one more than a multiple of it. || ed = 1 + k(p - 1)(q - 1)
+Then raising to d undoes raising to e: || (m^e)^d = m \cdot (m^{(p-1)(q-1)})^k \equiv m
+To find d, you need p minus one times q minus one, and for that you need the primes. With 600 digits nobody can split n. || "n → p, q ?
+Well, nobody with an ordinary computer. A large quantum computer could, and so new locks are being built. || "Shor's algorithm
+@watch
+x Never send a short message as it is. || m = 4: \; c = m^3 = 64
+v If the power stays below n, anyone takes an ordinary root. So fill up with random digits. || "padding
+
+# graph-theory
+@idea
+Seven bridges in Königsberg. Can you walk over each exactly once? Forget the map. Only this matters: dots and lines. !! dot 0 2 A; dot 0 0 B; dot 0 -2 C; dot 4 0 D; curve -0.6*sin(t) , 2-2*t/3.1416 0 3.1416; curve 0.6*sin(t) , 2-2*t/3.1416 0 3.1416; curve -0.6*sin(t) , -2*t/3.1416 0 3.1416; curve 0.6*sin(t) , -2*t/3.1416 0 3.1416; line 0 2 4 0; line 0 0 4 0; line 0 -2 4 0
+Euler did that in 1736, and a branch of mathematics began. || "points and lines
+@why Count at every dot
+Each time you go through a dot, you use up two lines: one in, one out. || 2 \text{ lines per visit}
+So every dot needs an even number, except where you start and where you end. || 0 \text{ or } 2 \text{ odd dots}
+In Königsberg all four are odd: five, three, three, three. So it can't be done. || 5, 3, 3, 3
+Another count: every line has two ends. So all the degrees together are twice the lines. || \sum\deg = 2E
+A tree is connected and has no circle. It always has one line fewer than dots. || E = V - 1
+Draw it on paper without crossings, and Euler has one more: || V - E + F = 2
+For the shortest way, go outwards from the start and always take the nearest dot next. That is Dijkstra. || "nearest first
+@watch
+x Going over every line and visiting every dot are different questions. || \text{Euler} = \text{Hamilton}
+v The first is easy to answer. For the second nobody knows a quick way. || \text{Euler: easy}, \quad \text{Hamilton: NP-complete}
+
+# recurrence-relations
+@idea
+Climb stairs, one or two steps at a time. In how many ways can you reach the tenth? || F_{10} = F_9 + F_8
+Because your last move came from one below or from two below. Each number is made from the ones before. || 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, \dots
+@why Straight to the thousandth
+If each term were a fixed multiple of the last, it would be a power. So try that. || a_n = r^n
+Put it in, and divide by the smallest power. || r^2 = r + 1
+A quadratic again. One root is the golden ratio. || r = \frac{1 \pm \sqrt{5}}{2} = 1.618\dots, \; -0.618\dots
+Any mixture of the two solutions is one as well. The first two terms fix the mixture. || F_n = \frac{1}{\sqrt{5}}\left(\varphi^n - \psi^n\right)
+The second part dies out. So Fibonacci numbers grow by the golden ratio each time. || \frac{F_{n+1}}{F_n} \to 1.618\dots
+It is exactly the same method as for differential equations, with steps in place of slopes. || y = e^{rx} \iff a_n = r^n
+@watch
+x A double root needs something extra. || r = 3, 3: \; a_n = (A + B)3^n
+v || a_n = (A + Bn)3^n
+
+# pigeonhole
+@idea
+Ten pigeons fly into nine holes. In some hole there are at least two. !! poly 0 0 9 0 9 1 0 1; line 1 0 1 1; line 2 0 2 1; line 3 0 3 1; line 4 0 4 1; line 5 0 5 1; line 6 0 6 1; line 7 0 7 1; line 8 0 8 1; yellow; dot 0.5 0.5; dot 1.5 0.5; dot 2.5 0.5; dot 3.5 0.5; dot 4.3 0.5; dot 4.7 0.5; dot 5.5 0.5; dot 6.5 0.5; dot 7.5 0.5; dot 8.5 0.5
+That is obvious. What is surprising is what you can show with it. || "more things than places
+@why Find the right holes
+Two people in London have exactly the same number of hairs on their head. Nobody has more than a few hundred thousand, and nine million live there. || 9\,000\,000 > 500\,000
+Pick any five whole numbers. Two of them differ by a multiple of four, because there are only four remainders. || 0, 1, 2, 3
+Now one with more thought. Five points in a square with side two. Two are less than one and a half apart. || "which holes?
+Cut the square into four small ones. Two points are in the same one, and its diagonal is root two. !! poly 0 0 2 0 2 2 0 2; line 1 0 1 2; line 0 1 2 1; yellow; dot 0.3 0.4; dot 0.8 0.8; dot 1.5 0.5; dot 0.4 1.6; dot 1.6 1.4
+So: || \text{distance} \le \sqrt{2} < 1.5
+With more things: kn plus one things in n holes, and some hole has k plus one. || \left\lceil\frac{N}{n}\right\rceil
+@watch
+x It says that there is one, not which. || "hole 5 has two
+v || "some hole has two
+
+# markov-chains
+@idea
+Tomorrow's weather depends on today's, and not on yesterday's. That is a chain without a memory. !! circle 0 0 0.9; circle 5 0 0.9; text 0 -0.12 sun; text 5 -0.12 rain; yellow; arrow 0.9 0.5 4.1 0.5; text 2.5 0.8 0.1; pink; arrow 4.1 -0.5 0.9 -0.5; text 2.5 -1.1 0.5; white; text -1.8 0 0.9; text 6.8 0 0.5
+The numbers on the arrows are chances, and out of each circle they add up to one. || P = \begin{pmatrix} 0.9 & 0.1 \\ 0.5 & 0.5 \end{pmatrix}
+@why Two days, then for ever
+Sunny in two days? Either sun and sun, or rain and then sun. Multiply along, add across. || 0.9 \cdot 0.9 + 0.1 \cdot 0.5 = 0.86
+That is a matrix product. So n days is the n-th power. || \vec{p}_n = \vec{p}_0P^n
+After a long time the start is forgotten. A balance sets in that a further day doesn't change. || \vec{\pi}P = \vec{\pi}
+So pi is an eigenvector with eigenvalue one. As much must leave the sun as comes to it: || 0.1 \cdot S = 0.5 \cdot R
+With S plus R equal to one: || S = \frac{5}{6}, \quad R = \frac{1}{6}
+Google began like that. A surfer clicks at random for ever, and where they are most often is important. || "PageRank
+@watch
+x It doesn't settle if it jumps to and fro in a fixed beat. || \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}^n \to \; ?
+v A chance to stay breaks the beat. || \begin{pmatrix} 0.1 & 0.9 \\ 0.9 & 0.1 \end{pmatrix}^n \to \begin{pmatrix} 0.5 & 0.5 \\ 0.5 & 0.5 \end{pmatrix}
+
+# linear-programming
+@idea
+A workshop makes chairs and tables. Wood is limited, and time is limited. What brings in the most? || \max 3x + 2y
+Each limit cuts away half the plane. What is left is a region with corners. !! axes 0 5 0 5; yellow; fill 0 0 3 0 3 1 0 4; line 0 4 4 0; line 3 0 3 4.6; white; text 1.1 1.3 allowed
+@why Why a corner always wins
+All points with the same profit lie on one line. More profit: the line moves outwards. !! axes 0 5 0 5; yellow; poly 0 0 3 0 3 1 0 4; pink; dash 0 2 1.333 0; dash 0 3.5 2.333 0; line 0.33 5 3.667 0; white; dot 3 1 (3, 1)
+Push it as far as it still touches the region. The last point it touches is a corner. || 3x + 2y = 11
+So you only need to look at the corners. || (0, 0): 0, \quad (3, 0): 9, \quad (3, 1): 11, \quad (0, 4): 8
+With a hundred variables there are far too many corners. So start at one, and walk along an edge that leads upwards, until none does. That is the simplex method. || "corner → better corner → … → best
+Every such problem has a twin: the smallest prices for wood and time that make the offer fair. Both have the same answer. || \max \vec{c} \cdot \vec{x} = \min \vec{b} \cdot \vec{y}
+@watch
+x Rounding the best point needn't give the best whole numbers. || (2.7, 1.4) \to (3, 1)
+v It may not even be allowed. Whole numbers are a much harder problem. || "integer programming
+
+# information-theory
+@idea
+It is snowing in the Sahara. That is news. It is hot in the Sahara: that isn't. The less likely, the more it tells you. || \text{information} = \log_2\frac{1}{p}
+One bit is what you learn from a fair coin. || \log_2\frac{1}{1/2} = 1
+@why Why a logarithm
+Two independent things happen. Chances multiply, but information should add up. || \frac{1}{pq} \to \log\frac{1}{p} + \log\frac{1}{q}
+Only a logarithm does that. Now take the average over everything that can happen: the entropy. || H = \sum p_i\log_2\frac{1}{p_i}
+Four letters with chances a half, a quarter, an eighth, an eighth. || H = \frac{1}{2} \cdot 1 + \frac{1}{4} \cdot 2 + \frac{1}{8} \cdot 3 + \frac{1}{8} \cdot 3 = 1.75
+Give the frequent ones short codes. Then you need exactly that on average, and nobody can do better. That is Shannon's theorem. || A = 0, \; B = 10, \; C = 110, \; D = 111
+For a coin it is largest when the coin is fair: then you know least. !! axes 0 1 0 1.1 p H; yellow; plot -(x*log(x)+(1-x)*log(1-x))/log(2) 0.001 0.999; dash 0.5 0 0.5 1; dot 0.5 1 1 bit
+And even over a noisy line you can send without mistakes, as long as you stay below its capacity. || C = 1 - H(p)
+@watch
+x Zipping twice doesn't make it smaller again. || 100 \to 50 \to 25
+v What is squeezed looks random, and has no pattern left. || 100 \to 50 \to 50
+
+# generating-functions
+@idea
+Hang a sequence on a clothes line. The pegs are the powers of x. || a_0 + a_1x + a_2x^2 + a_3x^3 + \dots
+We never put a number in for x. It only holds the places. But we may calculate with the whole line. || 1, 1, 1, 1, \dots \to \frac{1}{1 - x}
+@why Multiplying combines choices
+Take from the first bracket nothing or one apple, from the second up to two pears. || (1 + x)(1 + x + x^2)
+Multiply out. The number in front of x squared says in how many ways you get two pieces. || = 1 + 2x + 2x^2 + x^3
+Now Fibonacci. Write F for the whole line, and use the rule: each is the sum of the two before. || F = x + xF + x^2F
+Moving along by one place is multiplying by x. Solve for F: || F = \frac{x}{1 - x - x^2}
+All Fibonacci numbers in one small fraction. Partial fractions give the formula with the golden ratio. || F = \frac{1}{\sqrt{5}}\left(\frac{1}{1 - \varphi x} - \frac{1}{1 - \psi x}\right)
+And how can a number be split into parts? One factor for each size of part. || \prod_{k=1}^{\infty}\frac{1}{1 - x^k} = 1 + x + 2x^2 + 3x^3 + 5x^4 + 7x^5 + \dots
+@watch
+x If order matters, count differently. || \text{lists} = \text{sets}
+v For arrangements, divide by factorials. || \sum a_n\frac{x^n}{n!}
+
+# ramsey-theory
+@idea
+Join six points, each with every other. Colour every line yellow or blue, just as you like. !! yellow; line 2 0 1 1.73; line -1 1.73 -2 0; line -1 -1.73 1 -1.73; line 2 0 -2 0; line 1 1.73 -1 -1.73; line -1 1.73 1 -1.73; line 2 0 -1 -1.73; blue; line 1 1.73 -1 1.73; line -2 0 -1 -1.73; line 1 -1.73 2 0; line 2 0 -1 1.73; line 1 1.73 -2 0; line -1 1.73 -1 -1.73; line -2 0 1 -1.73; line 1 -1.73 1 1.73; white; dot 2 0; dot 1 1.73; dot -1 1.73; dot -2 0; dot -1 -1.73; dot 1 -1.73
+There will be a triangle in one colour. You can't avoid it. || "complete disorder is impossible
+@why Start at one point
+Five lines leave it, in two colours. So at least three have the same, say yellow. !! yellow; line 0 0 3 1.6; line 0 0 3.4 0; line 0 0 3 -1.6; blue; line 0 0 -1.6 1.2; line 0 0 -1.6 -1.2; white; dot 0 0; dot 3 1.6; dot 3.4 0; dot 3 -1.6; dot -1.6 1.2; dot -1.6 -1.2
+Look at the three points at their ends. If any two are joined by yellow, there is a yellow triangle. !+ yellow; dash 3 1.6 3.4 0
+And if none are, those three lines are all blue: a blue triangle. !+ blue; dash 3.4 0 3 -1.6; dash 3 1.6 3 -1.6
+With five points it can still be avoided: the edge of a pentagon in one colour, the star inside in the other. !! yellow; poly 0 2 1.9 0.62 1.18 -1.62 -1.18 -1.62 -1.9 0.62; blue; poly 0 2 1.18 -1.62 -1.9 0.62 1.9 0.62 -1.18 -1.62
+So six is the exact number. For four in one colour it is eighteen. || R(3, 3) = 6, \quad R(4, 4) = 18
+For five, nobody knows. It lies between 43 and 46. || 43 \le R(5, 5) \le 46
+@watch
+x One good colouring of six points would be enough to disprove it. A bad one proves nothing. || "this colouring has a triangle, so all have
+v There are 32 768 colourings. The argument covers them all. || 2^{15} = 32\,768
+
+# coding-theory
+@idea
+Say everything three times. If one gets garbled, the other two win. || 1 \to 111 \to 101 \to 1
+It works, but costs three times as much. Can it be done more cheaply? || \text{4 bits} \to 12 \text{ bits}
+@why Keep the words apart
+Two words, and the number of places where they differ: that is their distance. || d(0110, 0011) = 2
+If all allowed words are at least three apart, one error leaves you nearest to the right one. !! circle 0 0 1; circle 3 0 1; dot 0 0 word; dot 3 0 word; yellow; dot 0.95 0.2; white; dash 0 0 3 0; text 1.5 -0.6 distance 3
+Hamming's trick: three checks, each over a different four of the seven places. || \begin{matrix} p_1: 1, 3, 5, 7 \\ p_2: 2, 3, 6, 7 \\ p_4: 4, 5, 6, 7 \end{matrix}
+Each must add up to an even number. When something is wrong, note which checks fail. || p_1 \text{ and } p_4 \text{ fail}
+Add their numbers, and you have the place of the error. It is written in binary. || 1 + 4 = 5
+So four bits need only seven. And no room is wasted: every one of the 128 words belongs to exactly one code word. || 16 \cdot (1 + 7) = 128 = 2^7
+Scratched discs and pictures from space use polynomials: a few extra points fix the curve even when some are lost. || "Reed–Solomon
+@watch
+x Distance three can't correct two errors. || d = 3: \; t = 2
+v It then goes to the wrong word. It can notice two, or correct one. || d = 3: \; t = 1
+
+# combinatorial-games
+@idea
+Two heaps of matches. In turn, take as many as you like from one heap. Whoever takes the last one wins. || 5, 3
+Make the heaps equal, and then copy every move on the other side. You always have an answer. || 5, 3 \to 3, 3 \to \text{copy}
+@why Three heaps and more
+A place is lost if every move leads to a won one, and won if some move leads to a lost one. Work back from the end. || (0, 0, 0) \text{ is lost}
+Bouton found the pattern in 1901. Write the heaps in binary, and add without carrying. || \begin{matrix} 3 = 011 \\ 5 = 101 \\ 6 = 110 \end{matrix} \quad \to \quad 000
+From zero, every move changes some column, so it isn't zero any more. || 0 \to \text{not } 0
+From anything else, there is a move that makes it zero: shrink the heap with the leading one. || \text{not } 0 \to 0
+So zero is lost for whoever has to move. || a \oplus b \oplus c = 0
+When both choose at the same time it is different. Two prisoners, silent or talking, and the years they get. Each does better by talking, whatever the other does. || \begin{matrix} & \text{silent} & \text{talk} \\ \text{silent} & 1, 1 & 10, 0 \\ \text{talk} & 0, 10 & 5, 5 \end{matrix}
+So both talk, and both are worse off than if they had been silent. That is a Nash equilibrium: stable, and not good. || (5, 5)
+@watch
+x In balance doesn't mean best for all. || \text{Nash} \implies \text{best}
+v It only means: nobody gains by changing alone. || \text{Nash} \implies \text{stable}

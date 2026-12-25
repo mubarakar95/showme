@@ -1,0 +1,208 @@
+# order-of-operations
+@idea
+Look at two plus three times four. Two people can read it in two ways. || 2 + 3 \times 4
+One adds first and gets twenty. The other multiplies first and gets fourteen. || (2 + 3) \times 4 = 20 \qquad 2 + (3 \times 4) = 14
+A sum can only have one answer, so everyone agreed on an order. || "multiply before you add
+@why Why multiplying goes first
+Three times four is short for three fours added together. || 3 \times 4 = 4 + 4 + 4
+So the whole line really is an adding sum. Written out, there is nothing left to argue about. || 2 + 3 \times 4 = 2 + 4 + 4 + 4 = 14
+A power is short for multiplying, so it has to be opened up even earlier. || 2 \times 3^2 = 2 \times 3 \times 3 = 18
+Brackets are how you say: no, do this part first. || (2 + 3) \times 4 = 5 \times 4 = 20
+@watch
+x Taking away and adding are equals. Don't do the adding first. || 10 - 3 + 2 = 10 - 5 = 5
+v Go from left to right. || 10 - 3 + 2 = 7 + 2 = 9
+
+# negative-numbers
+@idea
+Think of a thermometer lying on its side. Zero is in the middle, and numbers go on both ways. !! arrow -6 0 6 0; arrow 6 0 -6 0; dot 0 0 0; dot 3 0 3; dot -3 0 -3
+Adding walks to the right, taking away walks to the left. Start at three, take away five. !+ yellow; arrow 3 1 -2 1; dot -2 0 -2
+We went through zero and came out at minus two: || 3 - 5 = -2
+@why Why two minuses make a plus
+A minus in front means: turn round and face the other way. || -(3) = -3
+Turn round twice, and you face the way you started. || -(-3) = 3
+Taking away a debt of three makes you three richer. That is the same thing said with money. || 5 - (-3) = 5 + 3 = 8
+For multiplying, follow the pattern. Each time the first number drops by one, the answer goes up by two. || 2 \times (-2) = -4, \quad 1 \times (-2) = -2, \quad 0 \times (-2) = 0
+So the next one has to be plus two. || -1 \times (-2) = 2
+@watch
+x Two minuses make a plus only when they meet, or multiply. Not here: || -3 - 4 = 7
+v Start at minus three and go four further left. || -3 - 4 = -7
+
+# fractions
+@idea
+A fraction says how many equal parts you have. Cut a bar in four and take three. !! poly 0 0 8 0 8 1.4 0 1.4; line 2 0 2 1.4; line 4 0 4 1.4; line 6 0 6 1.4; yellow; fill 0 0 6 0 6 1.4 0 1.4
+The bottom tells you the size of the parts. The top counts them. || \frac{3}{4}
+Cut every part in two. There are twice as many parts and you hold twice as many: it is still the same amount of bar. || \frac{3}{4} = \frac{6}{8}
+@why Why the bottoms have to match
+You can add two apples and three apples. You can't add two apples and three pears, until you call them all fruit. || 2 \text{ apples} + 3 \text{ pears} = \; ?
+Halves and thirds are different things in the same way. Cut both into sixths. || \frac{1}{2} = \frac{3}{6}, \quad \frac{1}{3} = \frac{2}{6}
+Now they are the same thing, so count them: || \frac{3}{6} + \frac{2}{6} = \frac{5}{6}
+Dividing asks how many fit. How many quarters fit in a half? Two. || \frac{1}{2} \div \frac{1}{4} = \frac{1}{2} \times \frac{4}{1} = 2
+@watch
+x Never add the bottoms. Half a pizza and half a pizza isn't half a pizza. || \frac{1}{2} + \frac{1}{2} = \frac{2}{4}
+v Same bottom, add the tops. || \frac{1}{2} + \frac{1}{2} = \frac{2}{2} = 1
+
+# decimals
+@idea
+Our numbers work in tens. Each place is worth ten times the one on its right. || 347 = 3 \cdot 100 + 4 \cdot 10 + 7 \cdot 1
+Nothing stops us at one. Keep dividing by ten and put a point where the ones end. || 3.47 = 3 + \frac{4}{10} + \frac{7}{100}
+So a decimal is a fraction in disguise, with ten, a hundred or a thousand below. || 0.47 = \frac{47}{100}
+@why Why some decimals never end
+Divide one by three. Ten tenths give three each, and one is left over. Again and again. || 1 \div 3 = 0.3333\dots
+The remainder can only be one of a few numbers, so sooner or later it comes back, and the digits repeat. || \frac{1}{7} = 0.142857\,142857\dots
+To turn a repeating decimal back, line it up with itself. || x = 0.777\dots, \quad 10x = 7.777\dots
+Take away, and the endless tail is gone: || 9x = 7, \quad x = \frac{7}{9}
+@watch
+x A longer decimal isn't a bigger one. || 0.35 > 0.4
+v Give both the same number of places, then look. || 0.35 < 0.40
+
+# percentages
+@idea
+Percent means out of a hundred. That is all it means. || 15\% = \frac{15}{100} = 0.15
+Here is a square of a hundred little squares, with fifteen of them filled. !! poly 0 0 10 0 10 10 0 10; line 0 5 10 5; line 5 0 5 10; yellow; fill 0 8.5 10 8.5 10 10 0 10; text 5 4 15 of 100
+Because the whole is always called a hundred, you can compare things of different sizes. || \frac{18}{24} = 75\%, \quad \frac{30}{50} = 60\%
+@why Why one multiplication does it all
+Prices go up by twenty percent. You still have the whole price, and twenty hundredths more. || 100\% + 20\% = 120\% = 1.2
+So multiply once: || 50 \times 1.2 = 60
+Taking twenty percent off leaves eighty. || 50 \times 0.8 = 40
+To go back from the new price, undo the multiplication. || 60 \div 1.2 = 50
+@watch
+x Up twenty percent and down twenty percent does not bring you back. The second twenty is taken of a bigger number. || 100 \to 120 \to 100
+v Multiply the two steps. || 100 \times 1.2 \times 0.8 = 96
+
+# ratio
+@idea
+Two parts squash to three parts water. It doesn't matter if a part is a cup or a bucket: it tastes the same. !! yellow; fill 0 0 2 0 2 1 0 1; white; poly 2 0 5 0 5 1 2 1; line 1 0 1 1; line 3 0 3 1; line 4 0 4 1; text 1 1.5 squash; text 3.5 1.5 water
+A ratio compares sizes, not amounts. || 2 : 3 = 4 : 6 = 20 : 30
+@why Find one part first
+Share sixty in that ratio. How many parts are there altogether? || 2 + 3 = 5 \text{ parts}
+All the parts are the same size, so one of them is || 60 \div 5 = 12
+Now hand them out: || 2 \times 12 = 24, \quad 3 \times 12 = 36
+Check that nothing went missing. || 24 + 36 = 60
+For proportion it is the same idea. Go through one. Three pens cost six, so one costs two, and seven cost fourteen. || 3 \to 6, \quad 1 \to 2, \quad 7 \to 14
+@watch
+x Two to three doesn't mean two thirds of the whole. || 2 : 3 \implies \frac{2}{3} \text{ of the total}
+v The whole has five parts. || \frac{2}{5} \text{ and } \frac{3}{5}
+
+# rounding
+@idea
+Nobody says that the stadium held forty-one thousand nine hundred and eighty-seven people. They say forty-two thousand. || 41\,987 \approx 42\,000
+Rounding means: go to the nearest number that is easy to say. Where is 3.7, between three and four? !! arrow 2.8 0 4.2 0; dot 3 0 3; dot 4 0 4; dash 3.5 -0.12 3.5 0.12; yellow; dot 3.7 0 3.7
+It is on the right of the middle, so it goes up. || 3.7 \approx 4
+@why Why you only look at one digit
+The middle between 3 and 4 is 3.5. The first digit after the cut already says which side you are on. || 3.5
+Five to nine is the upper half, nought to four the lower. What comes later can't change that. || 3.4999 \approx 3, \quad 3.5001 \approx 4
+For significant figures, start counting at the first digit that isn't zero. Zeros in front only say how small it is. || 0.004062 \approx 0.0041
+And use it: before you calculate, round everything and see how big the answer should be. || 49.2 \times 6.1 \approx 50 \times 6 = 300
+@watch
+x Don't round in steps. || 3.46 \to 3.5 \to 4
+v Look at the first digit you drop, once. It is a 4, so stay down. || 3.46 \approx 3
+
+# powers
+@idea
+A power is a short way to write the same number multiplied again and again. || 2^5 = 2 \cdot 2 \cdot 2 \cdot 2 \cdot 2 = 32
+It grows faster than you expect. This is two to the x. !! axes -3 4 0 10; yellow; plot 2^x; dot 0 1 1; dot 1 2 2; dot 2 4 4; dot 3 8 8
+@why All the rules come from counting
+Three twos times four twos. How many twos is that? || 2^3 \cdot 2^4 = (2 \cdot 2 \cdot 2)(2 \cdot 2 \cdot 2 \cdot 2) = 2^7
+So for the same base, add the powers. Dividing takes some away again. || \frac{2^5}{2^2} = 2^{5-2} = 2^3
+What if we divide something by itself? The rule says power zero, and common sense says one. || \frac{2^3}{2^3} = 2^0 = 1
+Go one further and you are below one. A minus in the power means: one over. || 2^{-3} = \frac{1}{2^3} = \frac{1}{8}
+And which number, times itself, gives two to the one? Two to the half. So a half means the square root. || 2^{1/2} \cdot 2^{1/2} = 2^1 \implies 2^{1/2} = \sqrt{2}
+@watch
+x Two to the three isn't two times three. || 2^3 = 6
+v It is three twos, multiplied. || 2^3 = 2 \cdot 2 \cdot 2 = 8
+
+# standard-form
+@idea
+The Sun is a hundred and fifty thousand million metres away. Nobody wants to count those zeros. || 150\,000\,000\,000 \text{ m}
+So write one number between one and ten, and say how many times it is multiplied by ten. || 1.5 \times 10^{11} \text{ m}
+Small things work too, with a minus. This is about the width of an atom. || 0.0000000001 \text{ m} = 1 \times 10^{-10} \text{ m}
+@why Moving the point
+Each times ten moves every digit one place. So count how far the point has to go. || 5400 = 5.4 \times 10 \times 10 \times 10 = 5.4 \times 10^3
+To multiply, deal with the numbers and the tens on their own. || (3 \times 10^4)(2 \times 10^5) = 6 \times 10^9
+If the front number gets too big, pass a ten across: || (5 \times 10^4)(4 \times 10^5) = 20 \times 10^9 = 2 \times 10^{10}
+@watch
+x For adding, you can't add the powers. || 3 \times 10^4 + 2 \times 10^3 = 5 \times 10^7
+v Make the powers equal first. || 30 \times 10^3 + 2 \times 10^3 = 32 \times 10^3 = 3.2 \times 10^4
+
+# surds
+@idea
+Draw a square with area two. How long is its side? !! yellow; poly 0 0 1.414 0 1.414 1.414 0 1.414; white; text 0.7 0.65 2; text 0.7 -0.25 ?
+Whatever it is, times itself it makes two. We call it root two. || \sqrt{2} \cdot \sqrt{2} = 2
+As a decimal it never ends and never repeats. So we leave the root sign, and stay exact. || \sqrt{2} = 1.41421356\dots
+@why Taking squares out
+A root can be split over a product. Square both sides and you see why. || (\sqrt{a}\sqrt{b})^2 = a \cdot b \implies \sqrt{ab} = \sqrt{a}\sqrt{b}
+So look for a square number inside. In fifty there is a twenty-five. || \sqrt{50} = \sqrt{25 \cdot 2} = 5\sqrt{2}
+A root in the bottom can be moved up. Multiply above and below by the same thing. || \frac{1}{\sqrt{2}} = \frac{\sqrt{2}}{\sqrt{2}\sqrt{2}} = \frac{\sqrt{2}}{2}
+With a sum below, change the sign in the middle. Then the roots cancel. || \frac{1}{3 - \sqrt{2}} = \frac{3 + \sqrt{2}}{9 - 2}
+@watch
+x A root can't be split over a plus. || \sqrt{9 + 16} = 3 + 4 = 7
+v Add first. || \sqrt{9 + 16} = \sqrt{25} = 5
+
+# primes
+@idea
+Take twelve dots. You can lay them in a rectangle, in several ways. !! dot 0 0; dot 1 0; dot 2 0; dot 3 0; dot 0 1; dot 1 1; dot 2 1; dot 3 1; dot 0 2; dot 1 2; dot 2 2; dot 3 2; text 1.5 -1 12 = 3 × 4
+Seven dots only make one long row. Seven is prime: nothing divides it but one and itself. !! dot 0 0; dot 1 0; dot 2 0; dot 3 0; dot 4 0; dot 5 0; dot 6 0; text 3 -1 7 = 1 × 7
+Primes are the atoms of the whole numbers. || 2, 3, 5, 7, 11, 13, 17, 19, 23, \dots
+@why Every number is a product of primes
+If a number isn't prime, split it. If a part isn't prime, split that. It must stop, because the parts get smaller. || 60 = 6 \cdot 10 = (2 \cdot 3)(2 \cdot 5)
+However you begin, you end with the same primes. || 60 = 2^2 \cdot 3 \cdot 5
+To test a number, you only have to try primes up to its square root. If both parts were bigger than the root, their product would be too big. || 97: \; \sqrt{97} < 10, \text{ so try } 2, 3, 5, 7
+None of them divides 97, so it is prime. || "97 is prime
+@watch
+x One is not a prime. || 1 \text{ is prime}
+v If it were, there would be no single way to split a number. || 6 = 2 \cdot 3 = 1 \cdot 2 \cdot 3 = 1 \cdot 1 \cdot 2 \cdot 3
+
+# hcf-lcm
+@idea
+You have forty-eight apples and thirty-six pears and want to pack equal bags with nothing left over. The most bags you can make is the highest common factor. || \text{hcf}(48, 36)
+Two buses leave together, one every four minutes, one every six. They next meet after the lowest common multiple. !! arrow 0 0 13 0; dot 0 0 0; yellow; dot 4 0 4; dot 8 0 8; pink; dot 6 0.35 6; white; dot 12 0 12
+@why Look at the primes
+Break both numbers up. || 48 = 2^4 \cdot 3, \quad 36 = 2^2 \cdot 3^2
+What divides both can only use what both have. Two twos and one three. || \text{hcf} = 2^2 \cdot 3 = 12
+What both divide into must have enough for each. Four twos and two threes. || \text{lcm} = 2^4 \cdot 3^2 = 144
+There is a quicker way, known for over two thousand years. Whatever divides both numbers divides their difference. So replace the big one by the remainder. || 48 = 1 \cdot 36 + 12, \quad 36 = 3 \cdot 12 + 0
+The last number before zero is the answer. || \text{hcf} = 12
+@watch
+x The product is a common multiple, but often not the lowest. || \text{lcm}(4, 6) = 24
+v Divide by the highest common factor. || \text{lcm}(4, 6) = \frac{4 \cdot 6}{2} = 12
+
+# number-bases
+@idea
+We count in tens because we have ten fingers. A computer has two: on and off. || 1, 10, 100, 1000 \to 1, 2, 4, 8
+So in base two, each place is worth double the one to its right. || 1011_2
+Read it from the left: one eight, no four, one two, one one. || 8 + 0 + 2 + 1 = 11
+@why Why dividing by two finds the digits
+A number is even or odd. That is the last digit. || 13 = 2 \cdot 6 + 1
+Now do the same with the half, for the next digit. || 6 = 2 \cdot 3 + 0, \quad 3 = 2 \cdot 1 + 1, \quad 1 = 2 \cdot 0 + 1
+Read the remainders from the last to the first. || 13 = 1101_2
+Base sixteen is only shorthand. Four binary digits make one of its digits, with letters for ten to fifteen. || 1101\,1010_2 = DA_{16}
+@watch
+x Reading the remainders from the top gives the number backwards. || 13 = 1011_2
+v The first remainder is the ones, so it goes on the right. || 13 = 1101_2
+
+# interest
+@idea
+Put a hundred in the bank at ten percent. After a year you have a hundred and ten. || 100 \times 1.1 = 110
+In the second year, the ten earns something too. || 110 \times 1.1 = 121
+Interest on interest: that is why the line bends upwards. !! axes 0 20 0 700 years money; plot 100+10*x; yellow; plot 100*1.1^x; dash 0 100 20 100; white; text 17 190 simple; yellow; text 14.5 560 compound
+@why One multiplication a year
+Each year multiplies by the same number. After n years you have done it n times. || A = P \cdot 1.1 \cdot 1.1 \cdots 1.1 = P(1.1)^n
+A thing that loses value works the same, with a number below one. || 20\% \text{ loss a year: } A = P(0.8)^n
+How long until it doubles? Divide seventy by the percentage: that is close enough. || \frac{70}{10} = 7 \text{ years}: \quad 1.1^7 = 1.95
+@watch
+x Ten years at ten percent isn't a hundred percent. || 100 \to 200
+v It is one point one, ten times over. || 100 \times 1.1^{10} = 259
+
+# speed
+@idea
+Sixty kilometres an hour means: every hour, sixty kilometres more. || \text{speed} = \frac{\text{distance}}{\text{time}}
+On a graph of distance against time, speed is how steep the line is. !! axes 0 4 0 240 hours km; yellow; plot 60*x; dash 1 60 2 60; dash 2 60 2 120; white; text 2.35 85 60; text 1.5 35 1
+A flat piece means standing still. || "steeper = faster
+@why The units tell you what to do
+Kilometres per hour is kilometres divided by hours. The unit is the formula. || \frac{\text{km}}{\text{h}}
+Want kilometres? Then the hours have to cancel, so multiply. || 60 \frac{\text{km}}{\text{h}} \times 2 \text{ h} = 120 \text{ km}
+Density works the same: grams for each cubic centimetre. || \text{density} = \frac{\text{mass}}{\text{volume}}
+To change units, multiply by one, written in a clever way. || 72 \frac{\text{km}}{\text{h}} = 72 \cdot \frac{1000 \text{ m}}{3600 \text{ s}} = 20 \frac{\text{m}}{\text{s}}
+@watch
+x There at sixty, back at thirty. The average is not forty-five, because you spend longer going slowly. || \frac{60 + 30}{2} = 45
+v All the distance over all the time. For sixty kilometres each way: || \frac{120}{1 + 2} = 40
