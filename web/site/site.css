@@ -50,6 +50,8 @@ form input::placeholder { color: #5c6670; opacity: 1; }
 .maths { background: var(--deep); color: #fff; }
 .maths p + p, .phone p + p { margin-top: 14px; max-width: 58ch; }
 .maths .button, .phone .button { margin-top: 28px; }
+.maths .also { margin-top: 26px; }
+.maths .also a { font-weight: 600; text-underline-offset: 4px; }
 .maths .button { background: #fff; color: var(--deep); }
 .maths .button:hover { background: #dbe6f6; }
 .maths :focus-visible { outline-color: #fff; }

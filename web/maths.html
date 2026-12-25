@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ShowMe: how to do maths</title>
+  <meta name="description" content="Type a maths problem and see it worked out step by step, or pick a topic from fractions to group theory." />
+  <meta name="theme-color" content="#1b3354" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=STIX+Two+Math&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/maths.css" />
+</head>
+<body>
+  <div class="ask">
+    <header>
+      <a class="brand" href="/">Show<b>Me</b></a>
+      <nav><a href="/">Check my working</a></nav>
+    </header>
+    <h1>How to do maths</h1>
+    <form id="form">
+      <label for="q">Type a problem, or what you want to learn</label>
+      <div><input id="q" name="q" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="solve x^2 - 5x + 6 = 0" /><button>Show me</button></div>
+    </form>
+    <p id="tries">Try <button type="button">integrate x cos(x^2)</button> <button type="button">inverse of [[1, 2], [3, 4]]</button> <button type="button">15% of 80</button></p>
+  </div>
+  <main>
+    <p id="status" role="status" hidden></p>
+    <section id="answer" aria-live="polite" hidden></section>
+    <article id="topic" hidden></article>
+    <section id="topics"></section>
+  </main>
+  <script type="module" src="/static/maths.js"></script>
+</body>
+</html>

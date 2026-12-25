@@ -22,6 +22,7 @@ jobs:
           - { part: planner and website, tests: tests/test_kinds.py tests/test_planner.py tests/test_ready.py tests/test_site.py tests/test_tutor.py }
           - { part: things, tests: tests/test_things.py }
           - { part: handwriting and algebra, tests: tests/test_homework.py tests/test_ocr.py tests/test_steps.py }
+          - { part: how to do maths, tests: tests/test_maths.py }
           - { part: cooking, tests: tests/test_contact.py tests/test_cooking.py }
           - { part: knots and pages, tests: tests/test_knots.py tests/test_vision.py }
     steps:

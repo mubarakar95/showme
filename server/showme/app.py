@@ -132,6 +132,24 @@ async def chat(body: dict) -> JSONResponse:
     return JSONResponse(await asyncio.to_thread(reply, str(body.get("message", ""))))
 
 
+# ---------------------------------------------------------------- maths, topic by topic
+
+@app.get("/maths")
+def maths_page() -> FileResponse:
+    return FileResponse(WEB / "maths.html")
+
+
+@app.get("/api/maths/topics")
+def maths_topics() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("maths") / "library.json", media_type="application/json")
+
+
+@app.post("/api/maths")
+async def maths(body: dict) -> JSONResponse:
+    from .maths.serve import ask
+    return JSONResponse(await asyncio.to_thread(ask, str(body.get("question", ""))))
+
+
 @app.get("/api/recipes")
 def recipes() -> JSONResponse:
     from .cooking.engine import RECIPES, load_recipe

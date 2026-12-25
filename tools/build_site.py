@@ -5,6 +5,7 @@
   index.html      the front page (web/site/index.html)
   ask.html        the chat, answering from the library
   homework.html   the maths checker: the same Python as the server's, running in the visitor's browser
+  maths.html      how to do maths: the topics, and a solver in the visitor's browser
   app/            with --app mobile/dist: the phone app (cd mobile && npm run site makes it)
 
 Python for the browser (Pyodide) and ONNX Runtime Web come from a public CDN when the homework page first needs them;
@@ -25,6 +26,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "server"))
 from showme import planner, ready, tutor  # noqa: E402
+from showme.maths import topics  # noqa: E402
 
 WEB = ROOT / "web"
 POSTERS = ROOT / "mobile" / "assets" / "posters"
@@ -106,7 +108,7 @@ def home(s: str, **has: bool) -> tuple[str, list[str]]:
         pictures.append(f)
         jobs.append(f'<li><a href="ask.html?q={quote(t)}"><img src="static/jobs/{f}" width="720" height="405" loading="lazy" alt="" /><span>{escape(t)}</span>'
                     f'<small>{len(items[t]["steps"])} steps</small></a></li>')
-    for k, v in {"address": WRITER, "repo": REPO, "count": str(len(items)), "jobs": "\n        ".join(jobs)}.items():
+    for k, v in {"address": WRITER, "repo": REPO, "count": str(len(items)), "topics": str(len(topics.by_id())), "jobs": "\n        ".join(jobs)}.items():
         s = s.replace(f"<!-- {k} -->", v)
     if "<!--" in s:
         raise SystemExit("index.html: " + s[s.index("<!--"):][:60])
@@ -119,15 +121,17 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
     shutil.rmtree(out, ignore_errors=True)
     static = out / "static"
     shutil.copytree(WEB, static, ignore=shutil.ignore_patterns("site", "*.html", "cook.*"))
-    for f in ("api.js", "planner.js", "local.js", "worker.js", "home.js", "site.css"):
+    for f in ("api.js", "planner.js", "local.js", "worker.js", "home.js", "site.css", "maths-api.js", "maths-worker.js"):
         shutil.copy(WEB / "site" / f, static / f)
     shutil.copytree(WEB / "site" / "media", static / "media")
     shutil.copy(ROOT / "models" / "ocr.onnx", static / "ocr.onnx")
-    for f in ("worker.js", "planner.js") if cdn else ():
+    for f in ("worker.js", "planner.js", "maths-worker.js") if cdn else ():
         (static / f).write_text((static / f).read_text().replace('"https://cdn.jsdelivr.net/"', json.dumps(cdn)))
     (static / "library.json").write_text(json.dumps(library(writer), ensure_ascii=False, separators=(",", ":")))
     pack(static / "engine.zip", ENGINE)
     pack(static / "planner.zip", PLANNER)
+    pack(static / "maths.zip", ["__init__.py", "maths/*.py"])
+    shutil.copy(ROOT / "server" / "showme" / "maths" / "library.json", static / "maths.json")
     if app:
         shutil.copytree(app, out / "app", ignore=shutil.ignore_patterns("404.html", "metadata.json"))
         shutil.copy(app / "404.html", out / "404.html")                 # so an address inside the app can be opened or reloaded
@@ -151,7 +155,10 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
         ("<h1>Show<span>Me</span></h1>", '<h1><a href="./">Show<span>Me</span></a></h1>'),
         ('<p class="small" id="start-err"></p>', '<p class="small" id="start-err"></p>\n      <p class="private">Runs in your browser. '
          "What you write, and what your camera sees, stays on your device.</p>"),
+        ('href="/maths"', 'href="maths.html"'),
         ('  <script src="/static/pad.js"></script>', '  <script src="/static/local.js"></script>\n  <script src="/static/pad.js"></script>')]))
+    (out / "maths.html").write_text(page(WEB / "maths.html", [
+        ('<a class="brand" href="/">', '<a class="brand" href="./">'), ('<nav><a href="/">', '<nav><a href="homework.html">')]))
     (out / ".nojekyll").touch()
     (out / "_headers").write_text(HEADERS)
     return out

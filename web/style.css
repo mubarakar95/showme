@@ -41,6 +41,8 @@ button {
 }
 
 .panel h1 a, .brand a { color: inherit; text-decoration: none; }
+.panel .howto { margin: 18px 0 0; font-size: 15px; }
+.panel .howto a { color: var(--text); text-underline-offset: 4px; }
 .panel .private { margin: 0; font-size: 13px; }
 button.quiet { background: #1f2533; }
 button:disabled { opacity: 0.45; cursor: default; }

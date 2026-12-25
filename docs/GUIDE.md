@@ -226,6 +226,36 @@ that number is a guard against making things worse, not a measure of new questio
 32 of the answers (`evals/ready.json`) were looked at step by step and are in the library, so common questions need no model at all: with the
 27 made by hand, 59 jobs play at once. They are matched more strictly than the others, because a wrong tutorial is worse than waiting for the right one.
 
+### How to do maths
+
+Open http://localhost:8000/maths and type a problem, such as `integrate x cos(x^2)`, `inverse of [[1, 2], [3, 4]]` or
+`share 60 in the ratio 2:3`. Every step gets a sentence and a line of maths. Words such as "how do I add fractions" open a topic
+instead: the method, the equations and worked examples. There are 127 topics in 17 areas, from the order of operations to
+category theory. In a terminal: `cd server && python -m showme.maths "2x + 3 = 11"`.
+
+This part isn't a trained model, and it can't guess. `server/showme/maths` reads the problem with its own small parser (what people type is
+never run as Python), works it out exactly with SymPy and writes down the steps:
+
+| It works out | Examples |
+|---|---|
+| Numbers | order of operations, fractions, percentages, ratio, rounding, standard form, surds, primes, HCF and LCM, bases, remainders |
+| Algebra | linear, quadratic, polynomial, fractional, root, modulus, exponential, logarithmic and trigonometric equations, inequalities, simultaneous equations, rearranging, factorising, partial fractions, polynomial division |
+| Calculus | derivatives (partial and implicit too), integrals, limits, turning points, tangents, Taylor series, sums, Laplace transforms, first- and second-order differential equations |
+| Linear algebra | determinants, inverses, products, row reduction, eigenvalues, dot and cross products |
+| The rest | complex numbers, sequences, triangles, areas and volumes, averages, standard deviation, regression, counting, binomial and normal probabilities |
+
+**What keeps it honest.** Solutions are put back into the equation, and compared with what a plain search for sign changes finds, so a root the
+rules lose isn't called "no solution". An antiderivative is differentiated again. A definite integral is added up in strips two ways, and every
+gap in the function is tested first: SymPy's own numerical answer for cos(x)/ln(x) from 1 to 2 is 128, and in truth it has none.
+`tests/test_maths.py` works every example out again.
+
+**What it can't do.** No program covers all of mathematics. Proofs, groups, topology and the like have a topic with an example written by hand,
+and a check of its result, but a question of your own about them only finds the topic. Word problems aren't read. Some equations are only solved
+between -20 and 20, and the page says so. A question that takes more than 10 seconds on the server (20 in the browser) is stopped.
+
+A topic is a few lines in `topics_school.py` or `topics_more.py`; after a change, `python -m showme.maths` writes `library.json`, which the page loads.
+The phone app doesn't have this part yet.
+
 ### Demo without a camera
 
 ```bash

@@ -16,6 +16,7 @@ import pytest
 from showme import planner, ready, tutor
 from showme.browser import BrowserSession
 from showme.homework import SHOW, HomeworkSession
+from showme.maths import topics
 from showme.recognize.local import LocalRecognizer
 from showme.synth import make_scene
 from showme.vision.lines import _long_runs
@@ -70,6 +71,19 @@ def node(code: str, given, *args: str):
 
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+
+
+def test_maths_runs_from_the_packed_files_alone(site, tmp_path):
+    subprocess.run([sys.executable, "-m", "zipfile", "-e", str(site / "static" / "maths.zip"), str(tmp_path)], check=True)
+    code = "from showme.maths.howto import answer; import showme, sys; print(showme.__file__, answer('2x + 3 = 11')['work']['topic'], *(m for m in ('cv2', 'numpy', 'fastapi') if m in sys.modules))"
+    r = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env={"PATH": "", "PYTHONPATH": str(tmp_path)}, capture_output=True, text=True, check=False)
+    assert r.stdout.split() == [str(tmp_path / "showme" / "__init__.py"), "linear-equations"], r.stderr
+
+
+def test_the_number_of_topics_is_told_right(site):
+    n = len(topics.by_id())
+    assert f"how to do {n} topics" in (site / "index.html").read_text()
+    assert f"[{n} topics]" in (ROOT / "README.md").read_text() and f"There are {n} topics in {len(topics.areas())} areas" in (ROOT / "docs" / "GUIDE.md").read_text()
 
 
 @needs_node

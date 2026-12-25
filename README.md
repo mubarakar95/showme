@@ -11,6 +11,8 @@ job out in 3D.
 
 - **Checks handwritten maths.** Write an equation on paper in front of a camera, on the screen, or in a photo. It circles the
   first wrong line and writes the right one beside it. The marks stay on the paper while the paper moves.
+- **Shows how to do maths.** Type a problem and get every step, worked out exactly, or read how to do
+  [127 topics](docs/GUIDE.md#how-to-do-maths) from fractions to group theory. It says so when it can't solve something.
 - **Shows how to do a job.** Ask "my tap is dripping" and hands do it in 3D, one step at a time. 59 jobs play at once, from
   an AC that isn't cooling to a bow tie. For [anything else](docs/GUIDE.md#any-request) a language model writes the steps, in about half a minute,
   and names what each one does; 335 ready-made things with parts that move act it out, and what is not among them is put together from the model's description.
@@ -61,7 +63,7 @@ React Native, Expo and TypeScript on the phone; Cloudflare Workers, Durable Obje
 
 ```bash
 pip install -e ".[dev]"
-cd server && uvicorn showme.app:app --port 8000      # http://localhost:8000 for maths, /chat for the 3D tutorials
+cd server && uvicorn showme.app:app --port 8000      # http://localhost:8000 for maths, /maths for maths topics, /chat for the 3D tutorials
 ```
 
 Or in a container: `docker build -t showme . && docker run -p 8000:8000 showme`.
