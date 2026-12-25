@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: planner and website, tests: tests/test_kinds.py tests/test_planner.py tests/test_ready.py tests/test_site.py tests/test_tutor.py }
+          - { part: planner and website, tests: tests/test_kinds.py tests/test_pictures.py tests/test_planner.py tests/test_ready.py tests/test_site.py tests/test_tutor.py }
           - { part: things, tests: tests/test_things.py }
           - { part: handwriting and algebra, tests: tests/test_homework.py tests/test_ocr.py tests/test_steps.py }
           - { part: cooking, tests: tests/test_contact.py tests/test_cooking.py }
