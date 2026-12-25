@@ -264,3 +264,16 @@ def test_the_chat_keeps_the_answer_above_the_ready_jobs_and_every_page_has_the_l
     for page in ("chat.html", "cook.html", "site/index.html", "site/status.html"):
         assert "logo.svg#word" in (web / page).read_text(), page
     assert 'id="word"' in (web / "logo.svg").read_text()
+
+
+@needs_node
+def test_a_film_is_sent_in_parts():
+    """Safari asks for the first two bytes, and plays nothing when it is sent the whole file."""
+    ask = """import w from "./writer/src/index.js";
+      const env = { SITES: "", ASSETS: { fetch: async () => new Response("0123456789", { headers: { "content-type": "video/mp4", etag: "x" } }) } }, out = [];
+      for (const [name, range] of [["a.mp4", "bytes=0-1"], ["a.mp4", "bytes=7-"], ["a.mp4", "bytes=-3"], ["a.mp4", "bytes=4-99"], ["a.mp4", "bytes=10-"], ["a.mp4", ""], ["a.webp", "bytes=0-1"]]) {
+        const r = await w.fetch(new Request("https://w.example/static/media/" + name, range ? { headers: { range } } : {}), env); out.push([r.status, await r.text(), r.headers.get("content-range")]); }
+      console.log(JSON.stringify(out));"""
+    got = json.loads(subprocess.run(["node", "--input-type=module", "-e", ask], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    assert got == [[206, "01", "bytes 0-1/10"], [206, "789", "bytes 7-9/10"], [206, "789", "bytes 7-9/10"], [206, "456789", "bytes 4-9/10"],
+                   [416, "", "bytes */10"], [200, "0123456789", None], [200, "0123456789", None]]

@@ -11,6 +11,9 @@ const checks = {
     await page.locator(".tut-stage canvas").waitFor({ timeout: 60000 });
     await page.locator(".tut-head", { hasText: "AC" }).first().waitFor({ timeout: 60000 });
   },
+  "the films, in parts as Safari wants them": async () => {
+    const r = await fetch(base + "/static/media/hero/tap.mp4", { headers: { range: "bytes=0-99" } }); fine(r.status === 206 && (await r.arrayBuffer()).byteLength === 100, "sent whole: " + r.status);
+  },
   "the phone app": async (page) => { await page.goto(base + "/app/"); await page.getByText("ShowMe").first().waitFor({ timeout: 60000 }); fine((await page.request.get(base + "/app/sw.js")).ok(), "no service worker"); },
   "the writer's status": async (page) => { const r = await (await page.request.get(base + "/api/status")).json(); fine(r.up === true && Array.isArray(r.days), JSON.stringify(r)); await page.goto(base + "/status.html"); await page.locator("h1", { hasText: /working|allowance/ }).waitFor(); },
 };

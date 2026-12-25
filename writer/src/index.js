@@ -36,6 +36,17 @@ async function think(env, prompt, { schema, tokens }) {
 /** Is it all there? An answer that broke off isn't kept: it will be asked for again. */
 const whole = (text) => { try { return typeof JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)) === "object"; } catch { return false; } };
 
+/** Safari plays a film only when it can ask for a part of it, and the plain files are only given out whole. */
+async function film(request, whole) {
+  if (!new URL(request.url).pathname.endsWith(".mp4") || !whole.ok) return whole;
+  const headers = new Headers(whole.headers), asked = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? ""); headers.set("accept-ranges", "bytes");
+  if (request.method !== "GET" || whole.status !== 200 || !asked || !(asked[1] || asked[2])) return new Response(whole.body, { status: whole.status, headers });
+  const all = await whole.arrayBuffer(), size = all.byteLength, last = !asked[1];                                  // "-500" is the last 500
+  const a = last ? Math.max(0, size - asked[2]) : +asked[1], z = last || !asked[2] ? size - 1 : Math.min(+asked[2], size - 1);
+  headers.delete("content-length"); headers.set("content-range", a > z ? `bytes */${size}` : `bytes ${a}-${z}/${size}`);
+  return a > z ? new Response(null, { status: 416, headers }) : new Response(all.slice(a, z + 1), { status: 206, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const from = request.headers.get("origin"), known = !from || from === new URL(request.url).origin || LOCAL.test(from) || env.SITES.split(/\s+/).includes(from);
@@ -48,7 +59,7 @@ export default {
       return Response.json({ up: true, model: env.MODEL, days: days ?? [] }, { headers: { ...headers, "cache-control": "public, max-age=30" } });
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-    if (request.method !== "POST") return env.ASSETS.fetch(request);
+    if (request.method !== "POST") return film(request, await env.ASSETS.fetch(request));
     if (!known) return say({ error: "site" }, 403);
     let q;
     try {
