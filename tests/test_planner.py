@@ -3,7 +3,7 @@ import json
 
 import httpx
 import pytest
-from showme import folding, planner, tutor
+from showme import folding, planner, things, tutor
 from showme.folding import Sheet
 
 CARD = {"parts": [{"id": "left", "form": "box", "size": [10, 0.2, 15], "at": [-5, 0.1, 0], "color": "#ffffff", "finish": "paper"},
@@ -364,3 +364,152 @@ def test_gemini_gets_its_own_schema_dialect(monkeypatch):
     planner.call("hi", planner.plan_schema(5, 5))
     assert "k" not in got["url"].split("?")[-1:] and got["type"] == "OBJECT"
     assert got["properties"]["kind"]["type"] == "STRING" and got["properties"]["steps"]["items"]["properties"]["say"]["type"] == "STRING"
+
+
+# ---------------------------------------------------------------- what a step takes away is what its words say
+
+LOOK = {"say": "Look through the lenses for smudges.", "action": "check", "target": "sunglasses", "part": "lens"}
+
+
+def glasses(*steps, more=()):
+    t = write(plan([("sunglasses", "custom"), ("cloth", "towel"), *more], [*steps, {"say": "Wipe the lenses with the cloth.", "action": "wipe", "uses": ["cloth"], "target": "sunglasses", "part": "lens"}, LOOK]))["tutorial"]
+    return t["steps"], {o["id"]: o for o in t["objects"]}
+
+
+@pytest.mark.parametrize("say", ["Remove the protective case from the sunglasses.", "Take the sunglasses out of their pouch.", "Unclip the clip-on filter from the frame.", "Carefully peel off the plastic film.",
+                                 "Take the clips off the sunglasses."])
+@pytest.mark.parametrize("action", ["remove", "change"])
+def test_a_thing_nobody_listed_does_not_take_the_frame_with_it(say, action):
+    """From "how do I clean my sunglasses": there was no case, so the frame was taken away and the arms and lenses stayed behind."""
+    steps, objects = glasses({"say": say, "action": action, "target": "sunglasses", "part": "frame", "result": "off"})
+    assert steps[0]["action"] == "check" and not steps[0].get("after") and not steps[0].get("words")
+    assert not objects["sunglasses"].get("looks")
+
+
+def test_a_strap_nobody_listed_is_drawn_and_comes_off_alone():
+    steps, objects = glasses({"say": "Remove the strap from the sunglasses.", "action": "remove", "target": "sunglasses", "part": "frame", "result": "off"})
+    assert (steps[0]["action"], steps[0]["target"]) == ("remove", "strap") and objects["strap"]["on"].startswith("sunglasses.") and not objects["sunglasses"].get("looks")
+
+
+def test_what_is_put_back_was_not_missing_from_the_start():
+    """A part that is first of all put on starts beside the thing: the frame would lie there until the end."""
+    steps, objects = glasses({"say": "Remove the protective case from the sunglasses.", "action": "remove", "target": "sunglasses", "part": "frame", "result": "off"},
+                             {"say": "Put the protective case back on the sunglasses.", "action": "place", "target": "sunglasses", "part": "frame", "result": "on"})
+    assert not any(s.get("after") for s in steps) and objects["sunglasses"]["build"] == glasses()[1]["sunglasses"]["build"]
+
+
+def test_a_case_on_the_list_is_what_comes_off_and_goes_back_on():
+    """From "how do I clean my phone screen": the phone's body was slid out from under its screen."""
+    t = write(plan([("phone", "custom"), ("case", "box"), ("towel", "towel")], [
+        {"say": "Remove the protective case from the phone body", "action": "change", "target": "phone", "part": "body", "result": "off"},
+        {"say": "Wipe the screen with the towel", "action": "wipe", "uses": ["towel"], "target": "phone", "part": "screen"},
+        {"say": "Place the case back onto the phone body", "action": "change", "uses": ["case"], "target": "phone", "part": "body", "result": "on"}]))["tutorial"]
+    off, _, on = t["steps"]
+    assert (off["action"], off["target"], off["uses"]) == ("remove", "case", []) and next(o for o in t["objects"] if o["id"] == "case")["on"].startswith("phone.")
+    assert (on["action"], on["target"], on["uses"]) == ("place", "phone", ["case"]) and not any(s.get("after") or s.get("words") for s in t["steps"])
+
+
+def test_a_case_that_is_just_taken_off_was_on_the_thing():
+    steps, objects = glasses({"say": "Take off the case.", "action": "remove", "target": "sunglasses", "part": "frame", "result": "off"}, more=[("case", "box")])
+    assert steps[0]["target"] == "case" and not steps[0].get("words") and objects["case"]["on"] == "sunglasses.main"
+
+
+def test_a_jumper_is_not_lifted_out_of_its_own_sleeves():
+    t = write(plan([("jumper", "custom"), ("water", "jug")], [
+        {"say": "Submerge the jumper into the soapy water.", "action": "place", "target": "jumper", "part": "body", "result": "on"},
+        {"say": "Lift the jumper out and drain the soapy water.", "action": "remove", "target": "jumper", "part": "body", "result": "off"},
+        {"say": "Rinse the jumper.", "action": "pour", "uses": ["water"], "target": "jumper"}]))["tutorial"]
+    assert not any(s.get("after") for s in t["steps"])
+
+
+@pytest.mark.parametrize("name,say,part", [
+    ("sunglasses", "Unscrew the arm from the frame.", "arm"), ("sunglasses", "Remove the two small screws and lift them away.", "screw"), ("sunglasses", "Take the frame off the lenses.", "frame"),
+    ("remote", "Slide the cover off the back of the remote.", "battery_cover"), ("remote", "Lift the old, empty batteries out.", "battery"), ("laptop", "Unscrew the bottom panel from the laptop.", "bottom_cover"),
+    ("camera", "Pull the lens cap straight off the lens.", "lens_cap"), ("wine bottle", "Pull the lever up to lift the cork out of the bottle.", "cork")])
+def test_a_part_that_the_words_do_name_still_comes_off(name, say, part):
+    t = planner.tidy(plan([(name, "custom")], [{"say": say, "action": "remove", "target": name, "part": part.replace("_", " "), "result": "off"}]), f"take apart my {name}")
+    assert [(v["part"], v["result"]) for o in t["objects"] for v in o["looks"].values()][:1] == [(part, "off")], t["steps"]
+
+
+def test_a_thing_that_is_not_built_yet_is_built_with_what_comes_off_it():
+    seen = []
+
+    def build(prompt):
+        seen.append(prompt)
+        return BLOB
+    write(plan([("gizmo", "custom")], [{"say": "Remove the dust shield from the gizmo.", "action": "remove", "target": "gizmo", "part": "body", "result": "off"},
+                                       {"say": "Look inside the gizmo.", "action": "check", "target": "gizmo"}]), build)
+    assert any("with these names: dust shield." in p for p in seen)
+
+
+# ---------------------------------------------------------------- a name is not matched to something else
+
+@pytest.mark.parametrize("name", ["soap", "dish soap", "liquid soap", "bar of soap", "soap bar", "wax", "crayon", "chalk", "lip balm"])
+def test_soap_is_no_candle(name):
+    t = planner.tidy(plan([(name, "bottle"), ("plate", "plate")], [{"say": f"Pick up the {name}.", "action": "place", "uses": [name], "target": "plate"}]))
+    o = t["objects"][0]
+    poured = name in ("soap", "dish soap", "liquid soap")          # the plan calls it a bottle
+    assert o.get("thing") == ("soap_bar" if "soap" in name and not poured else None) and (o["shape"] == "bottle") == poured
+    assert things.find(name) != "candle" and planner.alike("candle", name, [], []) is None                 # nor when the model says that it is the same
+
+
+def test_soap_is_a_bar_when_the_steps_rub_with_the_bar():
+    t = planner.tidy(plan([("soap", "custom"), ("cloth", "towel")], [{"say": "Rub the bar of soap on the cloth.", "action": "wipe", "uses": ["soap"], "target": "cloth"}]))
+    assert t["objects"][0]["thing"] == "soap_bar"
+
+
+def test_names_that_only_look_alike_are_refused_everywhere():
+    for key, name in [("funnel", "syringe"), ("plate", "figurine"), ("sim_card", "passport"), ("sim_card", "credit card"), ("puppet", "snowman"), ("puppet", "scarecrow"), ("envelope", "map"), ("envelope", "calendar")]:
+        assert things.find(name) != key and planner.alike(key, name, [], []) is None, name
+    for key, name in [("candle", "candle"), ("funnel", "funnel"), ("plate", "broken plate"), ("pry_tool", "spudger"), ("sim_card", "sim card"), ("puppet", "sock puppet"), ("envelope", "envelope")]:
+        assert things.find(name) == key and planner.alike(key, name, [], []) == key, name              # and the things themselves are still found
+    assert all(k in things.THINGS for k in things.UNLIKE)
+
+
+def test_a_part_of_a_thing_is_not_the_thing():
+    """From "how do I make a candle": the model said that the wick is the same as a candle."""
+    assert planner.alike("candle", "wick", [], []) is None and planner.alike("candle", "tea light", [], []) == "candle"
+
+
+def test_the_wick_comes_off_its_holder_and_not_the_clip():
+    t = planner.tidy(plan([("wick", "custom"), ("wick holder", "custom")], [{"say": "Remove the wick from the wick holder", "action": "remove", "target": "wick holder", "part": "wick clip", "result": "off"},
+                                                                           {"say": "Look at the holder.", "action": "check", "target": "wick holder"}]))
+    assert t["steps"][0]["target"] == "wick" and not t["steps"][0].get("after") and t["objects"][0]["on"].startswith("wick_holder.")
+
+
+def test_a_small_thing_with_none_of_the_parts_the_steps_use_is_not_the_one():
+    """What is missing from UNLIKE: called something else, and worked on at parts that the ready-made thing hasn't got."""
+    assert planner.borrowed("tweezers", "tongs", ["trigger", "battery"]) and not planner.borrowed("tweezers", "tongs", ["arm", "trigger"])
+    assert not planner.borrowed("tweezers", "tongs", []) and not planner.borrowed("tweezers", "old tweezers", ["trigger"]) and not planner.borrowed("engine_bay", "dipstick", ["handle"])
+
+
+def test_a_drop_of_soap_is_rubbed_on_with_a_finger():
+    steps, objects = glasses({"say": "Apply a small drop of soap to your fingertip and rub it over the lenses.", "action": "wipe", "uses": ["soap"], "target": "sunglasses", "part": "lens"}, more=[("soap", "bottle")])
+    assert steps[0]["action"] == "wipe" and steps[0]["uses"] == [] and objects["soap"]["shape"] == "bottle"
+
+
+def test_the_lens_caps_come_off_and_the_lenses_stay():
+    """From "how do I clean my binoculars": the step was said to be about the lens."""
+    t = planner.tidy(plan([("binoculars", "custom")], [{"say": "Remove the lens caps from both ends", "action": "remove", "target": "binoculars", "part": "lens", "result": "off"},
+                                                       {"say": "Place the lens caps back onto the ends", "action": "place", "target": "binoculars", "part": "lens caps", "result": "on"}]), "clean my binoculars")
+    assert [(v["part"], v["result"]) for v in t["objects"][0]["looks"].values()] == [("lens_cap", "off"), ("lens_cap", "on")]
+
+
+def test_water_is_not_poured_out_of_the_soap():
+    t = planner.tidy(plan([("sink", "sink"), ("soap", "bottle"), ("plate", "plate")], [{"say": "Fill the sink halfway with warm water.", "action": "pour", "uses": ["soap"], "target": "sink"},
+                                                                                       {"say": "Pour a little soap into the sink.", "action": "pour", "uses": ["soap"], "target": "sink"}, {"say": "Wash the plate.", "action": "rinse", "uses": ["plate"]}]))
+    assert [s["uses"] for s in t["steps"][:2]] == [["water"], ["soap"]]
+
+
+def test_into_the_water_is_into_the_basin_it_was_poured_in():
+    t = planner.tidy(plan([("basin", "sink"), ("detergent", "bottle"), ("jumper", "custom")], [
+        {"say": "Fill the basin with lukewarm water.", "action": "pour", "uses": ["detergent"], "target": "basin"}, {"say": "Submerge the jumper into the soapy water.", "action": "place", "target": "jumper", "part": "body", "result": "on"},
+        {"say": "Press the jumper down gently.", "action": "press", "target": "jumper", "part": "body"}, {"say": "Lift the jumper out.", "action": "remove", "target": "jumper", "part": "body", "result": "off"}]))
+    assert [(s["uses"], s["target"]) for s in t["steps"]] == [(["water"], "basin"), (["jumper"], "basin"), ([], "jumper"), ([], "jumper")]
+    assert t["steps"][3]["action"] == "remove" and not t["steps"][3].get("after") and not t["steps"][3].get("at")
+
+
+def test_straight_up_is_a_way_and_not_a_thing():
+    """A saved answer: the key is what comes off, though the last words are "pull straight up"."""
+    keyboard = plan([("keyboard", "custom"), ("keycap puller", "custom")], [{"say": "Hook the keycap puller under the edge of the sticky key and pull straight up.", "action": "remove", "uses": ["keycap_puller"], "target": "keyboard", "part": "key", "result": "off"}])
+    assert planner.tidy(keyboard)["steps"][0]["action"] == "remove"

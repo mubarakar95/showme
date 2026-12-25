@@ -1161,7 +1161,7 @@ def mug(m, c):
     m.fault("crack")
 
 
-@thing("plate", "(broken |chipped |cracked |ceramic |china )(plate|bowl|dish|vase|ornament)|figurine", "#e6ebee", "table")
+@thing("plate", "(broken |chipped |cracked |ceramic |china )(plate|bowl|dish)", "#e6ebee", "table")
 def plate(m, c):
     edge = [(round(15 * math.cos(math.radians(a)), 2), round(15 * math.sin(math.radians(a)), 2)) for a in range(20, 303, 6)]
     crackle = [(8, -12.6), (6, -7), (9, -3), (7, 1.6)]
@@ -1572,7 +1572,7 @@ def swab(m, c):
     m.add("tip", "capsule", WHITE, "foam", size=[1.1, 2.4, 1.1], at=[0, 1, 0])
 
 
-@thing("pry_tool", "pry(ing)? (tool|bar)|spudger|crow ?bar|plectrum|guitar pick|(plastic|old|credit) card|putty knife", "#3a7dc0", tool={"grip": [0, 11, 0], "thick": 1.8, "hold": "upright", "tilt": 34})
+@thing("pry_tool", "pry(ing)? (tool|bar)|spudger|crow ?bar|plectrum|guitar pick|putty knife", "#3a7dc0", tool={"grip": [0, 11, 0], "thick": 1.8, "hold": "upright", "tilt": 34})
 def pry_tool(m, c):
     m.slab("blade", [(-1.4, 0), (1.4, 0), (1, -4), (-1, -4)], 0.4, (0, 0, 0), c, "plastic", [90, 0, 0], round=0.1)
     m.box("handle", (2, 13, 0.9), (0, 10, 0), c, "plastic", round=0.4)
@@ -1597,7 +1597,7 @@ def clamp(m, c):
     m.ring("spring", 1.8, 0.4, (0, 5.4, 0), STEEL, "chrome", [90, 0, 0])
 
 
-@thing("funnel", "funnel|syringe|pipette", "#c9ced2", tool={"grip": [0, 9, 0], "thick": 6, "hold": "wide"})
+@thing("funnel", "funnel", "#c9ced2", tool={"grip": [0, 9, 0], "thick": 6, "hold": "wide"})
 def funnel(m, c):
     m.cyl("funnel", 1.6, 5, (0, 2.6, 0), c, "plastic")
     m.cyl("funnel", 2, 5, (0, 7.4, 0), c, "plastic", taper=4.6)
@@ -1635,7 +1635,7 @@ def bucket(m, c):
     m.cord("handle", [[-10.2, 15.4, 0], [-8, 15.8, 8], [0, 15.8, 12], [8, 15.8, 8], [10.2, 15.4, 0]], 0.6, STEEL, "chrome")
 
 
-@thing("candle", "candle|wax|crayon|chalk|lip balm", "#f1ead8", tool={"grip": [0, 6, 0], "thick": 2.6, "hold": "pinch", "stands": True})
+@thing("candle", "candle", "#f1ead8", tool={"grip": [0, 6, 0], "thick": 2.6, "hold": "pinch", "stands": True})
 def candle(m, c):
     m.cyl("candle", 2.8, 10, (0, 5, 0), c, "skin")
     m.cord("wick", [[0, 10, 0], [0.1, 11, 0], [0.3, 11.6, 0]], 0.25, "#3b2f22", "cloth")
@@ -1780,6 +1780,17 @@ MISNAMED = re.compile(r"\bpiping bags?|\bpunch(ing)? ?bags?|\b(hand|immersion|st
                       r"\bvases?|\bsnow chains?|\b(pasta|egg|soda) (machine|maker|cooker)s?|\bair compressors?|\bcrochet hooks?|\bpencil sharpeners?|\bxylophones?|\binhalers?|\bpill (organi[sz]er|box)(es)?|\bcoconuts?|\bradiator hoses?|"
                       r"\bnail (clippers?|scissors)|\bclothes steamers?|\bspinning tops?|\broller ?(blade|skate)s?|\bfeather dusters?|\bhot water bottles?|\blunch ?box(es)?|\bpomegranates?|\bdumplings?|\btie rods?|\browing machines?|\bcat trees?|"
                       r"\btv stands?|\beasels?|\bweather ?vanes?|\bcompass(es)?|\bshuttlecocks?|\bhockey sticks?|\bleaf blowers?|\bstrimmers?|\b(string|weed|grass|edge) (trimmer|cutter|whacker|eater)s?|\b(ant|fly) traps?|\bgarage (door )?openers?")
+
+
+# What only looks a little like a ready-made thing. It isn't one of its names above, and it isn't one either when the model says so (planner.alike).
+UNLIKE = {k: re.compile(rf"\b({v})(s|es)?\b") for k, v in {
+    "candle": "soap|wax|crayon|chalk|(lip )?balm", "funnel": "syringe|pipette", "plate": "figurine|ornament|vase", "pry_tool": "card", "sim_card": "(credit|bank|gift|id|debit) card|passport",
+    "puppet": "snow ?man|snow ?men|scare ?crow|origami", "envelope": "calendar|poster|map|bookmark"}.items()}
+
+
+def unlike(key: str, name: str) -> bool:
+    """Is this name one that the ready-made thing must not stand for? Soap is no candle, whatever its form."""
+    return key in UNLIKE and bool(UNLIKE[key].search(name.lower().replace("_", " ")))
 
 
 def find(name: str) -> str | None:

@@ -129,7 +129,7 @@ def drive_part(m, c):
     m.box("connector", (1.4, 1, 10), (12.6, 1.2, 0), BRASS, "brass", face=[1, 0, 0])
 
 
-@thing("sim_card", r"((nano|new|old|e|micro) )*sim( (card|tray|slot|ejector|pin))?(?! tool)|credit card|bank card|gift card|id card|passport", "#e8b04a", "table")
+@thing("sim_card", r"((nano|new|old|e|micro) )*sim( (card|tray|slot|ejector|pin))?(?! tool)", "#e8b04a", "table")
 def sim_card(m, c):
     """The edge of a phone with its card tray, drawn large."""
     m.box("phone", (46, 3.4, 26), (0, 1.8, -8), "#30353c", "metal", round=1.6, face=[0, 1, 0])
@@ -534,7 +534,7 @@ def cube_puzzle(m, c):
     m.joint("top layer", turned=45)
 
 
-@thing("puppet", r"(sock )?puppets?|snow ?man|scare ?crow|robot|origami \w+", "#eef1f3", "table")
+@thing("puppet", r"(sock )?puppets?|robot", "#eef1f3", "table")
 def puppet(m, c):
     """A robot: the cheerful kind."""
     m.box("body", (18, 18, 13), (0, 19, 0), c, "plastic", round=2.4, face=[0, 0, 1])
@@ -606,7 +606,7 @@ def pen(m, c):
     m.box("clip", (0.4, 6, 0.4), (0, 13, 0.9), BRASS, "brass", round=0.15)
 
 
-@thing("envelope", r"envelopes?|(birthday |greeting |post)?cards?(?= (making|for|to))|letters?(?= (in|to))|stamps?|invitation|bookmark|calendar|poster|map", "#f1e9d6", "table")
+@thing("envelope", r"envelopes?|(birthday |greeting |post)?cards?(?= (making|for|to))|letters?(?= (in|to))|stamps?|invitation", "#f1e9d6", "table")
 def envelope(m, c):
     m.box("envelope", (32, 0.7, 22), (0, 0.5, 0), c, "paper", round=0.2, face=[0, 1, 0])
     for a in ([[-16, -11], [0, 1.6], [-16, 11]], [[16, -11], [0, 1.6], [16, 11]]):
