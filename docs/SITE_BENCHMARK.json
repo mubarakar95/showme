@@ -2,13 +2,13 @@
  "pages": 200,
  "browser": {
   "verdict_correct": 0.99,
-  "line_exact": 0.9948,
-  "ms_median": 295.7
+  "line_exact": 0.9922,
+  "ms_median": 193.0
  },
  "server": {
-  "verdict_correct": 0.995,
-  "line_exact": 0.9974,
-  "ms_median": 92.0
+  "verdict_correct": 0.99,
+  "line_exact": 0.9922,
+  "ms_median": 62.2
  },
- "pages_read_the_same": 199
+ "pages_read_the_same": 200
 }

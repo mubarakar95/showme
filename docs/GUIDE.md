@@ -281,10 +281,10 @@ On the 200 benchmark pages, sent as photos ([docs/SITE_BENCHMARK.json](SITE_BENC
 
 | | Correct verdict | Lines exact | Median time per photo |
 |---|---|---|---|
-| Server | 99.5% | 99.7% | 92 ms |
-| **In the browser** | **99.0%** | 99.5% | 296 ms |
+| Server | 99.0% | 99.2% | 62 ms |
+| **In the browser** | **99.0%** | 99.2% | 193 ms |
 
-199 of the 200 pages were read the same.
+All 200 pages were read the same. Two wrong verdicts here against one in [the benchmark](BENCHMARK.md), because these photos are compressed.
 
 [`writer/`](../writer/README.md) puts the site on Cloudflare: every push to `main` builds it there and publishes it in about two minutes. The
 repository can be private. `CODE_IS_PUBLIC` in `tools/build_site.py` says whether the front page links to the code.
@@ -326,7 +326,9 @@ its page is found, read and checked by the same server as any camera picture.
 ```bash
 curl -O https://storage.googleapis.com/mathwriting_data/mathwriting-2024.tgz && tar xzf mathwriting-2024.tgz
 python tools/build_ocr_cache.py mathwriting-2024 data/ocr_cache.pkl     # about 1 minute, 4 cores
-python tools/train_ocr.py data/ocr_cache.pkl models/ --minutes 90       # CPU is enough
+python tools/train_ocr.py data/ocr_cache.pkl data/wide --wide --minutes 100                  # every human line; a CPU is enough
+python tools/train_ocr.py data/ocr_cache.pkl models --init data/wide/wide.pt --minutes 40 --lr 8e-4 --p-human 0.6 \
+       --p-style 0.22 --style samples/real-handwriting --resume                               # the reader's own format
 python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes docs/BENCHMARK.md
 ```
 

@@ -21,7 +21,7 @@ solutions as the one above. A misread can still cause a wrong verdict, but no st
 
 **3. A small specialist instead of a large model.** The reader has 1.2 million parameters and trained on a 4-core CPU. It reads a line
 in about 1.5 ms, runs on the visitor's own device, and costs nothing per page. The price is scope: on wider maths by unknown
-writers it reads only 28% of lines exactly.
+writers it reads only 33% of lines exactly.
 
 **4. Drawings are data.** The planner outputs a few primitives (circle, arrow, note, ghost ink) in page coordinates. The server,
 the website and the phone app share them, and tests can check them: "does this note cover any writing?" is an assertion.
@@ -41,6 +41,11 @@ further training took it to 98.5%, and a run with more varied handwriting styles
 The fix was to cut the student's own letters out of 10 labelled photos and compose new practice lines from them. On the 6
 photos kept aside, lines read exactly went from 9.5% to **57%**. That is 21 lines by one person: a sign that the method
 works, not a promise about the next student.
+
+**A better reader that raised more false alarms.** The next reader learned from 19 times as many human lines, and read 33% of lines by
+unknown writers exactly, up from 27%. On the student's photos it got as many lines right as before, but the verdict was right on
+fewer: 7 of 16 instead of 11, each photo read by a model that had never seen it. The old reader's mistakes were often nonsense, which
+the checker skips. The new one's look like maths, and are reported as the student's error.
 
 **A simulator that was too kind.** The cooking tracker recognised every step of 100 simulated cooks. On real head-camera video
 from CaptainCook4D it recognised **1 of 40**. The logic was sound; what reached it wasn't. Each cause was measured, then

@@ -28,8 +28,8 @@ the internet.
 | | Result |
 |---|---|
 | Right verdict on homework pages, whole camera pipeline | **99.5%** of 200 generated pages, written with real people's letters |
-| Lines read exactly on a real student's photos, problems never trained on | 9.5% → **57%** after adapting to their hand from 10 photos (21 lines, so a rough figure) |
-| Lines read exactly, writers never seen, wider maths (MathWriting test) | **28%**: the reader is a specialist, not a general one |
+| Lines read exactly on a real student's photos, problems never trained on | 9.5% → **57%** after adapting to their hand from 10 photos (21 lines, so a rough figure). The verdict was right on only 1 of those 6 photos |
+| Lines read exactly, writers never seen, wider maths (MathWriting test) | **33%**: the reader is a specialist, not a general one |
 | Steps a language model wrote that could be acted out, 30 new questions | **211 of 216**; 11 of the 29 answers still had a mistake in a picture |
 | Speed on a CPU | page found in 3 to 5 ms a frame, a line read in about 1.5 ms |
 | Steps recognised in simulated cooking | **100%** with no false alarms at normal noise, 91 to 93% at high noise |

@@ -10,7 +10,7 @@ Each batch mixes three sources, rendered fresh with augmentation every time:
   * homework working composed from real handwritten glyphs           40%
 
 With --wide the first two may hold any one-line maths, and parts of fractions, in a wider alphabet (showme.ocr.wide):
-19 times as many human lines. The second step keeps the reader's own 72 characters, and leaves out the fraction parts
+19 times as many human lines. The second step keeps the reader's own 71 characters, and leaves out the fraction parts
 that the first model reads as something else entirely (a cut in the wrong place).
 
 Validation: MathWriting *valid* (unseen writers) and a fixed composed set.

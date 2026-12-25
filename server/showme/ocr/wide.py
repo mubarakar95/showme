@@ -1,6 +1,6 @@
 """More real handwriting for training: the inks the reader's own alphabet cannot express.
 
-ShowMe reads 72 characters, and only 3% of MathWriting's human inks use nothing else. A fifth of them are still a single
+ShowMe reads 71 characters, and only 3% of MathWriting's human inks use nothing else. A fifth of them are still a single
 line, with a subscript, a comma or a Greek letter in it, and in many of the rest a fraction bar separates two single
 lines. This module turns those into training lines too, in a wider alphabet. The reader learns strokes and writers from all
 of them; the extra characters are dropped again before the model is saved (``narrow``), so what ships is unchanged in shape.

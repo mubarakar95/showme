@@ -8,20 +8,20 @@ Lines that ShowMe's format can express: **618**.
 
 | Model | CER ↓ | Exact line ↑ | ms / line (CPU) |
 |---|---|---|---|
-| ShowMe local (CRNN, ONNX) | 0.206 | 26.9% | 1.7 |
+| ShowMe local (CRNN, ONNX) | 0.172 | 33.0% | 1.57 |
 
 Examples:
 
 | Truth | Read |
 |---|---|
-| `(x-y)/sqrt(2)` | `x-y/sp^+(x)` |
-| `P=P(C(Z))` | `P=P(C(Z)` |
+| `(x-y)/sqrt(2)` | `x=y/sprt(z)` |
+| `P=P(C(Z))` | `P=P(C(z))` |
 | `B=ln(-b)` | `B=ln(-b)` |
-| `2sin(x/2)` | `2sin(x/z)` |
+| `2sin(x/2)` | `2sin(x/2)` |
 | `u=1+l^2+m^2` | `u=1+1^2+h^2` |
-| `(++++)` | `(+++t)` |
+| `(++++)` | `(+++1)` |
 | `T+ATT=1+E` | `T+ATT=1+E` |
-| `f(y)=2+2y+y^2` | `f()2(+n)^2` |
+| `f(y)=2+2y+y^2` | `f()32mn^2` |
 
 ## 2. Homework pages through the full camera pipeline (200 pages)
 
@@ -29,8 +29,8 @@ Worked solutions (about half with a planted mistake), written with real handwrit
 
 | Reader | Page found | Line count right | Line exact | **Verdict correct** | Gemini calls | Read ms (median) |
 |---|---|---|---|---|---|---|
-| Truth (upper bound) | 100.0% | 100.0% | 100.0% | **100.0%** | 0% | 24.1 |
-| **ShowMe local model** | 100.0% | 100.0% | 99.7% | **100.0%** | 0% | 29.6 |
+| Truth (upper bound) | 100.0% | 100.0% | 100.0% | **100.0%** | 0% | 24.9 |
+| **ShowMe local model** | 100.0% | 100.0% | 99.5% | **99.5%** | 0% | 30.0 |
 
 _Gemini rows appear when the benchmark is run with `GEMINI_API_KEY` set._
 
@@ -38,6 +38,7 @@ _Gemini rows appear when the benchmark is run with `GEMINI_API_KEY` set._
 
 | Truth | Read |
 |---|---|
+| -2a - 1 = -27 · -2a = -26 · a = 13 | -2a-1=27 · -2a=-26 · a=13 |
 
 ## Caveats
 
