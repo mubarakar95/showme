@@ -340,7 +340,7 @@ def main():
     floats = [[t for t in m.state_dict().values() if t.is_floating_point()] for m in (average, model)]
     ctc = nn.CTCLoss(blank=0, zero_infinity=True)
     deadline = time.time() + args.minutes * 60
-    step, best, log = 0, 1e9, []
+    step, skipped, best, log = 0, 0, 1e9, []
     t0 = time.time()
     while time.time() < deadline:
         x, targets, lengths = next(loader)
@@ -356,7 +356,18 @@ def main():
         loss = ctc(logp.transpose(0, 1), targets, torch.full((x.shape[0],), T, dtype=torch.long), lengths)
         opt.zero_grad()
         loss.backward()
-        nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+        size = nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+        if not (torch.isfinite(loss) and torch.isfinite(size)):
+            # One such step would turn every weight into NaN. Leave it out, and undo what the batch did to the normalisation.
+            skipped += 1
+            where = [n for n, p in model.named_parameters() if not torch.isfinite(p.grad).all()]
+            print(f"skipped a step after {step}: loss {loss.item()}, gradient {size.item()}, not finite in {where}", flush=True)
+            torch.save({"x": x, "targets": targets, "lengths": lengths, "model": model.state_dict()}, out / "skipped.pt")
+            if skipped > 5 + step // 1000:
+                raise SystemExit("too many steps that are not finite")
+            for a, b in zip(average.buffers(), model.buffers()):
+                b.copy_(a)
+            continue
         opt.step()
         step += 1
         with torch.no_grad():
