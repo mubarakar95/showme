@@ -1,16 +1,14 @@
 [project]
 name = "showme"
 version = "0.1.0"
-description = "AI that draws the next step on your world: live visual guidance for homework, cooking and repair."
+description = "AI that draws the next step on your world: live visual guidance for repair, making and cooking."
 requires-python = ">=3.11"
 dependencies = [
   "opencv-python-headless>=4.10",
   "numpy>=1.26",
-  "sympy>=1.13",
   "fastapi>=0.110",
   "uvicorn[standard]>=0.29",
   "httpx>=0.27",
-  "onnxruntime>=1.18",
 ]
 
 [project.optional-dependencies]

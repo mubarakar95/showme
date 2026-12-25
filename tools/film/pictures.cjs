@@ -1,5 +1,4 @@
-// The front page's and the chat's pictures, drawn by the player on the colours of web/tut/papers.js: every tutorial (web/site/jobs), the first
-// scene of the front page, the two of "how it works" and the one shown when the page is shared.
+// The front page's and the chat's pictures, drawn by the player on the colours of web/tut/papers.js: every tutorial (web/site/jobs), the two of "how it works" and the one shown when the page is shared.
 //   node tools/film/pictures.cjs [http://localhost:8000] [part of a title]      (needs the server running, and Playwright with Chromium)
 const fs = require("node:fs"), path = require("node:path"), { chromium } = require("playwright");
 const root = path.join(__dirname, "../.."), base = process.argv[2] || "http://localhost:8000", only = process.argv[3], at = (f) => path.join(root, "web/site", f);
@@ -7,7 +6,7 @@ const lib = JSON.parse(fs.readFileSync(path.join(root, "mobile/src/shared/librar
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), one = (t) => lib.find((x) => x.title === t);
 const AC = "Clean the filters of an AC that isn't cooling", TAP = "Fix a dripping tap";
 const jobs = Object.entries(moments).map(([t, [s, p]]) => ({ t: one(t), s, p, w: 720, h: 450, fill: true, look: { y: -0.05 }, out: `jobs/${slug(t)}.webp`, q: 0.82 }));
-let shared; jobs.push({ t: one(TAP), s: 6, p: 0.55, w: 1000, h: 1000, look: { zoom: 1.14, y: 0.04 }, share: true, q: 0.9 }, { t: one(TAP), s: 6, p: 0.1, w: 1000, h: 1000, look: { zoom: 1.14, y: 0.04 }, out: "media/hero.webp", q: 0.82 },
+let shared; jobs.push({ t: one(TAP), s: 6, p: 0.55, w: 1000, h: 1000, look: { zoom: 1.14, y: 0.04 }, share: true, q: 0.9 },
   { t: one(AC), s: 1, p: 0.55, w: 900, h: 900, look: { zoom: 1.25 }, paper: "peach", out: "media/how-act.webp", q: 0.82 }, { thing: "air conditioner", w: 900, h: 900, paper: "blush", out: "media/how-thing.webp", q: 0.82 });
 (async () => {
   for (const d of ["jobs"]) fs.mkdirSync(at(d), { recursive: true });

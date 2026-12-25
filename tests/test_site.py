@@ -1,5 +1,4 @@
-"""The website (tools/build_site.py): a build that lacks nothing, a chat that answers as the server does, and a maths checker
-that is the server's own code, called in two halves."""
+"""The website (tools/build_site.py): a build that lacks nothing, and a chat that answers as the server does."""
 import importlib.util
 import json
 import re
@@ -9,16 +8,9 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-import cv2
-import numpy as np
 import pytest
 
 from showme import planner, ready, things, tutor
-from showme.browser import BrowserSession
-from showme.homework import SHOW, HomeworkSession
-from showme.recognize.local import LocalRecognizer
-from showme.synth import make_scene
-from showme.vision.lines import _long_runs
 
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("build_site", ROOT / "tools/build_site.py")
@@ -42,16 +34,6 @@ def test_every_file_the_pages_ask_for_is_there(site):
             assert (p.parent / r.split("?")[0]).exists(), (p.name, r)
             seen += 1
     assert seen > 30
-
-
-def test_engine_runs_from_the_packed_files_alone(site, tmp_path):
-    """The packed Python imports nothing that isn't packed or loaded in the browser."""
-    code = ("import sys; sys.path.insert(0, sys.argv[1])\n"
-            "for m in ('torch', 'onnxruntime', 'fastapi', 'httpx', 'uvicorn'): sys.modules[m] = None\n"
-            "from showme.browser import BrowserSession; import showme; print(showme.__file__); BrowserSession()")
-    r = subprocess.run([sys.executable, "-c", code, str(site / "static/engine.zip")], capture_output=True, text=True, cwd=tmp_path, check=False)
-    assert r.returncode == 0, r.stderr
-    assert "engine.zip" in r.stdout
 
 
 ASKS = ["my tap is dripping", "how to tie a tie", "tie a bow", "how to tie a bow?", "tie a bow tie", "tie my tie for a wedding", "tie a windsor knot",
@@ -91,56 +73,6 @@ def test_chat_answers_as_the_server_does(site, monkeypatch):
             assert reply == want["reply"], ask
         found += bool(title)
     assert found > 60
-
-
-def in_browser(session: BrowserSession, message: bytes) -> dict:
-    """What site/worker.js does, with the server's ONNX Runtime in place of the browser's."""
-    reply, lines = session.begin(message)
-    if lines is not None:
-        logp = LocalRecognizer().session.run(None, {"image": lines})[0]
-        reply = session.finish(logp.ravel(), logp.shape)
-    return json.loads(reply)
-
-
-def test_browser_session_gives_the_servers_answers():
-    scene = make_scene(["2x + 3 = 11", "2x = 14"], seed=9)
-    jpg = cv2.imencode(".jpg", scene.frame)[1].tobytes()
-    server, here = HomeworkSession(LocalRecognizer()), BrowserSession()
-    server.set_hint(SHOW)
-    assert here.hint(SHOW) is None                       # nothing read yet, so nothing to say
-    reply = server.on_still(cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR), "photo")
-    got = in_browser(here, b"\x03" + jpg)
-    assert got["page"] == reply["page"] and got["busy"] is False
-    assert got["overlay"] == json.loads(json.dumps(server.overlay))
-    assert json.loads(here.hint(0))["overlay"]["say"] == "Check this line: it doesn't follow from the one above." or got["overlay"]["state"] != "error"
-    assert json.loads(here.begin(b"\x03not a picture")[0])["error"]
-
-
-def test_empty_and_unchanged_pages_need_no_reading():
-    page = np.full((1414, 1000, 3), 250, np.uint8)
-    blank = b"\x02" + cv2.imencode(".jpg", page)[1].tobytes()
-    s = BrowserSession()
-    assert in_browser(s, blank)["overlay"]["state"] == "waiting"
-    cv2.putText(page, "x = 4", (100, 200), cv2.FONT_HERSHEY_SIMPLEX, 3, (80, 40, 30), 5, cv2.LINE_AA)
-    written = b"\x02" + cv2.imencode(".jpg", page)[1].tobytes()
-    assert "overlay" in in_browser(s, written)
-    reply, lines = s.begin(written)
-    assert lines is None and "overlay" not in json.loads(reply)
-    s.begin(blank)
-    s.fail("no network")                                  # what the worker calls when the reader breaks down
-    assert not s.session.busy and "overlay" in in_browser(s, written)
-
-
-@pytest.mark.parametrize("size", [(166, 1), (1, 235), (7, 1), (1, 4)])
-def test_long_runs_is_opencvs_opening(size):
-    rng = np.random.default_rng(1)
-    for _ in range(4):
-        m = np.zeros((500, 400), np.uint8)
-        for _ in range(25):
-            x, y, a, b = rng.integers(0, 400), rng.integers(0, 500), rng.integers(1, 300), rng.integers(1, 6)
-            w, h = (a, b) if rng.random() < 0.5 else (b, a)
-            m[y:y + h, x:x + w] = 255
-        assert (_long_runs(m, *size) == cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, size))).all()
 
 
 def test_the_phone_app_has_todays_library():
@@ -191,12 +123,18 @@ def test_the_front_page_shows_jobs_that_are_there(site):
 
 
 def test_what_the_front_page_acts_out_is_what_the_chat_answers(site):
-    js, items = (site / "static/home.js").read_text(), {t["title"]: t for t in [*tutor.library(), *ready.ready()]}
-    jobs = re.findall(r'^  \["(.+?)", (\d+), "(.+?)", "', js, re.M)
-    assert len(jobs) == 5
-    for title, step, question in jobs:
-        assert int(step) < len(items[title]["steps"]) and tutor.reply(question)["tutorial"]["title"] == title
-    assert "Fold a paper aeroplane" in items and "all ten steps" in (site / "index.html").read_text() and len(items["Fold a paper aeroplane"]["steps"]) == 10
+    """static/media/hero is made by: node tools/film/hero.cjs"""
+    at, items = site / "static/media/hero", {t["title"]: t for t in [*tutor.library(), *ready.ready()]}
+    films, colours = json.loads((at / "films.json").read_text()), build_site.papers()
+    assert len(films) == 3
+    for f in films:
+        t = items[f["title"]]
+        assert [say for _, say in f["steps"]] == [s["say"] for s in t["steps"]], f["title"]                    # a changed job needs a new film
+        assert tutor.reply(f["ask"])["tutorial"]["title"] == f["title"] and f["bg"] == colours[f["title"]]["bg"]
+        assert [e for e, _ in f["steps"]] == sorted({e for e, _ in f["steps"]}) and all((at / (f["name"] + end)).exists() for end in (".mp4", "-small.mp4", ".webp"))
+    front = (site / "index.html").read_text()
+    assert f"Step 1 of {len(films[0]['steps'])}</b> <span>{films[0]['steps'][0][1]}<" in front and f"hero/{films[0]['name']}.webp" in front
+    assert "Fold a paper aeroplane" in items and "all ten steps" in front and len(items["Fold a paper aeroplane"]["steps"]) == 10
 
 
 def test_the_front_page_has_every_ready_thing(site):
@@ -323,6 +261,6 @@ def test_the_chat_keeps_the_answer_above_the_ready_jobs_and_every_page_has_the_l
     web = Path(__file__).parents[1] / "web"
     chat = (web / "chat.html").read_text()
     assert chat.index('id="answer"') < chat.index('id="starters"')
-    for page in ("chat.html", "index.html", "cook.html", "site/index.html", "site/status.html"):
+    for page in ("chat.html", "cook.html", "site/index.html", "site/status.html"):
         assert "logo.svg#word" in (web / page).read_text(), page
     assert 'id="word"' in (web / "logo.svg").read_text()

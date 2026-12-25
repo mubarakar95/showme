@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>ShowMe: ask how, and watch it done</title>
-  <meta name="description" content="Ask how to fix, make or clean something and watch hands do it in 3D, one step at a time. Or write maths and have every line checked." />
+  <meta name="description" content="Ask how to fix, make or clean something and watch hands do it in 3D, one step at a time." />
   <meta name="theme-color" content="#f7c8a6" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ShowMe: ask how, and watch it done" />
@@ -15,7 +15,7 @@
   <link rel="icon" href="static/media/icon.png" />
   <link rel="apple-touch-icon" href="static/media/icon.png" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="static/site.css" />
 </head>
 <body>
@@ -24,7 +24,6 @@
     <a class="brand" href="./" aria-label="ShowMe"><svg viewBox="0 0 251 60" aria-hidden="true"><use href="static/logo.svg#word" /></svg></a>
     <nav>
       <a href="#jobs">Tutorials</a>
-      <a href="homework.html">Maths checker</a>
       <!-- with app --><a href="app/">Phone app</a><!-- end -->
       <a href="#how">How it works</a>
       <!-- with code --><a href="<!-- repo -->">Code</a><!-- end -->
@@ -41,9 +40,9 @@
       </form>
     </div>
     <div class="scene" aria-hidden="true">
-      <img src="static/media/hero.webp" width="1000" height="1000" alt="" />
-      <canvas></canvas><canvas></canvas>
-      <p class="now"><b>Step 7 of 13</b> <span>Unscrew the brass headgear with the spanner and lift it out.</span></p>
+      <img src="static/media/hero/tap.webp" width="1440" height="1440" alt="" fetchpriority="high" />
+      <video muted playsinline disablepictureinpicture tabindex="-1"></video><video muted playsinline disablepictureinpicture tabindex="-1"></video><canvas></canvas>
+      <p class="now"><b>Step 1 of 13</b> <span>Under the sink, turn the screw on the isolation valve a quarter turn until its slot lies across the pipe.</span></p>
     </div>
     <div class="reel" role="group" aria-label="Watch another job"></div>
   </section>
@@ -83,16 +82,6 @@
         <!-- without writer --><p>Pick one and follow it at your own pace.</p><!-- end -->
       </div>
       <ul><!-- jobs --></ul>
-    </section>
-
-    <section class="maths" id="maths">
-      <div>
-        <h2>It checks your working too</h2>
-        <p>Solve an equation by hand, on the screen or on paper in front of your camera. The first line that's wrong gets a circle, with the right one beside it.</p>
-        <p>A small network reads your handwriting. Exact algebra decides whether each line follows from the last, so no step is judged by a guess. Your writing never leaves your device.</p>
-        <a class="button" href="homework.html">Write an equation</a>
-      </div>
-      <svg viewBox="0 0 1060 640" role="img" aria-label="Three handwritten lines. The second, 3x = 25, is circled in red and 3x = 15 is written beside it."></svg>
     </section>
 
     <section class="how" id="how">
@@ -137,8 +126,6 @@
       <h2>How well it works</h2>
       <ul>
         <li><div class="dots" data-of="216" data-hit="211" style="--c: #f7c8a6"></div><b>211 of 216</b><p>steps acted out for 30 everyday questions, each asked when it was new to ShowMe. Acted out isn't always right: 11 of the 29 answers had a mistake in a picture. Those are fixed, and new questions will find more.</p></li>
-        <li><div class="dots" data-of="200" data-hit="198" style="--c: #acd7ee"></div><b>198 of 200</b><p>homework pages got the right verdict from the checker on this site. The pages are made from real people's handwritten letters, photographed by simulation.</p></li>
-        <li><div class="dots" data-of="21" data-hit="12" style="--c: #f5e1a4"></div><b>12 of 21</b><p>lines read exactly on one student's real photos, after learning that student's hand from 10 of them. Before, it was 2.</p></li>
         <li><div class="dots" data-of="40" data-hit="11" style="--c: #f1c1c6"></div><b>11 of 40</b><p>cooking steps recognised on real video. That isn't good enough, so the live cooking coach is not on this site.</p></li>
       </ul>
       <!-- with code --><p>The methods, the data and what didn't work are in the <a href="<!-- repo -->/blob/main/docs/CASE_STUDY.md">case study</a>.</p><!-- end -->
@@ -147,9 +134,9 @@
     <section class="built">
       <h2>How it's built</h2>
       <ul>
-        <li><h3>A reader trained for this</h3><p>1.2 million parameters, trained on an ordinary 4-core computer and fine-tuned on real homework. A 5 MB download reads a line in milliseconds, in the browser.</p></li>
-        <li><h3>A language model on a short lead</h3><p>Fixed prompts, a fixed answer form, and code that checks everything. 109 saved answers are drawn again after every change, so a fix for one can't quietly break another.</p></li>
-        <li><h3>3D that is code</h3><p>Every scene on this page is drawn live, not filmed. The knots are ropes of fixed length, proved to be the right knot by their mathematics.</p></li>
+        <li><h3>Things with working parts</h3><p><!-- things --> ready-made things, each in named parts that open, turn and come off. What isn't among them is put together from the model's description.</p></li>
+        <li><h3>A language model on a short lead</h3><p>Fixed prompts, a fixed answer form, and code that checks everything. 134 saved answers are drawn again after every change, so a fix for one can't quietly break another.</p></li>
+        <li><h3>3D that is code</h3><p>No scene here is a recording of real hands or made by an image model: code moves every thing, hand and camera. The knots are ropes of fixed length, proved to be the right knot by their mathematics.</p></li>
         <li><h3>One planner, three places</h3><p>The same Python runs on a server, in this web page and inside the phone app. Only the language model runs elsewhere.</p></li>
         <li><h3>Checked on every change</h3><p>1,400 tests, every 3D scene drawn in a real browser, the phone app built, and the server started in its container.</p></li>
         <li><h3>Watched while it runs</h3><p>The live site is opened and used once a day by a test.<!-- with writer --> It counts its own answers and failures, and <a href="status.html">shows them</a>.<!-- end --></p></li>
@@ -163,11 +150,9 @@
     <a class="button" href="ask.html">Ask ShowMe</a>
     <p>Designed and built by <a href="https://github.com/mubarakar95">Mubarak</a>.
       <!-- with writer -->A question that isn't in the library goes to a language model on Cloudflare. The question isn't kept. The answer is, for two weeks, so that a link to it opens quickly.<!-- end -->
-      Your maths and your camera stay on your device.
       <!-- with writer --><a href="status.html">Is it working?</a><!-- end --></p>
   </footer>
 
-  <script src="static/pad.js"></script>
   <script type="module" src="static/home.js"></script>
 </body>
 </html>

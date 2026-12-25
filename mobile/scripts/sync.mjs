@@ -1,9 +1,8 @@
 // Brings the parts the app shares with the website into it: node scripts/sync.mjs (npm install runs it).
 //   assets/pages/stage.html    the 3D tutorials (web/tutorial.js, web/tut), one file, works offline
-//   assets/pages/engine.html   the maths checker: server/showme in Pyodide, the reader in ONNX Runtime Web
 //   assets/pages/writer.html   what writes a new tutorial: the planner of server/showme in Pyodide
 //   assets/jobs/*.webp         the pictures of the tutorials, as on the website (tools/film/pictures.cjs)
-//   src/shared/*.js            plain functions the native screens call: the library search, the example hand, perspective
+//   src/shared/*.js            plain functions the native screens call: the library search, the colours
 import { build } from "esbuild";
 import { strToU8, zipSync } from "fflate";
 import fs from "node:fs";
@@ -39,17 +38,13 @@ const pack = (list) => {
   return Buffer.from(zipSync(packed)).toString("base64");
 };
 const holds = (o) => `<script>globalThis.PACKED=${JSON.stringify(o).replace(/<\//g, "<\\/")}</script>`;
-const worker = swap(read("web/site/worker.js"), "const here = (f) => new URL(f, import.meta.url).href", "const here = (f) => FILES[f]", "worker.js");
-write("assets/pages/engine.html", page("", `${holds({ worker, "engine.zip": pack("tools/engine_files.json"), "ocr.onnx": b64("models/ocr.onnx") })}<script>${inline(read("web/pad.js"))}</script><script>${inline(await bundle("pages/engine.js"))}</script>`));
 const planner = swap(read("web/site/planner.js"), 'fetch(new URL("./planner.zip", import.meta.url))', 'fetch(FILES["planner.zip"])', "planner.js");
 write("assets/pages/writer.html", page("", `${holds({ worker: planner, "planner.zip": pack("tools/planner_files.json") })}<script>${inline(await bundle("pages/writer.js"))}</script>`));
 
 const note = "// Copied by scripts/sync.mjs. Change the original instead.\n";
-const answer = read("web/site/api.js"), hand = read("web/pad.js");
+const answer = read("web/site/api.js");
 write("src/shared/answer.js", note + answer.slice(0, answer.indexOf("\nlet lib;")) + "\n");
-write("src/shared/handwriting.js", note + hand.slice(0, hand.indexOf("\nclass Pad")) + "\nexport { EXAMPLES, handwrite };\n");
 write("src/shared/papers.js", note + read("web/tut/papers.js"));
-write("src/shared/homography.js", note + swap(read("web/homography.js"), "window.Homography = { homography, toMatrix3d };", "export { homography };", "homography.js"));
 
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const lib = JSON.parse(fs.readFileSync(path.join(here, "src/shared/library.json"), "utf8"));
@@ -57,5 +52,5 @@ fs.rmSync(path.join(here, "assets/jobs"), { recursive: true, force: true }); fs.
 const have = lib.items.map((t) => slug(t.title)).filter((s) => fs.existsSync(path.join(root, `web/site/jobs/${s}.webp`)));
 for (const s of have) fs.copyFileSync(path.join(root, `web/site/jobs/${s}.webp`), path.join(here, `assets/jobs/${s}.webp`));
 write("src/shared/pictures.js", note + `export const pictures = {\n${have.map((s) => `  "${s}": require("../../assets/jobs/${s}.webp"),`).join("\n")}\n};\n`);
-for (const f of ["stage", "engine", "writer"]) console.log(`${f}.html ${(fs.statSync(path.join(here, `assets/pages/${f}.html`)).size / 1e6).toFixed(1)} MB`);
+for (const f of ["stage", "writer"]) console.log(`${f}.html ${(fs.statSync(path.join(here, `assets/pages/${f}.html`)).size / 1e6).toFixed(1)} MB`);
 console.log(`${have.length} of ${lib.items.length} pictures`);

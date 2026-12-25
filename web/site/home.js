@@ -1,5 +1,5 @@
-// The front page. Everything that moves on it is drawn as you look at it, by the player of the tutorials (web/tut): the hero acts out a job after
-// another, scrolling folds a sheet of paper, any of the ready-made things can be named and taken apart, and a job plays when it is pointed at.
+// The front page. At the top whole jobs play one after another, as films the player of the tutorials made (tools/film/hero.cjs). The rest is drawn as
+// you look at it: scrolling folds a sheet of paper, any of the ready-made things can be named and taken apart, and a job plays when it is pointed at.
 import { find } from "./tut/find.js";
 import { PAPERS, paper } from "./tut/papers.js";
 
@@ -23,7 +23,7 @@ function scene(host, frame) {
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(0.1, (now - was) / 1000), gap = now - was; was = now; if (document.hidden) return;
   const live = scenes.filter((s) => s.on); for (const s of live) s.frame(dt, now);
-  if (live.length && gap < 400) { pace = mix(pace, gap, 0.04); if (pace > 26 && quality > 0.45) { quality *= 0.86; pace = 18; } }         // a slow computer gets fewer pixels, not fewer pictures
+  if (live.length && gap < 400) { pace = mix(pace, gap, 0.04); if (pace > 26 && quality > 0.7) { quality *= 0.86; pace = 18; } }         // a slow computer gets fewer pixels, not fewer pictures
 }
 /** Copies what ``draw(w, h, dpr)`` has drawn into a canvas of the page. */
 function put(canvas, draw) {
@@ -34,49 +34,42 @@ function put(canvas, draw) {
 }
 const mouse = { x: 0, y: 0, X: 0, Y: 0 }; if (!still) addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mouse.X = (e.clientX / innerWidth) * 2 - 1; mouse.Y = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
 
-// ------------------------------------------------------------ the top: a job after another, each on its own colour
-const JOBS = [                                              // title, step, what someone would ask, its name in the row below
-  ["Fix a dripping tap", 6, "My tap is dripping", "Dripping tap"],
-  ["Tie a bow tie", 6, "I need to tie a bow tie", "Bow tie"],
-  ["Make pancakes", 8, "How do I flip a pancake", "Pancakes"],
-  ["Replace a skateboard wheel", 1, "Replace a skateboard wheel", "Skateboard"],
-  ["Plant a tomato seedling", 6, "Plant out my tomatoes", "Tomatoes"],
-];
-const SECONDS = 6.5;
+// ------------------------------------------------------------ the top: one whole job after another, each on its own colour
 {
-  const hero = $(".hero"), box = $("#q"), views = $$(".scene canvas"), host = $(".scene"), step = $(".now b"), says = $(".now span"), reel = $(".reel"), made = {}, shown = new Map();
-  let on = 0, i = -1, p = 0.1, until = 0, asked = null;
-  JOBS.forEach(([title, , , name], k) => { const b = document.createElement("button"), s = document.createElement("span"); b.type = "button"; b.title = title; s.textContent = name; b.append(s); b.onclick = () => { asked = null; box.value = ""; show(k); }; reel.append(b); });
-  const make = (k) => (made[k] ??= Promise.all([load(), job(JOBS[k][0])]).then(async ([E, t]) => ({ t, st: await E.Stage.create(t, paper(t.title)) })));
-  /** Puts something else on: { paper, draw(w, h, dpr), title, text }. The old picture stays under it until it has faded. */
-  function turn(next) {
-    on = 1 - on; shown.set(views[on], next); views[on].classList.add("on"); views[1 - on].classList.remove("on"); host.classList.add("live"); until = performance.now() + 600;
-    hero.style.setProperty("--bg", next.paper.bg); step.textContent = next.title; says.textContent = next.text;
-    [...reel.children].forEach((b, k) => b.setAttribute("aria-pressed", k === i && !asked));
+  const hero = $(".hero"), box = $("#q"), host = $(".scene"), views = $$("video", host), canvas = $("canvas", host), step = $(".now b"), says = $(".now span"), reel = $(".reel"), at = (f) => `static/media/hero/${f}`;
+  let films = [], i = -1, v = null, seen = false, own = null, asked = null, wait = 0, line = "";
+  const file = (f) => at(host.clientWidth * (devicePixelRatio || 1) > 640 && !navigator.connection?.saveData ? `${f.name}.mp4` : `${f.name}-small.mp4`);
+  const other = () => views.find((x) => x !== v), get = (x, f) => { if (x.dataset.film === f.name) return; x.dataset.film = f.name; x.poster = at(`${f.name}.webp`); if (still) return; x.preload = "auto"; x.src = file(f); };
+  const said = (title, text) => { if (says.textContent !== text) says.textContent = text; if (step.textContent !== title) step.textContent = title; };
+  const roll = () => { if (v && seen && !document.hidden && !asked && !still) v.play().catch(() => { /* a phone that saves power: its picture stays, and a touch starts it */ }); else v?.pause(); };
+  function show(k) {
+    const f = films[k], x = other(); i = k; asked = null; get(x, f); if (x.currentTime) x.currentTime = 0;
+    const on = () => { if (i !== k || asked) return; const old = v; v = x; x.classList.add("on"); if (old !== x) old?.classList.remove("on"); canvas.classList.remove("on"); host.classList.add("live"); host.classList.remove("own"); hero.style.setProperty("--bg", f.bg); if (old !== x) old?.pause(); mark(); roll(); };
+    if (still || x.readyState >= 2) on(); else { let done = false; const once = () => { if (!done) { done = true; on(); } }; x.addEventListener("loadeddata", once, { once: true }); setTimeout(once, 1200); }      // until then what is on stays on
   }
-  async function show(k, first) {
-    i = k; const { t, st } = await make(k); if (i !== k || asked) return; const s = JOBS[k][1]; p = first ? 0.1 : 0.04;
-    turn({ paper: paper(t.title), title: `Step ${s + 1} of ${t.steps.length}`, text: t.steps[s].say, draw: (w, h, dpr) => {
-      Object.assign(st.look, { yaw: mouse.x * 9, tilt: -mouse.y * 6, zoom: 1.14, x: 0, y: 0.04 }); st.draw(s, still ? 0.6 : p); return st.render(w, h, dpr); } });
-    soon(() => make((k + 1) % JOBS.length));
-  }
+  function mark() { [...reel.children].forEach((b, k) => { b.setAttribute("aria-pressed", k === i && !asked); if (k !== i || asked) b.style.setProperty("--k", 0); }); }
+  views.forEach((x) => x.addEventListener("ended", () => { if (x !== v || asked) return; if (document.activeElement === box) { x.currentTime = 0; roll(); } else show((i + 1) % films.length); }));      // nothing changes under someone who is typing
   // what is typed appears, if it is one of the ready-made things
-  let own = null, wait = 0;
   box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(async () => {
-    const t = find(await things(), box.value); if (!t) { if (asked && !box.value.trim()) { asked = null; show(Math.max(0, i)); } return; }
-    if (asked === t) return; asked = t; const E = await load(), c = paper(t.name); own = await E.Show.create(c); own.set(t.name, t.build); let yaw = -40; const mine = own;
-    turn({ paper: c, title: `Found it: ${t.name}.`, text: `It has ${own.parts.length} parts that ShowMe can move.`, draw: (w, h, dpr) => { yaw += still ? 0 : 0.35; return mine.draw(w, h, dpr, { yaw: yaw + mouse.x * 12, tilt: 18, zoom: 1.1, y: 0.03 }); } });
+    const t = find(await things(), box.value); if (!t) { if (asked && !box.value.trim()) show(Math.max(0, i)); return; }
+    if (asked === t) return; asked = t; const E = await load(), c = paper(t.name), mine = await E.Show.create(c); if (asked !== t) return; mine.set(t.name, t.build); own = { mine, yaw: -40 };
+    said(`Found it: ${t.name}.`, `It has ${mine.parts.length} parts that ShowMe can move.`); hero.style.setProperty("--bg", c.bg); host.classList.add("live", "own"); canvas.classList.add("on"); views.forEach((x) => x.classList.remove("on")); mark(); roll();
   }, 260); });
-  box.form.addEventListener("submit", () => { if (!box.value.trim()) box.value = JOBS[Math.max(0, i)][2]; });
-  scene(hero, (dt, now) => {
+  box.form.addEventListener("submit", () => { if (!box.value.trim() && films.length) box.value = films[Math.max(0, i)].ask; });
+  scene(hero, (dt) => {
     mouse.x = mix(mouse.x, mouse.X, 1 - Math.exp(-dt * 4)); mouse.y = mix(mouse.y, mouse.Y, 1 - Math.exp(-dt * 4));
-    if (i < 0) return;
-    if (!asked && !still) { p += dt / SECONDS; if (p >= 1) { p = 0.995; if (now > until && document.activeElement !== box) { until = Infinity; show((i + 1) % JOBS.length); } } }
-    const line = JOBS[i][2]; box.placeholder = still ? line : line.slice(0, Math.ceil(clamp(p / 0.2) * line.length)) || " ";
-    [...reel.children].forEach((b, k) => b.style.setProperty("--k", k === i && !asked ? p : 0));
-    const s = shown.get(views[on]); if (s) put(views[on], s.draw);
+    if (asked) { if (own) { own.yaw += still ? 0 : dt * 21; put(canvas, (w, h, dpr) => own.mine.draw(w, h, dpr, { yaw: own.yaw + mouse.x * 12, tilt: 18, zoom: 1.1, y: 0.03 })); } return; }
+    if (!v || i < 0) return;
+    const f = films[i], t = v.currentTime, all = f.steps.at(-1)[0], k = Math.max(0, f.steps.findIndex(([end]) => t < end));
+    said(`Step ${k + 1} of ${f.steps.length}`, f.steps[k][1]); reel.children[i].style.setProperty("--k", clamp(t / all));
+    const now = still ? f.ask : f.ask.slice(0, Math.ceil(clamp(t / 1.3) * f.ask.length)) || " "; if (now !== line) box.placeholder = line = now;
+    if (t > all * 0.6 && !still) get(other(), films[(i + 1) % films.length]);            // the next one is there when this one is over
   });
-  const start = () => show(0, true).catch((e) => console.error(e)); if (document.readyState === "complete") soon(start); else addEventListener("load", () => soon(start));
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; roll(); }).observe(hero); document.addEventListener("visibilitychange", roll); addEventListener("pointerdown", () => { if (v?.paused) roll(); }, { passive: true });
+  fetch(at("films.json")).then((r) => r.json()).then((all) => {
+    films = all; films.forEach((f, k) => { const b = document.createElement("button"), s = document.createElement("span"); b.type = "button"; b.title = f.title; s.textContent = f.said; b.append(s); b.onclick = () => { box.value = ""; show(k); }; reel.append(b); });
+    show(0);
+  }).catch((e) => console.error(e));
 }
 
 // ------------------------------------------------------------ scrolling folds the paper, and throws it
@@ -169,19 +162,9 @@ if (matchMedia("(hover: hover)").matches && !still) {
   scene($(".jobs"), (dt) => { const m = now; if (!m?.st) return; m.p += dt / 4.5; if (m.p > 1) { m.p = 0; m.s = (m.s + 1) % m.n; } m.st.draw(m.s, m.p); put(m.c, (w, h, dpr) => m.st.render(w, h, dpr)); m.c.classList.add("on"); });
 }
 
-// ------------------------------------------------------------ maths: written by hand, stroke by stroke
-{
-  const svg = $("#maths svg"), r = (() => { let s = 5; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), PEN = "#1d3a5f", RED = "#c9432c"; let w = 0.3;
-  const d = (q) => "M" + q.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L"), write = (strokes, color, wide, speed = 900) => { for (const q of strokes) { let L = 0; for (let i = 1; i < q.length; i++) L += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); const p = el("path", { d: d(q), pathLength: 1, stroke: color, "stroke-width": wide }, svg); const t = Math.max(0.05, L / speed); p.style.setProperty("--w", `${w.toFixed(2)}s`); p.style.setProperty("--d", `${t.toFixed(2)}s`); w += t + 0.05; } };
-  ["3x + 5 = 20", "3x = 25", "x = 5"].forEach((t, i) => { write(handwrite(t, 40, 30 + i * 190, 120, r), PEN, 8); w += 0.2; }); w += 0.5;
-  write([Array.from({ length: 50 }, (_, i) => { const a = -2.2 + (i / 49) * 6.7, k = 1 + 0.035 * Math.sin(a * 1.4); return [272 + 282 * k * Math.cos(a), 280 + 92 * k * Math.sin(a)]; })], RED, 7, 1300); w += 0.35;
-  write(handwrite("3x = 15", 600, 226, 106, r), RED, 8);
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); svg.classList.add("on"); } }, { threshold: 0.35 }).observe(svg);
-}
-
 // ------------------------------------------------------------ results as they are: a dot for each
 for (const box of $$(".dots")) {
-  const n = Number(box.dataset.of), hit = Number(box.dataset.hit); box.style.setProperty("--n", { 216: 27, 200: 25, 21: 11, 40: 14 }[n]);
+  const n = Number(box.dataset.of), hit = Number(box.dataset.hit); box.style.setProperty("--n", { 216: 27, 40: 14 }[n]);
   for (let i = 0; i < n; i++) { const d = document.createElement("i"); if (i >= hit) d.className = "miss"; d.style.setProperty("--i", Math.round((i * 1100) / n)); box.append(d); }
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); box.classList.add("on"); } }, { threshold: 0.3 }).observe(box);
 }

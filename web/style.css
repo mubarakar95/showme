@@ -13,19 +13,8 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
 
-/* a page of an exercise book, until a camera or a photo covers it */
-#stage { position: fixed; inset: 0; background: linear-gradient(90deg, transparent calc(var(--side) - 14px), #eab3ac 0 calc(var(--side) - 12px), transparent 0), repeating-linear-gradient(transparent 0 46px, #cfe1ea 0 48px); }
+#stage { position: fixed; inset: 0; }
 #video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
-#overlay-host { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.25s; opacity: 0; }
-#overlay { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: visible; }
-
-#photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
-#pad { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); border-radius: 10px; cursor: crosshair; touch-action: none;
-  box-shadow: 0 0 0 2.5px var(--ink), 0 18px 50px rgba(19, 48, 44, 0.2); }
-#pad-tools { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; white-space: nowrap; }
-#pad-tools button { padding: 9px 16px; font-size: 15px; background: var(--ink); }
-#pad-tools button[data-pad="example"] { background: var(--hint); }
-#pad-tools.photo button:not([data-pad="back"]) { display: none; }
 [hidden] { display: none !important; }
 
 /* ---------- start panel */
@@ -43,10 +32,8 @@ button {
 button:hover:enabled { transform: scale(1.04) rotate(-1deg); }
 :focus-visible { outline: 3px solid var(--hint); outline-offset: 3px; }
 
-.panel .private { margin: 18px 0 auto; font-size: 16px; }
 button.quiet { background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); }
 button:disabled { opacity: 0.45; cursor: default; }
-.ways { display: flex; flex-wrap: wrap; gap: 10px; } .ways button { min-height: 60px; padding: 0 30px; font-size: 19px; } #write-btn, #start-btn:not(.quiet) { background: var(--ink); }
 
 /* ---------- bottom bar */
 #bar {
@@ -60,36 +47,12 @@ button:disabled { opacity: 0.45; cursor: default; }
 #status[data-kind="error"] .dot, #status[data-kind="err"] .dot { background: var(--error); }
 #status[data-kind="solved"] .dot, #status[data-kind="next"] .dot { background: var(--ok); }
 @keyframes pulse { 50% { opacity: 0.3; } }
-#say { color: var(--text); font-size: 15px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .controls { display: flex; align-items: center; gap: 14px; }
-.seg { display: flex; background: rgba(255, 255, 255, 0.1); border-radius: 99px; padding: 3px; }
-.seg button { background: transparent; color: var(--muted); padding: 9px 15px; border-radius: 99px; font-size: 14px; }
-.seg button[aria-checked="true"] { background: var(--text); color: var(--ink); }
 .toggle { color: var(--muted); font-size: 14px; display: flex; gap: 6px; align-items: center; }
 #hud { color: #8fa8a1; font-size: 12px; }
 @media (max-width: 1240px) { #hud { display: none; } }
 @media (max-width: 760px) {
   #bar { grid-template-columns: 1fr; gap: 8px; }
-  #pad-tools { gap: 5px; }
-  #pad-tools button { padding: 7px 9px; font-size: 13px; }
 }
 
-/* ---------- overlay primitives (page coordinates: 1000 x 1414) */
-.stroke { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.stroke.thick { stroke-width: 8; }
-.stroke.thin { stroke-width: 3; stroke-dasharray: 6 6; }
-.tone-error { stroke: var(--error); color: var(--error); }
-.tone-ok { stroke: var(--ok); color: var(--ok); }
-.tone-hint { stroke: var(--hint); color: var(--hint); }
-.tone-fill-error { fill: var(--error); }
-.tone-fill-ok { fill: var(--ok); }
-.tone-fill-hint { fill: var(--hint); }
-.draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 0.6s ease-out forwards; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-.hl { opacity: 0.18; }
-.ghost { font-family: Caveat, "Segoe Print", "Comic Sans MS", cursive; font-weight: 700; opacity: 0.62; }
-.note-text { font-family: "Mona Sans", system-ui, sans-serif; font-size: 34px; font-weight: 600; fill: white; stroke: none; }
-.note-bg { fill: currentColor; opacity: 0.92; }
-.note { animation: pop 0.35s ease-out; transform-box: fill-box; }
-@keyframes pop { from { opacity: 0; } }
 @media (max-height: 500px) and (orientation: landscape) { .panel { padding-top: 12px; padding-bottom: 16px; } .panel h1 { font-size: 19svh; max-width: none; padding-top: 0; } .panel p { margin: 24px 0 14px; font-size: 17px; } }

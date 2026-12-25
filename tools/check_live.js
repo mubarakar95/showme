@@ -11,10 +11,6 @@ const checks = {
     await page.locator(".tut-stage canvas").waitFor({ timeout: 60000 });
     await page.locator(".tut-head", { hasText: "AC" }).first().waitFor({ timeout: 60000 });
   },
-  "the maths page, with the example checked by the reader in the browser": async (page) => {
-    await page.goto(base + "/homework.html"); await page.locator("#write-btn:enabled").click({ timeout: 120000 }); await page.locator('[data-pad="example"]').click();
-    await page.locator("#items > *").first().waitFor({ state: "attached", timeout: 60000 }); fine((await page.locator("#say").textContent()).trim(), "it says nothing");
-  },
   "the phone app": async (page) => { await page.goto(base + "/app/"); await page.getByText("ShowMe").first().waitFor({ timeout: 60000 }); fine((await page.request.get(base + "/app/sw.js")).ok(), "no service worker"); },
   "the writer's status": async (page) => { const r = await (await page.request.get(base + "/api/status")).json(); fine(r.up === true && Array.isArray(r.days), JSON.stringify(r)); await page.goto(base + "/status.html"); await page.locator("h1", { hasText: /working|allowance/ }).waitFor(); },
 };

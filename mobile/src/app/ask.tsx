@@ -31,7 +31,7 @@ export default function Ask() {
         {job && busy ? <Bench key={job.question} job={job} paper={paper} top={inset.top + BAR} round={words.dark} beside={beside} /> : !beside && <View style={{ height: inset.top + BAR }} />}
         <View style={styles.fill}>
         <ScrollView style={styles.fill} contentContainerStyle={[styles.body, beside && { paddingTop: inset.top + BAR }]}>
-          {!job ? <><T size="display">Nothing is being written</T><Button title="Open the library" onPress={() => back("/")} /></> : (
+          {!job ? <><T size="display">Nothing is being written</T><Button title="Open the library" onPress={() => back()} /></> : (
             <>
               {busy && <Mark size={58} working />}
               <T size="display" accessibilityRole="header">{called(job)}</T>
@@ -45,11 +45,11 @@ export default function Ask() {
         {job && job.state !== "done" && (
           <View style={[styles.controls, { paddingBottom: Math.max(inset.bottom, 16) }]}>
             {job.state === "over" && <Button title="Try again" icon="refresh" onPress={() => write(job.question)} style={styles.fill} />}
-            <Button title={job.state === "writing" ? "Stop" : "Back to the library"} look="plain" onPress={() => { stop(); back("/"); }} style={styles.fill} />
+            <Button title={job.state === "writing" ? "Stop" : "Back to the library"} look="plain" onPress={() => { stop(); back(); }} style={styles.fill} />
           </View>
         )}
         </View>
-        <Colours of={busy ? on : words}><View style={[styles.bar, { top: inset.top }]}><IconButton icon="chevron-back" label="Back" onPress={() => back("/")} /></View></Colours>
+        <Colours of={busy ? on : words}><View style={[styles.bar, { top: inset.top }]}><IconButton icon="chevron-back" label="Back" onPress={() => back()} /></View></Colours>
       </View>
     </Colours>
   );

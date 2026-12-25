@@ -19,7 +19,7 @@
       <thead><tr><th>Day (UTC)</th><th>Questions</th><th>Of these, already written</th><th>Allowance used up</th><th>Model busy</th><th>Seconds per call</th></tr></thead>
       <tbody></tbody>
     </table></div>
-    <p class="fine">Counted by the site itself, without the questions or who asked them. The ready tutorials and the maths checker don't need the language model, so those questions aren't in the table.</p>
+    <p class="fine">Counted by the site itself, without the questions or who asked them. The ready tutorials don't need the language model, so those questions aren't in the table.</p>
   </main>
   <script>
     (async () => {
@@ -28,8 +28,8 @@
         const { days, model } = await fetch("api/status").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
         const today = new Date().toISOString().slice(0, 10), d = days.find((x) => x.day === today), out = d && d.used_up > 0;
         document.querySelector(".status").classList.toggle("out", out); now.textContent = out ? "Today's allowance is used up" : "It's working";
-        more.textContent = (out ? "The language model runs on a free daily allowance, which starts again at midnight UTC. The ready tutorials, the maths checker and anything written in the last two weeks still work."
-          : "The tutorials, the maths checker and the language model are up.") + ` New tutorials are written by ${model.split("/").pop()}.`;
+        more.textContent = (out ? "The language model runs on a free daily allowance, which starts again at midnight UTC. The ready tutorials and anything written in the last two weeks still work."
+          : "The tutorials and the language model are up.") + ` New tutorials are written by ${model.split("/").pop()}.`;
         const table = document.querySelector("table"), body = table.tBodies[0];
         for (const x of days) {
           const row = body.insertRow();
@@ -37,7 +37,7 @@
         }
         table.hidden = !days.length;
       } catch {
-        document.querySelector(".status").classList.add("out"); now.textContent = "The language model can't be reached"; more.textContent = "The ready tutorials and the maths checker still work.";
+        document.querySelector(".status").classList.add("out"); now.textContent = "The language model can't be reached"; more.textContent = "The ready tutorials still work.";
       }
     })();
   </script>

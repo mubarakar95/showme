@@ -4,11 +4,9 @@
 
   index.html      the front page (web/site/index.html)
   ask.html        the chat, answering from the library
-  homework.html   the maths checker: the same Python as the server's, running in the visitor's browser
   app/            with --app mobile/dist: the phone app (cd mobile && npm run site makes it)
 
-Python for the browser (Pyodide) and ONNX Runtime Web come from a public CDN when the homework page first needs them;
---cdn points somewhere else, for tests.
+Python for the browser (Pyodide) comes from a public CDN when a question first needs it; --cdn points somewhere else, for tests.
 """
 from __future__ import annotations
 
@@ -30,7 +28,6 @@ WEB = ROOT / "web"
 WRITER = "https://showme-writer.mubarakar95.workers.dev"          # writer/ on Cloudflare; with "" the website only answers from its library
 REPO = "https://github.com/mubarakar95/showme"
 CODE_IS_PUBLIC = False                                             # when it is, the website links to it
-ENGINE = json.loads((ROOT / "tools" / "engine_files.json").read_text())      # the phone app packs the same (mobile/scripts/sync.mjs)
 PLANNER = json.loads((ROOT / "tools" / "planner_files.json").read_text())    # what writes a tutorial in the browser (web/site/planner.js), and in the app
 UNKNOWN = ("That one isn't in the library. This website only plays the tutorials below; run ShowMe yourself with a language "
            "model connected and it takes any request. These are ready to play now:")
@@ -141,16 +138,14 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
         raise SystemExit(f"{out} exists and isn't an earlier build of the site")
     shutil.rmtree(out, ignore_errors=True)
     static = out / "static"
-    shutil.copytree(WEB, static, ignore=shutil.ignore_patterns("site", "*.html", "cook.*"))
-    for f in ("api.js", "planner.js", "local.js", "worker.js", "home.js", "site.css"):
+    shutil.copytree(WEB, static, ignore=shutil.ignore_patterns("site", "*.html", "cook.*", "style.css"))
+    for f in ("api.js", "planner.js", "home.js", "site.css"):
         shutil.copy(WEB / "site" / f, static / f)
     shutil.copytree(WEB / "site" / "media", static / "media")
-    shutil.copy(ROOT / "models" / "ocr.onnx", static / "ocr.onnx")
-    for f in ("worker.js", "planner.js") if cdn else ():
-        (static / f).write_text((static / f).read_text().replace('"https://cdn.jsdelivr.net/"', json.dumps(cdn)))
+    if cdn:
+        (static / "planner.js").write_text((static / "planner.js").read_text().replace('"https://cdn.jsdelivr.net/"', json.dumps(cdn)))
     (static / "library.json").write_text(json.dumps(library(writer), ensure_ascii=False, separators=(",", ":")))
     (static / "things.json").write_text(json.dumps(ready_things(), ensure_ascii=False, separators=(",", ":")))
-    pack(static / "engine.zip", ENGINE)
     pack(static / "planner.zip", PLANNER)
     if app:
         shutil.copytree(app, out / "app", ignore=shutil.ignore_patterns("404.html", "metadata.json"))
@@ -164,16 +159,12 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
     asking = [("These are ready to watch.", "These are ready to watch. Ask for anything else and a language model writes it, in about a minute. Your question is sent to it.")] if writer else []
     (out / "ask.html").write_text(page(WEB / "chat.html", [*asking,
         ('<a class="brand" href="/chat"', '<a class="brand" href="./"'), ('"/static/site/media/', '"/static/media/'),
-        ('<a href="/cook">Live camera</a>', '<a href="homework.html">Maths checker</a>')]))
+        ('<a href="/cook">Live camera</a>', '<a href="./#how">How it works</a>')]))
     if writer:
         shutil.copy(WEB / "site" / "status.html", out / "status.html")
-    (out / "homework.html").write_text(page(WEB / "index.html", [
-        ('<a class="home" href="/chat"', '<a class="home" href="./"'), ('"/static/site/media/', '"/static/media/'),
-        ('<p class="small" id="start-err"></p>', '<p class="small" id="start-err"></p>\n      <p class="private">Runs in your browser. '
-         "What you write, and what your camera sees, stays on your device.</p>"),
-        ('  <script src="/static/pad.js"></script>', '  <script src="/static/local.js"></script>\n  <script src="/static/pad.js"></script>')]))
     (out / ".nojekyll").touch()
     (out / "_headers").write_text(HEADERS)
+    (out / "_redirects").write_text("/homework / 301\n/homework.html / 301\n")              # the maths checker has moved out of ShowMe
     return out
 
 
@@ -185,7 +176,7 @@ if __name__ == "__main__":
     ap.add_argument("--prompts", metavar="FILE", help="only write prompts.json there: the writer keeps it as writer/src/prompts.json")
     ap.add_argument("--writer", default=WRITER, help="the address of writer/, for tests")
     ap.add_argument("--app", type=Path, metavar="DIR", help="put the phone app on the site: mobile/dist, which npm run site makes")
-    ap.add_argument("--cdn", help="where Pyodide and ONNX Runtime Web are, instead of cdn.jsdelivr.net")
+    ap.add_argument("--cdn", help="where Pyodide is, instead of cdn.jsdelivr.net")
     a = ap.parse_args()
     if a.library:
         Path(a.library).write_text(json.dumps(library(), ensure_ascii=False, separators=(",", ":")) + "\n")

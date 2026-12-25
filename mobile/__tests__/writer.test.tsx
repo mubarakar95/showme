@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 
-import Library from "@/app/(tabs)/index";
+import Library from "@/app/index";
 import Ask from "@/app/ask";
 import TutorialScreen from "@/app/tutorial/[slug]";
 import type { Tutorial } from "@/lib/library";

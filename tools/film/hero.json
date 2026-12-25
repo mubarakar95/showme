@@ -1,0 +1,8 @@
+{
+  "size": 1440, "fps": 30, "seconds": 4.2, "waits": 2.6,
+  "films": [
+    { "name": "tap", "title": "Fix a dripping tap", "said": "Dripping tap", "ask": "My tap is dripping", "back": { "8": 2 } },
+    { "name": "bow-tie", "title": "Tie a bow tie", "said": "Bow tie", "ask": "I need to tie a bow tie" },
+    { "name": "pancakes", "title": "Make pancakes", "said": "Pancakes", "ask": "How do I flip a pancake" }
+  ]
+}

@@ -1,4 +1,3 @@
-import { Caveat_700Bold } from "@expo-google-fonts/caveat";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -7,30 +6,25 @@ import { useEffect } from "react";
 import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { EngineProvider } from "@/lib/engine";
 import { FONTS, useTheme } from "@/lib/theme";
 import { WriterProvider } from "@/lib/writer";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function Layout() {
-  const c = useTheme(), [loaded, failed] = useFonts({ ...FONTS, Caveat_700Bold }), ready = loaded || !!failed;
+  const c = useTheme(), [loaded, failed] = useFonts(FONTS), ready = loaded || !!failed;
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   if (!ready) return null;
   return (
     <GestureHandlerRootView style={styles.fill}>
-      <EngineProvider>
-        <WriterProvider>
-          <StatusBar style="auto" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="ask" />
-            <Stack.Screen name="tutorial/[slug]" />
-            <Stack.Screen name="write" options={{ gestureEnabled: false }} />
-            <Stack.Screen name="photo" />
-          </Stack>
-        </WriterProvider>
-      </EngineProvider>
+      <WriterProvider>
+        <StatusBar style="auto" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="ask" />
+          <Stack.Screen name="tutorial/[slug]" />
+        </Stack>
+      </WriterProvider>
     </GestureHandlerRootView>
   );
 }

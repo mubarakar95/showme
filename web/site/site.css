@@ -40,9 +40,9 @@ input:not([type]) { font: 550 18px "Mona Sans", system-ui, sans-serif; color: va
 .ask form:focus-within { outline: 3px solid var(--ink); }
 .ask input { flex: 1; border: 0; background: none; padding: 0 20px; font-size: 19px; outline: 0; } .ask input::placeholder { color: #5b716c; opacity: 1; } .ask button { min-height: 52px; padding: 0 26px; }
 .scene { position: relative; margin-right: calc(var(--side) * -1); min-height: 260px; }
-.scene::before { content: ""; position: absolute; left: 50%; top: 47%; width: min(84%, 74svh); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: color-mix(in oklab, var(--bg, var(--peach)), #fff 34%); transition: background-color 0.9s; }
-.scene canvas, .scene img { position: absolute; inset: -60px 0 0; width: 100%; height: calc(100% + 60px); object-fit: contain; -webkit-mask: linear-gradient(90deg, transparent, #000 16%); mask: linear-gradient(90deg, transparent, #000 16%); transition: opacity 0.5s, transform 0.9s var(--out); }
-.scene canvas { opacity: 0; transform: translateY(5%) scale(0.96); } .scene canvas.on { opacity: 1; transform: none; } .live img { opacity: 0; }
+.scene.own::before { content: ""; position: absolute; left: 50%; top: 47%; width: min(84%, 74svh); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: color-mix(in oklab, var(--bg, var(--peach)), #fff 34%); transition: background-color 0.9s; }
+.scene :is(canvas, img, video) { position: absolute; inset: -76px 0 0; width: 100%; height: calc(100% + 76px); object-fit: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 18%), linear-gradient(transparent 44px, #000 150px 91%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 18%), linear-gradient(transparent 44px, #000 150px 91%, transparent); mask-composite: intersect; transition: opacity 0.7s; }
+.scene :is(canvas, video) { opacity: 0; } .scene .on { opacity: 1; } .live img { opacity: 0; } .scene canvas { object-fit: contain; }
 .now { position: absolute; z-index: 2; left: 50%; bottom: 14px; translate: -50% 0; width: max-content; max-width: min(92%, 460px); padding: 11px 18px; border-radius: 18px; background: var(--ink); color: var(--white); font-size: 16px; line-height: 1.35; font-weight: 500; text-wrap: balance; text-align: center; } .now b { font-weight: 750; margin-right: 0.35em; }
 .reel { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(8px, 1.4vw, 22px); padding: 10px 0 14px; z-index: 2; }
 .reel button { position: relative; justify-content: start; min-height: 52px; padding: 8px 0 0; border-radius: 0; background: linear-gradient(90deg, var(--ink) calc(var(--k, 0) * 100%), color-mix(in oklab, var(--ink) 22%, transparent) 0) 0 0 / 100% 4px no-repeat; color: var(--ink); font-size: clamp(14px, 1.2vw, 17px); font-weight: 600; opacity: 0.72; overflow: hidden; }
@@ -90,12 +90,6 @@ input[type="range"]::-moz-range-thumb { width: 34px; height: 34px; border-radius
 .jobs a:focus-visible { outline: 5px solid var(--white); outline-offset: -9px; border-radius: 0; }
 .jobs .all { display: grid; place-items: center; text-align: center; background: var(--white); color: var(--ink); } .jobs .all b { font-size: clamp(34px, 5vw, 84px); line-height: 0.85; font-weight: 800; font-stretch: 75%; letter-spacing: -0.035em; transition: transform 0.4s var(--out); } .jobs .all:hover b { transform: scale(1.08) rotate(-2deg); }
 
-/* ---------- the maths: a sheet from an exercise book */
-.maths { --bg: #f6faf7; display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 24px 5vw; align-items: center; padding: clamp(64px, 9vw, 140px) var(--side); background-image: linear-gradient(90deg, transparent calc(var(--side) - 14px), #eab3ac 0 calc(var(--side) - 12px), transparent 0), repeating-linear-gradient(transparent 0 46px, #cfe1ea 0 48px); overflow: hidden; }
-.maths h2 { font-size: clamp(50px, 6.6vw, 116px); } .maths p { margin-top: 20px; max-width: 46ch; background: #f6faf7; box-shadow: 0 0 0 6px #f6faf7; } .maths .button { margin-top: 32px; }
-.maths svg { width: 100%; overflow: visible; }
-.maths path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; } .maths svg.on path { animation: write var(--d) linear var(--w) forwards; } @keyframes write { to { stroke-dashoffset: 0; } }
-
 /* ---------- how */
 .how { --bg: var(--sage); padding: clamp(64px, 9vw, 140px) 0 0; } .how h2 { padding: 0 var(--side); max-width: 1500px; }
 .how ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(40px, 6vw, 90px); }
@@ -131,7 +125,7 @@ footer h2 { font-size: min(18.4vw, 44svh); } footer .button { margin: 36px 0 64p
 
 /* headings come up from under their line as they are scrolled to, where the browser can do that by itself */
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
-  :is(.over, .maths, .how, .phone, .results, .built) h2 { animation: up linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; } @keyframes up { from { transform: translateY(0.45em) rotate(1.6deg); transform-origin: 0 100%; } }
+  :is(.over, .how, .phone, .results, .built) h2 { animation: up linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; } @keyframes up { from { transform: translateY(0.45em) rotate(1.6deg); transform-origin: 0 100%; } }
   .jobs li { animation: tile linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; } @keyframes tile { from { transform: translateY(22%); } }
 } }
 
@@ -142,14 +136,14 @@ footer h2 { font-size: min(18.4vw, 44svh); } footer .button { margin: 36px 0 64p
   .pin h2 { font-size: 17vw; top: 84px; } .count { font-size: 60svh; top: 4svh; } .steps { width: auto; right: var(--side); }
   .words { right: var(--side); max-width: none; } .words p { font-size: 16px; margin-top: 10px; }
   .find { flex-wrap: wrap; gap: 10px; } .find input:not([type]) { flex: 1; width: auto; } .apart { width: 100%; margin: 0; order: -1; } .apart input { flex: 1; } .find p { width: 100%; font-size: 15px; } .find p:empty { display: none; }
-  .over, .maths, .phone { grid-template-columns: minmax(0, 1fr); } .jobs ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .jobs a { aspect-ratio: 8 / 7.6; font-size: 16px; } .jobs span { left: 12px; top: 11px; right: 12px; } .jobs small { display: none; }
-  .maths svg { width: 100%; } .hold { padding-top: 24px; }
+  .over, .phone { grid-template-columns: minmax(0, 1fr); } .jobs ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .jobs a { aspect-ratio: 8 / 7.6; font-size: 16px; } .jobs span { left: 12px; top: 11px; right: 12px; } .jobs small { display: none; }
+  .hold { padding-top: 24px; }
 }
 @media (max-width: 640px) { .how ol, .built ul, .results ul { grid-template-columns: minmax(0, 1fr); } .say q { font-size: 16vw; } .built ul { gap: 32px; } }
 @media (max-width: 860px) and (orientation: portrait), (max-width: 560px) {       /* one under the other */
   .hero { grid-template: auto minmax(240px, 1fr) auto / minmax(0, 1fr); padding-top: 68px; min-height: 100svh; } .hero .ask { padding: 0 0 6px; } .hero h1 { font-size: min(19.4vw, 15svh); }
   .ask p { margin: 12px 0 16px; font-size: 17px; max-width: none; } .ask form { max-width: none; } .ask input { font-size: 17px; padding: 0 16px; } .ask button { padding: 0 20px; font-size: 17px; }
-  .scene { margin: 0 calc(var(--side) * -1); } .scene canvas, .scene img { inset: 0; height: 100%; -webkit-mask: none; mask: none; } .scene::before { width: min(78%, 44svh); top: 45%; } .now { font-size: 15px; bottom: 6px; }
+  .scene { margin: 0 calc(var(--side) * -1); } .scene :is(canvas, img, video) { inset: 0; height: 100%; -webkit-mask: linear-gradient(transparent, #000 9% 91%, transparent); mask: linear-gradient(transparent, #000 9% 91%, transparent); } .scene.own::before { width: min(78%, 44svh); top: 45%; } .now { font-size: 15px; bottom: 6px; }
   .reel { gap: 7px; } .reel button { min-height: 44px; } .reel button:not([aria-pressed="true"]) span { display: none; } .reel button[aria-pressed="true"] span { overflow: visible; } .reel button { overflow: visible; } .reel button:nth-child(n + 4)[aria-pressed="true"] { justify-content: end; }
 }
 @media (max-height: 560px) and (orientation: landscape) { .hero { padding-top: 58px; } .hero h1 { font-size: min(10vw, 26svh); } .hero .ask { padding: 6px 0; } .now b { display: none; } .now { font-size: 14px; padding: 8px 14px; } }
