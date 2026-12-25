@@ -140,11 +140,11 @@ class Player {
   // names with a line to the thing they name, a clock for waiting, a tick when it is done
   overlay(w, h, wide) {
     const S = this.svg, k = clamp(w / 800, this.paper ? 0.8 : 0.62, this.paper ? 1 : 1.15), text = this.paper && wide ? this.q(".tut-caption").getBoundingClientRect() : null, own = text && this.q(".tut-stage").getBoundingClientRect(); S.replaceChildren(); S.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const fs = 17 * k, boxes = [];
+    const fs = 17 * k, boxes = [], top = text ? 62 : 8;        // on a sheet the menu is above
     for (const [i, l] of this.stage.labels.entries()) {
-      const v = this.stage.project(l.v), x = v.x * w, y = v.y * h; if (!v.ok || x < 4 || y < 4 || x > w - 4 || y > h - 4) continue;
+      const v = this.stage.project(l.v), x = v.x * w, y = v.y * h; if (!v.ok || x < 4 || y < top - 4 || x > w - 4 || y > h - 4) continue;
       const tw = l.text.length * fs * 0.56 + 20 * k, th = fs * 1.75, right = i > 0;     // what is worked on: left; the tool: right
-      let bx = clamp(x + (right ? 70 : -70) * k - (right ? 0 : tw), 8, w - tw - 8), by = clamp(y - (right ? 66 : 92) * k, 8, h - th - 8);
+      let bx = clamp(x + (right ? 70 : -70) * k - (right ? 0 : tw), 8, w - tw - 8), by = clamp(y - (right ? 66 : 92) * k, top, h - th - 8);
       for (const b of boxes) if (bx < b.x + b.w + 6 && bx + tw > b.x - 6 && by < b.y + th + 6 && by + th > b.y - 6) by = b.y > h / 2 ? b.y - th - 8 : b.y + th + 8;
       if (text && by < text.bottom - own.top + 12 && bx < text.right - own.left + 12) bx = Math.min(w - tw - 8, text.right - own.left + 12);
       boxes.push({ x: bx, y: by, w: tw });

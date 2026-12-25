@@ -161,7 +161,7 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
     front = home((WEB / "site" / "index.html").read_text(), writer=bool(writer), app=bool(app), code=CODE_IS_PUBLIC)
     shutil.copytree(WEB / "site" / "jobs", static / "jobs")
     (out / "index.html").write_text(front)
-    asking = [("These are ready to watch.", "These are ready to watch. Ask for anything else and a language model writes it, in about half a minute. Your question is sent to it.")] if writer else []
+    asking = [("These are ready to watch.", "These are ready to watch. Ask for anything else and a language model writes it, in about a minute. Your question is sent to it.")] if writer else []
     (out / "ask.html").write_text(page(WEB / "chat.html", [*asking,
         ('<a class="brand" href="/chat">', '<a class="brand" href="./">'), ('"/static/site/media/', '"/static/media/'),
         ('<a href="/cook">Live camera</a>', '<a href="homework.html">Maths checker</a>')]))

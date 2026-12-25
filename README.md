@@ -14,7 +14,7 @@ job out in 3D.
 - **Checks handwritten maths.** Write an equation on paper in front of a camera, on the screen, or in a photo. It circles the
   first wrong line and writes the right one beside it. The marks stay on the paper while the paper moves.
 - **Shows how to do a job.** Ask "my tap is dripping" and hands do it in 3D, one step at a time. 59 jobs play at once, from
-  an AC that isn't cooling to a bow tie. For [anything else](docs/GUIDE.md#any-request) a language model writes the steps, in about half a minute,
+  an AC that isn't cooling to a bow tie. For [anything else](docs/GUIDE.md#any-request) a language model writes the steps, in about a minute,
   and names what each one does; 335 ready-made things with parts that move act it out, and what is not among them is put together from the model's description.
 - **Follows a cook** through a recipe and says when a step is skipped or early. This part works on simulated cooks and
   **not yet on real video**, see below.

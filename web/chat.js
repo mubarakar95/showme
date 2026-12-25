@@ -37,19 +37,20 @@ const address = (text) => { const url = Object.assign(new URL(location.href), { 
 // The hand of the logo counts, three lines say how far it is, the steps can be read as soon as they are written, and next to them the things
 // that are spoken of turn round: the ready-made ones, or a paper plane when there are none.
 const HAND = `<svg class="counting" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="palm"><path d="M-9-24H73V48H-9z"/></clipPath></defs><g fill="currentColor"><g clip-path="url(#palm)"><rect class="f2" x="27.3" y="0" width="11" height="80" rx="5.5"/><rect class="f3" x="39.6" y="3" width="11" height="80" rx="5.5"/><rect class="f4" x="51.9" y="11" width="10.1" height="80" rx="5"/></g><path d="M14 45.5h48c0 10-6.5 16.5-16.5 16.5H32c-6.2 0-10.8-2.2-14.6-7L3.6 40.6a5.7 5.7 0 0 1 8.6-7.5L14 35z"/></g><rect class="f1" x="14" y="2" width="12" height="48" rx="6"/></svg>`;
-const PHASES = [["Writing the steps", "A language model does this. Half a minute is usual."], ["Making the things", ""], ["Setting the scene", ""]];
+const PHASES = [["Writing the steps", "A language model does this. About a minute is usual."], ["Making the things", ""], ["Setting the scene", ""]];
 
 function waiting(text) {
   const s = put("thinking", paper(text)), say = make("div", "say"), h = make("h2", "", text), list = make("ol", "phases"), bench = make("div", "bench"), canvas = make("canvas"), tag = make("p", "tag"), live = make("p", "unseen"); live.setAttribute("role", "status"); bench.setAttribute("aria-hidden", "true"); h.classList.toggle("long", text.length > 44);
   const lines = PHASES.map(([name, note]) => { const li = make("li"); li.append(make("b", "", name), make("span", "", note)); list.append(li); return li; });
   say.innerHTML = HAND; say.append(h, list, live); bench.append(canvas, tag); s.append(say, bench); let at = -1;
   const phase = (k, note) => { if (k !== at) { at = k; live.textContent = PHASES[k][0]; lines.forEach((li, j) => { li.className = j < k ? "done" : j === k ? "now" : ""; }); } if (note) lines[k].lastChild.textContent = note; };
+  setTimeout(() => { if (at === 0) phase(0, "Still writing. A long job, or a busy hour, can take two."); }, 60000);
   phase(0); const show = turntable(s, canvas, tag, paper(text)); show(text);
   return {
     s, slow: () => phase(0, "It isn't in the library, so a language model writes it. That can take a few minutes."),
     tell(t) {                                               // how far it is (the website says so, the server doesn't)
       if (t.of !== undefined) { if (t.built < t.of) phase(1, `${t.built} of ${t.of} done`); else { phase(1, `${t.of} of ${t.of} done`); phase(2); } lines[1].style.setProperty("--k", t.of ? t.built / t.of : 1); }
-      if (t.steps) { h.textContent = t.title; h.classList.toggle("long", t.title.length > 44); const ol = make("ol", "draft"); t.steps.forEach((x, i) => { const li = make("li", "", x); li.style.setProperty("--i", i); ol.append(li); }); lines[0].after(ol); lines[0].lastChild.textContent = `${t.steps.length} steps`; s.classList.add("drafted"); show([t.title, ...t.steps].join(". ")); }
+      if (t.steps) { s.style.setProperty("--bg", paper(t.title).bg); h.textContent = t.title; h.classList.toggle("long", t.title.length > 44); const ol = make("ol", "draft"); t.steps.forEach((x, i) => { const li = make("li", "", x); li.style.setProperty("--i", i); ol.append(li); }); lines[0].after(ol); lines[0].lastChild.textContent = `${t.steps.length} steps`; s.classList.add("drafted"); show([t.title, ...t.steps].join(". ")); }
     },
   };
 }
@@ -68,7 +69,7 @@ function turntable(s, canvas, tag, colour) {
   return async (text) => {
     try {
       all ??= await things(); if (!s.isConnected) return; const said = spoken(all, text).slice(0, 8), fresh = said.filter((t) => !list.includes(t)); if (fresh.length) { const first = !list.length; list = said; if (first) await next(); else k = -1; }
-      if (!list.length && !plane) plane = await (await import("./tut/round.js")).Round.create(colour);
+      if (!list.length && !plane) plane = await (await import("./tut/round.js")).Round.create(colour, 1.5);
     } catch { /* no WebGL: the words are enough */ }
   };
 }

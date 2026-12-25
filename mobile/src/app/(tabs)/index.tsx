@@ -57,7 +57,7 @@ export default function Library() {
               <Icon name="create-outline" size={21} color={c.accent} />
               <View style={styles.fill}>
                 <T size="label" color={c.accent}>Write it for me</T>
-                <T size="small" soft>A language model writes the steps in about half a minute. Your question is sent to it.</T>
+                <T size="small" soft>A language model writes the steps in about a minute. Your question is sent to it.</T>
               </View>
             </Pressable>
           )}

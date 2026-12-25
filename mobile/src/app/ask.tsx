@@ -35,7 +35,7 @@ export default function Ask() {
                   <View style={styles.steps}>
                     {job.steps.map((s, i) => <View key={i} style={styles.line}><T size="label" color={c.soft} style={styles.number}>{i + 1}</T><T style={styles.fill}>{s}</T></View>)}
                   </View>
-                ) : <T soft>This one isn't in the library, so a language model writes it. It takes about half a minute, and you can look at something else meanwhile.</T>}
+                ) : <T soft>This one isn't in the library, so a language model writes it. It takes about a minute, and you can look at something else meanwhile.</T>}
               </>
             )}
             {job.state === "refused" && <Notice title="Leave this one to a professional"><T size="small" color={c.warnText}>{job.text}</T></Notice>}

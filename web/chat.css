@@ -32,7 +32,7 @@ button { font: 650 18px "Mona Sans", system-ui, sans-serif; letter-spacing: -0.0
 .tile.small { width: auto; aspect-ratio: auto; padding: 13px 20px; border-radius: 99px; font-size: 17px; transition: transform 0.35s var(--out); } .tile.small span { position: static; } .tile.small:hover { transform: rotate(-1.5deg) scale(1.04); }
 
 /* ---------- the sheet at the top */
-.sheet { position: relative; min-height: 100svh; background: var(--bg); overflow: hidden; animation: lay 0.45s var(--out) both; } @keyframes lay { from { opacity: 0; } }
+.sheet { position: relative; min-height: 100svh; background: var(--bg); transition: background-color 1s; overflow: hidden; animation: lay 0.45s var(--out) both; } @keyframes lay { from { opacity: 0; } }
 #answer:not(:empty) + .begin { padding-top: clamp(48px, 6vw, 88px); } #answer:not(:empty) + .begin h1 { font-size: clamp(44px, 6vw, 96px); } #answer:not(:empty) + .begin > p { margin: 14px 0 28px; }
 #earlier { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 0 var(--side) 28px; } #earlier::before { content: "Asked before"; font-weight: 650; margin-right: 6px; }
 
