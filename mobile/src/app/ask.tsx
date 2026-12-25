@@ -9,7 +9,7 @@ import { nearest } from "@/lib/library";
 import { Colours, mix, NIGHT, useSheet, useTheme } from "@/lib/theme";
 import { called, useWriter, type Job } from "@/lib/writer";
 import { EmbeddedPage } from "@/ui/EmbeddedPage";
-import { Hand } from "@/ui/Hand";
+import { Mark } from "@/ui/Logo";
 import { Button, buzz, Icon, IconButton, Notice, T } from "@/ui/kit";
 import { back, BAR } from "@/ui/Top";
 import { TutorialCard } from "@/ui/TutorialCard";
@@ -33,7 +33,7 @@ export default function Ask() {
         <ScrollView style={styles.fill} contentContainerStyle={[styles.body, beside && { paddingTop: inset.top + BAR }]}>
           {!job ? <><T size="display">Nothing is being written</T><Button title="Open the library" onPress={() => back("/")} /></> : (
             <>
-              {busy && <Hand size={58} counting />}
+              {busy && <Mark size={58} working />}
               <T size="display" accessibilityRole="header">{called(job)}</T>
               {busy && <Phases job={job} />}
               {job.state === "refused" && <Notice title="Leave this one to a professional"><T size="small">{job.text}</T></Notice>}

@@ -34,15 +34,17 @@ function link(text) {
 const address = (text) => { const url = Object.assign(new URL(location.href), { search: "", hash: "" }); if (text) url.searchParams.set("q", text); return url.href; };
 
 // ------------------------------------------------------------ the wait
-// The hand of the logo counts, three lines say how far it is, the steps can be read as soon as they are written, and next to them the things
+// The logo at work: the finger shows, then the other opening fills, which is your turn. Three lines say how far it is, the steps can be read as soon as they are written, and next to them the things
 // that are spoken of turn round: the ready-made ones, or a paper plane when there are none.
-const HAND = `<svg class="counting" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="palm"><path d="M-9-24H73V48H-9z"/></clipPath></defs><g fill="currentColor"><g clip-path="url(#palm)"><rect class="f2" x="27.3" y="0" width="11" height="80" rx="5.5"/><rect class="f3" x="39.6" y="3" width="11" height="80" rx="5.5"/><rect class="f4" x="51.9" y="11" width="10.1" height="80" rx="5"/></g><path d="M14 45.5h48c0 10-6.5 16.5-16.5 16.5H32c-6.2 0-10.8-2.2-14.6-7L3.6 40.6a5.7 5.7 0 0 1 8.6-7.5L14 35z"/></g><rect class="f1" x="14" y="2" width="12" height="48" rx="6"/></svg>`;
+const MARK = `<svg class="working" viewBox="0 0 60 60" aria-hidden="true"><defs><clipPath id="show"><path d="M60 12H18a6 6 0 0 0 0 12H60z"/></clipPath><clipPath id="do"><path d="M0 36H42a6 6 0 0 1 0 12H0z"/></clipPath></defs>
+  <path fill="currentColor" d="M18 0H48a12 12 0 0 1 12 12H18a6 6 0 0 0 0 12H42a18 18 0 0 1 0 36H12A12 12 0 0 1 0 48H42a6 6 0 0 0 0-12H18A18 18 0 0 1 18 0z"/><g clip-path="url(#show)"><g class="show"><path d="M80 12H18a6 6 0 0 0 0 12H80z"/><path class="nail" d="M18 14.4h5.2v7.2H18a3.6 3.6 0 0 1 0-7.2z"/></g></g>
+  <g clip-path="url(#do)"><path class="do" fill="currentColor" d="M-20 36H42a6 6 0 0 1 0 12H-20z"/></g></svg>`;
 const PHASES = [["Writing the steps", "A language model does this. About a minute is usual."], ["Making the things", ""], ["Setting the scene", ""]];
 
 function waiting(text) {
   const s = put("thinking", paper(text)), say = make("div", "say"), h = make("h2", "", text), list = make("ol", "phases"), bench = make("div", "bench"), canvas = make("canvas"), tag = make("p", "tag"), live = make("p", "unseen"); live.setAttribute("role", "status"); bench.setAttribute("aria-hidden", "true"); h.classList.toggle("long", text.length > 44);
   const lines = PHASES.map(([name, note]) => { const li = make("li"); li.append(make("b", "", name), make("span", "", note)); list.append(li); return li; });
-  say.innerHTML = HAND; say.append(h, list, live); bench.append(canvas, tag); s.append(say, bench); let at = -1;
+  say.innerHTML = MARK; say.append(h, list, live); bench.append(canvas, tag); s.append(say, bench); let at = -1;
   const phase = (k, note) => { if (k !== at) { at = k; live.textContent = PHASES[k][0]; lines.forEach((li, j) => { li.className = j < k ? "done" : j === k ? "now" : ""; }); } if (note) lines[k].lastChild.textContent = note; };
   setTimeout(() => { if (at === 0) phase(0, "Still writing. A long job, or a busy hour, can take two."); }, 60000);
   phase(0); tag.hidden = true;

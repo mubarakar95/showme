@@ -48,7 +48,8 @@ def hand(m, c):
     limb(m, "thumb", [-5, 2.4, 5], [-10.4, 1.9, -0.6], 2.7, c, face=[0, 1, 0])
     m.ball("thumb nail", (1.6, 0.4, 2), (-10.8, 3, -1), "#f2d3c4", "plastic", face=[0, 1, 0])
     m.cord("cut", [[1, 4.6, 0], [3, 4.7, 2], [4, 4.6, 5]], 0.5, "#b5282a", "skin", face=[0, 1, 0])
-    m.fault("cut")
+    m.cord("splinter", [[-1.6, 4.4, 1.4], [-0.6, 5, 0], [0.4, 5.8, -1.6]], 0.42, "#6b4a2b", "wood", face=[0, 1, 0])
+    m.fault("cut", "splinter")
 
 
 @thing("head", r"((my|own|bleeding|blocked|left|right|sore) )*(head|face|eyes?|eye ?(brows?|lashes|lids?)|nose|mouth|lips?|ears?|cheeks?|forehead|chin|beard|moustache|skin|neck|nose ?bleed)( (wound|make ?up|mask|wax|shape))?|make ?up", SKIN, "table")

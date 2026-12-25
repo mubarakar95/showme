@@ -1,0 +1,49 @@
+{
+"question": "change a duvet cover",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Change a duvet cover\",\n  \"kind\": \"other\",\n  \"intro\": \"This tutorial covers how to efficiently swap an old duvet cover for a clean one in about 5 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Avoid heavy lifting to prevent back strain.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"old cover\",\n      \"shape\": \"custom\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"duvet\",\n      \"shape\": \"custom\",\n      \"color\": \"#fdfefe\"\n    },\n    {\n      \"name\": \"new cover\",\n      \"shape\": \"custom\",\n      \"color\": \"#3498db\"\n    },\n    {\n      \"name\": \"pillow\",\n      \"shape\": \"custom\",\n      \"color\": \"#ecf0f1\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Unbutton or unzip the fasteners of the old cover\",\n      \"action\": \"open\",\n      \"uses\": [],\n      \"target\": \"old cover\",\n      \"part\": \"fasteners\",\n      \"result\": \"open\"\n    },\n    {\n      \"say\": \"Pull the old cover off the duvet\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"old cover\",\n      \"part\": \"whole\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Turn the new cover inside out\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"new cover\",\n      \"part\": \"whole\",\n      \"result\": \"other\",\n      \"becomes\": \"The fabric is reversed with the seams facing outward.\"\n    },\n    {\n      \"say\": \"Insert the duvet into the opening of the new cover\",\n      \"action\": \"insert\",\n      \"uses\": [],\n      \"target\": \"new cover\",\n      \"part\": \"opening\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Reach inside and grab the corners of the duvet\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"duvet\",\n      \"part\": \"corners\",\n      \"result\": \"other\",\n      \"becomes\": \"The corners are pulled toward the opening of the cover.\"\n    },\n    {\n      \"say\": \"Pull the new cover over the duvet to the opposite corners\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"new cover\",\n      \"part\": \"whole\",\n      \"result\": \"other\",\n      \"becomes\": \"The duvet is now fully encased within the cover.\"\n    },\n    {\n      \"say\": \"Turn the new cover right side out\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"new cover\",\n      \"part\": \"whole\",\n      \"result\": \"other\",\n      \"becomes\": \"The decorative pattern is now visible on the outside.\"\n    },\n    {\n      \"say\": \"Close the fasteners of the new cover\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"new cover\",\n      \"part\": \"fasteners\",\n      \"result\": \"closed\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "old cover",
+"text": "{\"same_as\": \"none\", \"body\": \"fabric\", \"size\": [200, 220, 1], \"color\": \"#ffffff\", \"finish\": \"cloth\", \"on\": \"floor\", \"parts\": [{\"name\": \"fasteners\", \"type\": \"zip\", \"side\": \"front\", \"at\": [50, 50], \"size\": [10, 80]}]}"
+},
+{
+"ask": "describe",
+"name": "duvet",
+"text": "{\"same_as\": \"bed\", \"body\": \"sack\", \"size\": [200, 240, 30], \"color\": \"#fdfefe\", \"finish\": \"cloth\", \"on\": \"floor\", \"parts\": [{\"name\": \"corners\", \"type\": \"other\", \"side\": \"front\", \"at\": [0, 100], \"size\": [10, 10]}]}"
+},
+{
+"ask": "change",
+"say": "Reach inside and grab the corners of the duvet",
+"text": "{\"change\": [{\"id\": \"corners\", \"at\": [-18.5, 52.0, 3.625], \"turn\": [5.0, 0.0, 0.0], \"width\": 5.5}] , \"gone\": []}"
+},
+{
+"ask": "describe",
+"name": "new cover",
+"text": "{\"same_as\": \"none\", \"body\": \"fabric\", \"size\": [240, 220, 1], \"color\": \"#3498db\", \"finish\": \"cloth\", \"on\": \"floor\", \"parts\": [{\"name\": \"opening\", \"type\": \"slot\", \"side\": \"bottom\", \"at\": [50, 0], \"size\": [60, 10]}, {\"name\": \"fasteners\", \"type\": \"zip\", \"side\": \"bottom\", \"at\": [50, 5], \"size\": [50, 2]}]}"
+},
+{
+"ask": "change",
+"say": "Turn the new cover inside out",
+"text": "{\"change\": [{\"id\": \"body\", \"at\": [0.0, 1.12, 0.03], \"turn\": [180.0, 0.0, 0.0]}, {\"id\": \"opening\", \"at\": [0.0, 0.77, 0.0], \"turn\": [270.0, 0.0, 0.0]}, {\"id\": \"fasteners\", \"at\": [-22.62, 2.0, 27.737], \"turn\": [0.0, 100.0, 0.0]}, {\"id\": \"fasteners_2\", \"at\": [-17.584, 2.0, -0.822], \"turn\": [0.0, 100.0, 0.0]}, {\"id\": \"fasteners_3\", \"at\": [-21.694, 2.0, 27.901], \"turn\": [0.0, 100.0, 0.0]}, {\"id\": \"fasteners_4\", \"at\": [-16.658, 2.0, -0.659], \"turn\": [0.0, 100.0, 0.0]}]}"
+},
+{
+"ask": "change",
+"say": "Pull the new cover over the duvet to the opposite corners",
+"text": "{\"change\": [{\"id\": \"body\", \"at\": [0.0, 15.0, 0.0], \"turn\": [0.0, 0.0, 0.0]}, {\"id\": \"opening\", \"at\": [0.0, 14.5, 0.0], \"turn\": [0.0, 0.0, 0.0]}], \"gone\": [\"fasteners\", \"fasteners_2\", \"fasteners_3\", \"fasteners_4\"]}"
+},
+{
+"ask": "change",
+"say": "Turn the new cover right side out",
+"text": "{\"change\": [{\"id\": \"body\", \"at\": [0.0, 15.0, 0.0], \"turn\": [180.0, 0.0, 0.0]}, {\"id\": \"opening\", \"at\": [0.0, 14.5, 0.0], \"turn\": [180.0, 0.0, 0.0]}], \"gone\": [\"body\", \"opening\" , \"body\", \"opening\" ]}"
+},
+{
+"ask": "change",
+"say": "Turn the new cover right side out",
+"text": "{\"change\": [{\"id\": \"body\", \"at\": [0.0, 15.0, 0.0], \"turn\": [180.0, 0.0, 0.0]}, {\"id\": \"opening\", \"at\": [0.0, 14.5, 0.0], \"turn\": [180.0, 0.0, 0.0]}], \"gone\": [\"body\", \"opening\", \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\" , \"opening_old_side_view_if\"  ] }"
+}
+]
+}

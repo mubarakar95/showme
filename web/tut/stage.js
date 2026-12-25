@@ -5,6 +5,7 @@ import * as T from "../vendor/three.bundle.js";
 import { build, V, euler, tex, mat, mesh, rng, canvasTex } from "./models.js";
 import { Hand, loadHands } from "./hand.js";
 import { timeline, flesh } from "./timeline.js";
+import { place } from "./place.js";
 
 const tutPumps = (S) => S.tl.objects.filter((o) => S.m[o.id].stand).map((o) => o.id);
 
@@ -65,12 +66,11 @@ export class Stage {
       const m = this.m[st.uses[0]], q = this.m[st.target]?.custom && this.m[st.target].anchors[st.at]; if (st.action !== "place" || m?.o.shape !== "bag" || !q?.size || m.grown) continue;
       const k = clamp((q.size * 0.85) / m.r, 1, 2.4); m.grown = true; m.g.scale.multiplyScalar(k); for (const c of m.g.children) c.scale.z *= 1.8; m.h *= k; m.r *= k; m.mouth?.multiplyScalar(k); m.grip.p?.multiplyScalar(k);
     }
-    this.layout(); this.room();
+    this.shown = {}; this.layout(); this.room();
     this.right = new Hand(hands[0], "right"); this.left = new Hand(hands[1], "left"); s.add(this.right.root, this.left.root);
     this.arrow = this.makeArrow(); s.add(this.arrow.ring, this.arrow.line);
     if (studio?.arrow) this.arrow.m.color.set(studio.arrow);
     if (studio?.sleeve) for (const h of [this.right, this.left]) { h.sleeve.material.color.set(studio.sleeve); h.sleeve.material.sheenColor.set(studio.sleeve).lerp(new T.Color("#fff"), 0.5); }
-    this.shown = {};
   }
 
   // ------------------------------------------------------------ where everything stands
@@ -115,18 +115,25 @@ export class Stage {
     this.width = x; this.big = big.filter(Boolean); this.host = host;
   }
 
+  // how far everything that lies or stands on the ground reaches, in any step; hung: the front of a piece of wall that a thing brings with it
+  reaches() {
+    const all = new T.Box3(), b = new T.Box3(), one = new T.Box3(); let hung = null;
+    for (let i = 0; i <= this.tl.steps.length; i++) {
+      if (i < this.tl.steps.length) this.state(i, 0); else this.state(i - 1, 1); this.at = null;
+      for (const m of Object.values(this.m)) { if (!m.g.visible) continue; m.g.updateWorldMatrix(true, true); one.makeEmpty();
+        m.g.traverseVisible((o) => { if (!o.isMesh || !o.geometry.attributes.position?.count) return; o.geometry.computeBoundingBox(); one.union(b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); if (o.userData.of === "wall" && !m.tool) hung = Math.max(hung ?? -99, b.max.z); });
+        if (one.min.y < 1.2) all.union(one);
+        if (m.back) { const c = m.g.position; all.expandByPoint(V(c.x - m.r - 1.5, 0, c.z)).expandByPoint(V(c.x + m.r, m.h + 1.5, c.z)); } }
+    }
+    if (all.isEmpty()) all.set(V(-2, 0, -2), V(2, 1, 2)); return { x0: all.min.x, x1: all.max.x, z0: all.min.z, z1: all.max.z, y1: all.max.y, hung };
+  }
+
   room() {
     const s = this.scene, wet = Object.values(this.m).filter((m) => m.hole), cooking = this.t.kind === "cooking" || this.t.scene === "kitchen" || wet.length > 0;
     const walls = Object.values(this.m).filter((m) => m.back), fl = Object.values(this.m).find((m) => m.floor)?.floor || { floor: "wood", outdoors: "road" }[this.t.scene], x0 = fl || this.studio ? -40 : -16, x1 = this.width + (fl || this.studio ? 40 : 16), front = fl || this.studio ? 40 : 4.3, back = walls.length ? -1.7 : this.studio ? -60 : fl === "road" ? -34 : -5.2, sh = new T.Shape();
     sh.moveTo(x0, -front); sh.lineTo(x1, -front); sh.lineTo(x1, -back); sh.lineTo(x0, -back); sh.closePath();
     for (const m of wet) { const c = this.rest[m.id].p, h = new T.Path(), w = m.hole.x, z = m.hole.z; for (let i = 0; i <= 64; i++) { const t = (i / 64) * Math.PI * 2, cx = Math.cos(t), sy = Math.sin(t), X = c.x + w * Math.sign(cx) * Math.abs(cx) ** (2 / 7), Y = -c.z + z * Math.sign(sy) * Math.abs(sy) ** (2 / 7); i ? h.lineTo(X, Y) : h.moveTo(X, Y); } sh.holes.push(h); }
-    if (this.studio) {                               // only what falls on the floor and the wall; the floor still hides what is under it
-      const dark = new T.ShadowMaterial({ color: this.studio.shadow || "#1a0f08", opacity: 0.36 }), hides = new T.MeshBasicMaterial({ colorWrite: false });
-      const flat = (g, at, up, hide) => { for (const m of hide ? [hides, dark] : [dark]) { const f = new T.Mesh(g, m); f.position.set(...at); if (up) f.rotation.x = -Math.PI / 2; if (m === hides) { f.renderOrder = -1; f.position.y -= 0.012; } else f.receiveShadow = true; s.add(f); } };
-      if (wet.length) flat(new T.ShapeGeometry(sh, 4), [0, 0, 0], true, true); else flat(new T.PlaneGeometry(160, 160), [this.width / 2, 0, 0], true, false);
-      if (walls.length) flat(new T.PlaneGeometry(160, 80), [this.width / 2, 40, back], false, false);
-      return;
-    }
+    if (this.studio) { s.add((this.place = place(this, this.reaches(), this.studio))); return; }
     const g = new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false, curveSegments: 4 }); g.rotateX(-Math.PI / 2); g.translate(0, -0.4, 0);
     const uv = g.attributes.uv, k = fl ? 0.1 : cooking ? 0.16 : 0.12; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k);
     const top = fl ? tex.floor(fl) : cooking ? new T.MeshPhysicalMaterial({ map: tex.stone(), roughness: 0.34, clearcoat: 0.25, clearcoatRoughness: 0.3 }) : new T.MeshPhysicalMaterial({ map: tex.wood("#b98a5a", "#6b4526"), roughness: 0.6 });
@@ -623,7 +630,7 @@ class Act {
     if (this.p > 0.36 && this.p < 0.88) { const top = held.g.position.y + held.h * 0.8, keep = this.floorBelow.bind(this); this.floorBelow = () => top; const r = rng(3); for (let k = 0; k < 22; k++) { const v = (this.p * 9 + r()) % 1, an = r() * 6.283, R = 0.35 + v * 0.55; S.fx.add(mesh(new T.SphereGeometry(0.028, 8, 6), mat.liquid("#d4edf4", 0.8), [s.x + R * Math.cos(an), top + 0.18 * Math.sin(v * 3.1) - v * v * 0.9, s.z + R * Math.sin(an)], [0, 0, 0], false)); } }
   }
   wipe() {
-    const { held, a, p, u, tm } = this; if (!held) return this.press(); const big = this.part ? clamp(this.part.size * 0.6, 0.1, 0.6) : tm.big && !this.st.at ? Math.min(1.1, (tm.custom ? tm.near : tm.r) * 0.5) : clamp(tm.r * 0.45, 0.18, 0.5), fd = tm.food, s1 = Math.abs(a.axis.x) > 0.8 ? V(0, 0, 1) : V(1, 0, 0), s2 = a.axis.clone().cross(s1).normalize();
+    const { held, a, p, u, tm } = this; if (!held) return this.press(); if (held.o.shape === "knife" && tm.custom && /stone|steel|sharpen|hone|strop/i.test(tm.o.name)) return this.saw(true); const big = this.part ? clamp(this.part.size * 0.6, 0.1, 0.6) : tm.big && !this.st.at ? Math.min(1.1, (tm.custom ? tm.near : tm.r) * 0.5) : clamp(tm.r * 0.45, 0.18, 0.5), fd = tm.food, s1 = Math.abs(a.axis.x) > 0.8 ? V(0, 0, 1) : V(1, 0, 0), s2 = a.axis.clone().cross(s1).normalize();
     const at = (v) => { const c = this.contact(); return pose(c.p.clone().addScaledVector(s1, big * Math.sin(v * Math.PI * 6)).addScaledVector(s2, big * 0.6 * Math.sin(v * Math.PI * 4)).add(V(0, fd ? -0.12 * Math.sin(v * Math.PI * 6) ** 2 : 0, 0)), c.q); };
     this.carry(this.above(1), at(0), at); this.markK = lin(u, 0, 0.9); this.others(lin(u, 0.35, 0.65));
     if (tm.parts.crater && this.B.parts[tm.id].crater === "yes" && p > 0.42 && p < 0.84) this.fall(a.p.clone().add(V(0, -0.1, 0.08)), a.p.y - 1.5, "#ece7dc", "grain");
@@ -643,7 +650,7 @@ class Act {
     this.a = S.anchor(st.target, st.at || "main"); this.a.axis = ax0; if (on && p < 0.32 && held) { this.a.p = this.inPart(m, c.n, S.partPose(m, c.n, c.to).p.clone().add(m.anchors[this.a.name].p.clone().applyQuaternion(S.partPose(m, c.n, c.to).q))).addScaledVector(ax0, rise); }
     if (off && carryK && held) this.a.p = this.inPart(m, c.n, S.partPose(m, c.n, c.from).p.clone().add(m.anchors[this.a.name].p.clone().applyQuaternion(S.partPose(m, c.n, c.from).q))).addScaledVector(ax0, rise);
     if (on && held) { const w = part.getWorldPosition(V()).add(V(0, 0.15, 0)); this.focus.c = this.inPart(m, c.n, S.partPose(m, c.n, c.to).p.clone()).addScaledVector(ax0, 0.2); this.bare(pose(w, new T.Quaternion()), { type: "pinch", r: 0.2, arm: V(0.6, 0.6, 0.8), axis: V(-1, 0, 0.1), p: V() }, 0.1, 0.32, "left"); }
-    this.wristAxis = ax0;
+    this.wristAxis = ax0; if (this.fits && this.focus.c.distanceTo(this.a.p) > this.focus.r) { this.focus.c.copy(this.a.p); this.focus.r = Math.max(this.focus.r, 2.2); }      // look where it goes, not where it lay
     if (held && held.food === undefined && held.tool) {
       const q0 = this.contact(), use = (v) => { const q = turn(ax0, hd).multiply(q0.q), lift = u < 1 && s > 0.68 ? 0.16 * Math.sin(Math.PI * lin(s, 0.68, 1)) : 0; return pose(this.a.p.clone().addScaledVector(ax0, lift * (held.useYaw !== undefined ? 1 : 0.3)).sub(held.tip.clone().applyQuaternion(q)), q); };
       this.wrist = hd * 0.8; this.carry(this.above(1.15), use(0), use);
@@ -779,8 +786,16 @@ class Act {
   }
   // a blade drawn along the place that is cut
   slit() {
+    if (this.held.o.shape === "knife") return this.saw();
     const { a, u, tm, part } = this, L = clamp((part ? part.size : tm.near) * 0.5, 0.12, 0.6), s1 = Math.abs(a.axis.x) > 0.8 ? V(0, 0, 1) : V(1, 0, 0), at = (v) => { const c = this.contact(); return pose(c.p.clone().addScaledVector(s1, L * Math.cos(v * Math.PI * 4)).addScaledVector(a.axis, 0.04 * (v > 0.98 ? 1 : 0)), c.q); };
     this.carry(this.above(1), at(0), at); this.others(u);
+  }
+  // a kitchen knife: edge down on top of the thing, to and fro and a little deeper each time; on a whetstone it lies nearly flat
+  saw(flat = false) {
+    const { a, u, tm, held } = this, top = V(a.p.x, tm.g.position.y + tm.h, tm.g.position.z), was = a.axis; a.axis = V(0, 1, 0); a.p = top;
+    const c = this.contact(), q = flat ? c.q.clone().multiply(euler(-70, 0, 0)) : c.q, along = V(1, 0, 0).applyQuaternion(c.q), over = V(1, 0, 0), deep = Math.min(0.5, tm.h * 0.45);
+    const at = (v) => pose(top.clone().sub(held.tip.clone().applyQuaternion(q)).addScaledVector(along, (flat ? 0.45 : 0.3) * Math.sin(v * Math.PI * (flat ? 6 : 8))).addScaledVector(over, flat ? Math.min(0.7, tm.r * 0.5) * Math.sin(v * Math.PI * 6 + 1) : 0).add(V(0, flat ? 0.02 : -deep * ease(clamp(v * 1.15, 0, 1)), 0)), q);
+    this.carry(pose(at(0).p.clone().add(V(0, 0.9, 0)), q), at(0), at); this.others(lin(u, 0.6, 1)); a.axis = was;
   }
   // scissors: two snips
   snip() {

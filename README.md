@@ -15,7 +15,7 @@ job out in 3D.
   first wrong line and writes the right one beside it. The marks stay on the paper while the paper moves.
 - **Shows how to do a job.** Ask "my tap is dripping" and hands do it in 3D, one step at a time. 59 jobs play at once, from
   an AC that isn't cooling to a bow tie. For [anything else](docs/GUIDE.md#any-request) a language model writes the steps, in about a minute,
-  and names what each one does; 335 ready-made things with parts that move act it out, and what is not among them is put together from the model's description.
+  and names what each one does; 356 ready-made things with parts that move act it out, and what is not among them is put together from the model's description.
 - **Follows a cook** through a recipe and says when a step is skipped or early. This part works on simulated cooks and
   **not yet on real video**, see below.
 
@@ -52,7 +52,7 @@ camera ──► FAST LOOP, every frame, 3 to 5 ms: find the page, keep the draw
 - **The 3D scenes are code**, not video. Laces, ties and ropes are followed as lines of fixed length, and the finished knot is
   identified by its Jones polynomial.
 - **The language model is checked, not trusted.** It names the step, the thing and the part; Python works out the movement and says in
-  words what it can't draw. Its [109 saved answers](docs/GUIDE.md#how-the-written-tutorials-are-measured) are drawn again to see what a change does to them.
+  words what it can't draw. Its [134 saved answers](docs/GUIDE.md#how-the-written-tutorials-are-measured) are drawn again to see what a change does to them.
 - **It looks after itself.** [Every push](.github/workflows/checks.yml) runs the tests, draws every 3D scene in a browser and starts the server's container; the live
   site is opened once a day, and [says itself](https://showme-writer.mubarakar95.workers.dev/status.html) how the last two weeks went.
 

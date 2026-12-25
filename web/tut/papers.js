@@ -9,6 +9,7 @@ export const PAPERS = {
   sage: { bg: "#b7dec3", sleeve: "#d4634b", arrow: "#c9432c", shadow: "#15402a" },
   sand: { bg: "#dedbcb", sleeve: "#3d6fae", arrow: "#c9432c", shadow: "#33301e" },
 };
+for (const [n, p] of Object.entries(PAPERS)) p.name = n;
 const NAMES = Object.keys(PAPERS);
 // chosen by eye: the thing has to stand out from the paper. The rest take one by their name, always the same.
 const PICKED = {

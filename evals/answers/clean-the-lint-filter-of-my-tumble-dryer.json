@@ -1,0 +1,14 @@
+{
+"question": "clean the lint filter of my tumble dryer",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Clean the tumble dryer lint filter\",\n  \"kind\": \"repair\",\n  \"intro\": \"This guide shows you how to clear debris from your dryer filter to maintain efficiency, taking about 2 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Ensure the dryer is turned off and unplugged.\",\n    \"Avoid touching the drum if it has recently been running.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"dryer\",\n      \"shape\": \"custom\",\n      \"color\": \"#7f8c8d\"\n    },\n    {\n      \"name\": \"lint filter\",\n      \"shape\": \"custom\",\n      \"color\": \"#2c3e50\"\n    },\n    {\n      \"name\": \"lint\",\n      \"shape\": \"custom\",\n      \"color\": \"#ecf0f1\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#bdc3c7\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Open the dryer door to access the interior.\",\n      \"action\": \"open\",\n      \"uses\": [],\n      \"target\": \"dryer\",\n      \"part\": \"door\",\n      \"result\": \"open\"\n    },\n    {\n      \"say\": \"Pull the lint filter straight up from its slot in the drum.\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"lint filter\",\n      \"part\": \"filter\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Peel the layer of lint off the mesh surface using your fingers.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"lint filter\",\n      \"part\": \"mesh\",\n      \"result\": \"other\",\n      \"becomes\": \"The mesh is now visible and clear of grey fuzz.\"\n    },\n    {\n      \"say\": \"Wipe the edges of the filter slot with a towel to remove loose dust.\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"towel\"\n      ],\n      \"target\": \"dryer\",\n      \"part\": \"filter\",\n      \"result\": \"gone\"\n    },\n    {\n      \"say\": \"Slide the clean lint filter back down into its slot until it sits flush.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"lint filter\"\n      ],\n      \"target\": \"dryer\",\n      \"part\": \"filter\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Close the dryer door firmly.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"dryer\",\n      \"part\": \"door\",\n      \"result\": \"closed\"\n    }\n  ]\n}"
+},
+{
+"ask": "change",
+"say": "Peel the layer of lint off the mesh surface using your fingers.",
+"text": "{\"change\": [{\"id\": \"filter\", \"at\": [-29.398, 2.0, 11.169], \"turn\": [90.0, 0.0, 0.0], \"color\": \"#a0c4ff\"}], \"gone\": [\"lint_layer\"]}"
+}
+]
+}

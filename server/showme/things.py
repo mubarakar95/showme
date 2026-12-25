@@ -1053,6 +1053,7 @@ def microwave(m, c):
     m.box("door", (24, 15, 0.4), (-6, 13, 15.6), "#1d2329", "glass")
     m.cord("handle", [[9.4, 6, 15.4], [9.4, 6, 17.4], [9.4, 20, 17.4], [9.4, 20, 15.4]], 1.2, STEEL, "chrome", face=[0, 0, 1])
     m.cyl("plate", 22, 0.8, (-5.6, 3.6, 0), "#dcebf0", "clear")
+    m.box("inside", (30, 0.3, 24), (-5.6, 2.6, 0), "#c9ced1", "metal", face=[0, 1, 0])
     m.joint("door", open=([-22.4, 13, 14.6], [0, 1, 0], -105))
     m.joint("plate", out=[0, 2, 18])
 
@@ -1634,7 +1635,7 @@ def bucket(m, c):
     m.cord("handle", [[-10.2, 15.4, 0], [-8, 15.8, 8], [0, 15.8, 12], [8, 15.8, 8], [10.2, 15.4, 0]], 0.6, STEEL, "chrome")
 
 
-@thing("candle", "candle|(bar of )?soap|wax|crayon|chalk|lip balm", "#f1ead8", tool={"grip": [0, 6, 0], "thick": 2.6, "hold": "pinch", "stands": True})
+@thing("candle", "candle|wax|crayon|chalk|lip balm", "#f1ead8", tool={"grip": [0, 6, 0], "thick": 2.6, "hold": "pinch", "stands": True})
 def candle(m, c):
     m.cyl("candle", 2.8, 10, (0, 5, 0), c, "skin")
     m.cord("wick", [[0, 10, 0], [0.1, 11, 0], [0.3, 11.6, 0]], 0.25, "#3b2f22", "cloth")
@@ -1654,8 +1655,10 @@ FIXED = {k: {a.strip().replace(" ", "_"): b.strip().replace(" ", "_") for a, b i
     "gate": "latch>gate, top hinge>gate, bottom hinge>gate, hinge screws>gate", "hinge": "leaf screws>leaf, screw>other leaf, other screws>other leaf", "tyre": "valve>inner tube, hole>inner tube",
     "guitar": "bridge pin>string", "broom": "bristles>head, socket>head, screw>head", "jacket": "bottom stop>teeth", "office_chair": "wheels>base, base>gas lift", "book": "text>pages", "fan": "hub>blades",
 }.items()}
+# Where something is put that goes into it.
+INSIDE = {"microwave": "inside", "oven": "rack", "fridge": "shelf", "dishwasher": "lower_rack", "washing_machine": "drum", "air_fryer": "basket", "toaster": "slot"}
 # What can only be reached once something else is open or off.
-BEHIND = {"fridge": {"door": "shelf, top shelf, drawer, seal"}, "dishwasher": {"door": "lower rack, upper rack, spray arm, filter"}, "oven": {"door": "rack, bulb"}, "microwave": {"door": "plate"},
+BEHIND = {"fridge": {"door": "shelf, top shelf, drawer, seal"}, "dishwasher": {"door": "lower rack, upper rack, spray arm, filter"}, "oven": {"door": "rack, bulb"}, "microwave": {"door": "plate, inside"},
           "washing_machine": {"door": "door seal, drum", "flap": "filter"}, "cupboard": {"door": "shelf"}, "printer": {"lid": "cartridge, inside"}, "remote": {"battery cover": "battery, other battery, contacts"},
           "laptop": {"bottom cover": "fan, battery, memory"}, "phone": {"back cover": "battery"}, "watch": {"back cover": "battery"}, "smoke_alarm": {"cover": "battery, circuit board"}, "torch": {"end cap": "battery"},
           "fan": {"grille": "blades, hub"}, "drain": {"cover": "hair"}, "keyboard": {"key": "switch"}, "tyre": {"tyre": "inner tube, hole"}, "toilet": {"lid": "bowl, water"}}
@@ -1747,12 +1750,14 @@ _BEFORE = re.compile(r"(^|\b(a|an|my|your|the|his|her|their|our|on|in|of|for|to|
 _UNIT = re.compile(r"\b(units?|systems?|machines?|sets?|kits?|models?|bod(y|ies)|surfaces?|areas?|parts?|assembl(y|ies)|insides?|outsides?|front|back|top|bottom|sides?|device|appliance|one)$")      # says nothing about what it is
 # How some big things are held when they are what is sprayed or poured with. Until then they are things like any other.
 IN_HAND = {
+    "iron": {"grip": [-2, 14.2, 0], "along": [-1, 0, 0], "thick": 3, "hold": "power", "stands": True},
     "fire_extinguisher": {"grip": [0, 45.4, 4], "along": [0, 0, 1], "thick": 1.8, "hold": "power", "nozzle": [-21, 39.6, 0], "spray": [-1, -0.12, 0], "stands": True},
     "watering_can": {"grip": [6, 26.4, 0], "along": [1, -0.3, 0], "thick": 1.8, "hold": "power", "mouth": [-25, 26.6, 0], "stands": True},
 }
 # "AC unit", when the request is about the one outside
 VARIANTS = {                                                          # None: a thing we don't have, for all its name
     "car": [(r"\bhead ?(light|lamp)s?\b.*\b(bulb|unit|housing|assembly)|\bbulb\b.*\bhead ?(light|lamp)", "engine_bay")],
+    "head": [(r"^(the |my |your |affected )*skin\b.*\b(splinter|cut|burn|graz|wound|sting|stung|tick|blister|thorn|wart|scrape|tattoo|bite)", "hand")],
     "person": [(r"^((\w+ )?chest|trunk)\b.*\b(lids?|drawers?|hinges?|locks?|padlock|wood\w*|toys?|treasure|storage)\b", None)],
     "radiator": [(r"\b(paraffin|kerosene|gas|propane|patio|fan|oil|space|electric|infrared|halogen|ceramic|portable|convector|wicks?|fuel) ?(heater|filled)?\b(?=.*\b(heater|wick|fuel))|\bheater\b.*\b(wick|fuel)", None)],
     "bbq": [(r"\bbee", None)],
@@ -2079,4 +2084,8 @@ def stitches(parts: list[dict], n: int) -> dict:
 
 # the rest of the things, by where they are found; each registers its own (they need what is defined above)
 from . import things_home, things_more, things_out, things_people, things_play  # noqa: F401
-from .things_food import FOOD  # noqa: F401
+from .things_daily import FOOD as DAILY  # noqa: E402
+from .things_daily import PRODUCE, chopped, giftwrap, peel  # noqa: F401
+from .things_food import FOOD as COOKED  # noqa: E402
+
+FOOD = COOKED | DAILY

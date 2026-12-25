@@ -324,5 +324,5 @@ def test_the_chat_keeps_the_answer_above_the_ready_jobs_and_every_page_has_the_l
     chat = (web / "chat.html").read_text()
     assert chat.index('id="answer"') < chat.index('id="starters"')
     for page in ("chat.html", "index.html", "cook.html", "site/index.html", "site/status.html"):
-        assert "logo.svg#hand" in (web / page).read_text(), page
-    assert 'id="hand"' in (web / "logo.svg").read_text()
+        assert "logo.svg#word" in (web / page).read_text(), page
+    assert 'id="word"' in (web / "logo.svg").read_text()

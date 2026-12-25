@@ -25,8 +25,8 @@ input:not([type]) { font: 550 18px "Mona Sans", system-ui, sans-serif; color: va
 
 /* ---------- the top */
 .top { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px var(--side); }
-.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 27px; font-weight: 850; font-stretch: 75%; letter-spacing: -0.03em; text-decoration: none; }
-.brand svg { width: 34px; height: 34px; overflow: visible; } .brand:hover svg { animation: point 0.6s var(--out); } @keyframes point { 40% { transform: translateY(-4px) rotate(-7deg); } }
+.brand { display: inline-flex; align-items: center; color: inherit; text-decoration: none; padding: 7px 0; }
+.brand svg { width: 117px; height: 28px; overflow: visible; } .brand:hover svg { animation: point 0.6s var(--out); } @keyframes point { 40% { transform: translateX(5px); } }
 .top nav { display: flex; gap: clamp(16px, 2.4vw, 36px); font-weight: 600; font-size: 17px; }
 .top a:not(.brand) { padding: 10px 0; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 80% / 0 2px no-repeat; transition: background-size 0.35s var(--out); }
 .top a:not(.brand):hover { background-size: 100% 2px; }

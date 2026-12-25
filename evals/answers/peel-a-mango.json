@@ -1,0 +1,24 @@
+{
+"question": "peel a mango",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to peel a mango\",\n  \"kind\": \"cooking\",\n  \"intro\": \"Learn how to cleanly slice and peel a mango in about 3 minutes.\",\n  \"scene\": \"kitchen\",\n  \"safety\": [\n    \"Keep fingers away from the knife blade path.\",\n    \"Use a sharp knife to prevent slipping.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"mango\",\n      \"shape\": \"custom\",\n      \"color\": \"#ffcc00\"\n    },\n    {\n      \"name\": \"knife\",\n      \"shape\": \"knife\",\n      \"color\": \"#7f8c8d\"\n    },\n    {\n      \"name\": \"plate\",\n      \"shape\": \"plate\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#ecf0f1\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Place the mango upright on the plate.\",\n      \"action\": \"place\",\n      \"uses\": [],\n      \"target\": \"mango\",\n      \"part\": \"body\",\n      \"result\": \"upright\"\n    },\n    {\n      \"say\": \"Cut a thick slice down one side of the mango, avoiding the flat center pit.\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"knife\"\n      ],\n      \"target\": \"mango\",\n      \"part\": \"cheek\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Cut a second slice down the opposite side to remove the other cheek.\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"knife\"\n      ],\n      \"target\": \"mango\",\n      \"part\": \"cheek\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Hold a mango cheek and use the knife to peel the skin away from the flesh.\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"knife\"\n      ],\n      \"target\": \"mango\",\n      \"part\": \"skin\",\n      \"result\": \"other\",\n      \"becomes\": \"The bright orange flesh is now exposed and smooth.\"\n    },\n    {\n      \"say\": \"Cut the remaining flesh into small cubes using the knife.\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"knife\"\n      ],\n      \"target\": \"mango\",\n      \"part\": \"flesh\",\n      \"result\": \"other\",\n      \"becomes\": \"The mango is now in small, bite-sized cubes.\"\n    },\n    {\n      \"say\": \"Wipe the plate clean with the towel.\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"towel\"\n      ],\n      \"target\": \"plate\",\n      \"part\": \"surface\",\n      \"result\": \"gone\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "mango",
+"text": "{\"same_as\": \"none\", \"body\": \"egg\", \"size\": [8, 10, 6], \"color\": \"#ffcc00\", \"finish\": \"food\", \"on\": \"table\", \"parts\": [{\"name\": \"skin\", \"type\": \"other\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100], \"color\": \"#ffcc00\"}, {\"name\": \"flesh\", \"type\": \"stuff\", \"side\": \"inside\", \"at\": [50, 50], \"size\": [90, 90], \"color\": \"#ffcc00\"}]}"
+},
+{
+"ask": "change",
+"say": "Hold a mango cheek and use the knife to peel the skin away from the flesh.",
+"text": "{\"change\": [{\"id\": \"skin\", \"at\": [-1.296, 0.282, 16.5], \"turn\": [-90.0, 0.0, 0.0], \"path\": [[-1.296, 0.282, 16.5], [-1.296, 0.282, 17.5]]}, {\"id\": \"flesh\", \"form\": \"box\", \"color\": \"#ff8c00\", \"finish\": \"glass\"}]}"
+},
+{
+"ask": "change",
+"say": "Cut the remaining flesh into small cubes using the knife.",
+"text": "{\"change\": [{\"id\": \"flesh\", \"form\": \"box\", \"size\": [0.5, 0.5, 0.5], \"at\": [0, 1.181, 0]}, {\"id\": \"flesh_2\", \"form\": \"ball\", \"size\": [0.5, 0.5, 0.5], \"at\": [-0.996, 8.628, 5.823]}, {\"id\": \"flesh_3\", \"form\": \"ball\", \"size\": [0.5, 0.5, 0.5], \"at\": [0.153, 5.353, 5.823]}, {\"id\": \"flesh_4\", \"form\": \"ball\", \"size\": [0.5, 0.5, 0.5], \"at\": [1.255, 9.524, 5.823]}, {\"id\": \"flesh_5\", \"form\": \"ball\", \"size\": [0.5, 0.5, 0.5], \"at\": [-2.303, 6.996, 5.823]}, {\"id\": \"flesh_6\", \"form\": \"ball\", \"size\": [0.5, 0.5, 0.5], \"at\": [2.182, 5.785, 5.823]}, {\"id\": \"flesh_7\", \"form\": \"ball\", \"size\": [0.5, 0.5, 0.5], \"at\": [-0.73, 10.856, 5.823]}, {\"id\": \"flesh_8\", \"form\": \"ball\", \"size\": [0.5, 0.5, 0.5], \"at\": [-1.391, 4.186, 5.823]}, {\"id\": \"flesh_9\", \"form\": \"ball\", \"size\": [0.5, 0.5, 0.5], \"at\": [3.019, 8.864, 5.823]}], \"gone\": []}"
+}
+]
+}

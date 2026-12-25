@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store";
 import { Colours, FONT, useSheet, useTheme } from "@/lib/theme";
 import { called, progress, useWriter, type Job } from "@/lib/writer";
 import { before, useWritten } from "@/lib/written";
-import { Brand, Hand } from "@/ui/Hand";
+import { Brand, Mark } from "@/ui/Logo";
 import { Button, Headline, Icon, IconButton, Notice, T, tap } from "@/ui/kit";
 import { useBarRoom } from "@/ui/TabBar";
 import { TutorialCard } from "@/ui/TutorialCard";
@@ -57,7 +57,7 @@ export default function Library() {
           ))}
           {novel && (
             <Pressable accessibilityRole="button" accessibilityLabel={`Write it for me: ${typed.trim()}`} onPress={() => { tap(); submit(); }} style={({ pressed }) => [styles.row, styles.novel, pressed && { backgroundColor: c.sunk }]}>
-              <Hand size={30} />
+              <Mark size={30} />
               <View style={styles.fill}>
                 <T size="label">Write it for me</T>
                 <T size="small" soft>A language model writes the steps in about a minute. Your question is sent to it.</T>
@@ -95,7 +95,7 @@ function Writing({ job, onPress }: { job: Job; onPress: () => void }) {
   return (
     <Colours of={on}>
       <Pressable accessibilityRole="button" accessibilityLiveRegion="polite" onPress={() => { tap(); onPress(); }} style={({ pressed }) => [styles.writing, { backgroundColor: paper, opacity: pressed ? 0.85 : 1 }]}>
-        {job.state === "writing" ? <Hand size={40} counting /> : <Icon name={done ? "checkmark-circle" : "alert-circle"} size={30} color={done ? on.ok : on.error} />}
+        {job.state === "writing" ? <Mark size={40} working /> : <Icon name={done ? "checkmark-circle" : "alert-circle"} size={30} color={done ? on.ok : on.error} />}
         <View style={styles.fill}>
           <T size="label" numberOfLines={2}>{called(job)}</T>
           <T size="small">{job.state === "writing" ? progress(job) : done ? "Ready to watch" : "That didn't work"}</T>

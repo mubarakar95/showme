@@ -134,6 +134,7 @@ The drawings are a live 3D scene (three.js), not video, so a new tutorial needs 
 - `web/tut/hand.js` poses a rigged hand round whatever it holds;
 - `web/tut/timeline.js` works out what every step leaves behind, so any step can be shown on its own;
 - `web/tut/stage.js` lays out the scene and acts out 25 actions; `web/tutorial.js` is the player and its labels.
+- `web/tut/place.js` decides what a job stands on and builds it: a worktop with its cupboards, a table, a workbench, a wall, floorboards, a road or a piece of lawn, as large as what is on it.
 
 A browser without WebGL gets the steps as a list. In a tutorial's JSON, `at` says which part a step works on and
 `after` what it changes, for example `"at": "cap", "after": {"tap.cap": "off"}`. With the server running,
@@ -169,7 +170,7 @@ export GEMINI_API_KEY=...
 The model is good at knowing which screw comes out first and poor at knowing where it is. So it is asked only for the first:
 1. **Plan.** The model writes the steps. For each it names the thing, the part ("hinge pin") and what happens to it in one word:
    `off`, `on`, `open`, `turned`, `over`...
-2. **Cast.** `server/showme/things.py` (with the `things_*.py` next to it) has 335 ready-made things, from an air conditioner to a guitar, with named parts that come off, open and turn:
+2. **Cast.** `server/showme/things.py` (with the `things_*.py` next to it) has 356 ready-made things, from an air conditioner to a guitar, with named parts that come off, open and turn:
    a watch has a back cover with a battery behind it. The library's own models are used where they fit. For anything else the model describes
    what it looks like, by picking from 29 body shapes and 69 kinds of part (`server/showme/kinds.py`): "a box on a wall, with a grille on the
    front and a dial at the top right". A name we have no drawing for is never given to something that merely sounds like it.
@@ -191,6 +192,7 @@ What to expect, from the website's own model (Gemma 4 26B, free plan):
 | After: eight questions it had never been tried on, 24 December 2026 | 59 of 61 | 14 to 29 s |
 | With 335 things: twelve new questions, the same day | 82 of 83 in eleven answers, one wrongly refused | 13 to 30 s |
 | After fixing what those showed: ten more, the same day | 70 of 72 | 14 to 25 s |
+| Everyday jobs at home: 24 more, 25 December 2026 | 166 of 181 | not measured: they were asked several at a time |
 
 The eight were a printer jam, a watch battery, a keyboard, a blocked drain, a cold radiator, leather shoes, ironing a shirt and a torn page.
 **Acted out doesn't mean right.** Five of those eight had a wrong picture in them: a drain tool drawn as the drain, an iron that came
@@ -198,7 +200,10 @@ apart when it was put away, a cloth that rubbed the roll of tape instead of the 
 instead of one. The twelve were two about an air conditioner, an espresso machine, a guitar string, a gas hob, a shower head, a watch battery, a sewing machine, a cactus, a
 running toilet, a breathing mask and a ukulele. Four of the eleven answers had something wrong in the picture: the outdoor unit instead of the
 one in the room, a second toilet for a spare flapper, a towel in the pot instead of the cactus, and a mask that was a white box. In the ten after that
-no object was taken for another, but a computer mouse was hollow from below and the vinegar for an iron never appeared. All of these are
+no object was taken for another, but a computer mouse was hollow from below and the vinegar for an iron never appeared. The 24 everyday jobs did worse:
+about half had a wrong picture. An onion was a ball that never got cut, a tea bag was a honey dipper, a bowl stood on the microwave instead of in it, a
+shirt came apart on the ironing board, and a present was never wrapped. That added 21 things (`things_daily.py`) and the rules tested in
+`tests/test_pictures.py`. A look at 52 older answers after that found four more mistakes in about 390 steps. All of these are
 fixed and tested now, but the next questions will have slips of their own. Known gaps:
 - paper folded into something hollow: a paper boat was 2 of 8 steps drawn, the rest in words;
 - knots and anything threaded over and under, apart from the five in the library;
@@ -219,8 +224,8 @@ until midnight UTC.
 
 ### How the written tutorials are measured
 
-`evals/answers/` has 109 answers the website's model gave, word for word. `python tools/bench_writer.py` plans and casts them again with
-today's code and compares with [WRITER_BENCHMARK.json](WRITER_BENCHMARK.json): 788 of 801 steps acted out (98.4%). The code was improved on these answers, so
+`evals/answers/` has 134 answers the website's model gave, word for word. `python tools/bench_writer.py` plans and casts them again with
+today's code and compares with [WRITER_BENCHMARK.json](WRITER_BENCHMARK.json): 974 of 987 steps acted out (98.7%). The code was improved on these answers, so
 that number is a guard against making things worse, not a measure of new questions. For those, see the table above.
 
 32 of the answers (`evals/ready.json`) were looked at step by step and are in the library, so common questions need no model at all: with the
@@ -248,7 +253,7 @@ write and what their camera sees stays on their device. The first visit download
 about 11 seconds to be ready here, with a fast connection. Open requests need [the writer](#any-request), and the cooking coach needs the server.
 
 Everything that moves on the front page and in the chat is drawn live by the tutorial player: the hero acts out five jobs, scrolling folds a paper
-plane, any of the 335 things can be typed and taken apart, and a job plays when it is pointed at. Each job has its own colour (`web/tut/papers.js`).
+plane, any of the 356 things can be typed and taken apart, and a job plays when it is pointed at. Each job has its own colour (`web/tut/papers.js`).
 The logo is `web/logo.svg`; `node tools/logo.cjs` makes the icons from it.
 A slow computer gets fewer pixels, a visitor who asked for less motion gets still pictures, and nothing is drawn that isn't on the screen. The small
 pictures are made by the same player: `node tools/film/pictures.cjs`, with the server running.

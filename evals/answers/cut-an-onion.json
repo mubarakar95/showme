@@ -1,0 +1,29 @@
+{
+"question": "cut an onion",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to cut an onion\",\n  \"kind\": \"cooking\",\n  \"intro\": \"Learn how to dice an onion safely and efficiently in about 2 minutes.\",\n  \"scene\": \"kitchen\",\n  \"safety\": [\n    \"Keep fingers tucked in a claw shape to avoid cuts.\",\n    \"Ensure the knife is sharp to prevent slipping.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"onion\",\n      \"shape\": \"round\",\n      \"color\": \"#f5f5dc\"\n    },\n    {\n      \"name\": \"knife\",\n      \"shape\": \"knife\",\n      \"color\": \"#7f8c8d\"\n    },\n    {\n      \"name\": \"board\",\n      \"shape\": \"board\",\n      \"color\": \"#d2b48c\"\n    },\n    {\n      \"name\": \"peel\",\n      \"shape\": \"custom\",\n      \"color\": \"#e67e22\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Place the onion on the center of the board\",\n      \"action\": \"place\",\n      \"uses\": [],\n      \"target\": \"board\",\n      \"part\": \"surface\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Slice off the stem end of the onion leaving the root intact\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"knife\"\n      ],\n      \"target\": \"onion\",\n      \"part\": \"stem\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Peel away the dry outer skin with your fingers\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"onion\",\n      \"part\": \"skin\",\n      \"result\": \"other\",\n      \"becomes\": \"the onion is smooth and slightly translucent.\"\n    },\n    {\n      \"say\": \"Cut the onion in half vertically through the root\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"knife\"\n      ],\n      \"target\": \"onion\",\n      \"part\": \"body\",\n      \"result\": \"side\"\n    },\n    {\n      \"say\": \"Make several parallel vertical slices towards the root but not through it\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"knife\"\n      ],\n      \"target\": \"onion\",\n      \"part\": \"flesh\",\n      \"result\": \"other\",\n      \"becomes\": \"the onion is divided into many thin vertical strips.\"\n    },\n    {\n      \"say\": \"Cut across the vertical slices to create small cubes\",\n      \"action\": \"cut\",\n      \"uses\": [\n        \"knife\"\n      ],\n      \"target\": \"onion\",\n      \"part\": \"flesh\",\n      \"result\": \"other\",\n      \"becomes\": \"the onion is now a pile of small, even dice.\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "onion",
+"text": "{\"same_as\": \"none\", \"body\": \"egg\", \"size\": [7, 7, 7], \"color\": \"#f5f5dc\", \"finish\": \"food\", \"on\": \"table\", \"parts\": [{\"name\": \"body\", \"type\": \"other\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100]}, {\"name\": \"flesh\", \"type\": \"other\", \"side\": \"inside\", \"at\": [50, 50], \"size\": [90, 90]}]}"
+},
+{
+"ask": "change",
+"say": "Peel away the dry outer skin with your fingers",
+"text": "{\"change\": [{\"id\": \"body\", \"size\": [15.0, 15.0, 15.0], \"at\": [0.0, 7.5, -0.864], \"color\": \"#fffaf0\"}, {\"id\": \"flesh\", \"size\": [10.8, 10.8, 1.728], \"at\": [0.0, 7.5, 7.5], \"color\": \"#f0f0e0\"}], \"gone\": [\"skin_layer_placeholder_v\"] }"
+},
+{
+"ask": "change",
+"say": "Make several parallel vertical slices towards the root but not through it",
+"text": "{\"change\": [{\"id\": \"flesh\", \"size\": [10.8, 10.8, 0.15], \"at\": [0.0, 7.5, 7.5]}], \"gone\": [\"flesh_original_state_not\" , \"flesh_is_now_strips\" ]}"
+},
+{
+"ask": "change",
+"say": "Cut across the vertical slices to create small cubes",
+"text": "{\"change\": [{\"id\": \"flesh\", \"size\": [1.0, 1.0, 1.0], \"at\": [0.0, 7.5, 7.5]}], \"gone\": [\"flesh\"]}"
+}
+]
+}

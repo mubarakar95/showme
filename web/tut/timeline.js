@@ -87,7 +87,7 @@ export function timeline(tut) {
     if (s.action === "heat" || (s.action === "wait" && /boil|simmer|fry|cook|until/i.test(s.say))) s.hot = true;
     for (const id of [s.uses[0], s.target]) if (id && FOODS.has(O[id]?.shape)) last = id;
     if (s.halve) continue;
-    if (s.action === "cut" && !s.food && !s.nofood && s.target && s.uses.length && O[s.uses[0]]?.shape !== "scissors") {
+    if (s.action === "cut" && !s.food && !s.nofood && s.target && O[s.target]?.shape !== "custom" && s.uses.length && O[s.uses[0]]?.shape !== "scissors") {
       s.halve = /half/i.test(s.say); if (s.halve) continue;
       if (/ginger/i.test(s.say) && !ids.has("ginger")) last = add({ id: "ginger", name: "ginger", shape: "ginger", color: "#e8cf8e" });
       s.food = last || add({ id: "_food", name: "", shape: "ginger", color: "#e8cf8e" }); O = by();
@@ -119,7 +119,7 @@ export function timeline(tut) {
       case "pour": if (h && T?.shape === "sink") { marks[h] = marks[h].filter((m) => m.type !== "pool"); break; }
         if (h && T?.shape === "colander") { marks[t].push(...marks[h].filter((m) => m.type !== "pool")); marks[h] = []; break; }
         if (h && into) {
-        const from = pool(h), c = from ? from.color : { jug: "#cfe6ee", kettle: "#cfe6ee" }[H.shape] || col(H), oil = /oil/i.test(H.name || "");
+        const from = pool(h), egg = marks[h].some((m) => m.type === "egg"), c = from ? from.color : egg ? "#f2cb62" : { jug: "#cfe6ee", kettle: "#cfe6ee" }[H.shape] || col(H), oil = /oil/i.test(H.name || "");
         if (["plate", "board"].includes(T.shape)) { marks[t].push({ type: "drizzle", color: c }); break; }
         const p = pool(t); if (from) from.level = Math.max(0.15, from.level * 0.35);
         if (p) { p.was = p.color; p.from = p.level; p.color = mix(p.color, c, 0.4); p.level = Math.min(1, p.level + 0.25); } else marks[t].unshift({ type: "pool", color: c, level: oil ? 0.06 : 0.72, ...(oil && { oil: 1 }), ...(Object.values(place).includes(`${t}.bed`) && { level: 1.5, clear: 1 }) });

@@ -1,0 +1,19 @@
+{
+"question": "fill a fountain pen",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Fill a fountain pen\",\n  \"kind\": \"other\",\n  \"intro\": \"This guide covers how to refill a piston-filler fountain pen using bottled ink in about 3 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Avoid contact with clothing as ink stains permanently.\",\n    \"Keep ink away from eyes and mouth.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"fountain pen\",\n      \"shape\": \"custom\",\n      \"color\": \"#000000\"\n    },\n    {\n      \"name\": \"ink bottle\",\n      \"shape\": \"bottle\",\n      \"color\": \"#2c3e50\"\n    },\n    {\n      \"name\": \"paper towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"cap\",\n      \"shape\": \"custom\",\n      \"color\": \"#000000\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Remove the cap from the fountain pen\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"fountain pen\",\n      \"part\": \"cap\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Twist the piston knob at the end of the pen anticlockwise until the nib is exposed\",\n      \"action\": \"twist\",\n      \"uses\": [],\n      \"target\": \"fountain pen\",\n      \"part\": \"piston knob\",\n      \"direction\": \"anticlockwise\",\n      \"wait_s\": 0\n    },\n    {\n      \"say\": \"Open the lid of the ink bottle\",\n      \"action\": \"open\",\n      \"uses\": [],\n      \"target\": \"ink bottle\",\n      \"part\": \"lid\",\n      \"result\": \"open\"\n    },\n    {\n      \"say\": \"Submerge the nib of the pen into the ink\",\n      \"action\": \"insert\",\n      \"uses\": [],\n      \"target\": \"ink bottle\",\n      \"part\": \"ink\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Twist the piston knob clockwise to draw ink into the barrel\",\n      \"action\": \"twist\",\n      \"uses\": [],\n      \"target\": \"fountain pen\",\n      \"part\": \"piston knob\",\n      \"direction\": \"clockwise\"\n    },\n    {\n      \"say\": \"Wipe the nib with a paper towel to remove excess ink\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"paper towel\"\n      ],\n      \"target\": \"fountain pen\",\n      \"part\": \"nib\",\n      \"result\": \"other\",\n      \"becomes\": \"The nib is clean and free of hanging droplets.\"\n    },\n    {\n      \"say\": \"Place the cap back onto the fountain pen\",\n      \"action\": \"place\",\n      \"uses\": [],\n      \"target\": \"fountain pen\",\n      \"part\": \"cap\",\n      \"result\": \"on\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "ink bottle",
+"text": "{\"same_as\": \"none\", \"body\": \"bottle\", \"size\": [6, 8, 6], \"color\": \"#2c3e50\", \"finish\": \"glass\", \"on\": \"table\", \"parts\": [{\"name\": \"lid\", \"type\": \"cap\", \"side\": \"top\", \"at\": [50, 100], \"size\": [100, 20]}, {\"name\": \"ink\", \"type\": \"liquid\", \"side\": \"inside\", \"at\": [50, 30], \"size\": [80, 50]}]}"
+},
+{
+"ask": "describe",
+"name": "cap",
+"text": "{\"same_as\": \"pen\", \"body\": \"cylinder\", \"size\": [1.5, 10, 1.5], \"color\": \"#000000\", \"finish\": \"metal\", \"on\": \"table\", \"parts\": [{\"name\": \"cap top\", \"type\": \"cap\", \"side\": \"top\", \"at\": [50, 100], \"size\": [100, 10]}, {\"name\": \"clip\", \"type\": \"clip\", \"side\": \"front\", \"at\": [50, 50], \"size\": [10, 60]}]}"
+}
+]
+}

@@ -57,7 +57,7 @@ FITS = {
     "dropper": "dropper", "button": "button", "needle": "needle", "spool": "spool thread", "scissors": "scissors shears", "battery": "battery", "tub": "tub margarine butter yoghurt filler paint",
 }
 FITS = {k: set(v.split()) | {k} for k, v in FITS.items()}
-POURS = {"bottle", "jar", "bag", "cup", "jug", "kettle", "press", "pan", "pot", "fryingpan", "sack", "packet", "dropper", "ladle", "shaker", "trowel"}
+POURS = {"bottle", "jar", "bag", "bowl", "cup", "jug", "kettle", "press", "pan", "pot", "fryingpan", "sack", "packet", "dropper", "ladle", "shaker", "trowel"}
 FOODS = {"round", "tomato", "bread", "egg", "ginger"}
 FLATS = {"plate", "board", "bowl", "pan", "fryingpan", "pot", "cup"}
 HOSTS = FLATS | {"jug", "board", "press", "colander", "planter"}
@@ -408,9 +408,11 @@ def _part_of(o: dict, s: dict, action: str, part: str | None, uses: list[str], o
         return slug(p)                                        # "push the pin in until the tray pops out": it is the tray that moves
     if action in ("pour", "sprinkle", "scoop", "stir") and (into := re.search(r"\b(?:into|in|over|onto) (.*)", str(s.get("say") or "").lower())):
         part = slug(things.spoken(parts, into[1]) or "") or part                          # "scoop the rice into the inner pot"
+    if action == "twist" and part and s.get("result") in (None, "", "other") and (nut := things.spoken([p for p in parts if re.search(r"nut|screw|bolt", p)], str(s.get("say") or ""))):
+        part = slug(nut)                                                                  # "the slip nut on the trap"
     if action == "twist" and part and (not uses or BRINGS.search(objects[uses[0]]["name"].lower())) and not any(n in joints.get(part, {}) for n in ("turned",)):
         part = things.fasteners(parts, joints, part) or part                              # "unscrew the cover" is about its screws
-    return part if part != o["thing"] or part in ("door", "gate", "tyre", "shelf", "handle", "drain") else None
+    return part if part != o["thing"] or part in ("door", "gate", "tyre", "shelf", "handle", "drain", "trap") else None
 
 
 def _under(o: dict, say: str, steps: list[dict]) -> str | None:
@@ -440,6 +442,7 @@ EITHER = {"mug", "bag", "oven", "plate", "kettle"}                              
 AT_THE_STOVE = {"kettle", "oven", "microwave", "toaster", "blender", "fridge", "bucket", "funnel"}
 FROM_THE_LIBRARY = {"mug", "gas_stove", "measuring_cup", "ceiling_light", "broom", "cardboard_box"}                      # good enough there, or better: it has a flame, it pours
 COOKS = things.FOOD | {"rice_cooker", "air_fryer", "stand_mixer", "coffee_machine", "bbq", "gas_stove", "baking_tray", "grater", "rolling_pin", "peeler", "can_opener", "kitchen_scales", "ice_maker", "water_dispenser", "sous_vide", "campfire", "sink_unit", "wine_bottle", "corkscrew", "waffle_maker"}      # and what the library has no model of
+PEELED = re.compile(r"\b(peel|skin|rind|zest|stone|pit|cheek|stem|outer layer)")
 NEW = re.compile(r"\b(new|replacement|spare|fresh)\b")
 LEFTOVER = re.compile(r"\b(old|dried|excess|residue|leftover|dead)\b")
 PAIR = re.compile(r"\b(dead|flat|good|donor|working|charged|first|second|left|right|front|rear|big|small|large|empty|full|clean|dirty|red|black|blue|green|white|other)\b")
@@ -457,7 +460,12 @@ def cast(plan: dict, message: str) -> tuple[dict[str, dict], dict[str, tuple]]:
             shape, said = shape if fits(name, shape) else library_shape(name) or "custom", name
             if re.search(r"\bsous ?vide|\bimmersion circ", message.lower()) and re.fullmatch(r"((the|cooking|heating) )?(stick|machine|device|circulator|cooker|wand|heater)", name.lower().strip()):
                 said, name = name, "sous vide stick"
+            if things.find(name) is None and (full := NEW_OR_OLD.sub("", name.lower()).strip()) != name.lower() and " " not in full and (known := things.called(things.in_full(full, message))):
+                name = f"{name.split()[0]} {things.in_full(full, message)}"              # "old cover", in "change a duvet cover"
+                shape = "custom" if known not in things.SMALL else shape
             key = things.find(things.in_full(name, message)) if things.find(name) else None
+            if key in things.PRODUCE and shape == "round" and any(isinstance(x, dict) and slug(x.get("target")) == oid and PEELED.search(str(x.get("say")).lower()) and x.get("action") in ("change", "remove", "cut", "open") for x in plan.get("steps") or []):
+                shape = "custom"                                                         # what is peeled has a skin
             own = things.called(name.lower().strip())                                     # "rice cooker" is one, and not a cooker
             worked = " ".join(f"{x.get('part')} {x.get('say')}" for x in plan.get("steps") or [] if isinstance(x, dict) and slug(x.get("target")) == oid)
             meant = next((other for pat, other in things.VARIANTS.get(key, ()) if re.search(pat, f"{name} {message} {worked}".lower())), key)
@@ -470,7 +478,8 @@ def cast(plan: dict, message: str) -> tuple[dict[str, dict], dict[str, tuple]]:
             if key == "wine_bottle" and not re.search(r"\b(un)?cork|\bfoil|\bopen", " ".join([message, *(str(x.get("say")) for x in plan.get("steps") or [] if isinstance(x, dict))]).lower()):
                 key, own, shape = None, None, "bottle"                                               # only poured from
                 about = [k for k in about if k != "wine_bottle"]
-            if key == "candle" and re.search(r"\b(liquid|dish|hand|washing[- ]up|soapy) ?(soap|water|liquid)\b", name.lower()):
+            if key == "soap_bar" and (re.search(r"\b(liquid|dish|washing[- ]up|soapy) ?(soap|water|liquid)\b", name.lower())
+                                      or re.search(r"\b(drops?|squirts?|pumps?|squeeze|pour) (of |some |a little |the )*([a-z]+ )?soap\b", " ".join(str(x.get("say")) for x in plan.get("steps") or [] if isinstance(x, dict)).lower())):
                 key, own, shape = None, None, "bottle"                                               # soap that is poured is no bar
             if key == "bucket" and "bowl" in name.lower():
                 key, shape = None, "bowl"
@@ -494,12 +503,18 @@ def cast(plan: dict, message: str) -> tuple[dict[str, dict], dict[str, tuple]]:
     for key in about:                                         # asked about a laptop, and only its fan and its screws are listed
         loose = [o for o in objects.values() if things.match(things.names(key), o["name"], sure=True)]
         named = any(things.find(str(x.get("target") or "").replace("_", " ")) == key for x in steps)             # worked on in the steps, and not on the list
+        if any(things.find(o["name"]) == key and o["shape"] != "custom" for o in objects.values()):
+            continue                                          # it is there, as one of the library's
         if not any(o.get("thing") == key for o in objects.values()) and (named or (loose or not objects) and not any(sheet_like(o["name"]) for o in objects.values())):
             objects = {key: {"id": key, "name": key.replace("_", " "), "shape": "custom", "color": "", "looks": {}, "thing": key}, **objects} if key not in objects else objects
         for o in objects.values():                            # "sink", and what is taken apart is the tap in it
             if not any(q.get("thing") == key for q in objects.values()) and not o.get("thing") and o["shape"] not in HANDHELD and not sheet_like(o["name"]) \
                     and len({p for x in steps if slug(x.get("target")) == o["id"] and (p := things.match(things.names(key), str(x.get("part") or ""), sure=True))}) > 1:
                 o["thing"] = key
+
+    for o in objects.values():                                # the sink, and it is the pipe under it that is taken apart
+        if o["shape"] == "sink" and not o.get("thing") and sum(bool(PIPEWORK.search(f"{x.get('part')} {x.get('say')}".lower())) for x in steps) > 1:
+            o["thing"], o["shape"] = "trap", "custom"
 
     if any(o["shape"] in ("pot", "planter") or re.search(r"\b(pot|planter|container)$", o["name"].lower()) for o in objects.values()):
         for o in objects.values():                            # what it stands in is on the list, so it doesn't bring a pot of its own
@@ -523,6 +538,8 @@ def cast(plan: dict, message: str) -> tuple[dict[str, dict], dict[str, tuple]]:
                 break                                         # only a part of something that matters more
             parts = things.names(h["thing"])
             new = bool(NEW.search(o["name"].lower()))
+            if o.get("thing") == h["thing"] in ("duvet_cover", "pillowcase", "pillow") and slug(o["name"]) != slug(h["name"]):
+                continue                                      # the old cover and the new one
             if o.get("thing") == h["thing"] and PAIR.search(o["name"].lower()) and PAIR.search(h["name"].lower()) and slug(o["name"]) != slug(h["name"]):
                 continue                                      # the dead battery and the good one
             if o.get("thing") == h["thing"] and not new:                                  # the same thing under two names
@@ -678,21 +695,148 @@ def _apart(s, meant) -> list:
     return [{"say": f"{m[1]}.", "action": "remove", "uses": [], "target": ref}, {**s, "say": m[3][0].upper() + m[3][1:]}]
 
 
-CARRIED = re.compile(r"^(?:\w+ly )?(?:place|put|set|lay|stand|lower) (?:the |your |a )?([a-z ]+?) (?:in|into|onto|on|inside|under|underneath|beneath|over|against)\b")
+TAKEN = re.compile(r"^(?:\w+ly )?(?:remove|take|slide|pull|lift|slip) (?:the |your |any |its |his |her )?([a-z ]+?) (?:from|off|out of|away from)\b")
+INTO = re.compile(r"\b(?:in|into|inside|on|onto|over)(?: to)? (?:the |a |an |your )?((?:[a-z-]+ ){0,3}[a-z-]+)")
+WRAPPER = re.compile(r"\b(wrapping|gift|present|christmas|decorative) ?(paper|wrap)\b|\bgift ?wrap")
+BOXED = re.compile(r"\b(box|gift|present|parcel|package|toy|item)\b(?!.*\b(tag|label|paper|wrap|ribbon|bow)\b)")
+PIPEWORK = re.compile(r"\b([psu]-?)?trap\b|\bu-?bend|\bslip ?nut|\bwaste pipe|\bdrain ?pipe")
 
 
-def _carried(s: dict, listed: dict) -> dict:
+def _drawable(name: str) -> str | None:
+    """A picture there is of a thing that a step names: "custom" for the ready-made, or a library shape."""
+    name = name.strip()
+    key = things.called(name) or things.find(name)
+    return "custom" if key and key not in GROUND and not things.THINGS[key]["tool"] else library_shape(name)
+
+
+def _noticed(plan: dict) -> dict:
+    """The plan with what its steps name and its list forgot: the case that comes off the glasses, the bowl the stone is put in."""
+    listed = {slug(o.get("name")): {"name": str(o.get("name"))} for o in plan.get("objects") or [] if isinstance(o, dict) and slug(o.get("name"))}
+    objects, steps = [*(plan.get("objects") or [])], []
+
+    def add(name, shape, color=""):
+        if slug(name) not in listed and len(listed) < MAX_CUSTOM + 3:
+            listed[slug(name)] = {"name": name}
+            objects.append({"name": name, "shape": shape, "color": color})
+    for s in plan.get("steps") or []:
+        if not isinstance(s, dict) or slug(s.get("target")) not in listed:
+            steps.append(s)
+            continue
+        say, target = str(s.get("say") or "").lower(), listed[slug(s["target"])]["name"]
+        own = things.names(key) if (key := things.find(target)) else []
+        if s.get("action") == "remove" and (m := TAKEN.match(say)) and not things.FILTH.search(m[1]) and not _find(m[1], listed) and not _words(m[1]) & _words(s.get("part") or "") and not things.match(own, m[1], sure=True):
+            shape = _drawable(m[1])
+            if shape and shape not in FLATS:
+                add(m[1], shape)
+                s = {**s, "target": m[1], "uses": [], "part": None}
+            else:
+                s = {**s, "part": m[1]}
+        elif s.get("action") in ("place", "insert") and not [u for u in s.get("uses") or [] if slug(u) != slug(target)] and (m := CARRIED.match(say)) and slug(m[1]) == slug(target) and (to := INTO.match(say[m.end(1):].lstrip().removeprefix("flat ").removeprefix("upright "))):
+            where = re.split(r" (?:for|until|to|and|so|with|of|at|that|which)\b", to[1])[0]
+            where = "bowl of water" if re.fullmatch(r"((warm|cold|hot|soapy|clean|boiling|fresh|ice) )*water( bowl)?", where) else where
+            if not _find(where, listed) and not things.match(own, where, sure=True) and (shape := _drawable(where)) and (shape == "custom" or shape in FLATS):
+                add(where, shape)
+        steps.append(s)
+    return {**plan, "objects": objects, "steps": steps}
+
+
+def _present(plan: dict, message: str) -> dict:
+    """Wrapping a gift: the box, the paper and the ribbon are one thing whose paper folds up (things.giftwrap)."""
+    named = [o for o in plan.get("objects") or [] if isinstance(o, dict) and o.get("name")]
+    paper = next((o for o in named if WRAPPER.search(str(o["name"]).lower())), None)
+    box = next((o for o in named if o is not paper and BOXED.search(str(o["name"]).lower())), None)
+    if not paper or not (box or re.search(r"\b(gift|present)", message.lower())):
+        return plan
+    ribbon = next((o for o in named if re.search(r"\bribbon|\bbow\b", str(o["name"]).lower())), None)
+    ours, tie = {slug(o["name"]) for o in (paper, box, ribbon) if o}, ribbon and str(ribbon.get("color") or "")
+    left, steps = [["left"], ["right"], ["front"], ["back"]], []
+    for s in plan.get("steps") or []:
+        if not isinstance(s, dict):
+            continue
+        say, uses = str(s.get("say") or "").lower(), [u for u in s.get("uses") or [] if slug(u) not in ours]
+        s, say = {**s, "uses": uses}, re.sub(r"\b(wrapping|gift) (paper|wrap)\b", "paper", say)
+        if slug(s.get("target")) not in ours and not re.search(r"\bribbon|\bfold", say):
+            steps.append(s)
+            continue
+        fold = None
+        if any("tape" in str(u).lower() for u in uses) and s.get("action") in ("place", "change", "press", "insert"):
+            steps.append({**s, "action": "wipe", "target": GIFT, "part": "paper", "result": None})                       # a strip of it, not the roll
+            continue
+        if re.search(r"\btag\b", say) and s.get("action") in ("place", "change", "insert"):
+            steps.append({**s, "action": "place", "uses": ["gift tag"], "target": GIFT, "part": "box", "result": None})
+            named += [] if any(slug(o["name"]) == "gift_tag" for o in named) else [{"name": "gift tag", "shape": "custom", "color": ""}]
+            continue
+        if re.search(r"\b(ribbon|bow)\b", say) and re.search(r"\b(wrap|tie|loop|cross|put|place|add|run|attach)", say) and not re.search(r"\btag\b|\bcut\b", say):
+            fold = ["ribbon"]
+        elif re.search(r"\b(fold|bring|pull|wrap|lift|tuck)(s|ed|ing)?\b", say) and s.get("action") not in ("cut", "remove", "wait", "check") and not re.search(r"\b(tape|unroll|cut|crease)\b.*\bbefore\b", say) and left:
+            both = re.search(r"\b(both|sides|edges|flaps|ends|top and bottom|remaining|all)\b", say)
+            first = 2 if left and left[0] == ["left"] else len(left)
+            fold = [x[0] for x in (left[:max(first, 1)] if both or len(left) <= 2 and "other" not in say and "end" in say else left[:1])]
+            left = left[len(fold):]
+        elif box and s.get("action") in ("place", "insert") and not uses and re.search(r"\b(box|gift|present|item)\b.*\b(on|onto|in)\b.*\b(paper|sheet|middle|cent(er|re)|it)\b", say):
+            steps.append({**s, "target": GIFT, "part": "box", "result": "on"})
+            continue
+        steps.append({**s, "target": GIFT, "part": {"ribbon": "paper"}.get(fold[0], f"{fold[0]} paper") if fold else "paper" if s.get("action") in ("cut", "place", "wipe", "change") or uses else "box",
+                      **({"action": "change", "result": "other", "fold": fold, "tie": tie or "#b5342c"} if fold else {"action": "check", "result": None} if s.get("action") in ("place", "change", "open") and not uses else {"result": None})})
+    return {**plan, "objects": [{"name": GIFT, "shape": "custom", "color": paper.get("color") or ""}, *(o for o in named if o not in (paper, box, ribbon))], "steps": steps}
+
+
+GIFT = "box and paper"
+CUTS = [("halves", re.compile(r"\b(in half|one side|opposite side|other (side|cheek)|cheeks?|around the (pit|stone|seed)|in two|lengthwise)\b(?!.*\b(slices|strips|cubes)\b)")), ("dice", re.compile(r"\b(dic(e|ed|ing)|cubes?|chop\w*|minc\w*|chunks?|small pieces|finely)\b")),
+        ("slices", re.compile(r"\b(slices?|slicing|strips?|rings?|wedges?|segments?|rounds|thin(ly)?|crosswise)\b")),
+        ("halves", re.compile(r"\b(half|halves|halve|in two|lengthwise|around the (pit|stone|seed)|cheeks?|down the (middle|cent\w+)|one side)\b"))]
+
+
+PUT_IN = re.compile(r"^(?:\w+ly )?(?:insert|slide|push|slip|tuck|stuff|feed) (?:the |your |a )?([a-z ]+?) (?:in|into|inside)\b")
+CARRIED = re.compile(r"^(?:\w+ly )?(?:place|put|set|lay|stand|lower|submerge|soak|dip|immerse|drop) (?:the |your |a )?([a-z ]+?) (?:flat |upright |face down |back |down )?(?:in|into|onto|on|inside|under|underneath|beneath|over|against)\b")
+
+
+def _carried(s: dict, listed: dict, stays: set = frozenset()) -> dict:
     """The step with what its sentence puts somewhere as what is put there: "place the cactus into the new pot" is not about the
     towel that the hand holds it with."""
     said = CARRIED.match(str(s.get("say") or "").lower()) if isinstance(s, dict) and s.get("action") in ("place", "insert") else None
+    if not said and isinstance(s, dict) and s.get("action") == "insert" and not s.get("uses"):
+        said = PUT_IN.match(str(s.get("say") or "").lower())
     it = slug(said[1]) if said else None
+    if it in listed and it not in stays and it == slug(s.get("target")) and (to := _find(re.split(r"[.;,]|\b(?:and|so|until|with|using|for)\b", said.string[said.end(1):])[0], {k: o for k, o in listed.items() if k != it})) \
+            and not (re.search(r"\b(face|screen|front|buttons?) ?down|upside|on its (side|back|face)|\bover\b", said.string) and re.search(r"towel|cloth|\bmat\b|blanket|newspaper", listed[to]["name"].lower())):      # what is spread out under it is laid there first
+        return {**s, "uses": [listed[it]["name"]], "target": listed[to]["name"], "part": None, "result": None}       # "place the box on the paper", with the box as target
     if it not in listed or it == slug(s.get("target")) or it in map(slug, s.get("uses") or []):
         return s
     return {**s, "uses": [listed[it]["name"]]}
 
+HUNG = re.compile(r"\b(lift|hang|hook|mount|place|put|slide|lower|attach|set)\b.*\b(on|onto|over|to)\b.*\b(bracket|wall|mount|hooks?|nails?|rail|screws?)\b")
+
+
+def _whole(thing: str, part: str) -> bool:
+    """Whether all the rest of a thing hangs on this part, as on a shirt; not so for a hammock between its trees."""
+    joints = things.make(thing)[1]
+    return all(slug(n) == part or joints.get(slug(n), {}).get("with") == part for n in things.names(thing))
+
+
+def _covered(objects: dict, steps: list[dict]) -> None:
+    """A duvet pushed into its cover, a pillow into its case: from the step that pulls the cover over it, it is inside and only the
+    cover is seen."""
+    goes = next((s for s in steps if s["action"] in ("insert", "place") and s["uses"] and (objects.get(s["target"]) or {}).get("thing") in ("duvet_cover", "pillowcase")
+                 and objects[s["uses"][0]].get("thing") in ("duvet", "pillow")), None)
+    if not goes:
+        return
+    it, cover, hid = goes["uses"][0], goes["target"], False
+    for s in steps[steps.index(goes) + 1:]:
+        if s["target"] == cover and not hid and (s.get("at") == "fasteners" or re.search(r"\b(over|pull|shake|unroll|turn|tug|draw)\w*\b", s["say"].lower())):
+            if s.get("at") != "fasteners":                                                # the cover stays in one piece
+                objects[cover]["looks"].pop(str((s.get("after") or {}).get(f"{cover}.look")), None)
+                s |= {"action": "check", "after": {it: "hidden"}}
+            else:
+                s["after"] = {**(s.get("after") or {}), it: "hidden"}
+            hid = True
+        elif s["target"] == it and hid:
+            s |= {"target": cover, "at": "corner"}
+
 
 def tidy(plan: dict, message: str = "") -> dict:
     """The plan with sound references, honest shapes, and a look for every step that changes something's form."""
+    plan = _noticed(_present(plan, message))
     objects, stands = cast(plan, message)
     names = {k: next((o for o in plan["objects"] if isinstance(o, dict) and slug(o.get("name") or o.get("id")) == k), {}).get("name") or k.replace("_", " ") for k in stands}
     listed = {k: {"name": str(n)} for k, n in names.items()}
@@ -702,6 +846,17 @@ def tidy(plan: dict, message: str = "") -> dict:
             o["shape"] = "custom"
     built = [o for o in objects.values() if o.get("thing") and not things.THINGS[o["thing"]]["tool"] and o["thing"] not in things.SMALL]
     off, steps = set(), []                                                                # parts that are off by now
+    for o in built:
+        if o["thing"] == "gift_wrap" and any(isinstance(x, dict) and x.get("target") == GIFT and x.get("part") == "box" and x.get("result") == "on" for x in plan["steps"]):
+            o["away"] = ["box"]
+            off.add((o["id"], "box"))
+    for o in built:                                                                       # "lift the tv and hook it onto the bracket": until then it is not on the wall
+        hung = o["thing"] in ("tv", "mirror") and next((i for i, x in enumerate(plan["steps"]) if isinstance(x, dict) and x.get("action") in ("place", "insert", "change", "press") and HUNG.search(str(x.get("say")).lower())
+                                                        and o["thing"] in str(x.get("say")).lower() and slug(x.get("target")) == o["id"]), None)
+        if hung and not any(isinstance(x, dict) and x.get("action") in ("remove", "change") and re.search(r"\b(lift|take|remove|unhook)\b.*\b(off|from)\b.*\b(wall|bracket|hooks?)\b", str(x.get("say")).lower()) for x in plan["steps"][:hung]):
+            o["away"] = [o["thing"]]
+            off.add((o["id"], o["thing"]))
+            plan = {**plan, "steps": [{**x, "action": "place", "uses": [], "part": o["thing"], "result": "on"} if i == hung else x for i, x in enumerate(plan["steps"])]}
     for o in built:                                                                       # "the handle broke off my mug": so it is, to begin with
         lost = re.search(r"\b(off|out|fell|fallen|detached|missing|lost|snapped|separated)\b", message.lower()) and not re.search(r"\b(take|get|pull|remove|keep)", message.lower())
         if lost and (part := things.spoken(things.names(o["thing"]), message)) and slug(part) != o["thing"]:
@@ -720,7 +875,8 @@ def tidy(plan: dict, message: str = "") -> dict:
         for o in objects.values():                                                        # a pot next to soil is a plant pot
             if o["shape"] == "pot" or (o["shape"] == "custom" and re.search(r"\bpot$", o["name"].lower())):
                 o["shape"] = "planter"
-    plan = {**plan, "steps": [_carried(x, {k: n for k, n in listed.items() if stands[k][0] == k}) for s in plan.get("steps") or [] for x in _apart(s, meant)]}
+    stays = {k for k, v in stands.items() if (t := (objects.get(v[0]) or {}).get("thing")) and things.THINGS[t]["scene"] in ("floor", "outdoors")}         # the shower head doesn't go to the bag
+    plan = {**plan, "steps": [_carried(x, {k: n for k, n in listed.items() if stands[k][0] == k}, stays) for s in plan.get("steps") or [] for x in _apart(s, meant)]}
     put: set[str] = set()
     went: dict[str, tuple] = {}                                                           # what a tool or a strip of tape was last used on
     now_on: set[tuple] = set()                                                            # parts that have been put on
@@ -777,7 +933,7 @@ def tidy(plan: dict, message: str = "") -> dict:
             uses = [tool] if tool != target else uses
         if target in uses:                                                                # a thing is not used on itself
             uses = [u for u in uses if u != target]
-        if action == "cut" and target and objects[target]["shape"] in FOODS and not re.search(r"\bsqueez|\bjuice\b", say.lower()) \
+        if action == "cut" and target and (objects[target]["shape"] in FOODS or objects[target].get("thing") in things.PRODUCE) and not re.search(r"\bsqueez|\bjuice\b", say.lower()) \
                 and not any(BLADES.search(objects[u]["name"].lower()) for u in uses):
             blade = next((k for k, o in objects.items() if o["shape"] == "knife"), "knife")                 # nobody said with what
             objects.setdefault(blade, {"id": "knife", "name": "knife", "shape": "knife", "color": "", "looks": {}})
@@ -808,6 +964,8 @@ def tidy(plan: dict, message: str = "") -> dict:
             objects[uses[0]]["shape"] = "bag" if POWDER.search(objects[uses[0]]["name"].lower()) else "bottle"        # "descaler", "coolant": it comes in something
         if action in ("pour", "spray") and uses and objects[uses[0]].get("thing") in things.IN_HAND:
             objects[uses[0]]["in_hand"] = True
+        if uses and target and objects[uses[0]].get("thing") == "iron" and target != uses[0] and action in ("press", "wipe", "place", "change") and re.search(r"\b(press|iron|slide|glide|run|move|pass|smooth)\b", say.lower()):
+            objects[uses[0]]["in_hand"], action = True, "wipe"                            # held by its handle and moved over the cloth
         if action == "remove" and target and (first := _words(re.split(r"\b(?:from|off|out)\b", say.lower())[0])) and not first & (_words(objects[target]["name"]) | _words(part or "")) \
                 and not (objects[target].get("thing") and things.spoken(things.names(objects[target]["thing"]), re.split(r"\b(?:from|off|out)\b", say)[0])):
             other = next((k for k, o in objects.items() if k != target and set(re.findall(r"[a-z]+", o["name"].lower())) <= first), None)
@@ -839,7 +997,7 @@ def tidy(plan: dict, message: str = "") -> dict:
             uses = [jug]
         if action == "cut" and target and objects[target].get("thing") and (seal := next((slug(n) for n in things.names(objects[target]["thing"]) if n in ("foil", "wrapper") and re.search(rf"\b{n}\b", say.lower())), None)):
             action, part, s["part"] = "remove", seal, seal                                                 # cut round it, and it comes off
-        if action == "pour" and target and uses and uses[0] != target and objects[uses[0]]["shape"] == "custom" and objects[uses[0]].get("thing") in (None, "candle") and not objects[uses[0]]["looks"] \
+        if action == "pour" and target and uses and uses[0] != target and objects[uses[0]]["shape"] == "custom" and objects[uses[0]].get("thing") in (None, "candle", "soap_bar") and not objects[uses[0]]["looks"] \
                 and not VESSEL.search(objects[uses[0]]["name"].lower()):
             dry = DRY.search(objects[uses[0]]["name"].lower())
             if dry or re.search(r"paraffin|kerosene|vinegar|alcohol|wine|milk|honey|soap|detergent|shampoo|bleach|cleaner|oil", objects[uses[0]]["name"].lower()):
@@ -863,7 +1021,28 @@ def tidy(plan: dict, message: str = "") -> dict:
             action = "wipe"                                                               # "scoop some grease onto the axle", with a finger
         if action == "scoop" and len(uses) == 1 and not TOOLS.search(objects[uses[0]]["name"].lower()) and objects[uses[0]]["shape"] != "ladle":
             action = "place"
-        if target in inside and action in ("place", "insert", "pour", "sprinkle", "press", "stir") and inside[target] not in uses:
+        if action == "scoop" and len(uses) == 1 and target and objects[target]["shape"] in HOSTS and objects[uses[0]]["shape"] in ("spatula", "ladle") \
+                and (pan := next((d for d in reversed(done) if d not in (target, uses[0]) and objects[d]["shape"] in HOSTS), None)):
+            uses = [uses[0], pan]                                                         # "scoop the eggs onto the plate": out of the pan
+        if action == "remove" and target and target not in put and not objects[target].get("thing") and objects[target]["shape"] in ("bag", "bowl", "tub", "bucket") and not part \
+                and (its := next((u for u, host in inside.items() if host == target and u in put), None)):
+            target = its                                                                  # the bag comes off what is in it: that comes out of the bag
+        if action == "remove" and uses and target in put and not re.search(r"tong|tweezer|pliers|glove|mitt|towel|cloth|hook", objects[uses[0]]["name"].lower()):
+            uses = []                                                                     # the tea bag comes out by hand, whatever the spoon is for
+        if action == "wipe" and uses and objects[uses[0]]["shape"] in ("bottle", "tub", "jar") and re.search(r"\b(finger(tip)?s?|hands?|palms?)\b", say.lower()):
+            uses = []                                                                     # rubbed on with a finger, not with the bottle
+        if action in ("place", "insert") and uses and target and objects[target].get("thing") in things.INSIDE and re.search(r"\b(in|inside|into|on|onto)\b", say.lower()) and not re.search(r"\bon(to)? top\b|\b(behind|under|beside|against)\b", say.lower()) \
+                and objects[uses[0]].get("thing") != objects[target]["thing"] and not (part and part in things.INSIDE.values()):
+            room, door = things.INSIDE[objects[target]["thing"]], next(iter(things.BEHIND.get(objects[target]["thing"], {})), None)
+            named_ = things.match(things.names(objects[target]["thing"]), str(s.get("part") or ""), sure=True)
+            if not named_ or named_ in ("body", "door", "inside", objects[target]["thing"]):
+                part, s = room, {**s, "part": room.replace("_", " "), "result": None}
+                if door and not any(v["part"] == door or v["part"] in [slug(q) for q in things.BEHIND[objects[target]["thing"]][door].split(", ")] for v in objects[target]["looks"].values()):
+                    look, first = f"step_{len(steps) + 1}", f"Open the {door} of the {objects[target]['name'].lower()}."
+                    objects[target]["looks"][look] = {"say": first, "shows": first, "part": door, "result": "open", "way": 0}
+                    steps.append({"say": first, "action": "open", "uses": [], "target": target, "at": door, "after": {f"{target}.look": look}})
+        if target in inside and action in ("place", "insert", "pour", "sprinkle", "press", "stir") and inside[target] not in uses \
+                and not (action == "press" and re.search(r"\b(buttons?|temperature|timer?|dial|panel|display|switch|power|start|set)\b", say.lower())):
             target = inside[target]
         if action in ("pour", "sprinkle", "place", "insert") and uses and target and objects[target]["shape"] in HOSTS \
                 and not TOOLS.search(objects[uses[0]]["name"].lower()):                    # a brush dipped in water comes out again
@@ -962,22 +1141,32 @@ def tidy(plan: dict, message: str = "") -> dict:
                 result = None                                                             # pressed where it is: a seat doesn't leave its backrest
             if result == "out" and action == "remove" and part and o.get("thing") and not re.search(r"drawer|tray|rack|shelf|crumb|basket", part):
                 result = "off"                                                            # an old battery that is lifted out is laid down, not left halfway
-            if action == "press" and result == "on" and part and re.search(r"button|switch|key", part) and (target, part) not in off and not new:
+            if action == "press" and result == "on" and part and re.search(r"button|switch|key|panel|display|screen|dial", part) and (target, part) not in off and not new:
                 result = None                                                             # "press the start button on the monitor": it was there all along
             if action == "insert" and uses and objects[uses[0]].get("thing") == "corkscrew":
                 named = True                                                              # "insert the screw into the cork": the corkscrew's own
+            if part in ("body", o.get("thing")) and result in ("on", "in") and (target, part) not in off and not uses and action in ("place", "insert") and not part.startswith("new_") and _whole(o["thing"], part):
+                result, action = None, "check"                                            # "lay the shirt flat": all of it, which was never apart
             if uses and action in ("place", "insert") and (named or not part) and result not in WHOLE:
                 result = None                                                             # it is the thing in the hand that goes there
             elif uses and action in ("place", "insert") and not named and result:
                 action = "change"                                                         # it is only what the hand does it with
-            if action == "remove" and part and o.get("thing") and all(slug(n) == part or j.get(slug(n), {}).get("with") == part for j in [things.make(o["thing"])[1]] for n in things.names(o["thing"])):
+            if action == "remove" and part and o.get("thing") and _whole(o["thing"], part):
                 result, part = None, None                                                 # everything hangs on that part: it is the whole thing
             if action == "remove" and not part and target not in put and re.search(r"\b(from|out of|off) (its|the) ([a-z]+ )?(dock|box|case|drawer|packag\w+|cupboard|storage|shelf|stand|wrapper|sleeve)\b", say.lower()):
                 action, result = "check", None                                            # fetched from where it is kept, which isn't in the picture
             if cut or gesture or (action == "remove" and part and slug(o["name"]) != part and re.search(rf"^(\w+ly )?(remove|take|lift) (the|your) {re.escape(o['name'].lower())} (from|off)\b", say.lower())
                                   and slug(o["name"]) not in [slug(n) for n in (things.names(o["thing"]) if o.get("thing") else [])]):
                 result = None                                                             # "remove the iron from the table": all of it, not its body
-            if uses and SEWN.search(say.lower()) and any(objects[u]["shape"] in ("needle", "spool") for u in uses) and result in (None, "other", "on"):
+            if given.get("fold"):
+                action, uses, result, how = "change", [], "giftwrap", {"fold": given["fold"], "tie": given["tie"]}
+            elif action == "cut" and o.get("thing") in things.PRODUCE and not (part in ("stem", "root", "eyes") and re.search(r"\b(off|trim|remove|away|ends?|top)\b", say.lower())) and not re.search(r"\b(peel|skin|zest|rind)\b", say.lower()) and (kind := next((k for k, p in CUTS if p.search(say.lower())), "slices")):
+                last = next((v["cut"] for v in reversed(o["looks"].values()) if v.get("cut")), None)
+                result, how = None if kind == last or kind == "halves" and last else "chopped", {"cut": kind}
+                part = None
+            elif o.get("thing") in things.PRODUCE and part == "skin" and action in ("change", "remove", "cut", "open") and not {"off", "gone"} & {v["result"] for v in o["looks"].values() if v["part"] == "skin"}:
+                result = "off"
+            elif uses and SEWN.search(say.lower()) and any(objects[u]["shape"] in ("needle", "spool") for u in uses) and result in (None, "other", "on"):
                 part = part or next((x["at"] for x in reversed(steps[:-1]) if x["target"] == target and x.get("at")), None)
                 action, uses, result = "change", [u for u in uses if objects[u]["shape"] == "needle"][:1], "sewn"
             elif uses and action in ("change", "place", "insert", "wipe", "twist") and WRAPS.search(say.lower()) and ROLLS.search(objects[uses[0]]["name"].lower()) and not re.search(r"\b(unwrap|unwind|remove|cut|knot)\b", say.lower()):
@@ -1005,7 +1194,7 @@ def tidy(plan: dict, message: str = "") -> dict:
                     under, uses = uses[0], uses[1:]                                       # laid on a towel: the towel goes under it
                     kept.add(under)
                     s["uses"] = uses
-            if part:
+            if part and result != "chopped":
                 s["at"] = part
             if result == "off":
                 off.add((target, part))
@@ -1057,7 +1246,15 @@ def tidy(plan: dict, message: str = "") -> dict:
         i = s["target"]
         if s["action"] == "remove" and i and not s.get("after") and i not in seen and objects[i].get("thing") not in GROUND and (on := _from(s["say"], i, objects, built)):
             objects[i]["on"] = on
-        seen |= {x for x in (*s["uses"], i) if x}
+        seen |= {x for x in (*s["uses"], i if s["action"] not in ("open", "check", "wait") else None) if x}
+    for o in objects.values():                                        # hung up at last: the tv, not the wall it comes with
+        if o.get("away") == [o.get("thing")]:
+            for name, v in o["looks"].items():
+                if v["part"] is None and v["result"] == "on" and HUNG.search(v["say"].lower()):
+                    v["part"] = o["thing"]
+                    next(s for s in steps if (s.get("after") or {}).get(f"{o['id']}.look") == name)["at"] = o["thing"]
+                    break
+    _covered(objects, steps)
     out = next((s for s in reversed(steps) if s["action"] == "spray" and objects[s["target"]].get("thing") in ("campfire", "bbq") and objects[s["uses"][0]].get("thing") == "fire_extinguisher"), None)
     if out:                                                           # and by then the fire is out
         o, look = objects[out["target"]], f"step_{steps.index(out) + 1}"
@@ -1481,7 +1678,7 @@ def acting(o: dict, looks: list, title: str, parts: list[dict], joints: dict, to
     out, still, wraps, crossed = {}, [], 0, []
     for name, v, part in plan:
         now, result, say, shows = {p["id"]: p for p in body.now()}, v["result"], v["say"], v["shows"]
-        if (not ready or result in (None, "other")) and result not in ("wrapped", "plaited") and (KNOTS.search(f"{say} {shows}".lower()) or (STRINGS.search(o["name"].lower()) and re.search(r"\b(through|under|over|around|behind|cross\w*|tuck\w*)\b", say.lower()))):
+        if (not ready or result in (None, "other")) and result not in ("wrapped", "plaited", "giftwrap", "chopped") and (KNOTS.search(f"{say} {shows}".lower()) or (STRINGS.search(o["name"].lower()) and re.search(r"\b(through|under|over|around|behind|cross\w*|tuck\w*)\b", say.lower()))):
             break
         if result == "sewn":
             sewn = things.stitches(body.now(part) if part else body.now(), len(out))
@@ -1491,6 +1688,20 @@ def acting(o: dict, looks: list, title: str, parts: list[dict], joints: dict, to
             round_it = [p for p in (body.now(part) if part else body.now()) if p["of"] != "wrap"]
             out[name] = body.other(things.wrapping(round_it, len(out), wraps, v["color"], v["finish"]), [], "")
             wraps += 2
+            continue
+        if result == "giftwrap":
+            out[name] = body.other(things.giftwrap(body.now(), v["fold"], v["tie"] if re.fullmatch(r"#[0-9a-fA-F]{6}", v["tie"]) else "#b5342c"), [], "")
+            continue
+        food = [p for p in body.now() if p["of"] in ("flesh", "skin", "stone", "pieces")] if o.get("thing") in things.PRODUCE else []
+        if part == "skin" and result == "off" and food and not any(p["of"] == "pieces" for p in food):
+            out[name] = body.other(things.peel(food), [p["id"] for p in food if p["of"] == "skin"], "")          # it comes off in curls
+            continue
+        if result == "chopped" or part == "skin" and result == "off" and any(p["of"] == "pieces" for p in food):
+            whole = [p for p in food if p["of"] != "skin" or body.state.get("skin") != "off"]
+            bare = body.state.get("skin") in ("off", "gone") or result == "off" or any(p["of"] == "pieces" and p["form"] == "dome" for p in food)
+            cut = things.chopped(whole, v.get("cut") or "halves", len(out), None if bare else next((p["color"] for p in food if p["of"] == "skin"), None))
+            lost_ = [p["id"] for p in whole] + [p["id"] for p in body.now() if p["of"] in ("stem", "root", "eyes") and body.state.get(p["of"]) == "on"]
+            out[name] = body.other(cut, lost_, "pieces")
             continue
         if result == "plaited":
             if v.get("over"):

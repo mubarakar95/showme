@@ -6,7 +6,7 @@ import Svg, { Path } from "react-native-svg";
 import { handwrite } from "@/shared/handwriting";
 import { strokePath, type Mark } from "@/lib/marks";
 import { INK, useTheme } from "@/lib/theme";
-import { Brand } from "@/ui/Hand";
+import { Brand } from "@/ui/Logo";
 import { Button, Headline, T } from "@/ui/kit";
 import { Marks, Paper } from "@/ui/Marks";
 import { Ruled } from "@/ui/Ruled";

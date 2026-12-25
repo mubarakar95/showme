@@ -163,12 +163,12 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
     (out / "index.html").write_text(front)
     asking = [("These are ready to watch.", "These are ready to watch. Ask for anything else and a language model writes it, in about a minute. Your question is sent to it.")] if writer else []
     (out / "ask.html").write_text(page(WEB / "chat.html", [*asking,
-        ('<a class="brand" href="/chat">', '<a class="brand" href="./">'), ('"/static/site/media/', '"/static/media/'),
+        ('<a class="brand" href="/chat"', '<a class="brand" href="./"'), ('"/static/site/media/', '"/static/media/'),
         ('<a href="/cook">Live camera</a>', '<a href="homework.html">Maths checker</a>')]))
     if writer:
         shutil.copy(WEB / "site" / "status.html", out / "status.html")
     (out / "homework.html").write_text(page(WEB / "index.html", [
-        ('<a class="home" href="/chat">', '<a class="home" href="./">'), ('"/static/site/media/', '"/static/media/'),
+        ('<a class="home" href="/chat"', '<a class="home" href="./"'), ('"/static/site/media/', '"/static/media/'),
         ('<p class="small" id="start-err"></p>', '<p class="small" id="start-err"></p>\n      <p class="private">Runs in your browser. '
          "What you write, and what your camera sees, stays on your device.</p>"),
         ('  <script src="/static/pad.js"></script>', '  <script src="/static/local.js"></script>\n  <script src="/static/pad.js"></script>')]))

@@ -54,7 +54,7 @@ offers the closest tutorial it has.
 | `src/lib/usePlayer.ts` | The app's side of the 3D scene. Buttons answer at once; the scene catches up |
 | `src/lib/marks.ts` | Pins marks to a photographed page. SVG has no perspective, so each mark gets the matrix that is right at its spot |
 | `src/lib/theme.tsx` | The colours and letters, by day and by night. Each job has a sheet of its own colour, the same as on the website |
-| `src/ui/kit.tsx`, `Hand.tsx`, `TabBar.tsx`, `Panel.tsx` | The parts every screen is made of; the logo's hand counts while something is being written |
+| `src/ui/kit.tsx`, `Logo.tsx`, `TabBar.tsx`, `Panel.tsx` | The parts every screen is made of; the logo's finger moves while something is being written |
 | `src/ui/Pad.tsx` | The writing pad. The stroke under your finger is drawn on the UI thread with Reanimated |
 | `src/ui/EmbeddedPage.tsx` | The WebView; `.web.tsx` is the same in a frame, for the browser |
 | `scripts/sync.mjs` | Packs the embedded pages, and copies the shared functions, colours and pictures of the jobs. It stops if the originals have changed shape |

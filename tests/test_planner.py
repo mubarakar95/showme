@@ -197,7 +197,7 @@ def test_a_change_of_form_becomes_a_look():
 
 def test_a_built_thing_changes_one_step_at_a_time():
     """A hinged box: the model is shown the parts as they are, and says which one moves."""
-    r = write(plan([("glasses case", "custom")], [
+    r = write(plan([("wotsit case", "custom")], [
         {"say": "Lift the lid.", "action": "open", "target": "case", "becomes": "lid up"},
         {"say": "Shut it.", "action": "change", "target": "case", "becomes": "lid down"}]),
         lambda prompt: CARD if "You build" in prompt else {"change": [{"id": "right", "at": [5, 3, 0] if "Lift" in prompt else [5, 0.1, 0]}]})

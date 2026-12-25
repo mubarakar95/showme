@@ -1,0 +1,24 @@
+{
+"question": "put the chain back on my bike",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"Putting a bike chain back on\",\n  \"kind\": \"repair\",\n  \"intro\": \"This guide shows how to reseat a slipped chain onto the gears in about 2 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Watch your fingers to avoid pinching them between the chain and the gears.\",\n    \"Avoid touching the chain if it is covered in heavy grease to prevent staining.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"bicycle\",\n      \"shape\": \"custom\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"chain\",\n      \"shape\": \"custom\",\n      \"color\": \"#7f8c8d\"\n    },\n    {\n      \"name\": \"towel\",\n      \"shape\": \"towel\",\n      \"color\": \"#ffffff\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Flip the bicycle upside down so it rests on the handlebars and saddle.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"bicycle\",\n      \"part\": \"frame\",\n      \"result\": \"other\",\n      \"becomes\": \"The bike is resting on its seat and handlebars with the wheels pointing up.\"\n    },\n    {\n      \"say\": \"Pull the rear derailleur arm toward the front of the bike to create slack in the chain.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"bicycle\",\n      \"part\": \"rear derailleur\",\n      \"result\": \"other\",\n      \"becomes\": \"The chain hangs loosely.\"\n    },\n    {\n      \"say\": \"Place the top section of the chain onto the teeth of the front chainring.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"chain\"\n      ],\n      \"target\": \"bicycle\",\n      \"part\": \"chainring\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Guide the rest of the chain onto the teeth of the rear cassette.\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"chain\"\n      ],\n      \"target\": \"bicycle\",\n      \"part\": \"cassette\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Slowly release the rear derailleur to tension the chain.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"bicycle\",\n      \"part\": \"rear derailleur\",\n      \"result\": \"other\",\n      \"becomes\": \"The chain is tight and seated in the teeth.\"\n    },\n    {\n      \"say\": \"Rotate the crank arm forward by hand to ensure the chain moves smoothly.\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"bicycle\",\n      \"part\": \"crank\",\n      \"result\": \"other\",\n      \"becomes\": \"The chain cycles through the gears without slipping.\"\n    },\n    {\n      \"say\": \"Wipe any grease from your hands using the towel.\",\n      \"action\": \"wipe\",\n      \"uses\": [\n        \"towel\"\n      ],\n      \"target\": \"bicycle\",\n      \"part\": \"chain\",\n      \"result\": \"other\",\n      \"becomes\": \"The chain looks clean and ready for use.\"\n    }\n  ]\n}"
+},
+{
+"ask": "change",
+"say": "Pull the rear derailleur arm toward the front of the bike to create slack in the chain.",
+"text": "{\"change\": [{\"id\": \"rear_derailleur\", \"path\": [[-17.5, 26.4, -2.4], [-18.1, 27.6, -2.6], [-16.7, 31.2, -2.6], [-15.0, 31.2, -2.6]]}, {\"id\": \"rear_derailleur_2\", \"at\": [-15.0, 31.2, -2.6], \"turn\": [-90.0, 0.0, 0.0]}], \"gone\": []}"
+},
+{
+"ask": "change",
+"say": "Slowly release the rear derailleur to tension the chain.",
+"text": "{\"change\": [{\"id\": \"rear_derailleur\", \"path\": [[-17.5, 26.4, -2.4], [-18.1, 27.6, -2.6], [-16.7, 31.2, -2.6], [-15.0, 31.2, -2.6]]}, {\"id\": \"rear_derailleur_2\", \"at\": [-15.0, 31.2, -2.6], \"turn\": [-90.0, 0.0, 0.0]}]}"
+},
+{
+"ask": "change",
+"say": "Slowly release the rear derailleur to tension the chain.",
+"text": "{\"change\": [{\"id\": \"rear_derailleur\", \"path\": [[-17.5, 26.4, -2.4], [-18.1, 27.6, -2.6], [-16.7, 31.2, -2.6], [-15.0, 31.2, -2.6]]}, {\"id\": \"rear_derailleur_2\", \"at\": [-15.0, 31.2, -2.6]}], \"gone\": []}"
+}
+]
+}
