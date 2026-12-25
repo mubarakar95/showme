@@ -293,6 +293,7 @@ def main():
 
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.threads)
+    cv2.setNumThreads(1)                                        # its threads, once started here, would hang the forked worker
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     with open(args.cache, "rb") as f:
@@ -319,9 +320,9 @@ def main():
     if args.style:
         photos = Path(args.style)
         names = args.style_train.split(",") if args.style_train else sorted(json.loads((photos / "labels.json").read_text()))
-        lines = extract_lines(photos, names)
-        style = {"glyphs": cut_glyphs(lines), "lines": lines}
-        print(f"style: {len(lines)} lines, {sum(map(len, style['glyphs'].values()))} glyphs from {len(names)} photos", flush=True)
+        theirs = extract_lines(photos, names)
+        style = {"glyphs": cut_glyphs(theirs), "lines": theirs}
+        print(f"style: {len(theirs)} lines, {sum(map(len, style['glyphs'].values()))} glyphs from {len(names)} photos", flush=True)
         if args.style_test:
             val_style = [(prepare_crop(m), t) for m, t in extract_lines(photos, args.style_test.split(","))]
             print(f"held-out writer lines: {len(val_style)}", flush=True)
