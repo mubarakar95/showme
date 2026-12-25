@@ -377,18 +377,13 @@ def glasses(*steps, more=()):
 
 
 @pytest.mark.parametrize("say", ["Remove the protective case from the sunglasses.", "Take the sunglasses out of their pouch.", "Unclip the clip-on filter from the frame.", "Carefully peel off the plastic film.",
-                                 "Take the clips off the sunglasses."])
+                                 "Remove the strap from the sunglasses.", "Take the clips off the sunglasses."])
 @pytest.mark.parametrize("action", ["remove", "change"])
 def test_a_thing_nobody_listed_does_not_take_the_frame_with_it(say, action):
     """From "how do I clean my sunglasses": there was no case, so the frame was taken away and the arms and lenses stayed behind."""
     steps, objects = glasses({"say": say, "action": action, "target": "sunglasses", "part": "frame", "result": "off"})
     assert steps[0]["action"] == "check" and not steps[0].get("after") and not steps[0].get("words")
     assert not objects["sunglasses"].get("looks")
-
-
-def test_a_strap_nobody_listed_is_drawn_and_comes_off_alone():
-    steps, objects = glasses({"say": "Remove the strap from the sunglasses.", "action": "remove", "target": "sunglasses", "part": "frame", "result": "off"})
-    assert (steps[0]["action"], steps[0]["target"]) == ("remove", "strap") and objects["strap"]["on"].startswith("sunglasses.") and not objects["sunglasses"].get("looks")
 
 
 def test_what_is_put_back_was_not_missing_from_the_start():
@@ -456,6 +451,12 @@ def test_soap_is_no_candle(name):
 def test_soap_is_a_bar_when_the_steps_rub_with_the_bar():
     t = planner.tidy(plan([("soap", "custom"), ("cloth", "towel")], [{"say": "Rub the bar of soap on the cloth.", "action": "wipe", "uses": ["soap"], "target": "cloth"}]))
     assert t["objects"][0]["thing"] == "soap_bar"
+
+
+def test_a_strap_is_no_pipe_under_the_sink():
+    """The s of "s-trap" was not told from the one of "strap": the glasses had a sink's pipes for a strap."""
+    assert things.find("strap") is None and things.find("straps") is None and all(things.find(n) == "trap" for n in ("s-trap", "p-trap", "sink trap", "trap"))
+    assert not planner.PIPEWORK.search("remove the strap") and planner.PIPEWORK.search("unscrew the s-trap")
 
 
 def test_names_that_only_look_alike_are_refused_everywhere():

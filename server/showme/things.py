@@ -871,7 +871,7 @@ def toilet(m, c):
     m.joint("handle", turned=-30)
 
 
-@thing("trap", "(sink |waste |drain ?|u-?|p-?|s-?)?(trap|u-?bend|waste pipe|drain pipe|drainpipe)|pipe|plumbing", "#eceeec", "floor")
+@thing("trap", "(sink |waste |drain ?|u-?|p-?|s-)?(trap|u-?bend|waste pipe|drain pipe|drainpipe)|pipe|plumbing", "#eceeec", "floor")
 def trap(m, c):
     """The pipe under a sink."""
     m.box("sink", (50, 3, 26), (0, 53, 0), STEEL, "metal", round=1)

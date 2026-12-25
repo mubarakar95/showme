@@ -765,7 +765,7 @@ TAKEN = re.compile(r"^(?:\w+ly )?(?:remove|take|slide|pull|lift|slip) (?:the |yo
 INTO = re.compile(r"\b(?:in|into|inside|on|onto|over)(?: to)? (?:the |a |an |your )?((?:[a-z-]+ ){0,3}[a-z-]+)")
 WRAPPER = re.compile(r"\b(wrapping|gift|present|christmas|decorative) ?(paper|wrap)\b|\bgift ?wrap")
 BOXED = re.compile(r"\b(box|gift|present|parcel|package|toy|item)\b(?!.*\b(tag|label|paper|wrap|ribbon|bow)\b)")
-PIPEWORK = re.compile(r"\b([psu]-?)?trap\b|\bu-?bend|\bslip ?nut|\bwaste pipe|\bdrain ?pipe")
+PIPEWORK = re.compile(r"\b([pu]-?|s-)?trap\b|\bu-?bend|\bslip ?nut|\bwaste pipe|\bdrain ?pipe")
 
 
 def _drawable(name: str) -> str | None:
