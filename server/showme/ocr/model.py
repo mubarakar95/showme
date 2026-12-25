@@ -40,4 +40,4 @@ class CRNN(nn.Module):
         """x: (B, 1, 32, W) in [0, 1]. Returns log-probs (B, W/4, n_classes)."""
         f = self.conv(x).squeeze(2).transpose(1, 2)  # (B, T, 256)
         f, _ = self.rnn(f)
-        return self.head(f).log_softmax(-1)
+        return self.head(f).float().log_softmax(-1)   # in full precision also where training is not

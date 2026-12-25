@@ -358,7 +358,8 @@ def main():
         loss.backward()
         size = nn.utils.clip_grad_norm_(model.parameters(), 5.0)
         if not (torch.isfinite(loss) and torch.isfinite(size)):
-            # One such step would turn every weight into NaN. Leave it out, and undo what the batch did to the normalisation.
+            # Once in some thousand steps the gradient comes out as NaN. The same batch is fine when tried again, so it is not the
+            # data. One such step would turn every weight into NaN: leave it out, and undo what it did to the normalisation.
             skipped += 1
             where = [n for n, p in model.named_parameters() if not torch.isfinite(p.grad).all()]
             print(f"skipped a step after {step}: loss {loss.item()}, gradient {size.item()}, not finite in {where}", flush=True)
