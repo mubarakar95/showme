@@ -21,7 +21,7 @@ export function Verdict({ checker, idle }: { checker: ReturnType<typeof useCheck
   return (
     <View style={styles.box}>
       <View style={styles.row} accessibilityLiveRegion="polite">
-        {starting || busy ? <ActivityIndicator color={c.accent} /> : <Icon name={FACE[state] ?? "pencil"} color={tone} size={24} />}
+        {starting || busy ? <ActivityIndicator color={c.text} /> : <Icon name={FACE[state] ?? "pencil"} color={tone} size={24} />}
         <T size="head" color={starting || busy || waiting ? c.text : tone} style={styles.fill}>{starting ? "Getting the checker ready" : busy ? "Reading your working" : error ? "Something went wrong" : waiting ? "Waiting for your working" : LABEL[state] ?? "Ready"}</T>
       </View>
       <T style={styles.say}>{starting ? `${status.text} You can start writing.` : error ? error : waiting ? idle : overlay.say}</T>
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   box: { gap: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 9, minHeight: 26 },
   say: { minHeight: 46 },
-  strip: { marginHorizontal: -16, flexGrow: 0 },
-  lines: { gap: 7, paddingHorizontal: 16 },
-  line: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 9, paddingHorizontal: 10, minHeight: 32 },
+  strip: { marginHorizontal: -18, flexGrow: 0 },
+  lines: { gap: 7, paddingHorizontal: 18 },
+  line: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 17, paddingHorizontal: 13, minHeight: 34 },
 });

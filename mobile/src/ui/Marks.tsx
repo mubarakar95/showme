@@ -30,7 +30,7 @@ function One({ m }: { m: Mark }) {
         <G>
           {m.target && <Line x1={m.at[0]} y1={m.at[1]} x2={m.target[0]} y2={m.target[1]} stroke={color} strokeWidth={3} strokeDasharray="9 7" />}
           <Rect x={m.at[0]} y={y} width={w} height={56} rx={14} fill={color} />
-          <Text x={m.at[0] + w / 2} y={y + 39} fontSize={32} fontFamily={FONT.semibold} fill="#fff" textAnchor="middle">{m.text}</Text>
+          <Text x={m.at[0] + w / 2} y={y + 39} fontSize={32} fontFamily={FONT.strong} fill="#fff" textAnchor="middle">{m.text}</Text>
         </G>
       );
     }

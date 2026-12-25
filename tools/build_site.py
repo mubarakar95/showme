@@ -91,7 +91,7 @@ def page(src: Path, changes: list[tuple[str, str]], app: bool = True) -> str:
 SHOWN = ["Fix a dripping tap", "Grow basil from seed", "Tie a bow tie", "Clean the filters of an AC that isn't cooling", "Oil a sewing machine", "Braid long hair", "Hang a picture on the wall", "Repot a house plant",
          "Tie your shoelaces", "Make coffee in a French press", "Cheese and tomato sandwich", "Change a flat car tyre", "Add memory to a desktop computer", "Cook pasta", "Change the batteries in a remote", "Replace a record player needle",
          "Clean a camera lens", "Hang a hammock between two trees", "Fix a toilet that keeps running", "Plant a tomato seedling", "Tie a Windsor knot", "Paint a wooden door", "Make pancakes"]
-MOMENTS = json.loads((ROOT / "mobile" / "scripts" / "moments.json").read_text())      # which step of a tutorial its picture shows
+MOMENTS = json.loads((ROOT / "tools" / "film" / "moments.json").read_text())      # which step of a tutorial its picture shows
 
 
 def papers() -> dict[str, dict]:
@@ -181,6 +181,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out", nargs="?", default=str(ROOT / "site"))
     ap.add_argument("--library", metavar="FILE", help="only write library.json there: the phone app keeps it as mobile/src/shared/library.json")
+    ap.add_argument("--things", metavar="FILE", help="only write things.json there: the phone app keeps it as mobile/src/shared/things.json")
     ap.add_argument("--prompts", metavar="FILE", help="only write prompts.json there: the writer keeps it as writer/src/prompts.json")
     ap.add_argument("--writer", default=WRITER, help="the address of writer/, for tests")
     ap.add_argument("--app", type=Path, metavar="DIR", help="put the phone app on the site: mobile/dist, which npm run site makes")
@@ -188,9 +189,11 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.library:
         Path(a.library).write_text(json.dumps(library(), ensure_ascii=False, separators=(",", ":")) + "\n")
+    if a.things:
+        Path(a.things).write_text(json.dumps(ready_things(), ensure_ascii=False, separators=(",", ":")) + "\n")
     if a.prompts:
         Path(a.prompts).write_text(json.dumps(prompts(), ensure_ascii=False, indent=1) + "\n")
-    if a.library or a.prompts:
+    if a.library or a.things or a.prompts:
         raise SystemExit
     d = build(Path(a.out), a.cdn, a.writer, a.app)
     print(f"{d}: {sum(f.stat().st_size for f in d.rglob('*') if f.is_file()) / 1e6:.1f} MB in {sum(f.is_file() for f in d.rglob('*'))} files")

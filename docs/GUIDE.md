@@ -289,7 +289,11 @@ has been checked in a browser at phone size, not yet on a real phone.
 The copy on the website can be put on a home screen and opens without the internet: a service worker (`mobile/scripts/sw.js`) keeps the app and its
 59 ready tutorials. The maths checker works offline too once it has been opened.
 
-![The phone app: a question that isn't in the library, its steps, the tutorial, the writing pad, a photo](img/mobile-app.jpg)
+![The phone app: the library, a question being written, its tutorial, the writing pad, and a knot at night](img/mobile-app.jpg)
+
+It shares the website's look: the jobs' colours (`web/tut/papers.js`), their pictures, and the things that turn round during the wait
+(`web/tut/table.js`). `python3 tools/build_site.py --things mobile/src/shared/things.json` renews the app's copy of the ready-made things, and a test says when
+that is due.
 
 ### The demo film
 

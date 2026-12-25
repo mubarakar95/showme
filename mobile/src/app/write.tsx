@@ -8,6 +8,7 @@ import { PAGE, type Point } from "@/lib/marks";
 import { useTheme } from "@/lib/theme";
 import { Button, buzz, IconButton } from "@/ui/kit";
 import { Pad } from "@/ui/Pad";
+import { Panel } from "@/ui/Panel";
 import { Top } from "@/ui/Top";
 import { Verdict } from "@/ui/Verdict";
 
@@ -59,10 +60,10 @@ export default function Write() {
         <IconButton icon="trash-outline" label="Clear the page" disabled={!strokes.length} onPress={() => change([])} />
       </Top>
       <View style={styles.desk}><View style={[styles.fill, styles.middle]} onLayout={layout}>{width > 0 && <Pad width={width} height={height} strokes={strokes} marks={marks} onDown={onDown} onStroke={onStroke} />}</View></View>
-      <View style={[styles.panel, { backgroundColor: c.surface, borderTopColor: c.line, paddingBottom: Math.max(inset.bottom, 14) }]}>
+      <Panel>
         <Verdict checker={checker} idle="Write an equation such as 2x + 3 = 11, then each step on a new line." />
         {!strokes.length && <Button title="Show me an example" look="plain" icon="sparkles" onPress={example} />}
-      </View>
+      </Panel>
     </View>
   );
 }
@@ -71,5 +72,4 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   desk: { flex: 1, paddingHorizontal: 12, paddingBottom: 12 },
   middle: { alignItems: "center" },
-  panel: { gap: 10, padding: 16, borderTopWidth: StyleSheet.hairlineWidth },
 });

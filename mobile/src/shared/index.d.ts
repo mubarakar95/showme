@@ -10,5 +10,6 @@ declare module "@/shared/handwriting" {
 declare module "@/shared/homography" {
   export function homography(src: [number, number][], dst: [number, number][]): number[];
 }
-declare module "@/shared/posters" { export const posters: Record<string, number>; }
+declare module "@/shared/pictures" { export const pictures: Record<string, number>; }
+declare module "@/shared/papers" { export type Paper = { bg: string; sleeve: string; arrow: string; shadow: string }; export const paper: (title: string) => Paper; }
 declare module "*.html" { const asset: number; export default asset; }

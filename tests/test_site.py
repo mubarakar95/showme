@@ -209,6 +209,11 @@ def test_the_front_page_has_every_ready_thing(site):
         assert any(t["name"].lower() == n.lower() or re.search(rf"\b({t['called']})(s|es)?\b", n) for t in here), n
 
 
+def test_the_phone_app_has_todays_things():
+    """mobile/src/shared/things.json is made by: python tools/build_site.py --things mobile/src/shared/things.json"""
+    assert json.loads((ROOT / "mobile/src/shared/things.json").read_text()) == json.loads(json.dumps(build_site.ready_things()))
+
+
 def test_the_writer_has_todays_prompts():
     """writer/src/prompts.json is made by: python tools/build_site.py --prompts writer/src/prompts.json"""
     assert json.loads((ROOT / "writer/src/prompts.json").read_text()) == json.loads(json.dumps(build_site.prompts()))

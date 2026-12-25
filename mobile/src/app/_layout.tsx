@@ -1,5 +1,4 @@
 import { Caveat_700Bold } from "@expo-google-fonts/caveat";
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -9,13 +8,13 @@ import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { EngineProvider } from "@/lib/engine";
-import { useTheme } from "@/lib/theme";
+import { FONTS, useTheme } from "@/lib/theme";
 import { WriterProvider } from "@/lib/writer";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function Layout() {
-  const c = useTheme(), [loaded, failed] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Caveat_700Bold }), ready = loaded || !!failed;
+  const c = useTheme(), [loaded, failed] = useFonts({ ...FONTS, Caveat_700Bold }), ready = loaded || !!failed;
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   if (!ready) return null;
   return (

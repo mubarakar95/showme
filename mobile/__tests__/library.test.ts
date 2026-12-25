@@ -1,9 +1,9 @@
-import { ask, find, GROUPS, inGroup, poster, slugOf, suggest, things, tutorials } from "@/lib/library";
+import { ask, find, GROUPS, inGroup, picture, slugOf, suggest, things, tutorials } from "@/lib/library";
 
 test("every tutorial has an address of its own and a picture", () => {
   expect(tutorials.length).toBeGreaterThan(20);
   expect(new Set(tutorials.map((t) => slugOf(t.title))).size).toBe(tutorials.length);
-  for (const t of tutorials) { expect(find(slugOf(t.title))).toBe(t); expect(poster(t)).toBeTruthy(); }
+  for (const t of tutorials) { expect(find(slugOf(t.title))).toBe(t); expect(picture(t)).toBeTruthy(); }
 });
 
 test("the groups hold every tutorial once", () => {

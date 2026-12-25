@@ -1,19 +1,13 @@
 import { Tabs } from "expo-router/js-tabs";
 
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-import { FONT, useTheme } from "@/lib/theme";
-import { Icon } from "@/ui/kit";
+import { useTheme } from "@/lib/theme";
+import { TabBar, TABS } from "@/ui/TabBar";
 
 export default function TabLayout() {
-  const c = useTheme(), bottom = useSafeAreaInsets().bottom;
+  const c = useTheme();
   return (
-    <Tabs screenOptions={{
-      headerShown: false, tabBarActiveTintColor: c.accent, tabBarInactiveTintColor: c.soft, sceneStyle: { backgroundColor: c.bg },
-      tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line, height: 60 + bottom, paddingTop: 5 }, tabBarLabelStyle: { fontFamily: FONT.semibold, fontSize: 12, lineHeight: 16 },
-    }}>
-      <Tabs.Screen name="index" options={{ title: "Show me how", tabBarIcon: ({ color, focused }) => <Icon name={focused ? "hand-left" : "hand-left-outline"} color={color as string} size={23} /> }} />
-      <Tabs.Screen name="check" options={{ title: "Check my maths", tabBarIcon: ({ color, focused }) => <Icon name={focused ? "pencil" : "pencil-outline"} color={color as string} size={22} /> }} />
+    <Tabs tabBar={(p) => <TabBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.bg } }}>
+      {Object.entries(TABS).map(([name, t]) => <Tabs.Screen key={name} name={name} options={{ title: t.title }} />)}
     </Tabs>
   );
 }

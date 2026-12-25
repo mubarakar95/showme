@@ -1,22 +1,30 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Haptics from "expo-haptics";
 import type { ComponentProps, PropsWithChildren } from "react";
-import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type ViewStyle } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type TextProps, type ViewStyle } from "react-native";
 
-import { FONT, useTheme } from "@/lib/theme";
+import { Colours, FONT, NIGHT, useTheme } from "@/lib/theme";
 
 const SIZES = {
-  display: { fontSize: 32, lineHeight: 37, fontFamily: FONT.bold, letterSpacing: -0.8 },
-  title: { fontSize: 23, lineHeight: 29, fontFamily: FONT.bold, letterSpacing: -0.4 },
-  head: { fontSize: 17, lineHeight: 23, fontFamily: FONT.semibold, letterSpacing: -0.1 },
-  body: { fontSize: 16, lineHeight: 23, fontFamily: FONT.regular },
-  label: { fontSize: 15, lineHeight: 20, fontFamily: FONT.semibold },
-  small: { fontSize: 14, lineHeight: 19, fontFamily: FONT.regular },
+  huge: { fontSize: 74, lineHeight: 67, fontFamily: FONT.display, letterSpacing: -2.4 },
+  display: { fontSize: 50, lineHeight: 47, fontFamily: FONT.display, letterSpacing: -1.5 },
+  title: { fontSize: 29, lineHeight: 31, fontFamily: FONT.say, letterSpacing: -0.8 },
+  brand: { fontSize: 26, lineHeight: 30, fontFamily: FONT.display, letterSpacing: -0.7 },
+  head: { fontSize: 19, lineHeight: 24, fontFamily: FONT.strong, letterSpacing: -0.3 },
+  body: { fontSize: 17, lineHeight: 24, fontFamily: FONT.text, letterSpacing: -0.1 },
+  label: { fontSize: 16, lineHeight: 20, fontFamily: FONT.strong, letterSpacing: -0.2 },
+  small: { fontSize: 15, lineHeight: 20, fontFamily: FONT.text, letterSpacing: -0.1 },
 } as const;
 
 export function T({ size = "body", soft, color, style, ...rest }: TextProps & { size?: keyof typeof SIZES; soft?: boolean; color?: string }) {
   const c = useTheme();
-  return <Text {...rest} maxFontSizeMultiplier={1.6} style={[SIZES[size], { color: color ?? (soft ? c.soft : c.text) }, style]} />;
+  return <Text {...rest} maxFontSizeMultiplier={size === "huge" || size === "display" ? 1.2 : 1.6} style={[SIZES[size], { color: color ?? (soft ? c.soft : c.text) }, style]} />;
+}
+
+/** The headline of a tab, as large as the screen lets it be: in two lines, or in one where there is little height. */
+export function Headline({ children }: PropsWithChildren) {
+  const { width, height } = useWindowDimensions(), size = Math.max(54, Math.min(112, width * 0.192, height * 0.19));
+  return <T size="huge" accessibilityRole="header" style={[styles.headline, { fontSize: size, lineHeight: size * 0.9 }, height > 500 && { maxWidth: size * 5 }]}>{children}</T>;
 }
 
 export type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -31,7 +39,7 @@ export function Button({ title, icon, onPress, look = "main", disabled, style, h
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={title} accessibilityHint={hint} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }}
-      style={({ pressed }) => [styles.button, { backgroundColor: main ? c.accent : c.sunk, opacity: disabled ? 0.45 : pressed ? 0.75 : 1 }, style]}
+      style={({ pressed }) => [styles.button, main ? { backgroundColor: c.accent, borderColor: c.accent } : { borderColor: c.text }, { opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] }, style]}
     >
       {icon && <Icon name={icon} size={20} color={fg} />}
       <T size="label" color={fg} style={styles.shrink}>{title}</T>
@@ -39,15 +47,16 @@ export function Button({ title, icon, onPress, look = "main", disabled, style, h
   );
 }
 
-export function IconButton({ icon, label, onPress, on, disabled }: { icon: IconName; label: string; onPress: () => void; on?: boolean; disabled?: boolean }) {
-  const c = useTheme();
+/** `strong`: the one to reach for among its neighbours. */
+export function IconButton({ icon, label, onPress, on, disabled, strong }: { icon: IconName; label: string; onPress: () => void; on?: boolean; disabled?: boolean; strong?: boolean }) {
+  const c = useTheme(), full = on || strong;
   return (
     <Pressable
       accessibilityRole={on === undefined ? "button" : "switch"} accessibilityLabel={label} accessibilityState={on === undefined ? { disabled: !!disabled } : { checked: on }}
       disabled={disabled} hitSlop={4} onPress={() => { tap(); onPress(); }}
-      style={({ pressed }) => [styles.icon, { backgroundColor: on ? c.tint : c.sunk, opacity: disabled ? 0.35 : pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.icon, strong && styles.large, { backgroundColor: full ? c.accent : c.surface, opacity: disabled ? 0.35 : 1, transform: [{ scale: pressed ? 0.92 : 1 }] }]}
     >
-      <Icon name={icon} color={on ? c.accent : c.text} />
+      <Icon name={icon} size={strong ? 26 : 22} color={full ? c.onAccent : c.text} />
     </Pressable>
   );
 }
@@ -58,30 +67,35 @@ export function Choice<K extends string | number>({ label, options, value, onCha
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.choice, { backgroundColor: c.sunk }]}>
       {options.map((o) => (
         <Pressable key={o.key} accessibilityRole="radio" accessibilityState={{ checked: o.key === value }} onPress={() => { tap(); onChange(o.key); }}
-          style={[styles.option, o.key === value && { backgroundColor: c.surface }]}>
-          <T size="label" numberOfLines={1} color={o.key === value ? c.text : c.soft}>{o.label}</T>
+          style={[styles.option, o.key === value && { backgroundColor: c.accent }]}>
+          <T size="label" numberOfLines={1} color={o.key === value ? c.onAccent : c.text}>{o.label}</T>
         </Pressable>
       ))}
     </View>
   );
 }
 
+/** Something to mind: a dark box, on any colour. */
 export function Notice({ icon = "warning", title, children }: PropsWithChildren<{ icon?: IconName; title: string }>) {
-  const c = useTheme();
+  const dark = useTheme().dark;
   return (
-    <View style={[styles.notice, { backgroundColor: c.warn }]}>
-      <Icon name={icon} size={20} color={c.warnLine} />
-      <View style={styles.fill}><T size="label" color={c.warnText}>{title}</T>{children}</View>
-    </View>
+    <Colours of={NIGHT}>
+      <View style={[styles.notice, { backgroundColor: dark ? NIGHT.surface : NIGHT.bg }]}>
+        <Icon name={icon} size={20} color="#f5e1a4" />
+        <View style={styles.fill}><T size="label">{title}</T>{children}</View>
+      </View>
+    </Colours>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 52, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
+  headline: { marginTop: 14, marginLeft: -2, paddingBottom: 4 },
+  button: { minHeight: 56, borderRadius: 28, borderWidth: 2.5, paddingHorizontal: 22, paddingVertical: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
   shrink: { flexShrink: 1, textAlign: "center" },
-  icon: { width: 46, height: 46, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  choice: { flexDirection: "row", borderRadius: 13, padding: 4 },
-  option: { flex: 1, minHeight: 40, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
-  notice: { flexDirection: "row", gap: 11, borderRadius: 14, padding: 14 },
-  fill: { flex: 1, gap: 3 },
+  icon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
+  large: { width: 60, height: 60, borderRadius: 30 },
+  choice: { flexDirection: "row", borderRadius: 26, padding: 4 },
+  option: { flex: 1, minHeight: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  notice: { flexDirection: "row", gap: 12, borderRadius: 22, padding: 16, paddingRight: 18 },
+  fill: { flex: 1, gap: 4 },
 });

@@ -17,11 +17,13 @@ let moved = 0;
 for (const f of js) fs.writeFileSync(f, fs.readFileSync(f, "utf8").replaceAll("/assets/node_modules/@", () => (moved++, "/assets/node_modules/")));
 if (!moved) throw new Error("the fonts' addresses aren't where they were");
 
+const letters = ["Display", "Text"].map((n) => { const f = fs.readdirSync(out, { recursive: true }).find((x) => new RegExp(`ShowMe-${n}\\.\\w+\\.ttf$`).test(x)); return `@font-face { font-family: "ShowMe ${n}"; src: url(${base}/${f.replaceAll(path.sep, "/")}); }`; }).join("\n  ");
 const frame = `<style>
-  html, body { height: auto; } body { overflow: auto; margin: 0; background: #0b0d12; color: #eef0f6; font: 17px/1.55 Inter, system-ui, sans-serif; }
+  ${letters}
+  html, body { height: auto; } body { overflow: auto; margin: 0; background: #b7dec3; color: #13302c; font: 19px/1.45 "ShowMe Text", system-ui, sans-serif; }
   main { min-height: 100vh; box-sizing: border-box; padding: 24px; display: flex; justify-content: center; align-items: center; gap: 72px; }
-  .words { max-width: 340px; } h1 { margin: 0 0 14px; font-size: 40px; line-height: 1.08; letter-spacing: -0.03em; } p { margin: 0 0 18px; color: #b9c1d1; } a { color: #a9bbff; }
-  iframe { flex: none; width: 390px; height: min(812px, calc(100vh - 68px)); border: 10px solid #23283a; border-radius: 46px; background: #f3f5fa; }
+  .words { max-width: 400px; } h1 { margin: 0 0 24px; font: 92px/0.86 "ShowMe Display", system-ui, sans-serif; letter-spacing: -0.035em; } p { margin: 0 0 18px; } a { display: inline-block; padding: 15px 26px; border-radius: 99px; background: #13302c; color: #fbfefc; text-decoration: none; }
+  iframe { flex: none; width: 390px; height: min(812px, calc(100vh - 68px)); border: 10px solid #13302c; border-radius: 52px; background: #e9f3ef; }
   @media (max-width: 900px) { main { flex-direction: column; gap: 28px; } }
 </style>
 <main><div class="words"><h1>ShowMe on a phone</h1><p>This is the app for iPhone and Android, running in your browser. Tap through it with the mouse, or open this address on a phone.</p>
@@ -34,16 +36,16 @@ const icons = [["icon-192.png", 192], ["icon-512.png", 512]];
 fs.copyFileSync(path.join(here, "assets/site/icon-192.png"), path.join(out, "icon-192.png"));
 fs.copyFileSync(path.join(here, "assets/site/icon-512.png"), path.join(out, "icon-512.png"));
 fs.writeFileSync(path.join(out, "manifest.webmanifest"), JSON.stringify({
-  id: `${base}/`, name: "ShowMe", short_name: "ShowMe", description: "Ask how, and watch it done.", start_url: `${base}/`, scope: `${base}/`, display: "standalone", orientation: "portrait", background_color: "#f3f5fa",
-  theme_color: "#f3f5fa", icons: icons.map(([src, n]) => ({ src, sizes: `${n}x${n}`, type: "image/png", purpose: "any" })),
+  id: `${base}/`, name: "ShowMe", short_name: "ShowMe", description: "Ask how, and watch it done.", start_url: `${base}/`, scope: `${base}/`, display: "standalone", orientation: "portrait", background_color: "#e9f3ef",
+  theme_color: "#e9f3ef", icons: icons.map(([src, n]) => ({ src, sizes: `${n}x${n}`, type: "image/png", purpose: "any" })),
 }));
-const used = /\/(Inter_(400Regular|500Medium|600SemiBold|700Bold)|Caveat_700Bold|Ionicons)\.\w+\.ttf$|\/_expo\/.*\.js$|\/pages\/stage\.\w+\.html$|\/posters\/.*\.jpg$/;
+const used = /\/(ShowMe-\w+|Caveat_700Bold|Ionicons)\.\w+\.ttf$|\/_expo\/.*\.js$|\/pages\/stage\.\w+\.html$|\/jobs\/.*\.webp$/;
 const files = fs.readdirSync(out, { recursive: true }).map((f) => `/${f.replaceAll(path.sep, "/")}`).filter((f) => used.test(f)).sort();
-if (!["stage.", "Ionicons", "entry-", "Caveat", "posters/"].every((n) => files.some((f) => f.includes(n)))) throw new Error("sw.js: a file the app needs isn't among those kept");
+if (!["stage.", "Ionicons", "entry-", "Caveat", "ShowMe-Display", "jobs/"].every((n) => files.some((f) => f.includes(n)))) throw new Error("sw.js: a file the app needs isn't among those kept");
 
-const page = html.replace("</head>", () => `<link rel="manifest" href="${base}/manifest.webmanifest"><link rel="apple-touch-icon" href="${base}/icon-192.png"><meta name="theme-color" content="#f3f5fa"><meta name="apple-mobile-web-app-capable" content="yes">
+const page = html.replace("</head>", () => `<link rel="manifest" href="${base}/manifest.webmanifest"><link rel="apple-touch-icon" href="${base}/icon-192.png"><meta name="theme-color" content="#e9f3ef"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="Ask how, and watch it done: the ShowMe app for iPhone and Android, in your browser."></head>`).replace(start[0], () => `<script>
-  const wide = self === top && innerWidth >= 700;
+  const wide = self === top && innerWidth >= 700 && (innerHeight >= 500 || matchMedia("(hover: hover)").matches);      // a phone on its side is still a phone
   if (!location.pathname.startsWith(${JSON.stringify(base)})) location.replace(${JSON.stringify(home)});      // as 404.html it answers for the whole website
   else if (wide) { document.body.innerHTML = ${JSON.stringify(frame).replaceAll("</", "<\\/")}; document.querySelector("iframe").src = location.href; }
   else document.body.append(Object.assign(document.createElement("script"), { src: ${JSON.stringify(start[1])} }));

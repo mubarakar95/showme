@@ -2,6 +2,7 @@
 //   assets/pages/stage.html    the 3D tutorials (web/tutorial.js, web/tut), one file, works offline
 //   assets/pages/engine.html   the maths checker: server/showme in Pyodide, the reader in ONNX Runtime Web
 //   assets/pages/writer.html   what writes a new tutorial: the planner of server/showme in Pyodide
+//   assets/jobs/*.webp         the pictures of the tutorials, as on the website (tools/film/pictures.cjs)
 //   src/shared/*.js            plain functions the native screens call: the library search, the example hand, perspective
 import { build } from "esbuild";
 import { strToU8, zipSync } from "fflate";
@@ -25,9 +26,8 @@ const embed = { name: "embed", setup(b) { b.onLoad({ filter: /web\/tut\/(stage|h
 const bundle = async (entry, plugins = []) => (await build({ entryPoints: [path.join(here, entry)], bundle: true, minify: true, format: "iife", target: ["chrome100", "safari16"], write: false, plugins, logLevel: "warning" })).outputFiles[0].text;
 
 write("assets/pages/stage.html", page(
-  ":root{--ok:#30a46c;--hint:#3e63dd}html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,sans-serif;overflow:hidden;background:#cfc9bd;-webkit-user-select:none;user-select:none}" + read("mobile/pages/stage.css")
-  + ".tut-head,.tut-safety,.tut-caption,.tut-controls,.tut-foot,.tut-list,.tut-load{display:none!important}.tut-stage{aspect-ratio:auto;height:56.25vw}",
-  `<div id="tut"></div><script>globalThis.FILES=${JSON.stringify({ room: "data:application/octet-stream;base64," + b64("web/vendor/room.exr"), right: "data:model/gltf-binary;base64," + b64("web/vendor/hand-right.glb"), left: "data:model/gltf-binary;base64," + b64("web/vendor/hand-left.glb") })}</script><script>${inline(await bundle("pages/stage.js", [embed]))}</script>`));
+  ["Display", "Strong"].map((f) => `@font-face{font-family:"ShowMe ${f}";src:url(data:font/ttf;base64,${b64(`mobile/assets/fonts/ShowMe-${f}.ttf`)})}`).join("") + read("mobile/pages/stage.css"),
+  `<div id="tut"></div><canvas id="table"></canvas><script type="application/json" id="things">${read("mobile/src/shared/things.json").replace(/<\//g, "<\\/")}</script><script>globalThis.FILES=${JSON.stringify({ room: "data:application/octet-stream;base64," + b64("web/vendor/room.exr"), right: "data:model/gltf-binary;base64," + b64("web/vendor/hand-right.glb"), left: "data:model/gltf-binary;base64," + b64("web/vendor/hand-left.glb") })}</script><script>${inline(await bundle("pages/stage.js", [embed]))}</script>`));
 
 const pack = (list) => {
   const packed = {};
@@ -48,11 +48,14 @@ const note = "// Copied by scripts/sync.mjs. Change the original instead.\n";
 const answer = read("web/site/api.js"), hand = read("web/pad.js");
 write("src/shared/answer.js", note + answer.slice(0, answer.indexOf("\nlet lib;")) + "\n");
 write("src/shared/handwriting.js", note + hand.slice(0, hand.indexOf("\nclass Pad")) + "\nexport { EXAMPLES, handwrite };\n");
+write("src/shared/papers.js", note + read("web/tut/papers.js"));
 write("src/shared/homography.js", note + swap(read("web/homography.js"), "window.Homography = { homography, toMatrix3d };", "export { homography };", "homography.js"));
 
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const lib = JSON.parse(fs.readFileSync(path.join(here, "src/shared/library.json"), "utf8"));
-const have = lib.items.map((t) => slug(t.title)).filter((s) => fs.existsSync(path.join(here, `assets/posters/${s}.jpg`)));
-write("src/shared/posters.js", note + `export const posters = {\n${have.map((s) => `  "${s}": require("../../assets/posters/${s}.jpg"),`).join("\n")}\n};\n`);
+fs.rmSync(path.join(here, "assets/jobs"), { recursive: true, force: true }); fs.mkdirSync(path.join(here, "assets/jobs"), { recursive: true });
+const have = lib.items.map((t) => slug(t.title)).filter((s) => fs.existsSync(path.join(root, `web/site/jobs/${s}.webp`)));
+for (const s of have) fs.copyFileSync(path.join(root, `web/site/jobs/${s}.webp`), path.join(here, `assets/jobs/${s}.webp`));
+write("src/shared/pictures.js", note + `export const pictures = {\n${have.map((s) => `  "${s}": require("../../assets/jobs/${s}.webp"),`).join("\n")}\n};\n`);
 for (const f of ["stage", "engine", "writer"]) console.log(`${f}.html ${(fs.statSync(path.join(here, `assets/pages/${f}.html`)).size / 1e6).toFixed(1)} MB`);
-console.log(`${have.length} of ${lib.items.length} posters`);
+console.log(`${have.length} of ${lib.items.length} pictures`);

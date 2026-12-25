@@ -13,7 +13,7 @@ const mockPosted: any[] = [], mockRouter = { canGoBack: () => true, back: jest.f
 let mockSay: (m: object) => void = () => {}, mockSlug = "";
 jest.mock("@/ui/EmbeddedPage", () => {
   const { forwardRef, useImperativeHandle } = require("react");
-  return { EmbeddedPage: forwardRef(({ onMessage }: any, ref: any) => { mockSay = onMessage; useImperativeHandle(ref, () => ({ post: (m: object) => mockPosted.push(m) })); return null; }) };
+  return { EmbeddedPage: forwardRef(({ page, onMessage }: any, ref: any) => { if (page !== "stage" || mockSlug) mockSay = onMessage; useImperativeHandle(ref, () => ({ post: (m: object) => mockPosted.push(m) })); return null; }) };
 });
 jest.mock("expo-router", () => ({ get router() { return mockRouter; }, useIsFocused: () => true, useLocalSearchParams: () => ({ slug: mockSlug }) }));
 
@@ -31,11 +31,11 @@ test("what the library doesn't have is written, can be read meanwhile, and is ke
   expect(mockRouter.push).toHaveBeenCalledWith("/ask");
   await say({ type: "up" });
   expect(asks()).toEqual([{ type: "write", message: "my zip is stuck", writer: expect.stringMatching(/^https:\/\//) }]);
-  expect(screen.getAllByText("Working out the steps").length).toBe(2);              // on its own screen, and in the library
+  expect(screen.getAllByText("Writing the steps").length).toBe(2);              // on its own screen, and in the library
   await say({ type: "progress", title: zip.title, steps: zip.steps.map((s) => s.say), built: 0, of: 2 });
   expect(screen.getByText("Pull the cloth out")).toBeTruthy();
   await say({ type: "progress", built: 1, of: 2 });
-  expect(screen.getAllByText("Drawing it, 1 of 2 things done").length).toBe(2);
+  expect(screen.getByText("Making the things, 1 of 2 done")).toBeTruthy(); expect(screen.getByText("1 of 2 done")).toBeTruthy();
   await say({ type: "written", reply: { reply: "Here's how", tutorial: zip } });
   expect(saved()).toMatchObject([{ title: zip.title, question: "my zip is stuck", slug: expect.stringMatching(/^mine-/) }]);
   expect(mockRouter.replace).toHaveBeenCalledWith(`/tutorial/${saved()[0]!.slug}`);

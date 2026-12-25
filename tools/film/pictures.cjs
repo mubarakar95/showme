@@ -3,7 +3,7 @@
 //   node tools/film/pictures.cjs [http://localhost:8000] [part of a title]      (needs the server running, and Playwright with Chromium)
 const fs = require("node:fs"), path = require("node:path"), { chromium } = require("playwright");
 const root = path.join(__dirname, "../.."), base = process.argv[2] || "http://localhost:8000", only = process.argv[3], at = (f) => path.join(root, "web/site", f);
-const lib = JSON.parse(fs.readFileSync(path.join(root, "mobile/src/shared/library.json"), "utf8")).items, moments = JSON.parse(fs.readFileSync(path.join(root, "mobile/scripts/moments.json"), "utf8"));
+const lib = JSON.parse(fs.readFileSync(path.join(root, "mobile/src/shared/library.json"), "utf8")).items, moments = JSON.parse(fs.readFileSync(path.join(root, "tools/film/moments.json"), "utf8"));
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), one = (t) => lib.find((x) => x.title === t);
 const AC = "Clean the filters of an AC that isn't cooling", TAP = "Fix a dripping tap";
 const jobs = Object.entries(moments).map(([t, [s, p]]) => ({ t: one(t), s, p, w: 720, h: 450, fill: true, look: { y: -0.05 }, out: `jobs/${slug(t)}.webp`, q: 0.82 }));
@@ -20,7 +20,7 @@ jobs.push({ t: one(TAP), s: 6, p: 0.1, w: 1000, h: 1000, look: { zoom: 1.14, y: 
       const url = await g.evaluate(async (j) => {
         const { Stage } = await import("/static/tut/stage.js"), { Show } = await import("/static/tut/show.js"), P = await import("/static/tut/papers.js"), c = j.paper ? P.PAPERS[j.paper] : P.paper(j.t.title), k = 2;      // drawn at twice the size: smooth edges
         let pic; if (j.build) { const s = await Show.create(c); s.set(j.thing, j.build); pic = s.draw(j.w, j.h, k, { yaw: -28, tilt: 14, apart: 0.42, zoom: 1.12 }); } else { const s = await Stage.create(j.t, c); Object.assign(s.look, j.look); s.draw(j.s, j.p); pic = s.render(j.w, j.h, k); s.dispose(); }
-        const o = document.createElement("canvas"); o.width = j.w; o.height = j.h; const x = o.getContext("2d"); x.imageSmoothingQuality = "high"; if (j.fill) { x.fillStyle = c.bg; x.fillRect(0, 0, j.w, j.h); } x.drawImage(pic, 0, 0, j.w, j.h); return o.toDataURL("image/webp", j.q);
+        const o = document.createElement("canvas"); o.width = j.w; o.height = j.h; const x = o.getContext("2d"); x.imageSmoothingQuality = "high"; if (j.fill) { x.fillStyle = c.bg; x.fillRect(0, 0, j.w, j.h); } x.drawImage(pic, 0, 0, j.w, j.h); if (j.fill) { const f = x.createLinearGradient(0, 0, 0, j.h * 0.17); f.addColorStop(0, c.bg); f.addColorStop(1, c.bg + "00"); x.fillStyle = f; x.fillRect(0, 0, j.w, j.h * 0.17); } return o.toDataURL("image/webp", j.q);
       }, j);
       fs.writeFileSync(at(j.out), Buffer.from(url.split(",")[1], "base64"));
     }

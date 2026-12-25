@@ -8,7 +8,8 @@ export const back = (to: "/" | "/check" = "/check") => (router.canGoBack() ? rou
 
 /** `to`: where Back leads if there is nothing to go back to. */
 export const Top = ({ title, to, children }: PropsWithChildren<{ title: string; to?: "/" | "/check" }>) => (
-  <View style={styles.bar}><IconButton icon="chevron-back" label="Back" onPress={() => back(to)} /><T size="head" numberOfLines={1} style={styles.name}>{title}</T>{children}</View>
+  <View style={styles.bar} pointerEvents="box-none"><IconButton icon="chevron-back" label="Back" onPress={() => back(to)} /><T size="head" numberOfLines={1} style={styles.name}>{title}</T>{children}</View>
 );
 
-const styles = StyleSheet.create({ bar: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 7 }, name: { flex: 1, marginLeft: 4 } });
+export const BAR = 64;
+const styles = StyleSheet.create({ bar: { height: BAR, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14 }, name: { flex: 1, marginLeft: 6 } });

@@ -42,4 +42,5 @@ yarn-error.*
 
 # made by scripts/sync.mjs from the rest of the repository
 assets/pages/
+assets/jobs/
 src/shared/*.js

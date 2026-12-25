@@ -1,21 +1,17 @@
-.tut-stage { position: relative; aspect-ratio: 16 / 9; background: #cfc9bd; cursor: pointer; outline: none; }
-.tut-stage:focus-visible { box-shadow: inset 0 0 0 3px var(--hint); }
-.tut-stage canvas, .tut-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.tut-stage svg { pointer-events: none; font-family: Inter, system-ui, sans-serif; }
-.tut-load { position: absolute; inset: 0; display: grid; place-items: center; color: #4c4a44; font-weight: 600; }
-.tut-words { display: none; position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); padding: 8px 16px; border-radius: 10px;
-  background: rgba(15, 18, 26, 0.88); color: #f5c46b; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.words .tut-words { display: block; }
-.words canvas { filter: saturate(0.55) brightness(0.8); }
-.tag { fill: rgba(15, 18, 26, 0.88); }
-.tag.tool { fill: var(--hint); }
-.name { fill: #fff; font-weight: 600; text-anchor: middle; }
-.lead { stroke: #fff; stroke-width: 2; fill: none; }
-.lead.back { stroke: rgba(15, 18, 26, 0.7); stroke-width: 4.5; }
-.pin { fill: #fff; stroke: rgba(15, 18, 26, 0.8); stroke-width: 1.5; }
-.clock { fill: rgba(15, 18, 26, 0.88); }
-.track { fill: none; stroke: rgba(255, 255, 255, 0.18); }
-.left { fill: none; stroke: #f5a524; stroke-linecap: round; }
-.secs { fill: #fff; font-weight: 700; text-anchor: middle; }
-.ok { fill: var(--ok); }
-.tick { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+/* The page of the 3D scene (stage.js): only the scene, the names of things and the large number behind it. The rest is native. */
+:root { --ink: #13302c; --white: #fbfefc; --mark: #d9573f; --ok: #26805a; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; -webkit-user-select: none; user-select: none; }
+#tut, .tut-stage, .tut-stage canvas, .tut-stage svg, #table { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#table { pointer-events: none; }                                               /* it lies over the scene, which wants the touches */
+.tut-head, .tut-safety, .tut-caption, .tut-controls, .tut-foot, .tut-list, .tut-load { display: none; }
+.tut-stage { outline: none; touch-action: none; }
+.tut-stage svg { pointer-events: none; font-family: "ShowMe Strong", system-ui, sans-serif; }
+.tut-count { position: absolute; right: 2vw; bottom: 0; font: 82vh/0.86 "ShowMe Display", system-ui, sans-serif; letter-spacing: -0.03em; color: var(--ink); opacity: 0.09; pointer-events: none; }
+.cover .tut-count { display: none; } .done .tut-count { font-size: 30vw; }
+.tut-words { display: none; position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); padding: 10px 18px; border-radius: 99px; background: var(--ink); color: var(--white); font: 14px "ShowMe Strong", system-ui, sans-serif; white-space: nowrap; }
+.words .tut-words { display: block; } .words canvas { opacity: 0.35; }
+.tag { fill: var(--ink); } .name { fill: var(--white); text-anchor: middle; } .tag.tool { fill: var(--white); } .name.tool { fill: var(--ink); }
+.lead { stroke: var(--ink); stroke-width: 2; fill: none; } .lead.back { stroke: var(--white); stroke-width: 5; } .pin { fill: var(--white); stroke: var(--ink); stroke-width: 2; }
+.clock { fill: var(--ink); } .track { fill: none; stroke: rgba(255, 255, 255, 0.2); } .left { fill: none; stroke: #f5e1a4; stroke-linecap: round; } .secs { fill: var(--white); text-anchor: middle; }
+.ok { fill: var(--ok); } .tick { fill: none; stroke: var(--white); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+#tut canvas { -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent); }        /* the words begin where it ends */

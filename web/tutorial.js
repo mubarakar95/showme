@@ -1,7 +1,8 @@
-// The tutorial player: plays a tutorial like a video, as a 3D scene (tut/stage.js) with labels on top of it. One
-// With a ``paper`` (tut/papers.js) it fills the whole sheet it lies on and opens with a cover; without, it is a 16:9 picture. One
-// WebGL renderer is shared: the player that is playing draws, the others keep their last picture. Without WebGL the
-// steps are still there to read.
+// The tutorial player: plays a tutorial like a video, as a 3D scene (tut/stage.js) with labels on top of it.
+// With a ``paper`` (tut/papers.js) it fills the whole sheet it lies on and opens with a cover; without, it is a 16:9 picture.
+// ``bare`` is only the picture on its paper, for the phone app, which has words and buttons of its own; ``top`` is how much
+// of the picture lies under those. One WebGL renderer is shared: the player that is playing draws, the others keep their
+// last picture. Without WebGL the steps are still there to read.
 const STACKED = "(max-width: 860px) and (orientation: portrait), (max-width: 560px)";     // the words under the picture, as in chat.css
 const SECONDS = 6.5, NS = "http://www.w3.org/2000/svg", players = [];
 let stage3d = null;
@@ -19,8 +20,8 @@ function webgl() {
 }
 
 class Player {
-  constructor(host, tut, { paper = null } = {}) {
-    this.paper = paper; this.drag = { yaw: 0, tilt: 0 }; this.t = tut; this.i = 0; this.p = 0; this.plays = 0; this.playing = !calm && !paper; this.host = host; this.last = null;
+  constructor(host, tut, { paper = null, bare = false, top = 0 } = {}) {
+    this.paper = paper; this.bare = bare; this.top = top; this.drag = { yaw: 0, tilt: 0 }; this.t = tut; this.i = 0; this.p = 0; this.plays = 0; this.playing = !calm && !paper; this.host = host; this.last = null;
     host.classList.add("tut");
     host.innerHTML = `
       <div class="tut-head"><div class="tut-kind"></div><h2></h2><p class="tut-intro"></p></div>
@@ -69,9 +70,9 @@ class Player {
 
   // the first thing you see: what it is and what to mind, in front of a moment from the middle
   cover() {
+    const s = this.t.steps, k = Math.max(0, s.findIndex((x, j) => j >= Math.floor(s.length * 0.45) && !x.words)); this.shown = { i: k, p: 0.55 }; this.host.classList.add("cover"); if (this.bare) return;
     const b = document.createElement("button"); b.className = "start"; b.innerHTML = `${SHAPES.play}Start, ${this.t.steps.length} steps`; b.onclick = () => { this.play(); this.q(".tut-stage").focus({ preventScroll: true }); };
-    this.host.classList.add("cover"); const box = document.createElement("div"); box.className = "tut-open"; this.q(".tut-head").after(box); box.append(this.q(".tut-head"), this.q(".tut-safety"), b);
-    const s = this.t.steps, k = Math.max(0, s.findIndex((x, j) => j >= Math.floor(s.length * 0.45) && !x.words)); this.shown = { i: k, p: 0.55 };
+    const box = document.createElement("div"); box.className = "tut-open"; this.q(".tut-head").after(box); box.append(this.q(".tut-head"), this.q(".tut-safety"), b);
   }
   // dragging looks round it; a tap plays and pauses
   turns(box) {
@@ -130,8 +131,8 @@ class Player {
 
   draw() {
     const box = this.q(".tut-stage"), w = box.clientWidth, h = this.paper ? box.clientHeight : Math.round((w * 9) / 16); if (!w || !h) return;
-    const dpr = Math.min(this.slow > 0.06 ? 1 : 2, devicePixelRatio || 1, Math.sqrt(3.2e6 / (w * h))), c = this.canvas, wide = !matchMedia(STACKED).matches;
-    if (this.paper) Object.assign(this.stage.look, { ...this.drag, ...(wide ? { x: 0.3, y: -0.03, zoom: this.shown ? 0.7 : 0.84 } : { x: 0, y: 0, zoom: this.shown ? 0.85 : 1 }) });
+    const dpr = Math.min(this.slow > 0.06 ? 1 : 2, devicePixelRatio || 1, Math.sqrt(3.2e6 / (w * h))), c = this.canvas, wide = !this.bare && !matchMedia(STACKED).matches;
+    if (this.paper) Object.assign(this.stage.look, { ...this.drag, ...(wide ? { x: 0.3, y: -0.03, zoom: this.shown ? 0.7 : 0.84 } : { x: 0, y: this.bare ? (-1.35 * this.top) / h : 0, zoom: this.shown && !this.bare ? 0.85 : 1 - (0.6 * this.top) / h }) });
     const at = this.shown ?? this; this.stage.draw(at.i, at.p); const pic = this.stage.render(w, h, dpr);
     if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     this.ctx.clearRect(0, 0, c.width, c.height); this.ctx.drawImage(pic, 0, 0, c.width, c.height); if (this.shown) this.svg.replaceChildren(); else this.overlay(w, h, wide);
@@ -140,7 +141,7 @@ class Player {
   // names with a line to the thing they name, a clock for waiting, a tick when it is done
   overlay(w, h, wide) {
     const S = this.svg, k = clamp(w / 800, this.paper ? 0.8 : 0.62, this.paper ? 1 : 1.15), text = this.paper && wide ? this.q(".tut-caption").getBoundingClientRect() : null, own = text && this.q(".tut-stage").getBoundingClientRect(); S.replaceChildren(); S.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const fs = 17 * k, boxes = [], top = text ? 62 : 8;        // on a sheet the menu is above
+    const fs = 17 * k, boxes = [], top = text ? 62 : this.top + 8;        // on a sheet the menu is above
     for (const [i, l] of this.stage.labels.entries()) {
       const v = this.stage.project(l.v), x = v.x * w, y = v.y * h; if (!v.ok || x < 4 || y < top - 4 || x > w - 4 || y > h - 4) continue;
       const tw = l.text.length * fs * 0.56 + 20 * k, th = fs * 1.75, right = i > 0;     // what is worked on: left; the tool: right
@@ -153,7 +154,7 @@ class Player {
       el("rect", { x: bx, y: by, width: tw, height: th, rx: th / 2, class: right ? "tag tool" : "tag" }, S);
       el("text", { x: bx + tw / 2, y: by + th * 0.68, "font-size": fs, class: right ? "name tool" : "name" }, S).textContent = l.text;
     }
-    const T = this.stage.timer, R = 34 * k, cx = w - R - (this.paper && wide ? w * 0.05 : 18 * k), cy = R + (this.paper && wide ? 90 : 18 * k);
+    const T = this.stage.timer, R = 34 * k, cx = w - R - (this.paper && wide ? w * 0.05 : 18 * k), cy = R + (this.paper && wide ? 90 : this.top + 18 * k);
     if (T) {
       const c = 2 * Math.PI * R; el("circle", { cx, cy, r: R + 7 * k, class: "clock" }, S); el("circle", { cx, cy, r: R, class: "track", "stroke-width": 6 * k }, S);
       el("circle", { cx, cy, r: R, class: "left", "stroke-width": 6 * k, "stroke-dasharray": `${c * (1 - T.k)} ${c}`, transform: `rotate(-90 ${cx} ${cy})` }, S);

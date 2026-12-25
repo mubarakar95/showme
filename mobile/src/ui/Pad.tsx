@@ -41,4 +41,4 @@ export function Pad({ width, height, strokes, marks, onDown, onStroke }: Props) 
   );
 }
 
-const styles = StyleSheet.create({ paper: { borderRadius: 12, overflow: "hidden", backgroundColor: INK.paper } });
+const styles = StyleSheet.create({ paper: { borderRadius: 22, overflow: "hidden", backgroundColor: INK.paper } });

@@ -1,8 +1,8 @@
 // ShowMe chat: ask how to do something; the answer comes back as an animated tutorial (tutorial.js). The answer is always at the top, on a sheet
 // as large as the window in the colour of the job, and the wall of jobs that are ready is always under it. What was asked before is one tap away.
 import { chat, picture, things, titles } from "./api.js";
-import { spoken } from "./tut/find.js";
 import { paper } from "./tut/papers.js";
+import { turntable } from "./tut/table.js";
 import { TutorialPlayer } from "./tutorial.js";
 
 const $ = (s) => document.querySelector(s), top = $("#answer"), form = $("#ask"), input = $("#q"), begin = $(".begin"), wall = $("#starters"), earlier = $("#earlier"), none = $(".none"), more = $("#more");
@@ -45,32 +45,14 @@ function waiting(text) {
   say.innerHTML = HAND; say.append(h, list, live); bench.append(canvas, tag); s.append(say, bench); let at = -1;
   const phase = (k, note) => { if (k !== at) { at = k; live.textContent = PHASES[k][0]; lines.forEach((li, j) => { li.className = j < k ? "done" : j === k ? "now" : ""; }); } if (note) lines[k].lastChild.textContent = note; };
   setTimeout(() => { if (at === 0) phase(0, "Still writing. A long job, or a busy hour, can take two."); }, 60000);
-  phase(0); const show = turntable(s, canvas, tag, paper(text)); show(text);
+  phase(0); tag.hidden = true;
+  const show = turntable(canvas, paper(text), { things, calm, here: () => s.isConnected, named: (name) => { tag.textContent = name; tag.hidden = false; } }); show(text);
   return {
     s, slow: () => phase(0, "It isn't in the library, so a language model writes it. That can take a few minutes."),
     tell(t) {                                               // how far it is (the website says so, the server doesn't)
       if (t.of !== undefined) { if (t.built < t.of) phase(1, `${t.built} of ${t.of} done`); else { phase(1, `${t.of} of ${t.of} done`); phase(2); } lines[1].style.setProperty("--k", t.of ? t.built / t.of : 1); }
       if (t.steps) { s.style.setProperty("--bg", paper(t.title).bg); h.textContent = t.title; h.classList.toggle("long", t.title.length > 44); const ol = make("ol", "draft"); t.steps.forEach((x, i) => { const li = make("li", "", x); li.style.setProperty("--i", i); ol.append(li); }); lines[0].after(ol); lines[0].lastChild.textContent = `${t.steps.length} steps`; s.classList.add("drafted"); show([t.title, ...t.steps].join(". ")); }
     },
-  };
-}
-
-/** What stands on the table during the wait; it is given the words to take the things from. */
-function turntable(s, canvas, tag, colour) {
-  let list = [], show = null, plane = null, k = -1, since = 0, yaw = -30, was = performance.now(), all = null;
-  const next = async () => { const { Show } = await import("./tut/show.js"); show ??= await Show.create(colour); k = (k + 1) % list.length; show.set(list[k].name, list[k].build); tag.textContent = list[k].name; tag.hidden = false; since = 0; };
-  const draw = (now) => {
-    if (!s.isConnected) { show?.clear(); return; } const dt = Math.min(0.1, (now - was) / 1000), w = canvas.clientWidth, h = canvas.clientHeight; was = now; requestAnimationFrame(draw); if (!w || document.hidden || scrollY > innerHeight) return;
-    since += dt; if (!calm) yaw += dt * 34; if (list.length > 1 && since > 4.2) { since = -9; next(); }
-    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1.6e6 / (w * h))), pop = calm ? 1 : 1 - 0.3 * Math.pow(1 - Math.min(1, Math.max(0, since < 0 ? 1 : since) / 0.6), 3), pic = show?.g ? show.draw(w, h, dpr, { yaw, tilt: show.flat ? 40 : 17, zoom: 0.92 * pop, apart: calm ? 0 : 0.5 * Math.max(0, Math.sin((Math.min(4.2, Math.max(0, since)) / 4.2) * Math.PI)) }) : plane?.draw(calm ? 0 : dt, w, h, dpr);
-    if (!pic) return; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.getContext("2d").drawImage(pic, 0, 0, canvas.width, canvas.height);
-  };
-  tag.hidden = true; requestAnimationFrame(draw);
-  return async (text) => {
-    try {
-      all ??= await things(); if (!s.isConnected) return; const said = spoken(all, text).slice(0, 8), fresh = said.filter((t) => !list.includes(t)); if (fresh.length) { const first = !list.length; list = said; if (first) await next(); else k = -1; }
-      if (!list.length && !plane) plane = await (await import("./tut/round.js")).Round.create(colour, 1.5);
-    } catch { /* no WebGL: the words are enough */ }
   };
 }
 

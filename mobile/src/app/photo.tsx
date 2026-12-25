@@ -10,9 +10,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChecker } from "@/lib/engine";
 import { perspective, zoomTo, type Point } from "@/lib/marks";
-import { useTheme } from "@/lib/theme";
+import { Colours, INK, NIGHT } from "@/lib/theme";
 import { Button, Icon, T, tap } from "@/ui/kit";
 import { Marks } from "@/ui/Marks";
+import { Panel } from "@/ui/Panel";
 import { back, Top } from "@/ui/Top";
 import { Verdict } from "@/ui/Verdict";
 
@@ -28,7 +29,7 @@ async function prepare(uri: string, w: number, h: number) {
 }
 
 export default function Photo() {
-  const c = useTheme(), inset = useSafeAreaInsets(), checker = useChecker(), { check, reset, overlay, corners, size, busy } = checker;
+  const inset = useSafeAreaInsets(), checker = useChecker(), { check, reset, overlay, corners, size, busy } = checker;
   const { from } = useLocalSearchParams<{ from?: string }>(), library = from === "library", [photo, setPhoto] = useState<string | null>(null);
 
   const use = useCallback(async (p: { uri: string; width: number; height: number }) => {
@@ -47,7 +48,7 @@ export default function Photo() {
   useEffect(() => { zoom.value = withTiming(corners && size && close && view[0] ? zoomTo(corners, size, view) : { scale: 1, x: 0, y: 0 }, { duration: 350 }); }, [corners, size, close, view, zoom]);
   const zoomed = useAnimatedStyle(() => ({ transform: [{ translateX: zoom.value.x }, { translateY: zoom.value.y }, { scale: zoom.value.scale }] }));
   return (
-    <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: inset.top }]}>
+    <Colours of={NIGHT}><View style={[styles.fill, { backgroundColor: NIGHT.bg, paddingTop: inset.top }]}>
       <Top title={photo ? "Your page" : "Photograph my page"} />
       <View style={styles.view} onLayout={(e) => setView([e.nativeEvent.layout.width, e.nativeEvent.layout.height])}>
         {photo ? (
@@ -61,12 +62,12 @@ export default function Photo() {
         ) : !library && <Camera onPhoto={use} />}
       </View>
       {photo && (
-        <View style={[styles.panel, { backgroundColor: c.surface, borderTopColor: c.line, paddingBottom: Math.max(inset.bottom, 14) }]}>
+        <Panel>
           <Verdict checker={checker} idle="I couldn't find any lines. Try again with the whole page in view, in good light." />
           <Button title={library ? "Choose another photo" : "Take another"} look="plain" icon={library ? "image" : "camera"} onPress={() => (library ? pick() : (reset(), setPhoto(null)))} />
-        </View>
+        </Panel>
       )}
-    </View>
+    </View></Colours>
   );
 }
 
@@ -75,7 +76,7 @@ function Camera({ onPhoto }: { onPhoto: (p: { uri: string; width: number; height
   if (!permission) return null;
   if (!permission.granted) return (
     <View style={styles.ask}>
-      <T size="title">Let ShowMe see your page</T>
+      <T size="display">Let ShowMe see your page</T>
       <T soft>The camera reads the maths on the paper in front of it. The picture stays on this phone.</T>
       {permission.canAskAgain ? <Button title="Use the camera" icon="camera" onPress={request} /> : <Button title="Open settings" icon="settings-outline" onPress={() => Linking.openSettings()} />}
     </View>
@@ -104,12 +105,11 @@ function Camera({ onPhoto }: { onPhoto: (p: { uri: string; width: number; height
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  view: { flex: 1, backgroundColor: "#0b0d12", overflow: "hidden" },
-  panel: { gap: 10, padding: 16, borderTopWidth: StyleSheet.hairlineWidth },
-  lens: { position: "absolute", right: 12, top: 12, width: 36, height: 36, borderRadius: 11, backgroundColor: "#0b0d12b0", alignItems: "center", justifyContent: "center" },
+  view: { flex: 1, overflow: "hidden" },
+  lens: { position: "absolute", right: 12, top: 12, width: 44, height: 44, borderRadius: 22, backgroundColor: `${NIGHT.bg}d0`, alignItems: "center", justifyContent: "center" },
   ask: { flex: 1, justifyContent: "center", padding: 24, gap: 14 },
   guide: { flex: 1, alignItems: "center", justifyContent: "center", padding: 16 },
-  frame: { height: "100%", maxWidth: "88%", aspectRatio: 1000 / 1414, borderRadius: 14, borderWidth: 3, borderColor: "#6a89ff" },
+  frame: { height: "100%", maxWidth: "88%", aspectRatio: 1000 / 1414, borderRadius: 22, borderWidth: 4, borderColor: INK.paper },
   shoot: { alignItems: "center", gap: 12, paddingTop: 14 },
   tip: { textAlign: "center", paddingHorizontal: 16 },
   ring: { width: 74, height: 74, borderRadius: 37, borderWidth: 4, borderColor: "#fff", padding: 5 },

@@ -1,7 +1,7 @@
 # ShowMe for iPhone and Android
 
 React Native (Expo, TypeScript). Two things to do: watch hands act out a job in 3D, one step at a time, or solve an equation
-by hand and have the first wrong line circled. 59 jobs come with it. Ask for any other and a language model writes the steps, in about half a
+by hand and have the first wrong line circled. 59 jobs come with it. Ask for any other and a language model writes the steps, in about a
 minute. It needs no account, and no server of your own.
 
 ![The app](../docs/img/mobile-app.jpg)
@@ -53,9 +53,14 @@ offers the closest tutorial it has.
 | `src/lib/written.ts` | The tutorials written for you, kept on the phone |
 | `src/lib/usePlayer.ts` | The app's side of the 3D scene. Buttons answer at once; the scene catches up |
 | `src/lib/marks.ts` | Pins marks to a photographed page. SVG has no perspective, so each mark gets the matrix that is right at its spot |
+| `src/lib/theme.tsx` | The colours and letters, by day and by night. Each job has a sheet of its own colour, the same as on the website |
+| `src/ui/kit.tsx`, `Hand.tsx`, `TabBar.tsx`, `Panel.tsx` | The parts every screen is made of; the logo's hand counts while something is being written |
 | `src/ui/Pad.tsx` | The writing pad. The stroke under your finger is drawn on the UI thread with Reanimated |
 | `src/ui/EmbeddedPage.tsx` | The WebView; `.web.tsx` is the same in a frame, for the browser |
-| `scripts/sync.mjs` | Packs the embedded pages and copies the shared functions. It stops if the originals have changed shape |
+| `scripts/sync.mjs` | Packs the embedded pages, and copies the shared functions, colours and pictures of the jobs. It stops if the originals have changed shape |
+
+The letters are cuts of Mona Sans, made by `tools/fonts.py` and renamed as its licence asks (`assets/fonts/OFL.txt`). The picture above and the film on
+the front page are made by `tools/film/app.cjs`.
 
 ## Limits
 

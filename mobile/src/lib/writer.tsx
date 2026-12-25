@@ -71,4 +71,4 @@ export function useWriter() {
 export const called = (j: Job) => j.title ?? j.question.charAt(0).toUpperCase() + j.question.slice(1);
 
 /** How far it is, in words. */
-export const progress = (j: Job) => (!j.steps ? "Working out the steps" : (j.built ?? 0) < (j.of ?? 0) ? `Drawing it, ${j.built} of ${j.of} ${j.of === 1 ? "thing" : "things"} done` : "Setting the scene");
+export const progress = (j: Job) => (!j.steps ? "Writing the steps" : (j.built ?? 0) < (j.of ?? 0) ? `Making the things, ${j.built} of ${j.of} done` : "Setting the scene");

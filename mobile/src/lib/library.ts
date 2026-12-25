@@ -1,6 +1,6 @@
 import { answer } from "@/shared/answer";
 import data from "@/shared/library.json";
-import { posters } from "@/shared/posters";
+import { pictures } from "@/shared/pictures";
 
 export type Step = { id: string; say: string; action?: string; tip?: string; uses: string[]; target?: string; wait_s?: number; words?: boolean };       // words: it couldn't be drawn
 export type Thing = { id: string; name: string };
@@ -26,7 +26,7 @@ const bySlug = new Map(tutorials.map((t) => [slugOf(t.title), t]));
 
 export const find = (slug: string) => bySlug.get(slug);
 export const addressOf = (t: Tutorial) => t.slug ?? slugOf(t.title);
-export const poster = (t: Tutorial) => (t.slug ? t.picture : posters[slugOf(t.title)]);
+export const picture = (t: Tutorial) => (t.slug ? t.picture : pictures[slugOf(t.title)]);
 export const inGroup = (g: Group) => tutorials.filter((t) => g === "all" || t.kind === g || (g === "other" && t.kind === "craft"));
 
 /** What to lay out before starting: everything in the scene, each name once. */
