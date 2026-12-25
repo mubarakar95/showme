@@ -289,6 +289,7 @@ def main():
     ap.add_argument("--style", help="folder of a writer's labelled photos to adapt to (labels.json)")
     ap.add_argument("--style-train", help="comma-separated photo names to train on (default: all)")
     ap.add_argument("--style-test", help="comma-separated held-out photo names, reported only")
+    ap.add_argument("--resume", action="store_true", help="carry on from state.pt in the out folder, if there is one: give the same options again")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -302,12 +303,14 @@ def main():
     alphabet = cache["alphabet"] if args.wide else list(CHARS)
     n_out = len(alphabet) + 1
     start = torch.load(args.init) if args.init else None
-    keep = None
+    saved = torch.load(out / "state.pt", weights_only=False) if args.resume and (out / "state.pt").exists() else None
+    keep = saved["keep"] if saved else None
     if start is not None and not args.wide and len(start["head.bias"]) > n_out:
         full = CRNN(len(start["head.bias"]))
         full.load_state_dict(start)
         everything = Lines(cache["wide"]["train"], cache["alphabet"])
-        keep = ~misread(full, everything, cache["alphabet"])
+        if keep is None:
+            keep = ~misread(full, everything, cache["alphabet"])
         print(f"left out {int((~keep).sum())} of {int(everything.rows['fraction'].sum())} fraction parts: misread", flush=True)
         start = narrow(start)
     lines = (Lines(cache["wide"]["train"], alphabet, keep=keep), Lines(cache["wide"]["synthetic"], alphabet, p_line=0.8))
@@ -327,7 +330,7 @@ def main():
             val_style = [(prepare_crop(m), t) for m, t in extract_lines(photos, args.style_test.split(","))]
             print(f"held-out writer lines: {len(val_style)}", flush=True)
     loader = iter(torch.utils.data.DataLoader(
-        Batches(cache, texts, args.batch, args.seed, lines, args.p_human, style, args.p_style, {c: i + 1 for i, c in enumerate(alphabet)}),
+        Batches(cache, texts, args.batch, args.seed + (saved["step"] if saved else 0), lines, args.p_human, style, args.p_style, {c: i + 1 for i, c in enumerate(alphabet)}),
         batch_size=None, num_workers=1, prefetch_factor=16, persistent_workers=True))
 
     model = CRNN(n_out)
@@ -340,9 +343,20 @@ def main():
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4, fused=True)
     floats = [[t for t in m.state_dict().values() if t.is_floating_point()] for m in (average, model)]
     ctc = nn.CTCLoss(blank=0, zero_infinity=True)
-    deadline = time.time() + args.minutes * 60
     step, skipped, best, log = 0, 0, 1e9, []
     t0 = time.time()
+    if saved:
+        for m, name in ((model, "model"), (average, "average"), (opt, "opt")):
+            m.load_state_dict(saved[name])
+        step, skipped, best, log = saved["step"], saved["skipped"], saved["best"], saved["log"]
+        t0 -= saved["seconds"]
+        print(f"resumed at step {step}, {saved['seconds']:.0f}s", flush=True)
+    deadline = t0 + args.minutes * 60
+
+    def save_state():                                          # whole or not at all, should the machine stop in the middle
+        torch.save({"model": model.state_dict(), "average": average.state_dict(), "opt": opt.state_dict(), "step": step, "skipped": skipped,
+                    "best": best, "log": log, "keep": keep, "seconds": time.time() - t0}, out / "state.tmp")
+        (out / "state.tmp").replace(out / "state.pt")
     while time.time() < deadline:
         x, targets, lengths = next(loader)
         # One-cycle-ish schedule over the time budget.
@@ -377,6 +391,8 @@ def main():
             torch._foreach_lerp_(*floats, 1 - d)
         if step % 200 == 0:
             print(f"step {step} loss {loss.item():.3f} lr {lr:.5f} {time.time() - t0:.0f}s", flush=True)
+        if step % 1000 == 0:
+            save_state()
         if step % args.every == 0 or time.time() >= deadline:
             h, c = evaluate(average, val_human), evaluate(average, val_comp)
             score = h["cer"] + c["cer"]
@@ -396,7 +412,9 @@ def main():
                 else:
                     torch.save(average.state_dict(), out / "ocr.pt")
                     export_onnx(average, out / "ocr.onnx")
+            save_state()
     (out / "train_log.json").write_text(json.dumps(log, indent=1))
+    (out / "state.pt").unlink(missing_ok=True)
     print("done; best combined CER", round(best, 4))
 
 
