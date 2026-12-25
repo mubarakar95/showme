@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 import pytest
 
-from showme import planner, ready, tutor
+from showme import planner, ready, things, tutor
 from showme.browser import BrowserSession
 from showme.homework import SHOW, HomeworkSession
 from showme.recognize.local import LocalRecognizer
@@ -160,7 +160,7 @@ def test_the_site_says_where_a_question_goes(tmp_path):
     alone, asks = (build_site.build(tmp_path / n, writer=w) for n, w in (("alone", ""), ("asks", "https://w.example")))
     assert "goes to a language model" not in (alone / "index.html").read_text() and "sent to it" not in (alone / "ask.html").read_text()
     front, chat = (asks / "index.html").read_text(), (asks / "ask.html").read_text()
-    assert "goes to a language model" in front and "your question is sent to it" in chat
+    assert "goes to a language model" in front and "question is sent to it" in chat
     assert json.loads((asks / "static/library.json").read_text())["writer"] == "https://w.example"
 
 
@@ -185,12 +185,28 @@ def test_the_site_links_to_the_code_only_when_people_can_read_it(site, tmp_path,
 def test_the_front_page_shows_jobs_that_are_there(site):
     front, titles = (site / "index.html").read_text(), {t["title"] for t in [*tutor.library(), *ready.ready()]}
     asked = [unquote(q) for q in re.findall(r'ask\.html\?q=([^"]+)"', front)]
-    assert len(asked) == len(build_site.SHOWN) and set(asked) <= titles and f"{len(titles)} jobs" in front and "<!--" not in front
-    film = (site / "static/home.js").read_text()                                     # what the film's captions say is what the tutorials say
-    says = {s["say"].rstrip("."): (i + 1, len(t["steps"])) for t in ready.ready() for i, s in enumerate(t["steps"])}
-    for n, of, say in re.findall(r'", (\d+), (\d+), "(.+?)\."\]', film):
-        assert says[say] == (int(n), int(of))
-    assert len(re.findall(r'", (\d+), (\d+), "', film)) == 4
+    assert len(asked) == len(build_site.SHOWN) + 1 and set(asked) <= titles and f"{len(titles)} jobs" in front and "<!--" not in front
+    assert set(build_site.MOMENTS) == titles == set(build_site.papers())              # each has a picture, on a colour
+    assert {f.stem for f in (site / "static/jobs").glob("*.webp")} == {re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-") for t in titles}
+
+
+def test_what_the_front_page_acts_out_is_what_the_chat_answers(site):
+    js, items = (site / "static/home.js").read_text(), {t["title"]: t for t in [*tutor.library(), *ready.ready()]}
+    jobs = re.findall(r'^  \["(.+?)", (\d+), "(.+?)", \{', js, re.M)
+    assert len(jobs) == 5
+    for title, step, question in jobs:
+        assert int(step) < len(items[title]["steps"]) and tutor.reply(question)["tutorial"]["title"] == title
+    assert "Fold a paper aeroplane" in items and "all ten steps" in (site / "index.html").read_text() and len(items["Fold a paper aeroplane"]["steps"]) == 10
+
+
+def test_the_front_page_has_every_ready_thing(site):
+    here = json.loads((site / "static/things.json").read_text())
+    assert len(here) == len(things.THINGS) == len({t["name"] for t in here}) and f"{len(here)} things" in (site / "index.html").read_text()
+    for t in here:
+        assert t["build"] and re.compile(rf"\b({t['called']})(s|es)?\b"), t["name"]
+    reel = re.search(r"const REEL = \[(.*?)\]", (site / "static/home.js").read_text())[1]
+    for n in re.findall(r'"(.+?)"', reel) + ["kettle", "drone", "piano"]:              # those it goes through, and those it suggests
+        assert any(t["name"].lower() == n.lower() or re.search(rf"\b({t['called']})(s|es)?\b", n) for t in here), n
 
 
 def test_the_writer_has_todays_prompts():

@@ -4,24 +4,26 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>ShowMe: ask how</title>
+  <meta name="theme-color" content="#efe8dc" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/chat.css" />
 </head>
 <body class="chat">
-  <header id="top">
-    <div class="brand">Show<span>Me</span> <small>ask how · early access</small></div>
-    <a class="toplink" href="/cook">Live camera →</a>
+  <header class="top">
+    <a class="brand" href="/chat">ShowMe</a>
+    <nav><button type="button" id="again" hidden>All jobs</button><a href="/cook">Live camera</a></nav>
   </header>
   <main id="log">
-    <div class="msg bot intro">
-      <p><b>Ask me how to do something with your hands</b>: a recipe or a small repair. I'll act it out in 3D,
-        one step at a time. Recipes can then be followed live on your camera.</p>
-      <div id="starters"></div>
-    </div>
+    <section class="begin" data-sheet>
+      <h1>What needs doing?</h1>
+      <p>Hands act it out in 3D, one step at a time. These are ready to watch.</p>
+      <ul id="starters"></ul>
+      <p class="none" role="status" hidden></p>
+    </section>
   </main>
   <form id="ask" autocomplete="off">
+    <label class="unseen" for="q">What needs doing?</label>
     <input id="q" placeholder="How do I…" maxlength="500" />
     <button id="send" type="submit">Show me</button>
   </form>

@@ -28,10 +28,8 @@ const rows = (cls, title, list, starts) => ({
 });
 
 // ---- the tutorials: the real chat page and player
-const CHAT = `#top{display:none} #log{width:1180px;padding:26px 20px 0} .intro,.tut-head,.tut-safety,.tut-controls,.tut-foot{display:none!important}
-  .msg.bot{padding:0;border:0;background:none} .msg.bot>p{display:none} .msg.user{font-size:30px;padding:16px 26px;border-radius:26px 26px 6px 26px;max-width:none}
-  .tut{margin:0;border-radius:20px} .tut-stage svg{font-size:20px} .tut-caption{padding:26px 34px 30px;min-height:190px} .tut-n{font-size:19px;color:#7c98ff} .tut-say{font-size:36px;line-height:1.25} .tut-tip{font-size:24px}
-  #ask{bottom:auto;top:490px;background:none;padding:0 40px} #q{font-size:28px;padding:22px 30px;width:900px;border-radius:20px} #send{font-size:26px;padding:0 34px;border-radius:20px}`;
+const CHAT = `.top,.begin h1,.begin>p,.tut-foot,.tut-open,.tut-controls{display:none!important} .begin{padding:0} .turning{animation:none} .tut-caption{top:84px;width:470px} .tut-say{font-size:50px} .tut-tip{font-size:23px}
+  #ask{left:40px;bottom:auto;top:490px;width:1140px;padding:12px} #q{font-size:30px;padding:0 30px} #send{font-size:27px;min-height:76px;padding:0 40px}`;
 
 function tutorial(cuts, list, ask) {          // cuts: [from, step, p0, p1, length]
   let w, player, say, shown = -1;
@@ -47,7 +45,6 @@ function tutorial(cuts, list, ask) {          // cuts: [from, step, p0, p1, leng
       const { TutorialPlayer } = await w.eval('import("/static/tutorial.js")');
       player = await until(() => TutorialPlayer.players.at(-1)); await player.ready; player.pause();
       w.document.querySelector("#ask").style.display = "none"; w.document.body.style.overflow = "hidden";
-      if (!ask) { w.document.querySelector(".msg.user").style.display = "none"; w.document.querySelector("#log").style.paddingTop = "110px"; }
     },
     async at(t) {
       say(t);
@@ -62,7 +59,7 @@ function tutorial(cuts, list, ask) {          // cuts: [from, step, p0, p1, leng
       const [step, a, b, len] = cuts[k];
       if (k !== shown) { shown = k; player.go(step); }
       player.p = a + (b - a) * Math.min(1, s / len); player.draw();
-      const el = w.document.querySelector(".tut"); w.document.scrollingElement.scrollTop = 0;
+      const el = w.document.querySelector(".tut"); el.scrollIntoView();
       if (ask) el.style.transform = `translateY(${(1 - ease((t - TALK) / 0.5)) * 40}px)`;
     },
   };

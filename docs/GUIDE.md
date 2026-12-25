@@ -247,6 +247,11 @@ browser, and [the phone app](https://showme-writer.mubarakar95.workers.dev/app/)
 write and what their camera sees stays on their device. The first visit downloads about 25 MB from a public CDN and took
 about 11 seconds to be ready here, with a fast connection. Open requests need [the writer](#any-request), and the cooking coach needs the server.
 
+Everything that moves on the front page and in the chat is drawn live by the tutorial player: the hero acts out five jobs, scrolling folds a paper
+plane, any of the 335 things can be typed and taken apart, and a job plays when it is pointed at. Each job has its own colour (`web/tut/papers.js`).
+A slow computer gets fewer pixels, a visitor who asked for less motion gets still pictures, and nothing is drawn that isn't on the screen. The small
+pictures are made by the same player: `node tools/film/pictures.cjs`, with the server running.
+
 On the 200 benchmark pages, sent as photos ([docs/SITE_BENCHMARK.json](SITE_BENCHMARK.json), `tools/bench_site.py`):
 
 | | Correct verdict | Lines exact | Median time per photo |

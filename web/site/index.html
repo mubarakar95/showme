@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>ShowMe: ask how, and watch it done</title>
   <meta name="description" content="Ask how to fix, make or clean something and watch hands do it in 3D, one step at a time. Or write maths and have every line checked." />
-  <meta name="theme-color" content="#c7cbc6" />
+  <meta name="theme-color" content="#ff6a2b" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ShowMe: ask how, and watch it done" />
   <meta property="og:description" content="Ask how to fix, make or clean something and watch hands do it in 3D, one step at a time." />
@@ -15,117 +15,148 @@
   <link rel="icon" href="static/media/icon.png" />
   <link rel="apple-touch-icon" href="static/media/icon.png" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="static/site.css" />
 </head>
 <body>
-  <section class="hero">
-    <picture>
-      <source media="(max-width: 860px)" srcset="static/media/hero-small.jpg" />
-      <img class="scene" src="static/media/hero.jpg" alt="" width="1600" height="760" />
-    </picture>
-    <video class="scene" muted loop playsinline aria-hidden="true" data-wide="static/media/hero.mp4" data-small="static/media/hero-small.mp4"></video>
-    <header>
-      <a class="brand" href="./">Show<b>Me</b></a>
-      <nav>
-        <a href="#watch">Tutorials</a>
-        <a href="homework.html">Maths checker</a>
-        <!-- with app --><a href="app/">Phone app</a><!-- end -->
-        <a href="#how">How it works</a>
-        <!-- with code --><a href="<!-- repo -->">Code</a><!-- end -->
-      </nav>
-    </header>
-    <div class="pitch">
-      <h1>Ask how.<br />Watch it done.</h1>
-      <p>Describe a job around the house and ShowMe acts it out in 3D, one step at a time. Free, in your browser, with no account.</p>
+  <a class="skip" href="#jobs">Skip to the tutorials</a>
+  <header class="top">
+    <a class="brand" href="./">ShowMe</a>
+    <nav>
+      <a href="#jobs">Tutorials</a>
+      <a href="homework.html">Maths checker</a>
+      <!-- with app --><a href="app/">Phone app</a><!-- end -->
+      <a href="#how">How it works</a>
+      <!-- with code --><a href="<!-- repo -->">Code</a><!-- end -->
+    </nav>
+  </header>
+
+  <section class="hero" aria-label="ShowMe">
+    <div class="card on" data-card>
+      <p class="huge" aria-hidden="true">Ask how.<br />Watch it done.</p>
+      <picture><source media="(max-width: 860px)" srcset="static/media/hero-small.webp" /><img src="static/media/hero.webp" alt="" /></picture>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="card" data-card aria-hidden="true">
+      <p class="huge">Ask how.<br />Watch it done.</p>
+      <canvas></canvas>
+    </div>
+    <h1 class="unseen">Ask how. Watch it done.</h1>
+    <div class="ask">
+      <p>Hands act it out in 3D, one step at a time. Free, in your browser, no account.</p>
       <form action="ask.html">
-        <label for="q">What needs doing?</label>
-        <div><input id="q" name="q" maxlength="500" autocomplete="off" placeholder="My AC isn't cooling" /><button>Show me</button></div>
+        <label class="unseen" for="q">What needs doing?</label>
+        <input id="q" name="q" maxlength="500" autocomplete="off" placeholder="My tap is dripping" /><button>Show me</button>
       </form>
     </div>
-    <p class="caption"><b>Step 2 of 7</b> <span>Remove the filters by lifting them up and pulling the bottom edge toward you.</span></p>
+    <div class="now">
+      <p><b>Step 7 of 13</b> <span>Unscrew the old valve with a spanner.</span></p>
+      <div class="chips" role="group" aria-label="Another job"></div>
+    </div>
   </section>
 
   <main>
-    <section class="band watch" id="watch">
-      <h2><!-- count --> jobs, ready to watch</h2>
-      <!-- with writer --><p class="lead">These play at once. Ask for anything else and a language model writes the steps, then ShowMe finds or builds each thing and moves it. That takes about half a minute.</p><!-- end -->
-      <!-- without writer --><p class="lead">Pick one and follow it at your own pace.</p><!-- end -->
-      <ul class="jobs"><!-- jobs --></ul>
-      <a class="button" href="ask.html">See all <!-- count --></a>
+    <section class="fold" id="fold">
+      <div class="pin">
+        <p class="count" aria-hidden="true"></p>
+        <h2>Scroll to fold<br />a paper plane</h2>
+        <canvas aria-hidden="true"></canvas>
+        <div class="steps"><p aria-live="off"></p><ol aria-label="Fold a paper plane"></ol></div>
+        <p class="away">You just did all ten steps.<a class="button" href="ask.html?q=Fold%20a%20paper%20aeroplane">Now with real paper</a></p>
+      </div>
     </section>
 
-    <section class="band maths">
+    <section class="things" id="things">
+      <p class="huge name" aria-hidden="true">Guitar</p>
+      <canvas tabindex="0" role="img" aria-label="A thing in 3D. Drag it, or use the arrow keys, to turn it."></canvas>
+      <svg aria-hidden="true"></svg>
+      <div class="words">
+        <h2><!-- things --> things that come apart</h2>
+        <p>Each one is made of named parts that open, turn and come off. That's how the hands know what to hold.</p>
+      </div>
+      <form class="find">
+        <label class="unseen" for="thing">Name a thing</label>
+        <input id="thing" autocomplete="off" maxlength="60" placeholder="Try kettle, drone or piano" />
+        <button type="button" data-another>Another</button>
+        <label class="apart">Take it apart <input type="range" min="0" max="100" value="0" /></label>
+        <p role="status"></p>
+      </form>
+    </section>
+
+    <section class="jobs" id="jobs">
+      <div class="over">
+        <h2><!-- count --> jobs, ready to watch</h2>
+        <!-- with writer --><p>These play at once. Ask for anything else and a language model writes the steps, then ShowMe finds or builds each thing and moves it. That takes about half a minute.</p><!-- end -->
+        <!-- without writer --><p>Pick one and follow it at your own pace.</p><!-- end -->
+      </div>
+      <ul><!-- jobs --></ul>
+    </section>
+
+    <section class="maths" id="maths">
       <div>
         <h2>It checks your working too</h2>
-        <p class="lead">Solve an equation by hand, on the screen or on paper in front of your camera. ShowMe circles the first line that's wrong and writes the right one beside it.</p>
+        <p>Solve an equation by hand, on the screen or on paper in front of your camera. The first line that's wrong gets a circle, with the right one beside it.</p>
         <p>A small network reads your handwriting. Exact algebra decides whether each line follows from the last, so no step is judged by a guess. Your writing never leaves your device.</p>
         <a class="button" href="homework.html">Write an equation</a>
       </div>
-      <video src="static/media/homework.mp4" poster="static/media/homework.jpg" width="848" height="530" autoplay muted loop playsinline aria-label="A handwritten line, 3x = 25, is circled in red and 3x = 15 is written beside it"></video>
+      <svg viewBox="0 0 1060 640" role="img" aria-label="Three handwritten lines. The second, 3x = 25, is circled in red and 3x = 15 is written beside it."></svg>
     </section>
 
-    <section class="band how" id="how">
-      <h2>From a question to a picture</h2>
+    <section class="how" id="how">
+      <h2>From a question to a pair of hands</h2>
       <ol>
         <li>
-          <div class="say"><q>AC is not cooling</q></div>
+          <div class="pic say"><q>My AC isn't cooling</q></div>
           <h3>You ask</h3>
           <p>The common questions are answered from the library. Work on gas or mains wiring is refused.</p>
         </li>
         <li>
-          <pre>{
-  "say": "Remove the filters…",
-  "action": "remove",
-  "target": "air conditioner",
-  "part": "filter",
-  "result": "off"
-}</pre>
+          <div class="pic plan"><dl><dt>Action</dt><dd>remove</dd><dt>Thing</dt><dd>air conditioner</dd><dt>Part</dt><dd>filter</dd><dt>Result</dt><dd>off</dd></dl></div>
           <h3>A language model plans</h3>
-          <p>It writes steps in a fixed form, never code or pictures. Anything that doesn't fit the form is put right or left out.</p>
+          <p>It writes steps in a fixed form, never code or pictures. What doesn't fit the form is put right or left out.</p>
         </li>
         <li>
-          <img src="static/media/thing.jpg" width="900" height="660" loading="lazy" alt="An air conditioner with its panel lifted and one filter out on the table" />
+          <div class="pic thing"><img src="static/media/how-thing.webp" width="900" height="900" loading="lazy" alt="An air conditioner, its parts floating apart" /></div>
           <h3>ShowMe finds the thing</h3>
-          <p>It has 335 things that come apart like real ones. If yours isn't among them, it's built from the model's description.</p>
+          <p>From the <!-- things --> that come apart. If yours isn't among them, it's built from the model's description.</p>
         </li>
         <li>
-          <img src="static/media/act.jpg" width="900" height="660" loading="lazy" alt="Two hands lift a filter out of the air conditioner" />
+          <div class="pic act"><img src="static/media/how-act.webp" width="900" height="900" loading="lazy" alt="Two hands lift a filter out of the air conditioner" /></div>
           <h3>Hands act it out</h3>
-          <p>Code works out the grip, the movement and the camera. A step that can't be shown truthfully is given in words instead.</p>
+          <p>Code works out the grip, the movement and the camera. A step that can't be shown truthfully is given in words.</p>
         </li>
       </ol>
     </section>
 
     <!-- with app -->
-    <section class="band phone">
-      <video src="static/media/app.mp4" poster="static/media/app.jpg" width="544" height="1116" autoplay muted loop playsinline aria-label="The phone app plays a tutorial"></video>
+    <section class="phone" id="phone">
       <div>
         <h2>Prop it up next to the job</h2>
-        <p class="lead">The phone app keeps the current step large, reads it aloud if you like, and remembers where you left off. The ready tutorials also play without the internet.</p>
+        <p>The phone app keeps the current step large, reads it aloud if you like, and remembers where you left off. The ready tutorials also play without the internet.</p>
         <p>It's one React Native app for iPhone and Android. Here it runs in your browser: open it on your phone and add it to your home screen.</p>
         <a class="button" href="app/">Open the phone app</a>
       </div>
+      <div class="hold"><div class="device"><video src="static/media/app.mp4" poster="static/media/app.jpg" width="544" height="1116" autoplay muted loop playsinline aria-label="The phone app plays a tutorial"></video></div></div>
     </section>
     <!-- end -->
 
-    <section class="band results" id="results">
+    <section class="results" id="results">
       <h2>How well it works</h2>
-      <dl>
-        <div><dt>211 of 216</dt><dd><i style="--v: 97.7%"></i><b>steps acted out</b> for 30 everyday questions, each asked when it was new to ShowMe. Acted out isn't always right: 11 of the 29 answers had a mistake in a picture. Those are fixed, and new questions will find more.</dd></div>
-        <div><dt>99%</dt><dd><i style="--v: 99%"></i><b>of 200 homework pages</b> got the right verdict from the checker on this site. The pages are made from real people's handwritten letters, photographed by simulation.</dd></div>
-        <div><dt>57%</dt><dd><i style="--v: 57%"></i><b>of lines read exactly</b> on one student's real photos, after learning that student's hand from 10 of them. Before, it was 9.5%.</dd></div>
-        <div><dt>11 of 40</dt><dd><i style="--v: 27.5%"></i><b>cooking steps recognised</b> on real video. That isn't good enough, so the live cooking coach is not on this site.</dd></div>
-      </dl>
+      <ul>
+        <li><div class="dots" data-of="216" data-hit="211" style="--c: #ff6a2b"></div><b>211 of 216</b><p>steps acted out for 30 everyday questions, each asked when it was new to ShowMe. Acted out isn't always right: 11 of the 29 answers had a mistake in a picture. Those are fixed, and new questions will find more.</p></li>
+        <li><div class="dots" data-of="200" data-hit="198" style="--c: #8ec9f5"></div><b>198 of 200</b><p>homework pages got the right verdict from the checker on this site. The pages are made from real people's handwritten letters, photographed by simulation.</p></li>
+        <li><div class="dots" data-of="21" data-hit="12" style="--c: #ffc83a"></div><b>12 of 21</b><p>lines read exactly on one student's real photos, after learning that student's hand from 10 of them. Before, it was 2.</p></li>
+        <li><div class="dots" data-of="40" data-hit="11" style="--c: #f6a5c8"></div><b>11 of 40</b><p>cooking steps recognised on real video. That isn't good enough, so the live cooking coach is not on this site.</p></li>
+      </ul>
       <!-- with code --><p>The methods, the data and what didn't work are in the <a href="<!-- repo -->/blob/main/docs/CASE_STUDY.md">case study</a>.</p><!-- end -->
     </section>
 
-    <section class="band built">
+    <section class="built">
       <h2>How it's built</h2>
       <ul>
         <li><h3>A reader trained for this</h3><p>1.2 million parameters, trained on an ordinary 4-core computer and fine-tuned on real homework. A 5 MB download reads a line in milliseconds, in the browser.</p></li>
         <li><h3>A language model on a short lead</h3><p>Fixed prompts, a fixed answer form, and code that checks everything. 109 saved answers are drawn again after every change, so a fix for one can't quietly break another.</p></li>
-        <li><h3>3D that is code</h3><p>Any moment of any step can be drawn and tested. The knots are ropes of fixed length, proved to be the right knot by their mathematics.</p></li>
+        <li><h3>3D that is code</h3><p>Every scene on this page is drawn live, not filmed. The knots are ropes of fixed length, proved to be the right knot by their mathematics.</p></li>
         <li><h3>One planner, three places</h3><p>The same Python runs on a server, in this web page and inside the phone app. Only the language model runs elsewhere.</p></li>
         <li><h3>Checked on every change</h3><p>1,400 tests, every 3D scene drawn in a real browser, the phone app built, and the server started in its container.</p></li>
         <li><h3>Watched while it runs</h3><p>The live site is opened and used once a day by a test.<!-- with writer --> It counts its own answers and failures, and <a href="status.html">shows them</a>.<!-- end --></p></li>
@@ -133,14 +164,17 @@
     </section>
   </main>
 
-  <footer class="band">
-    <a class="brand" href="./">Show<b>Me</b></a>
+  <footer>
+    <canvas aria-hidden="true"></canvas>
+    <h2>What needs doing?</h2>
+    <a class="button" href="ask.html">Ask ShowMe</a>
     <p>Designed and built by <a href="https://github.com/mubarakar95">Mubarak</a>.
       <!-- with writer -->A question that isn't in the library goes to a language model on Cloudflare. The question isn't kept. The answer is, for two weeks, so that a link to it opens quickly.<!-- end -->
       Your maths and your camera stay on your device.
       <!-- with writer --><a href="status.html">Is it working?</a><!-- end --></p>
   </footer>
 
-  <script src="static/home.js"></script>
+  <script src="static/pad.js"></script>
+  <script type="module" src="static/home.js"></script>
 </body>
 </html>

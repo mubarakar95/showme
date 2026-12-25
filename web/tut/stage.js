@@ -21,7 +21,7 @@ const BLUE = "#2f6bff";
 let env = null, renderer = null;
 async function setup() {
   if (!renderer) {
-    renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
+    renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.localClippingEnabled = true;
     renderer.domElement.className = "tut-canvas";
@@ -37,15 +37,24 @@ async function setup() {
   return { e, hands };
 }
 
+/** Other scenes of the page are drawn by the same renderer: a browser has only a few to give. */
+export { setup };
+export function render(scene, camera, w, h, dpr = 1) {
+  const u = renderer.userData || {}; if (u.w !== w || u.h !== h || u.d !== dpr) { renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); renderer.userData = { w, h, d: dpr }; }
+  renderer.render(scene, camera); return renderer.domElement;
+}
+
 export class Stage {
-  static async create(tut) {
+  /** ``studio``: no room, only shadows on nothing, so that the page's own colour is the backdrop; { sleeve } is the colour of the sleeves. */
+  static async create(tut, studio = null) {
     const { e, hands } = await setup();
-    return new Stage(tut, e, hands);
+    return new Stage(tut, e, hands, studio);
   }
 
-  constructor(tut, e, hands) {
+  constructor(tut, e, hands, studio) {
+    this.studio = studio; this.look = { yaw: 0, tilt: 0, zoom: 1, x: 0, y: 0 };      // how a page moves the camera and where it puts the picture
     this.t = tut; const s = (this.scene = new T.Scene());
-    s.environment = e; s.environmentIntensity = 0.72; s.background = new T.Color("#d8d2c6");
+    s.environment = e; s.environmentIntensity = 0.72; if (!studio) s.background = new T.Color("#d8d2c6");
     this.camera = new T.PerspectiveCamera(28, 16 / 9, 0.1, 120);
     const sun = (this.sun = new T.DirectionalLight("#fff3e4", 2.2)); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.normalBias = 0.025; sun.shadow.bias = -0.0004; sun.shadow.radius = 5; s.add(sun, sun.target);
@@ -59,6 +68,8 @@ export class Stage {
     this.layout(); this.room();
     this.right = new Hand(hands[0], "right"); this.left = new Hand(hands[1], "left"); s.add(this.right.root, this.left.root);
     this.arrow = this.makeArrow(); s.add(this.arrow.ring, this.arrow.line);
+    if (studio?.arrow) this.arrow.m.color.set(studio.arrow);
+    if (studio?.sleeve) for (const h of [this.right, this.left]) { h.sleeve.material.color.set(studio.sleeve); h.sleeve.material.sheenColor.set(studio.sleeve).lerp(new T.Color("#fff"), 0.5); }
     this.shown = {};
   }
 
@@ -106,9 +117,16 @@ export class Stage {
 
   room() {
     const s = this.scene, wet = Object.values(this.m).filter((m) => m.hole), cooking = this.t.kind === "cooking" || this.t.scene === "kitchen" || wet.length > 0;
-    const walls = Object.values(this.m).filter((m) => m.back), fl = Object.values(this.m).find((m) => m.floor)?.floor || { floor: "wood", outdoors: "road" }[this.t.scene], x0 = fl ? -40 : -16, x1 = this.width + (fl ? 40 : 16), front = fl ? 40 : 4.3, back = walls.length ? -1.7 : fl === "road" ? -34 : -5.2, sh = new T.Shape();
+    const walls = Object.values(this.m).filter((m) => m.back), fl = Object.values(this.m).find((m) => m.floor)?.floor || { floor: "wood", outdoors: "road" }[this.t.scene], x0 = fl || this.studio ? -40 : -16, x1 = this.width + (fl || this.studio ? 40 : 16), front = fl || this.studio ? 40 : 4.3, back = walls.length ? -1.7 : this.studio ? -60 : fl === "road" ? -34 : -5.2, sh = new T.Shape();
     sh.moveTo(x0, -front); sh.lineTo(x1, -front); sh.lineTo(x1, -back); sh.lineTo(x0, -back); sh.closePath();
     for (const m of wet) { const c = this.rest[m.id].p, h = new T.Path(), w = m.hole.x, z = m.hole.z; for (let i = 0; i <= 64; i++) { const t = (i / 64) * Math.PI * 2, cx = Math.cos(t), sy = Math.sin(t), X = c.x + w * Math.sign(cx) * Math.abs(cx) ** (2 / 7), Y = -c.z + z * Math.sign(sy) * Math.abs(sy) ** (2 / 7); i ? h.lineTo(X, Y) : h.moveTo(X, Y); } sh.holes.push(h); }
+    if (this.studio) {                               // only what falls on the floor and the wall; the floor still hides what is under it
+      const dark = new T.ShadowMaterial({ color: this.studio.shadow || "#1a0f08", opacity: 0.36 }), hides = new T.MeshBasicMaterial({ colorWrite: false });
+      const flat = (g, at, up, hide) => { for (const m of hide ? [hides, dark] : [dark]) { const f = new T.Mesh(g, m); f.position.set(...at); if (up) f.rotation.x = -Math.PI / 2; if (m === hides) { f.renderOrder = -1; f.position.y -= 0.012; } else f.receiveShadow = true; s.add(f); } };
+      if (wet.length) flat(new T.ShapeGeometry(sh, 4), [0, 0, 0], true, true); else flat(new T.PlaneGeometry(160, 160), [this.width / 2, 0, 0], true, false);
+      if (walls.length) flat(new T.PlaneGeometry(160, 80), [this.width / 2, 40, back], false, false);
+      return;
+    }
     const g = new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false, curveSegments: 4 }); g.rotateX(-Math.PI / 2); g.translate(0, -0.4, 0);
     const uv = g.attributes.uv, k = fl ? 0.1 : cooking ? 0.16 : 0.12; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k);
     const top = fl ? tex.floor(fl) : cooking ? new T.MeshPhysicalMaterial({ map: tex.stone(), roughness: 0.34, clearcoat: 0.25, clearcoatRoughness: 0.3 }) : new T.MeshPhysicalMaterial({ map: tex.wood("#b98a5a", "#6b4526"), roughness: 0.6 });
@@ -331,7 +349,7 @@ export class Stage {
     const h = f.focus, m = this.m[f.hostId] || {}, [a0, el] = this.tl.steps[i].view || m.view || [-15, m.hole ? 44 : m.custom && m.h > 1.2 ? 24 : 38], az = f.az ?? a0;
     const far = f.wide, k = seg(p, 0.2, 0.42) * (1 - 0.35 * seg(p, 0.9, 1));
     const c = far.c.clone().lerp(h.c, k), r = lerp(far.r, h.r, k), asp = this.camera.aspect;
-    const d = (r * (asp < 1.5 ? 1.5 / asp : 1)) / Math.tan(D(this.camera.fov / 2)), a = D(az + 5 * (p - 0.5)), e = D(f.el ?? el);
+    const d = (r / this.look.zoom * (asp < 1.5 ? 1.5 / asp : 1)) / Math.tan(D(this.camera.fov / 2)), L = this.look, a = D(az + 5 * (p - 0.5) + L.yaw), e = D(clamp((f.el ?? el) + L.tilt, 3, 88));
     this.camera.position.set(c.x + d * Math.sin(a) * Math.cos(e), c.y + d * Math.sin(e), c.z + d * Math.cos(a) * Math.cos(e)); this.camera.lookAt(c);
     const s = this.sun, R = Math.max(5, r * 1.9); s.target.position.copy(c); s.position.copy(c).add(V(-5, 10, 6)); const sc = s.shadow.camera;
     sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.near = 0.5; sc.far = 30; sc.updateProjectionMatrix(); s.target.updateMatrixWorld();
@@ -339,8 +357,7 @@ export class Stage {
   // an arrow pointing straight at the viewer says nothing
   hideEndOn() { const L = this.arrow.line; if (L.visible) { const d = this.camera.getWorldDirection(V()), a = UP.clone().applyQuaternion(L.quaternion); if (Math.abs(d.dot(a)) > 0.86) L.visible = false; } }
   render(w, h, dpr = 1) {
-    if (renderer.userData?.w !== w || renderer.userData?.h !== h || renderer.userData?.d !== dpr) { renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); renderer.userData = { w, h, d: dpr }; }
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.camera.updateMatrixWorld(); renderer.render(this.scene, this.camera); return renderer.domElement;
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); if (this.look.x || this.look.y) { const m = this.camera.projectionMatrix; m.elements[8] -= this.look.x; m.elements[9] -= this.look.y; this.camera.projectionMatrixInverse.copy(m).invert(); } this.camera.updateMatrixWorld(); return render(this.scene, this.camera, w, h, dpr);
   }
   project(v) { const q = v.clone().project(this.camera); return { x: (q.x + 1) / 2, y: (1 - q.y) / 2, ok: q.z < 1 }; }
   dispose() { this.scene.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }

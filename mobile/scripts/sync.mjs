@@ -24,9 +24,8 @@ const files = {
 const embed = { name: "embed", setup(b) { b.onLoad({ filter: /web\/tut\/(stage|hand)\.js$/ }, ({ path: p }) => ({ contents: files[path.basename(p)](fs.readFileSync(p, "utf8")), loader: "js" })); } };
 const bundle = async (entry, plugins = []) => (await build({ entryPoints: [path.join(here, entry)], bundle: true, minify: true, format: "iife", target: ["chrome100", "safari16"], write: false, plugins, logLevel: "warning" })).outputFiles[0].text;
 
-const css = (s) => s.slice(s.indexOf(".tut-stage {"));
 write("assets/pages/stage.html", page(
-  ":root{--ok:#30a46c;--hint:#3e63dd}html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,sans-serif;overflow:hidden;background:#cfc9bd;-webkit-user-select:none;user-select:none}" + css(read("web/chat.css"))
+  ":root{--ok:#30a46c;--hint:#3e63dd}html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,sans-serif;overflow:hidden;background:#cfc9bd;-webkit-user-select:none;user-select:none}" + read("mobile/pages/stage.css")
   + ".tut-head,.tut-safety,.tut-caption,.tut-controls,.tut-foot,.tut-list,.tut-load{display:none!important}.tut-stage{aspect-ratio:auto;height:56.25vw}",
   `<div id="tut"></div><script>globalThis.FILES=${JSON.stringify({ room: "data:application/octet-stream;base64," + b64("web/vendor/room.exr"), right: "data:model/gltf-binary;base64," + b64("web/vendor/hand-right.glb"), left: "data:model/gltf-binary;base64," + b64("web/vendor/hand-left.glb") })}</script><script>${inline(await bundle("pages/stage.js", [embed]))}</script>`));
 

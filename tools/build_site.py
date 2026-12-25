@@ -24,10 +24,9 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "server"))
-from showme import planner, ready, tutor  # noqa: E402
+from showme import planner, ready, things, tutor  # noqa: E402
 
 WEB = ROOT / "web"
-POSTERS = ROOT / "mobile" / "assets" / "posters"
 WRITER = "https://showme-writer.mubarakar95.workers.dev"          # writer/ on Cloudflare; with "" the website only answers from its library
 REPO = "https://github.com/mubarakar95/showme"
 CODE_IS_PUBLIC = False                                             # when it is, the website links to it
@@ -88,29 +87,53 @@ def page(src: Path, changes: list[tuple[str, str]], app: bool = True) -> str:
     return s
 
 
-# on the front page, in this order; the rest are in the chat
-SHOWN = ["Clean the filters of an AC that isn't cooling", "Fix a dripping tap", "Add memory to a desktop computer", "Tie a bow tie", "Unclog a shower head", "Make pancakes",
-         "Replace a skateboard wheel", "Oil a sewing machine", "Fix a bike puncture", "Plant a tomato seedling", "Replace a record player needle", "Fold a paper aeroplane"]
+# on the front page, in this order: no two neighbours of one colour, in rows of four, three or two. The rest are in the chat
+SHOWN = ["Fix a dripping tap", "Grow basil from seed", "Tie a bow tie", "Clean the filters of an AC that isn't cooling", "Oil a sewing machine", "Braid long hair", "Hang a picture on the wall", "Repot a house plant",
+         "Tie your shoelaces", "Make coffee in a French press", "Cheese and tomato sandwich", "Change a flat car tyre", "Add memory to a desktop computer", "Cook pasta", "Change the batteries in a remote", "Replace a record player needle",
+         "Clean a camera lens", "Hang a hammock between two trees", "Fix a toilet that keeps running", "Plant a tomato seedling", "Tie a Windsor knot", "Paint a wooden door", "Make pancakes"]
+MOMENTS = json.loads((ROOT / "mobile" / "scripts" / "moments.json").read_text())      # which step of a tutorial its picture shows
 
 
-def home(s: str, **has: bool) -> tuple[str, list[str]]:
-    """The front page, and the pictures it needs. What stands between "with app" and "end" is only there when the site has the app, and so on:
+def papers() -> dict[str, dict]:
+    """The colours of every tutorial, from web/tut/papers.js, which the player and the app use."""
+    s = (WEB / "tut" / "papers.js").read_text()
+    colours = {n: dict(re.findall(r'(\w+): "(#\w+)"', v)) for n, v in re.findall(r"^  (\w+): \{ (bg.*?) \}", s, re.M)}
+    picked = {n: re.findall(r'"([^"]+)"', v) for n, v in re.findall(r"^  (\w+): \[(.*?)\],$", s, re.M)}
+    return {t: next(colours[n] for n, starts in picked.items() if t.startswith(tuple(starts))) for t in MOMENTS}
+
+
+def ready_things() -> list[dict]:
+    """things.json: the ready-made things for the front page, each as its name, what else it is called and its pieces."""
+    def slim(v):
+        if isinstance(v, float):
+            return round(v, 1 if abs(v) >= 2 else 2)
+        return [slim(x) for x in v] if isinstance(v, list) else {k: slim(x) for k, x in v.items() if x not in (None, [], "")} if isinstance(v, dict) else v
+    return [{"name": SAID.get(k, k.replace("_", " ")), "called": re.sub(r"^\\b\((.*)\)\(s\|es\)\?\\b$", r"\1", t["names"].pattern), "build": slim(things.make(k, "", "")[0])} for k, t in things.THINGS.items()]
+
+
+SAID = {"window_ac": "window AC", "coffee_machine": "espresso machine", "desktop_pc": "desktop PC", "tv": "TV", "bbq": "barbecue", "sim_card": "SIM card", "printer_3d": "3D printer", "cpap_mask": "breathing mask", "lego": "toy bricks", "yo_yo": "yo-yo",
+        "file_": "file", "zip_": "zip", "wall_": "wall"}
+
+
+def home(s: str, **has: bool) -> str:
+    """The front page. What stands between "with app" and "end" is only there when the site has the app, and so on:
     what is said about questions, for one, has to be true with a language model as well as without."""
     def keep(m: re.Match) -> str:
         return m[3] if has[m[2]] == (m[1] == "with") else ""
     s = re.sub(r"<!-- (with|without) (\w+) -->(.*?)<!-- end -->", keep, s, flags=re.S)
-    items = {t["title"]: t for t in [*tutor.library(), *ready.ready()]}
-    jobs, pictures = [], []
+    items, colours = {t["title"]: t for t in [*tutor.library(), *ready.ready()]}, papers()
+    jobs = []
     for t in SHOWN:
-        f = re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-") + ".jpg"
-        pictures.append(f)
-        jobs.append(f'<li><a href="ask.html?q={quote(t)}"><img src="static/jobs/{f}" width="720" height="405" loading="lazy" alt="" /><span>{escape(t)}</span>'
+        f = re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-") + ".webp"
+        c = colours[t]
+        jobs.append(f'<li><a href="ask.html?q={quote(t)}" data-job="{escape(t)}" data-step="{MOMENTS[t][0]}" style="--c: {c["bg"]}; --t: {c["ink"]}"><img src="static/jobs/{f}" width="720" height="450" loading="lazy" alt="" /><span>{escape(t)}</span>'
                     f'<small>{len(items[t]["steps"])} steps</small></a></li>')
-    for k, v in {"address": WRITER, "repo": REPO, "count": str(len(items)), "jobs": "\n        ".join(jobs)}.items():
+    jobs.append(f'<li><a class="all" href="ask.html"><b>See all {len(items)}</b></a></li>')
+    for k, v in {"address": WRITER, "repo": REPO, "count": str(len(items)), "things": str(len(things.THINGS)), "jobs": "\n        ".join(jobs)}.items():
         s = s.replace(f"<!-- {k} -->", v)
     if "<!--" in s:
         raise SystemExit("index.html: " + s[s.index("<!--"):][:60])
-    return s, pictures
+    return s
 
 
 def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | None = None) -> Path:
@@ -126,6 +149,7 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
     for f in ("worker.js", "planner.js") if cdn else ():
         (static / f).write_text((static / f).read_text().replace('"https://cdn.jsdelivr.net/"', json.dumps(cdn)))
     (static / "library.json").write_text(json.dumps(library(writer), ensure_ascii=False, separators=(",", ":")))
+    (static / "things.json").write_text(json.dumps(ready_things(), ensure_ascii=False, separators=(",", ":")))
     pack(static / "engine.zip", ENGINE)
     pack(static / "planner.zip", PLANNER)
     if app:
@@ -134,21 +158,17 @@ def build(out: Path, cdn: str | None = None, writer: str = WRITER, app: Path | N
     else:
         for f in ("app.mp4", "app.jpg"):
             (static / "media" / f).unlink()
-    front, pictures = home((WEB / "site" / "index.html").read_text(), writer=bool(writer), app=bool(app), code=CODE_IS_PUBLIC)
-    (static / "jobs").mkdir()
-    for f in pictures:
-        shutil.copy(POSTERS / f, static / "jobs" / f)
+    front = home((WEB / "site" / "index.html").read_text(), writer=bool(writer), app=bool(app), code=CODE_IS_PUBLIC)
+    shutil.copytree(WEB / "site" / "jobs", static / "jobs")
     (out / "index.html").write_text(front)
-    asking = [("""\n      <div id="starters"></div>""", """\n      <p class="small">These are ready to play. Ask for anything else and a language model writes it, in about a minute; """
-               """your question is sent to it.</p>\n      <div id="starters"></div>""")] if writer else []
+    asking = [("These are ready to watch.", "These are ready to watch. Ask for anything else and a language model writes it, in about half a minute. Your question is sent to it.")] if writer else []
     (out / "ask.html").write_text(page(WEB / "chat.html", [*asking,
-        ('<div class="brand">Show<span>Me</span>', '<div class="brand"><a href="./">Show<span>Me</span></a>'),
-        ('<a class="toplink" href="/cook">Live camera →</a>', '<a class="toplink" href="homework.html">Maths checker →</a>'),
-        ("\n        one step at a time. Recipes can then be followed live on your camera.", "\n        one step at a time.")]))
+        ('<a class="brand" href="/chat">', '<a class="brand" href="./">'),
+        ('<a href="/cook">Live camera</a>', '<a href="homework.html">Maths checker</a>')]))
     if writer:
         shutil.copy(WEB / "site" / "status.html", out / "status.html")
     (out / "homework.html").write_text(page(WEB / "index.html", [
-        ("<h1>Show<span>Me</span></h1>", '<h1><a href="./">Show<span>Me</span></a></h1>'),
+        ('<a class="home" href="/chat">', '<a class="home" href="./">'),
         ('<p class="small" id="start-err"></p>', '<p class="small" id="start-err"></p>\n      <p class="private">Runs in your browser. '
          "What you write, and what your camera sees, stays on your device.</p>"),
         ('  <script src="/static/pad.js"></script>', '  <script src="/static/local.js"></script>\n  <script src="/static/pad.js"></script>')]))

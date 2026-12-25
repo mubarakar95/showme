@@ -6,12 +6,13 @@
   <title>ShowMe: is it working?</title>
   <meta name="description" content="Whether ShowMe can write new tutorials right now, and how the last two weeks went." />
   <link rel="icon" href="static/media/icon.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="static/site.css" />
 </head>
 <body>
-  <main class="band status">
-    <a class="brand" href="./">Show<b>Me</b></a>
+  <main class="status">
+    <a class="brand" href="./">ShowMe</a>
     <h1 id="now" aria-live="polite">Checking…</h1>
     <p class="lead" id="more"></p>
     <div class="scroll"><table hidden>
@@ -26,7 +27,7 @@
       try {
         const { days, model } = await fetch("api/status").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
         const today = new Date().toISOString().slice(0, 10), d = days.find((x) => x.day === today), out = d && d.used_up > 0;
-        now.textContent = out ? "Today's allowance is used up" : "It's working";
+        document.querySelector(".status").classList.toggle("out", out); now.textContent = out ? "Today's allowance is used up" : "It's working";
         more.textContent = (out ? "The language model runs on a free daily allowance, which starts again at midnight UTC. The ready tutorials, the maths checker and anything written in the last two weeks still work."
           : "The tutorials, the maths checker and the language model are up.") + ` New tutorials are written by ${model.split("/").pop()}.`;
         const table = document.querySelector("table"), body = table.tBodies[0];
@@ -36,7 +37,7 @@
         }
         table.hidden = !days.length;
       } catch {
-        now.textContent = "The language model can't be reached"; more.textContent = "The ready tutorials and the maths checker still work.";
+        document.querySelector(".status").classList.add("out"); now.textContent = "The language model can't be reached"; more.textContent = "The ready tutorials and the maths checker still work.";
       }
     })();
   </script>
