@@ -2,6 +2,7 @@
 // With a ``paper`` (tut/papers.js) it fills the whole sheet it lies on and opens with a cover; without, it is a 16:9 picture. One
 // WebGL renderer is shared: the player that is playing draws, the others keep their last picture. Without WebGL the
 // steps are still there to read.
+const STACKED = "(max-width: 860px) and (orientation: portrait), (max-width: 560px)";     // the words under the picture, as in chat.css
 const SECONDS = 6.5, NS = "http://www.w3.org/2000/svg", players = [];
 let stage3d = null;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -75,9 +76,9 @@ class Player {
   // dragging looks round it; a tap plays and pauses
   turns(box) {
     let from = null, far = 0;
-    box.addEventListener("pointerdown", (e) => { from = { x: e.clientX, y: e.clientY, ...this.drag }; far = 0; });
-    addEventListener("pointermove", (e) => { if (!from) return; const x = e.clientX - from.x, y = e.clientY - from.y; far = Math.max(far, Math.hypot(x, y)); if (far < 6) return; this.drag = { yaw: clamp(from.yaw - x * 0.22, -70, 70), tilt: clamp(from.tilt + (e.pointerType === "mouse" ? y * 0.16 : 0), -30, 45) }; if (!this.playing && this.stage) this.draw(); });
-    addEventListener("pointerup", (e) => { if (from && far < 6 && box.contains(e.target)) (this.playing ? this.pause() : this.play()); from = null; }); addEventListener("pointercancel", () => { from = null; });
+    box.addEventListener("pointerdown", (e) => { box.setPointerCapture(e.pointerId); from = { x: e.clientX, y: e.clientY, ...this.drag }; far = 0; });
+    box.addEventListener("pointermove", (e) => { if (!from) return; const x = e.clientX - from.x, y = e.clientY - from.y; far = Math.max(far, Math.hypot(x, y)); if (far < 6) return; this.drag = { yaw: clamp(from.yaw - x * 0.22, -70, 70), tilt: clamp(from.tilt + (e.pointerType === "mouse" ? y * 0.16 : 0), -30, 45) }; if (!this.playing && this.stage) this.draw(); });
+    box.addEventListener("pointerup", () => { if (from && far < 6) (this.playing ? this.pause() : this.play()); from = null; }); box.addEventListener("pointercancel", () => { from = null; });
   }
 
   async load() {
@@ -111,6 +112,7 @@ class Player {
   play() { players.forEach((o) => o !== this && o.pause()); this.playing = true; if (this.done || this.shown) this.go(0); this.last = null; this.button(); }
 
   frame(now) {
+    if (!this.host.isConnected) { players.splice(players.indexOf(this), 1); this.stage.dispose(); return; }       // its page has been turned
     requestAnimationFrame((n) => this.frame(n));
     if (!this.playing || this.seen === false) { this.last = null; return; }
     const dt = this.last === null ? 0 : Math.min(0.25, (now - this.last) / 1000); this.last = now;
@@ -128,8 +130,8 @@ class Player {
 
   draw() {
     const box = this.q(".tut-stage"), w = box.clientWidth, h = this.paper ? box.clientHeight : Math.round((w * 9) / 16); if (!w || !h) return;
-    const dpr = Math.min(this.slow > 0.06 ? 1 : 2, devicePixelRatio || 1, Math.sqrt(3.2e6 / (w * h))), c = this.canvas, wide = !matchMedia("(max-width: 860px)").matches;
-    if (this.paper) Object.assign(this.stage.look, { ...this.drag, ...(wide ? { x: 0.3, y: -0.03, zoom: 0.84 } : { x: 0, y: 0, zoom: 1 }) });
+    const dpr = Math.min(this.slow > 0.06 ? 1 : 2, devicePixelRatio || 1, Math.sqrt(3.2e6 / (w * h))), c = this.canvas, wide = !matchMedia(STACKED).matches;
+    if (this.paper) Object.assign(this.stage.look, { ...this.drag, ...(wide ? { x: 0.3, y: -0.03, zoom: this.shown ? 0.7 : 0.84 } : { x: 0, y: 0, zoom: this.shown ? 0.85 : 1 }) });
     const at = this.shown ?? this; this.stage.draw(at.i, at.p); const pic = this.stage.render(w, h, dpr);
     if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     this.ctx.clearRect(0, 0, c.width, c.height); this.ctx.drawImage(pic, 0, 0, c.width, c.height); if (this.shown) this.svg.replaceChildren(); else this.overlay(w, h, wide);

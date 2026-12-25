@@ -4,20 +4,23 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>ShowMe: ask how</title>
-  <meta name="theme-color" content="#efe8dc" />
+  <meta name="theme-color" content="#e9f3ef" />
+  <link rel="icon" href="/static/site/media/icon.png" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/chat.css" />
 </head>
 <body class="chat">
   <header class="top">
-    <a class="brand" href="/chat">ShowMe</a>
-    <nav><button type="button" id="again" hidden>All jobs</button><a href="/cook">Live camera</a></nav>
+    <a class="brand" href="/chat"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/static/logo.svg#hand" /></svg>ShowMe</a>
+    <nav><button type="button" id="more" hidden>More jobs</button><a href="/cook">Live camera</a></nav>
   </header>
   <main id="log">
-    <section class="begin" data-sheet>
+    <div id="answer"></div>
+    <section class="begin">
       <h1>What needs doing?</h1>
       <p>Hands act it out in 3D, one step at a time. These are ready to watch.</p>
+      <ul id="earlier" aria-label="Asked before" hidden></ul>
       <ul id="starters"></ul>
       <p class="none" role="status" hidden></p>
     </section>

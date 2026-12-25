@@ -1,10 +1,11 @@
 // The front page. Everything that moves on it is drawn as you look at it, by the player of the tutorials (web/tut): the hero acts out a job after
 // another, scrolling folds a sheet of paper, any of the ready-made things can be named and taken apart, and a job plays when it is pointed at.
+import { find } from "./tut/find.js";
 import { PAPERS, paper } from "./tut/papers.js";
 
 const $ = (s, up = document) => up.querySelector(s), $$ = (s, up = document) => [...up.querySelectorAll(s)];
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches, narrow = () => innerWidth <= 860;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches, narrow = () => matchMedia("(max-width: 860px) and (orientation: portrait), (max-width: 560px)").matches;       // as in site.css
 const NS = "http://www.w3.org/2000/svg", el = (tag, at, up) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); up?.appendChild(e); return e; };
 const soon = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1200 }) : (f) => setTimeout(f, 200);
 
@@ -33,59 +34,49 @@ function put(canvas, draw) {
 }
 const mouse = { x: 0, y: 0, X: 0, Y: 0 }; if (!still) addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mouse.X = (e.clientX / innerWidth) * 2 - 1; mouse.Y = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
 
-// a thing by what it is called: the start of its name, then any name it goes by
-async function find(text) {
-  const q = text.toLowerCase().trim(); if (q.length < 3) return null; const list = await things();
-  return list.find((t) => t.name === q) ?? list.find((t) => { t.re ??= new RegExp(`\\b(${t.called})(s|es)?\\b`); return t.re.test(q); }) ?? list.find((t) => t.name.startsWith(q)) ?? null;
-}
-
-// ------------------------------------------------------------ the top: a job after another, each on its own sheet
-const JOBS = [                                              // [title, step, what someone would ask, camera on a wide page, on a narrow one]
-  ["Fix a dripping tap", 6, "My tap is dripping", { x: 0.3, y: -0.46, zoom: 0.72 }, { y: -0.02, zoom: 1.05 }],
-  ["Tie a bow tie", 6, "I need to tie a bow tie", { x: 0.3, y: -0.52, zoom: 0.62 }, { y: -0.12, zoom: 0.92 }],
-  ["Make pancakes", 8, "How do I flip a pancake", { x: 0.28, y: -0.42, zoom: 0.74 }, { y: -0.04, zoom: 1 }],
-  ["Replace a skateboard wheel", 1, "Replace a skateboard wheel", { x: 0.3, y: -0.4, zoom: 0.86 }, { y: -0.04, zoom: 1.05 }],
-  ["Plant a tomato seedling", 6, "Plant out my tomatoes", { x: 0.26, y: -0.42, zoom: 0.72 }, { y: -0.04, zoom: 1 }],
+// ------------------------------------------------------------ the top: a job after another, each on its own colour
+const JOBS = [                                              // title, step, what someone would ask, its name in the row below
+  ["Fix a dripping tap", 6, "My tap is dripping", "Dripping tap"],
+  ["Tie a bow tie", 6, "I need to tie a bow tie", "Bow tie"],
+  ["Make pancakes", 8, "How do I flip a pancake", "Pancakes"],
+  ["Replace a skateboard wheel", 1, "Replace a skateboard wheel", "Skateboard"],
+  ["Plant a tomato seedling", 6, "Plant out my tomatoes", "Tomatoes"],
 ];
 const SECONDS = 6.5;
 {
-  const hero = $(".hero"), box = $("#q"), cards = $$("[data-card]", hero), step = $(".now b"), says = $(".now span"), chips = $(".now .chips"), made = {};
-  let on = 0, i = -1, p = 0.1, busy = false, asked = null;
-  JOBS.forEach(([title], k) => { const b = document.createElement("button"); b.type = "button"; b.title = title; b.ariaLabel = title; b.style.setProperty("--c", paper(title).bg); b.onclick = () => { asked = null; box.value = ""; show(k); }; chips.append(b); });
-  const dress = (card, c) => { card.style.setProperty("--bg", c.bg); card.style.setProperty("--fg", c.ink); };
+  const hero = $(".hero"), box = $("#q"), views = $$(".scene canvas"), host = $(".scene"), step = $(".now b"), says = $(".now span"), reel = $(".reel"), made = {}, shown = new Map();
+  let on = 0, i = -1, p = 0.1, until = 0, asked = null;
+  JOBS.forEach(([title, , , name], k) => { const b = document.createElement("button"), s = document.createElement("span"); b.type = "button"; b.title = title; s.textContent = name; b.append(s); b.onclick = () => { asked = null; box.value = ""; show(k); }; reel.append(b); });
   const make = (k) => (made[k] ??= Promise.all([load(), job(JOBS[k][0])]).then(async ([E, t]) => ({ t, st: await E.Stage.create(t, paper(t.title)) })));
-  /** Turns the page over to a scene: { paper, draw(w, h, dpr), title, text }. */
-  function turn(next, first) {
-    const card = first ? cards[on] : cards[(on = 1 - on)], old = cards[1 - on]; card.scene = next; dress(card, next.paper); card.classList.add("on", "live");
-    step.textContent = next.title; says.textContent = next.text; const light = next.paper.ink === "#ffffff"; hero.classList.toggle("light", light); if (scrollY < innerHeight) document.body.dataset.top = light ? "light" : "";
-    if (first) return;
-    busy = true; card.classList.add("coming"); setTimeout(() => { old.classList.remove("on"); card.classList.remove("coming"); busy = false; }, still ? 0 : 1080);
+  /** Puts something else on: { paper, draw(w, h, dpr), title, text }. The old picture stays under it until it has faded. */
+  function turn(next) {
+    on = 1 - on; shown.set(views[on], next); views[on].classList.add("on"); views[1 - on].classList.remove("on"); host.classList.add("live"); until = performance.now() + 600;
+    hero.style.setProperty("--bg", next.paper.bg); step.textContent = next.title; says.textContent = next.text;
+    [...reel.children].forEach((b, k) => b.setAttribute("aria-pressed", k === i && !asked));
   }
   async function show(k, first) {
-    if (busy && !first) return; i = k; const { t, st } = await make(k); if (i !== k || asked) return;
-    const [, s, , wide, small] = JOBS[k]; p = first ? 0.1 : 0.04;
+    i = k; const { t, st } = await make(k); if (i !== k || asked) return; const s = JOBS[k][1]; p = first ? 0.1 : 0.04;
     turn({ paper: paper(t.title), title: `Step ${s + 1} of ${t.steps.length}`, text: t.steps[s].say, draw: (w, h, dpr) => {
-      const c = narrow() ? small : wide; Object.assign(st.look, { yaw: mouse.x * 7, tilt: -mouse.y * 5, zoom: c.zoom, x: c.x || 0, y: c.y || 0 }); st.draw(s, still ? 0.6 : p); return st.render(w, h, dpr); } }, first);
+      Object.assign(st.look, { yaw: mouse.x * 9, tilt: -mouse.y * 6, zoom: 1.14, x: 0, y: 0.04 }); st.draw(s, still ? 0.6 : p); return st.render(w, h, dpr); } });
     soon(() => make((k + 1) % JOBS.length));
   }
   // what is typed appears, if it is one of the ready-made things
   let own = null, wait = 0;
   box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(async () => {
-    const t = await find(box.value); if (!t) { if (asked && !box.value.trim()) { asked = null; show(Math.max(0, i)); } return; }
-    if (asked === t || busy) return; asked = t; const E = await load(), c = paper(t.name); own = await E.Show.create(c); own.set(t.name, t.build); let yaw = -40;
-    turn({ paper: c, title: `Found it: ${t.name}`, text: `It has ${own.parts.length} parts that ShowMe can move.`, draw: (w, h, dpr) => { yaw += still ? 0 : 0.35; return own.draw(w, h, dpr, { yaw: yaw + mouse.x * 12, tilt: 18, zoom: narrow() ? 0.62 : 0.74, x: narrow() ? 0 : 0.34, y: narrow() ? -0.12 : -0.14 }); } });
+    const t = find(await things(), box.value); if (!t) { if (asked && !box.value.trim()) { asked = null; show(Math.max(0, i)); } return; }
+    if (asked === t) return; asked = t; const E = await load(), c = paper(t.name); own = await E.Show.create(c); own.set(t.name, t.build); let yaw = -40; const mine = own;
+    turn({ paper: c, title: `Found it: ${t.name}.`, text: `It has ${own.parts.length} parts that ShowMe can move.`, draw: (w, h, dpr) => { yaw += still ? 0 : 0.35; return mine.draw(w, h, dpr, { yaw: yaw + mouse.x * 12, tilt: 18, zoom: 1.1, y: 0.03 }); } });
   }, 260); });
   box.form.addEventListener("submit", () => { if (!box.value.trim()) box.value = JOBS[Math.max(0, i)][2]; });
-  scene(hero, (dt) => {
+  scene(hero, (dt, now) => {
     mouse.x = mix(mouse.x, mouse.X, 1 - Math.exp(-dt * 4)); mouse.y = mix(mouse.y, mouse.Y, 1 - Math.exp(-dt * 4));
     if (i < 0) return;
-    if (!asked && !still) { p += dt / SECONDS; if (p >= 1) { p = 0.995; if (!busy && document.activeElement !== box) show((i + 1) % JOBS.length); } }
+    if (!asked && !still) { p += dt / SECONDS; if (p >= 1) { p = 0.995; if (now > until && document.activeElement !== box) { until = Infinity; show((i + 1) % JOBS.length); } } }
     const line = JOBS[i][2]; box.placeholder = still ? line : line.slice(0, Math.ceil(clamp(p / 0.2) * line.length)) || " ";
-    [...chips.children].forEach((b, k) => b.style.setProperty("--k", k === i && !asked ? p : 0));
-    for (const c of cards) if (c.scene && c.classList.contains("on") && (c === cards[on] || !busy || c.drawn !== c.scene)) { put($("canvas", c), c.scene.draw); c.drawn = c.scene; }
+    [...reel.children].forEach((b, k) => b.style.setProperty("--k", k === i && !asked ? p : 0));
+    const s = shown.get(views[on]); if (s) put(views[on], s.draw);
   });
   const start = () => show(0, true).catch((e) => console.error(e)); if (document.readyState === "complete") soon(start); else addEventListener("load", () => soon(start));
-  let light = ""; addEventListener("scroll", () => { const l = hero.classList.contains("light") && scrollY < innerHeight ? "light" : ""; if (l !== light) document.body.dataset.top = light = l; }, { passive: true });
 }
 
 // ------------------------------------------------------------ scrolling folds the paper, and throws it
@@ -130,12 +121,12 @@ const SECONDS = 6.5;
   function fit() { name.style.setProperty("--fs", "100px"); const w = name.scrollWidth, r = document.createRange(); r.selectNodeContents(name); const real = r.getBoundingClientRect().width || w; name.style.setProperty("--fs", `${Math.min((innerWidth * 0.95 * 100) / real, innerHeight * 0.66)}px`); }
   async function put1(t) {
     const E = await load(), c = paper(t.name); show ??= await E.Show.create(c); show.paper(c); show.set(t.name, t.build); thing = t; clock = 0; spin = 0; yaw = -35; tilt = show.flat ? 46 : 16; if (auto) apart = 0;
-    box.style.setProperty("--bg", c.bg); box.style.setProperty("--fg", c.ink); name.textContent = t.name[0].toUpperCase() + t.name.slice(1); name.classList.remove("new"); void name.offsetWidth; name.classList.add("new"); fit();
+    box.style.setProperty("--bg", c.bg); name.textContent = t.name[0].toUpperCase() + t.name.slice(1); name.classList.remove("new"); void name.offsetWidth; name.classList.add("new"); fit();
     canvas.ariaLabel = `${t.name}, in 3D, with ${show.parts.length} parts. Drag it, or use the arrow keys, to turn it.`;
   }
-  const next = async () => { const list = await things(); let t; do { const q = REEL[turn++ % REEL.length]; t = list.find((x) => x.name === q) ?? (await find(q)); } while (!t); await put1(t); };
+  const next = async () => { const list = await things(); let t; do { const q = REEL[turn++ % REEL.length]; t = list.find((x) => x.name === q) ?? find(list, q); } while (!t); await put1(t); };
   const mine = () => { auto = false; };
-  input.addEventListener("input", async () => { mine(); const t = await find(input.value); said.textContent = t || input.value.trim().length < 3 ? "" : "Not one of these. ShowMe would build it from a description."; if (t && t !== thing) await put1(t); });
+  input.addEventListener("input", async () => { mine(); const t = find(await things(), input.value); said.textContent = t || input.value.trim().length < 3 ? "" : "Not one of these. ShowMe would build it from a description."; if (t && t !== thing) await put1(t); });
   input.form.addEventListener("submit", (e) => e.preventDefault());
   $("[data-another]", box).onclick = () => { mine(); input.value = ""; said.textContent = ""; next(); };
   slide.addEventListener("input", () => { mine(); goal = slide.value / 100; });
@@ -146,10 +137,10 @@ const SECONDS = 6.5;
   addEventListener("resize", () => thing && fit());
   function labels(w, h) {
     svg.replaceChildren(); const a = ease((apart - 0.45) / 0.4); if (a <= 0) return; svg.style.opacity = a;
-    const list = show.labels.filter((l) => l.x > 0 && l.x < w && l.y > 0 && l.y < h).sort((p, q) => q.big - p.big).slice(0, narrow() ? 5 : 9), cx = w / 2, cy = h / 2, taken = [], top = $(".words", box).getBoundingClientRect().bottom - box.getBoundingClientRect().top + 10;
+    const list = show.labels.filter((l) => l.x > 0 && l.x < w && l.y > 0 && l.y < h).sort((p, q) => q.big - p.big).slice(0, narrow() || h < 420 ? 5 : 9), cx = w / 2, cy = h / 2, taken = [], top = $(".words", box).getBoundingClientRect().bottom - box.getBoundingClientRect().top + 10;
     for (const l of list) {
       const tw = l.name.length * 8.2 + 26, right = l.x > cx, d = narrow() ? 34 : 74; let x = clamp(l.x + (right ? d : -d - tw), 10, w - tw - 10), y = clamp(l.y + (l.y > cy ? 26 : -46), 14, h - 130);
-      if (y < top && x < 470) x = Math.min(w - tw - 10, 480); for (let n = 0; n < 8 && taken.some((q) => x < q.x + q.w + 6 && x + tw > q.x - 6 && Math.abs(y - q.y) < 36); n++) y += l.y > cy ? 38 : -38;
+      if (h < 420) y = Math.max(y, top); else if (y < top && x < 510) x = Math.min(w - tw - 10, 520); for (let n = 0; n < 8 && taken.some((q) => x < q.x + q.w + 6 && x + tw > q.x - 6 && Math.abs(y - q.y) < 36); n++) y += l.y > cy ? 38 : -38;
       if (y < 10 || y > h - 110) continue; taken.push({ x, y, w: tw });
       el("line", { x1: l.x, y1: l.y, x2: clamp(l.x, x, x + tw), y2: clamp(l.y, y, y + 32) }, svg); el("circle", { cx: l.x, cy: l.y, r: 4 }, svg); el("rect", { x, y, width: tw, height: 32, rx: 16 }, svg); el("text", { x: x + tw / 2, y: y + 21 }, svg).textContent = l.name;
     }
@@ -180,7 +171,7 @@ if (matchMedia("(hover: hover)").matches && !still) {
 
 // ------------------------------------------------------------ maths: written by hand, stroke by stroke
 {
-  const svg = $("#maths svg"), r = (() => { let s = 5; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), PEN = "#1d2b53", RED = "#e0311f"; let w = 0.3;
+  const svg = $("#maths svg"), r = (() => { let s = 5; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), PEN = "#1d3a5f", RED = "#c9432c"; let w = 0.3;
   const d = (q) => "M" + q.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L"), write = (strokes, color, wide, speed = 900) => { for (const q of strokes) { let L = 0; for (let i = 1; i < q.length; i++) L += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); const p = el("path", { d: d(q), pathLength: 1, stroke: color, "stroke-width": wide }, svg); const t = Math.max(0.05, L / speed); p.style.setProperty("--w", `${w.toFixed(2)}s`); p.style.setProperty("--d", `${t.toFixed(2)}s`); w += t + 0.05; } };
   ["3x + 5 = 20", "3x = 25", "x = 5"].forEach((t, i) => { write(handwrite(t, 40, 30 + i * 190, 120, r), PEN, 8); w += 0.2; }); w += 0.5;
   write([Array.from({ length: 50 }, (_, i) => { const a = -2.2 + (i / 49) * 6.7, k = 1 + 0.035 * Math.sin(a * 1.4); return [272 + 282 * k * Math.cos(a), 280 + 92 * k * Math.sin(a)]; })], RED, 7, 1300); w += 0.35;
@@ -204,7 +195,7 @@ for (const box of $$(".dots")) {
 // ------------------------------------------------------------ the end: the plane is still going round
 {
   const box = $("footer"), canvas = $("canvas", box); let round = null;
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); load().then(async (E) => { round = await E.Round.create(PAPERS.tangerine); }).catch((x) => console.error(x)); } }, { rootMargin: "60% 0px" }).observe(box);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); load().then(async (E) => { round = await E.Round.create(PAPERS.peach); }).catch((x) => console.error(x)); } }, { rootMargin: "60% 0px" }).observe(box);
   scene(box, (dt) => { if (round) put(canvas, (w, h, dpr) => round.draw(still ? 0 : dt, w, h, dpr)); });
 }
 

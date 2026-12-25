@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>ShowMe: ask how, and watch it done</title>
   <meta name="description" content="Ask how to fix, make or clean something and watch hands do it in 3D, one step at a time. Or write maths and have every line checked." />
-  <meta name="theme-color" content="#ff6a2b" />
+  <meta name="theme-color" content="#f7c8a6" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ShowMe: ask how, and watch it done" />
   <meta property="og:description" content="Ask how to fix, make or clean something and watch hands do it in 3D, one step at a time." />
@@ -21,7 +21,7 @@
 <body>
   <a class="skip" href="#jobs">Skip to the tutorials</a>
   <header class="top">
-    <a class="brand" href="./">ShowMe</a>
+    <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="static/logo.svg#hand" /></svg>ShowMe</a>
     <nav>
       <a href="#jobs">Tutorials</a>
       <a href="homework.html">Maths checker</a>
@@ -32,27 +32,20 @@
   </header>
 
   <section class="hero" aria-label="ShowMe">
-    <div class="card on" data-card>
-      <p class="huge" aria-hidden="true">Ask how.<br />Watch it done.</p>
-      <picture><source media="(max-width: 860px)" srcset="static/media/hero-small.webp" /><img src="static/media/hero.webp" alt="" /></picture>
-      <canvas aria-hidden="true"></canvas>
-    </div>
-    <div class="card" data-card aria-hidden="true">
-      <p class="huge">Ask how.<br />Watch it done.</p>
-      <canvas></canvas>
-    </div>
-    <h1 class="unseen">Ask how. Watch it done.</h1>
     <div class="ask">
+      <h1>Ask how. Watch it done.</h1>
       <p>Hands act it out in 3D, one step at a time. Free, in your browser, no account.</p>
       <form action="ask.html">
         <label class="unseen" for="q">What needs doing?</label>
         <input id="q" name="q" maxlength="500" autocomplete="off" placeholder="My tap is dripping" /><button>Show me</button>
       </form>
     </div>
-    <div class="now">
-      <p><b>Step 7 of 13</b> <span>Unscrew the old valve with a spanner.</span></p>
-      <div class="chips" role="group" aria-label="Another job"></div>
+    <div class="scene" aria-hidden="true">
+      <img src="static/media/hero.webp" width="1000" height="1000" alt="" />
+      <canvas></canvas><canvas></canvas>
+      <p class="now"><b>Step 7 of 13</b> <span>Unscrew the brass headgear with the spanner and lift it out.</span></p>
     </div>
+    <div class="reel" role="group" aria-label="Watch another job"></div>
   </section>
 
   <main>
@@ -143,10 +136,10 @@
     <section class="results" id="results">
       <h2>How well it works</h2>
       <ul>
-        <li><div class="dots" data-of="216" data-hit="211" style="--c: #ff6a2b"></div><b>211 of 216</b><p>steps acted out for 30 everyday questions, each asked when it was new to ShowMe. Acted out isn't always right: 11 of the 29 answers had a mistake in a picture. Those are fixed, and new questions will find more.</p></li>
-        <li><div class="dots" data-of="200" data-hit="198" style="--c: #8ec9f5"></div><b>198 of 200</b><p>homework pages got the right verdict from the checker on this site. The pages are made from real people's handwritten letters, photographed by simulation.</p></li>
-        <li><div class="dots" data-of="21" data-hit="12" style="--c: #ffc83a"></div><b>12 of 21</b><p>lines read exactly on one student's real photos, after learning that student's hand from 10 of them. Before, it was 2.</p></li>
-        <li><div class="dots" data-of="40" data-hit="11" style="--c: #f6a5c8"></div><b>11 of 40</b><p>cooking steps recognised on real video. That isn't good enough, so the live cooking coach is not on this site.</p></li>
+        <li><div class="dots" data-of="216" data-hit="211" style="--c: #f7c8a6"></div><b>211 of 216</b><p>steps acted out for 30 everyday questions, each asked when it was new to ShowMe. Acted out isn't always right: 11 of the 29 answers had a mistake in a picture. Those are fixed, and new questions will find more.</p></li>
+        <li><div class="dots" data-of="200" data-hit="198" style="--c: #acd7ee"></div><b>198 of 200</b><p>homework pages got the right verdict from the checker on this site. The pages are made from real people's handwritten letters, photographed by simulation.</p></li>
+        <li><div class="dots" data-of="21" data-hit="12" style="--c: #f5e1a4"></div><b>12 of 21</b><p>lines read exactly on one student's real photos, after learning that student's hand from 10 of them. Before, it was 2.</p></li>
+        <li><div class="dots" data-of="40" data-hit="11" style="--c: #f1c1c6"></div><b>11 of 40</b><p>cooking steps recognised on real video. That isn't good enough, so the live cooking coach is not on this site.</p></li>
       </ul>
       <!-- with code --><p>The methods, the data and what didn't work are in the <a href="<!-- repo -->/blob/main/docs/CASE_STUDY.md">case study</a>.</p><!-- end -->
     </section>

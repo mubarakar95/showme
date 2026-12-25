@@ -192,7 +192,7 @@ def test_the_front_page_shows_jobs_that_are_there(site):
 
 def test_what_the_front_page_acts_out_is_what_the_chat_answers(site):
     js, items = (site / "static/home.js").read_text(), {t["title"]: t for t in [*tutor.library(), *ready.ready()]}
-    jobs = re.findall(r'^  \["(.+?)", (\d+), "(.+?)", \{', js, re.M)
+    jobs = re.findall(r'^  \["(.+?)", (\d+), "(.+?)", "', js, re.M)
     assert len(jobs) == 5
     for title, step, question in jobs:
         assert int(step) < len(items[title]["steps"]) and tutor.reply(question)["tutorial"]["title"] == title
@@ -312,3 +312,12 @@ def test_a_browser_writes_what_the_server_writes(site, tmp_path):
     r = subprocess.run([sys.executable, "-c", code, str(site / "static/planner.zip")], capture_output=True, text=True, cwd=tmp_path, check=False)
     assert r.returncode == 0, r.stderr
     assert "planner.zip" in r.stdout
+
+
+def test_the_chat_keeps_the_answer_above_the_ready_jobs_and_every_page_has_the_logo():
+    web = Path(__file__).parents[1] / "web"
+    chat = (web / "chat.html").read_text()
+    assert chat.index('id="answer"') < chat.index('id="starters"')
+    for page in ("chat.html", "index.html", "cook.html", "site/index.html", "site/status.html"):
+        assert "logo.svg#hand" in (web / page).read_text(), page
+    assert 'id="hand"' in (web / "logo.svg").read_text()

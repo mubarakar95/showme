@@ -249,6 +249,7 @@ about 11 seconds to be ready here, with a fast connection. Open requests need [t
 
 Everything that moves on the front page and in the chat is drawn live by the tutorial player: the hero acts out five jobs, scrolling folds a paper
 plane, any of the 335 things can be typed and taken apart, and a job plays when it is pointed at. Each job has its own colour (`web/tut/papers.js`).
+The logo is `web/logo.svg`; `node tools/logo.cjs` makes the icons from it.
 A slow computer gets fewer pixels, a visitor who asked for less motion gets still pictures, and nothing is drawn that isn't on the screen. The small
 pictures are made by the same player: `node tools/film/pictures.cjs`, with the server running.
 

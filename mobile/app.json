@@ -10,12 +10,12 @@
     "ios": { "supportsTablet": true, "bundleIdentifier": "io.github.mubarakar95.showme" },
     "android": {
       "package": "io.github.mubarakar95.showme",
-      "adaptiveIcon": { "backgroundColor": "#14204a", "foregroundImage": "./assets/android-icon-foreground.png", "monochromeImage": "./assets/android-icon-monochrome.png" }
+      "adaptiveIcon": { "backgroundColor": "#b7dec3", "foregroundImage": "./assets/android-icon-foreground.png", "monochromeImage": "./assets/android-icon-monochrome.png" }
     },
     "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
     "plugins": [
       ["expo-router", { "asyncRoutes": false }],
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#f3f5fa", "dark": { "backgroundColor": "#0b0d12" } }],
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#f3f5fa", "dark": { "backgroundColor": "#b7dec3" } }],
       ["expo-camera", { "cameraPermission": "ShowMe uses the camera to read the maths on your page. The picture stays on your phone.", "recordAudioAndroid": false }],
       ["expo-image-picker", { "photosPermission": "ShowMe opens the photo you choose to read the maths on it. The picture stays on your phone." }]
     ],

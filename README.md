@@ -1,3 +1,5 @@
+<img src="docs/img/logo.svg" alt="ShowMe" height="64" />
+
 # ShowMe: AI that draws the next step
 
 Most AI assistants tell you what to do. ShowMe **draws** it: on your own page of working, or as a pair of hands that act the

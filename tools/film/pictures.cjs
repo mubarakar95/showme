@@ -7,8 +7,8 @@ const lib = JSON.parse(fs.readFileSync(path.join(root, "mobile/src/shared/librar
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), one = (t) => lib.find((x) => x.title === t);
 const AC = "Clean the filters of an AC that isn't cooling", TAP = "Fix a dripping tap";
 const jobs = Object.entries(moments).map(([t, [s, p]]) => ({ t: one(t), s, p, w: 720, h: 450, fill: true, look: { y: -0.05 }, out: `jobs/${slug(t)}.webp`, q: 0.82 }));
-jobs.push({ t: one(TAP), s: 6, p: 0.1, w: 1600, h: 1000, look: { x: 0.3, y: -0.46, zoom: 0.72 }, out: "media/hero.webp", q: 0.8 }, { t: one(TAP), s: 6, p: 0.1, w: 780, h: 1500, look: { y: -0.02, zoom: 1.05 }, out: "media/hero-small.webp", q: 0.8 },
-  { t: one(AC), s: 1, p: 0.55, w: 900, h: 900, look: { zoom: 1.25 }, paper: "tangerine", out: "media/how-act.webp", q: 0.82 }, { thing: "air conditioner", w: 900, h: 900, paper: "rose", out: "media/how-thing.webp", q: 0.82 });
+jobs.push({ t: one(TAP), s: 6, p: 0.1, w: 1000, h: 1000, look: { zoom: 1.14, y: 0.04 }, out: "media/hero.webp", q: 0.82 },
+  { t: one(AC), s: 1, p: 0.55, w: 900, h: 900, look: { zoom: 1.25 }, paper: "peach", out: "media/how-act.webp", q: 0.82 }, { thing: "air conditioner", w: 900, h: 900, paper: "blush", out: "media/how-thing.webp", q: 0.82 });
 (async () => {
   for (const d of ["jobs"]) fs.mkdirSync(at(d), { recursive: true });
   const things = JSON.parse(require("node:child_process").execFileSync("python3", ["-c", "import sys, json; sys.path.insert(0, 'tools'); import build_site; print(json.dumps(build_site.ready_things()))"], { cwd: root, maxBuffer: 1 << 28 }));
@@ -26,9 +26,9 @@ jobs.push({ t: one(TAP), s: 6, p: 0.1, w: 1600, h: 1000, look: { x: 0.3, y: -0.4
     }
   }));
   if (!only) {                                                                  // what is shown when the page is shared
-    const g = await b.newPage({ viewport: { width: 1200, height: 630 } }), src = "data:image/webp;base64," + fs.readFileSync(at("media/hero.webp"), "base64");
-    await g.setContent(`<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=block" rel="stylesheet"><body style="margin:0;background:#ff6a2b;color:#17120e;overflow:hidden;font-family:Mona Sans">
-      <p style="margin:26px 0 0 44px;font-size:218px;line-height:.84;font-weight:800;font-stretch:75%;letter-spacing:-.035em">Ask how.<br>Watch it done.</p><img src="${src}" style="position:absolute;left:0;top:-150px;width:1200px">`);
+    const g = await b.newPage({ viewport: { width: 1200, height: 630 } }), src = "data:image/webp;base64," + fs.readFileSync(at("media/hero.webp"), "base64"), logo = fs.readFileSync(path.join(root, "docs/img/logo.svg"), "utf8");
+    await g.setContent(`<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=block" rel="stylesheet"><style>svg{position:absolute;left:56px;top:48px;height:58px}</style><body style="margin:0;background:#f7c8a6;color:#13302c;overflow:hidden;font-family:Mona Sans">${logo}
+      <img src="${src}" style="position:absolute;right:-40px;top:-10px;width:690px;-webkit-mask:linear-gradient(90deg,transparent,#000 24%)"><p style="position:absolute;margin:0;left:52px;bottom:52px;font-size:150px;line-height:.86;font-weight:800;font-stretch:75%;letter-spacing:-.035em">Ask how.<br>Watch it<br>done.</p>`);
     await g.evaluate(() => document.fonts.ready); await g.waitForTimeout(500); await g.screenshot({ path: at("media/share.jpg"), quality: 86 });
   }
   await b.close();

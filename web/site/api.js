@@ -43,6 +43,9 @@ export const titles = () => library().then((l) => l.items.map((t) => t.title));
 /** Its picture, on its own colour. */
 export const picture = (title) => new URL(`./jobs/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.webp`, import.meta.url).href;
 
+/** The ready-made things, to look at during the wait. */
+export const things = () => fetch(new URL("./things.json", import.meta.url)).then((r) => r.json());
+
 let planner;                                                // kept for the next question: Python takes a few seconds to start
 function write(message, lib, tell) {
   const suggestions = lib.items.map((t) => t.title), sorry = (why) => ({ reply: lib.replies[why] ?? lib.replies.failed, tutorial: null, suggestions });

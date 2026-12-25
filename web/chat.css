@@ -1,87 +1,105 @@
 /* The chat (/chat): sheets of coloured paper as large as the window, one for each question, with the job lying on it. The colours are those of
    tut/papers.js; the letters and buttons are those of the front page (site/site.css). */
-:root { --ink: #17120e; --white: #fffdf9; --bone: #efe8dc; --side: max(4vw, 20px, calc((100vw - 1560px) / 2)); --low: calc(clamp(18px, 3.4svh, 34px) + env(safe-area-inset-bottom)); --out: cubic-bezier(0.2, 0.8, 0.2, 1); color-scheme: light; }
+:root { --ink: #13302c; --white: #fbfefc; --mist: #e9f3ef; --mark: #d9573f; --side: max(4vw, 20px, calc((100vw - 1560px) / 2)); --low: calc(clamp(18px, 3.4svh, 34px) + env(safe-area-inset-bottom)); --out: cubic-bezier(0.2, 0.8, 0.2, 1); color-scheme: light; }
 * { box-sizing: border-box; min-width: 0; } [hidden] { display: none !important; }
-body { margin: 0; background: var(--bone); color: var(--ink); font: 18px/1.45 "Mona Sans", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--mist); color: var(--ink); font: 18px/1.45 "Mona Sans", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 h1, h2, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; }
 h1, h2, .reply, .tut-count { font-weight: 800; font-stretch: 75%; line-height: 0.86; letter-spacing: -0.035em; text-wrap: balance; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 button { font: 650 18px "Mona Sans", system-ui, sans-serif; letter-spacing: -0.01em; line-height: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 10px; }
 
-.top { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 14px var(--side); pointer-events: none; transition: color 0.4s; } .top > *, .top nav > * { pointer-events: auto; }
-body[data-top="light"] .top { color: #fff; }
-.brand { font-size: 27px; font-weight: 850; font-stretch: 75%; letter-spacing: -0.03em; color: inherit; text-decoration: none; padding: 6px 0; }
+.top { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 14px var(--side); pointer-events: none; } .top > *, .top nav > * { pointer-events: auto; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 27px; font-weight: 850; font-stretch: 75%; letter-spacing: -0.03em; color: inherit; text-decoration: none; padding: 6px 0; }
+.brand svg { width: 34px; height: 34px; overflow: visible; }
 .top nav { display: flex; gap: clamp(16px, 2.4vw, 36px); pointer-events: none; }
-.top nav > * { min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 17px; color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 76% / 0 2px no-repeat; transition: background-size 0.35s var(--out); } .top nav > *:hover { background-size: 100% 2px; }
+.top nav > * { min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 17px; white-space: nowrap; color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 76% / 0 2px no-repeat; transition: background-size 0.35s var(--out); } .top nav > *:hover { background-size: 100% 2px; }
 
 /* ---------- where you ask */
-#ask { position: fixed; z-index: 9; left: var(--side); bottom: var(--low); width: min(560px, 42vw); display: flex; padding: 7px; border-radius: 99px; background: var(--white); color: var(--ink); box-shadow: 0 14px 44px rgba(20, 8, 0, 0.24); transition: width 0.5s var(--out); }
+#ask { position: fixed; z-index: 9; left: var(--side); bottom: var(--low); width: min(560px, 42vw); display: flex; padding: 7px; border-radius: 99px; background: var(--white); color: var(--ink); box-shadow: 0 14px 44px rgba(19, 48, 44, 0.24); transition: width 0.5s var(--out); }
 #ask:focus-within { outline: 4px solid var(--ink); }
-#q { flex: 1; border: 0; background: none; outline: 0; padding: 0 20px; font: 550 19px "Mona Sans", system-ui, sans-serif; color: inherit; } #q::placeholder { color: #6d645b; opacity: 1; }
-#send { min-height: 52px; padding: 0 26px; border-radius: 99px; background: var(--ink); color: #fff; white-space: nowrap; transition: transform 0.35s var(--out); } #send:hover { transform: scale(1.04) rotate(-1.2deg); }
+#q { flex: 1; border: 0; background: none; outline: 0; padding: 0 20px; font: 550 19px "Mona Sans", system-ui, sans-serif; color: inherit; } #q::placeholder { color: #5b716c; opacity: 1; }
+#send { min-height: 52px; padding: 0 26px; border-radius: 99px; background: var(--ink); color: var(--white); white-space: nowrap; transition: transform 0.35s var(--out); } #send:hover { transform: scale(1.04) rotate(-1.2deg); }
 
 /* ---------- the wall of what is ready */
 .begin { padding: 96px 0 150px; min-height: 100svh; }
 .begin h1 { padding: 0 calc(var(--side) - 0.03em); font-size: min(13.2vw, 44svh); white-space: nowrap; animation: up 0.8s var(--out) both; } @keyframes up { from { transform: translateY(0.18em); opacity: 0; } }
 .begin > p { padding: 0 var(--side); margin: 28px 0 40px; font-size: 20px; font-weight: 550; max-width: calc(60ch + 2 * var(--side)); }
 #starters { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(210px, 20vw), 1fr)); }
-.tile { position: relative; display: block; width: 100%; aspect-ratio: 8 / 6.6; overflow: hidden; background: var(--c); color: var(--t); text-align: left; font-weight: 700; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.12; letter-spacing: -0.02em; }
+.tile { position: relative; display: block; width: 100%; aspect-ratio: 8 / 6.6; overflow: hidden; background: var(--c); color: var(--ink); text-align: left; font-weight: 700; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.12; letter-spacing: -0.02em; }
 .tile span { position: absolute; z-index: 1; left: 18px; right: 18px; top: 16px; text-wrap: balance; } .tile img { -webkit-mask: linear-gradient(transparent, #000 13%); mask: linear-gradient(transparent, #000 13%); position: absolute; left: 0; bottom: 0; width: 100%; height: auto; transition: transform 0.7s var(--out); } .tile:hover img { transform: scale(1.06) rotate(-0.6deg); }
 .tile:focus-visible { outline: 5px solid var(--ink); outline-offset: -9px; border-radius: 0; }
 .tile.small { width: auto; aspect-ratio: auto; padding: 13px 20px; border-radius: 99px; font-size: 17px; transition: transform 0.35s var(--out); } .tile.small span { position: static; } .tile.small:hover { transform: rotate(-1.5deg) scale(1.04); }
 
-/* ---------- a sheet */
-.sheet { position: relative; min-height: 100svh; background: var(--bg); color: var(--fg); overflow: hidden; scroll-margin: 0; }
-.turning { animation: turn 0.9s var(--out) both; } @keyframes turn { from { clip-path: polygon(0 100%, 100% 82%, 100% 100%, 0 100%); } to { clip-path: polygon(0 -18%, 100% 0, 100% 100%, 0 100%); } }
-.thinking, .sorry { display: flex; flex-direction: column; align-items: start; padding: clamp(92px, 13svh, 130px) var(--side) 140px; }
-.thinking canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .thinking > :not(canvas) { position: relative; }
-.thinking h2 { font-size: clamp(44px, calc(330vw / var(--n, 20)), min(17vw, 24svh)); max-width: 12em; overflow-wrap: anywhere; transition: font-size 0.5s var(--out); }
-.state { margin-top: 26px; font-size: 21px; font-weight: 600; } .bar { display: flex; gap: 6px; margin-top: 14px; width: min(420px, 70vw); } .bar i { flex: 1; height: 9px; border-radius: 9px; background: color-mix(in oklab, currentColor 20%, transparent); transition: background 0.4s; } .bar i.on { background: currentColor; }
-.drafted canvas { opacity: 0.55; } .drafted h2 { font-size: clamp(40px, 6vw, 96px); } .draft { columns: 2 340px; column-gap: 56px; margin-top: 36px; max-width: 1100px; counter-reset: n; font-size: 19px; font-weight: 550; }
-.draft li { position: relative; break-inside: avoid; padding: 0 0 16px 44px; counter-increment: n; animation: up 0.6s var(--out) calc(var(--i) * 70ms) both; } .draft li::before { content: counter(n); position: absolute; left: 0; font-weight: 800; font-stretch: 75%; font-size: 30px; line-height: 0.95; }
-.reply { font-size: clamp(34px, 4.6vw, 76px); line-height: 0.96; max-width: 17em; } .others { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; } .others .tile { box-shadow: inset 0 0 0 2px var(--ink); }
+/* ---------- the sheet at the top */
+.sheet { position: relative; min-height: 100svh; background: var(--bg); overflow: hidden; animation: lay 0.45s var(--out) both; } @keyframes lay { from { opacity: 0; } }
+#answer:not(:empty) + .begin { padding-top: clamp(48px, 6vw, 88px); } #answer:not(:empty) + .begin h1 { font-size: clamp(44px, 6vw, 96px); } #answer:not(:empty) + .begin > p { margin: 14px 0 28px; }
+#earlier { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 0 var(--side) 28px; } #earlier::before { content: "Asked before"; font-weight: 650; margin-right: 6px; }
+
+/* ---------- the wait */
+.thinking { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3vw; padding: 88px var(--side) calc(var(--low) + 96px); }
+.say { align-self: center; min-width: 0; } .counting { width: clamp(64px, 6.4vw, 104px); overflow: visible; display: block; margin: 0 0 22px -4px; } .f1 { fill: var(--mark); }
+.counting rect { animation: 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; } .f2 { animation-name: two !important; } .f3 { animation-name: three !important; } .f4 { animation-name: four !important; } .f1 { animation-name: one !important; transform-origin: 20px 46px; }
+@keyframes one { 0%, 8%, 92%, 100% { transform: none; } 4% { transform: translateY(5px); } } @keyframes two { 0%, 18%, 88%, 100% { transform: translateY(23px); } 25%, 81% { transform: none; } } @keyframes three { 0%, 36%, 88%, 100% { transform: translateY(25px); } 43%, 81% { transform: none; } } @keyframes four { 0%, 54%, 88%, 100% { transform: translateY(22.5px); } 61%, 81% { transform: none; } }
+.say h2 { font-size: clamp(40px, 5.4vw, min(96px, 12svh)); overflow-wrap: anywhere; } .say h2.long { font-size: clamp(32px, 3.7vw, min(64px, 8svh)); line-height: 0.94; } .drafted .say h2 { font-size: clamp(32px, 3.7vw, min(64px, 8svh)); } .drafted .counting { width: 60px; margin-bottom: 14px; }
+.phases { margin-top: 28px; display: grid; gap: 4px; max-width: 560px; }
+.phases > li { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 7px 0 7px 40px; opacity: 0.62; transition: opacity 0.4s; } .phases > :is(.now, .done) { opacity: 1; }
+.phases b { font-size: 19px; font-weight: 700; } .phases span { font-size: 16px; font-weight: 500; }
+.phases > li::before { content: ""; position: absolute; left: 0; top: 9px; width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--ink); } .phases > .done::before { background: var(--ink); } .phases > .done::after { content: ""; position: absolute; left: 7px; top: 15px; width: 10px; height: 6px; border: solid var(--white); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.phases > .now::before { border-color: color-mix(in oklab, var(--ink) 22%, transparent); border-top-color: var(--mark); animation: round 0.9s linear infinite; } @keyframes round { to { transform: rotate(1turn); } }
+.draft { counter-reset: n; margin: 2px 0 8px 40px; max-height: 32svh; overflow-y: auto; overscroll-behavior: contain; font-size: 17px; line-height: 1.35; font-weight: 500; padding-right: 10px; } .draft li { counter-increment: n; position: relative; padding: 7px 0 7px 30px; border-top: 1.5px solid color-mix(in oklab, var(--ink) 16%, transparent); animation: up 0.5s var(--out) calc(var(--i) * 60ms) both; } .draft li::before { content: counter(n); position: absolute; left: 0; font-weight: 750; }
+.bench { position: relative; min-height: 0; margin-right: calc(var(--side) * -0.6); } .bench::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(86%, 70svh); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: color-mix(in oklab, var(--bg), #fff 34%); }
+.bench canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .thinking .tag { position: absolute; left: 50%; bottom: 5%; translate: -50% 0; padding: 8px 18px; border-radius: 99px; background: var(--ink); color: var(--white); font-size: 16px; font-weight: 600; white-space: nowrap; }
+
+.sorry { display: grid; padding: 100px var(--side) calc(var(--low) + 110px); min-height: 78svh; } .asked { font-size: 20px; font-weight: 600; margin-bottom: 18px; } .asked::before { content: "“"; } .asked::after { content: "”"; }
+.reply { font-size: clamp(32px, 4.2vw, 68px); line-height: 0.98; max-width: 18em; } .others { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; } .others .tile { box-shadow: inset 0 0 0 2px var(--ink); }
 
 /* ---------- the tutorial player (tutorial.js) on its sheet */
 .tut { height: 100svh; min-height: 620px; position: relative; }
 .tut-stage { position: absolute; inset: 0; outline: none; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .tut-stage:active { cursor: grabbing; }
 .tut-stage:focus-visible { box-shadow: inset 0 0 0 4px currentColor; }
 .tut-stage canvas, .tut-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .tut-stage > svg { pointer-events: none; font-family: "Mona Sans", system-ui, sans-serif; }
-@media (min-width: 861px) { .tut-stage canvas { -webkit-mask: linear-gradient(90deg, transparent calc(var(--side) + 20vw), #000 calc(var(--side) + 41vw)), linear-gradient(transparent 16px, #000 96px); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent calc(var(--side) + 20vw), #000 calc(var(--side) + 41vw)), linear-gradient(transparent 16px, #000 96px); mask-composite: intersect; } }       /* nothing lies under the words */
+@media (min-width: 861px), (min-width: 561px) and (orientation: landscape) { .tut-stage canvas { -webkit-mask: linear-gradient(90deg, transparent calc(var(--side) + 20vw), #000 calc(var(--side) + 41vw)), linear-gradient(transparent 16px, #000 96px); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent calc(var(--side) + 20vw), #000 calc(var(--side) + 41vw)), linear-gradient(transparent 16px, #000 96px); mask-composite: intersect; } }       /* nothing lies under the words */
 .tut-load { position: absolute; right: 24vw; top: 48%; font-weight: 650; } .words canvas { opacity: 0.35; }
-.tut-words { display: none; position: absolute; left: 65%; top: 46%; transform: translateX(-50%); padding: 12px 20px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; } .words .tut-words { display: block; }
+.tut-words { display: none; position: absolute; left: 65%; top: 46%; transform: translateX(-50%); padding: 12px 20px; border-radius: 99px; background: var(--ink); color: var(--white); font-weight: 600; } .words .tut-words { display: block; }
 .tut-count { position: absolute; right: calc(var(--side) - 0.04em); top: 5svh; font-size: 90svh; line-height: 0.8; color: color-mix(in oklab, var(--bg), #000 9%); font-variant-numeric: tabular-nums; pointer-events: none; } .cover .tut-count { visibility: hidden; } .done .tut-count { font-size: min(34vw, 62svh); top: 16svh; animation: up 0.8s var(--out); }
 .tut-open { position: absolute; z-index: 2; left: var(--side); top: clamp(84px, 12svh, 120px); bottom: calc(var(--low) + 84px); width: min(600px, 46vw); display: flex; flex-direction: column; align-items: start; gap: 22px; pointer-events: none; transition: opacity 0.3s, transform 0.5s var(--out), visibility 0.5s; }
 .tut-open > * { pointer-events: auto; } .tut:not(.cover, .read) .tut-open { opacity: 0; visibility: hidden; transform: translateY(-30px); }
 .tut-kind { display: none; } .tut-head h2 { font-size: clamp(46px, 6.4vw, min(118px, 15svh)); } .tut-intro { margin-top: 18px; font-size: 19px; font-weight: 550; max-width: 40ch; }
-.tut-safety { padding: 16px 20px; border-radius: 20px; background: var(--ink); color: #fff; font-size: 16px; line-height: 1.38; max-width: 460px; } .tut-safety b { font-size: 17px; } .tut-safety li { margin-top: 6px; padding-left: 18px; position: relative; } .tut-safety li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 8px; height: 8px; border-radius: 50%; background: #ffc83a; }
-.start { display: inline-flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 30px 0 24px; border-radius: 99px; background: var(--fg); color: var(--bg); font-size: 21px; transition: transform 0.35s var(--out); } .start:hover { transform: scale(1.05) rotate(-1.5deg); }
+.tut-safety { padding: 16px 20px; border-radius: 20px; background: var(--ink); color: var(--white); font-size: 16px; line-height: 1.38; max-width: 460px; } .tut-safety b { font-size: 17px; } .tut-safety li { margin-top: 6px; padding-left: 18px; position: relative; } .tut-safety li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 8px; height: 8px; border-radius: 50%; background: #f5e1a4; }
+.start { display: inline-flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 30px 0 24px; border-radius: 99px; background: var(--ink); color: var(--bg); font-size: 21px; transition: transform 0.35s var(--out); } .start:hover { transform: scale(1.05) rotate(-1.5deg); }
 .tut-caption { position: absolute; z-index: 2; left: var(--side); top: clamp(84px, 12svh, 120px); width: min(560px, 38vw); pointer-events: none; } .cover :is(.tut-caption, .tut-controls) { visibility: hidden; }
 .tut-caption.new > * { animation: say 0.5s var(--out) both; } .tut-caption.new .tut-tip { animation-delay: 0.08s; } @keyframes say { from { transform: translateY(0.5em); opacity: 0; } }
 .tut-n { font-size: 18px; font-weight: 650; } .tut-say { margin-top: 10px; font-size: clamp(28px, 3.3vw, min(54px, 6.4svh)); line-height: 1.03; font-weight: 750; font-stretch: 88%; letter-spacing: -0.03em; text-wrap: balance; } .tut-tip { margin-top: 16px; font-size: 18px; font-weight: 550; max-width: 38ch; }
 .tut-controls { position: absolute; z-index: 2; left: var(--side); bottom: calc(var(--low) + 92px); width: min(560px, 42vw); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.tut-controls > button { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px currentColor; transition: transform 0.3s var(--out); } .tut-controls > button:hover { transform: scale(1.08); } .tut-controls > .play { width: 68px; height: 68px; background: var(--fg); color: var(--bg); box-shadow: none; }
+.tut-controls > button { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px currentColor; transition: transform 0.3s var(--out); } .tut-controls > button:hover { transform: scale(1.08); } .tut-controls > .play { width: 68px; height: 68px; background: var(--ink); color: var(--bg); box-shadow: none; }
 .tut-dots { order: -1; flex: 1 0 100%; display: flex; margin-bottom: 6px; } .dot { flex: 1; height: 32px; background: linear-gradient(currentColor, currentColor) center / calc(100% - 6px) 8px no-repeat; opacity: 0.2; transition: opacity 0.3s, background-size 0.3s var(--out); } .dot:hover { background-size: calc(100% - 6px) 14px; } .dot.done { opacity: 1; } .dot.on { opacity: 1; background-size: calc(100% - 6px) 16px; }
 .tut-foot { position: absolute; z-index: 2; right: var(--side); bottom: var(--low); display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; max-width: 46vw; font-size: 15px; line-height: 1.35; font-weight: 550; } .tut-foot .note { max-width: 34ch; text-align: right; text-wrap: balance; }
-.share, .live { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 650; text-decoration: none; transition: transform 0.35s var(--out); } :is(.share, .live):hover { transform: rotate(-1.2deg) scale(1.04); }
+.share, .live { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 99px; background: var(--ink); color: var(--white); font-size: 16px; font-weight: 650; text-decoration: none; transition: transform 0.35s var(--out); } :is(.share, .live):hover { transform: rotate(-1.2deg) scale(1.04); }
 .read { height: auto; padding: clamp(84px, 12svh, 120px) var(--side) 150px; } .read :is(.tut-open, .tut-foot) { position: static; width: auto; } .tut-list { counter-reset: n; margin: 40px 0; columns: 2 380px; column-gap: 60px; font-size: 21px; font-weight: 600; line-height: 1.3; } .tut-list li { position: relative; break-inside: avoid; counter-increment: n; padding: 0 0 26px 56px; } .tut-list li::before { content: counter(n); position: absolute; left: 0; font-weight: 800; font-stretch: 75%; font-size: 44px; line-height: 0.8; } .tut-list .tut-tip { margin-top: 6px; font-size: 17px; font-weight: 450; }
 
-.tag { fill: var(--ink); } .tag.tool { fill: var(--white); } .name { fill: #fff; font-weight: 650; text-anchor: middle; } .name.tool { fill: var(--ink); }
-.lead { stroke: #fff; stroke-width: 2; fill: none; } .lead.back { stroke: var(--ink); stroke-width: 5; } .pin { fill: #fff; stroke: var(--ink); stroke-width: 2; }
-.clock { fill: var(--ink); } .track { fill: none; stroke: rgba(255, 255, 255, 0.2); } .left { fill: none; stroke: #ffc83a; stroke-linecap: round; } .secs { fill: #fff; font-weight: 750; text-anchor: middle; }
+.tag { fill: var(--ink); } .tag.tool { fill: var(--white); } .name { fill: var(--white); font-weight: 650; text-anchor: middle; } .name.tool { fill: var(--ink); }
+.lead { stroke: #fff; stroke-width: 2; fill: none; } .lead.back { stroke: var(--ink); stroke-width: 5; } .pin { fill: var(--white); stroke: var(--ink); stroke-width: 2; }
+.clock { fill: var(--ink); } .track { fill: none; stroke: rgba(255, 255, 255, 0.2); } .left { fill: none; stroke: #f5e1a4; stroke-linecap: round; } .secs { fill: var(--white); font-weight: 750; text-anchor: middle; }
 .ok { fill: var(--ink); } .tick { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 
-@media (max-width: 860px) {
+@media (max-width: 860px) and (orientation: portrait), (max-width: 560px) {
   body { font-size: 17px; } #ask, .tut-controls { width: auto; right: var(--side); } #q { font-size: 17px; padding: 0 16px; }
-  .begin { padding-top: 84px; } .begin h1 { font-size: 24vw; white-space: normal; } .begin > p { font-size: 18px; margin: 20px 0 28px; } #starters { grid-template-columns: 1fr 1fr; } .tile span { left: 13px; right: 13px; top: 12px; } .tile { aspect-ratio: 8 / 7.4; font-size: 16px; }
-  .thinking h2 { font-size: clamp(44px, calc(520vw / var(--n, 20)), 24vw); } .drafted h2 { font-size: 13vw; }
+  .begin { padding-top: 84px; } .begin h1 { font-size: 19vw; white-space: normal; max-width: 5em; } .begin > p { font-size: 18px; margin: 20px 0 28px; } #starters { grid-template-columns: 1fr 1fr; } .tile span { left: 13px; right: 13px; top: 12px; } .tile { aspect-ratio: 8 / 7.4; font-size: 16px; }
+  .thinking { grid-template: 34svh auto / minmax(0, 1fr); gap: 14px; padding-top: 64px; } .bench { order: -1; margin: 0; } .bench::before { width: 32svh; } .say { align-self: start; } .counting, .drafted .counting { width: 54px; margin-bottom: 10px; } .say h2 { font-size: 11.5vw; } :is(.say h2.long, .drafted .say h2) { font-size: 8.6vw; } .phases { margin-top: 16px; } .draft { max-height: none; margin-left: 0; } .sorry { padding-top: 84px; }
   .tut { min-height: 600px; display: flex; flex-direction: column; padding: 64px 0 calc(var(--low) + 88px); }
   .tut-stage { position: relative; inset: auto; flex: 1 1 200px; min-height: 200px; order: 1; } .tut-load { right: auto; left: 0; width: 100%; text-align: center; } .tut-words { left: 50%; white-space: nowrap; font-size: 15px; }
   .tut-count { top: 56px; font-size: 50svh; } .done .tut-count { font-size: 38vw; top: 18svh; }
-  .tut-caption, .tut-controls { position: relative; inset: auto; width: auto; max-width: none; margin: 0 var(--side); } .cover { height: auto; min-height: 100svh; } .tut-caption { order: 2; margin-top: 10px; min-height: 148px; } .tut-say { font-size: 27px; margin-top: 4px; } .tut-tip { font-size: 16px; margin-top: 8px; }
+  .tut-caption, .tut-controls { position: relative; inset: auto; width: auto; max-width: none; margin: 0 var(--side); } .cover { height: auto; min-height: 100svh; } .tut-caption, .tut-controls { flex: none; } .tut-caption { order: 2; margin-top: 10px; min-height: 148px; } .tut-say { font-size: 27px; margin-top: 4px; } .tut-tip { font-size: 16px; margin-top: 8px; }
   .tut-controls { order: 3; margin-top: auto; } .tut-dots { margin-bottom: 0; } .tut-foot { display: contents; } .tut-foot .note { order: 0; margin: 16px var(--side) 0; text-align: left; max-width: none; } .tut:not(.cover, .read) .note { display: none; } .share, .live { position: absolute; z-index: 3; right: var(--side); bottom: calc(var(--low) + 98px); } .live { display: none; } .cover .share { display: none; }
   .tut-open { position: relative; inset: auto; width: auto; order: 0; margin: 10px var(--side) 0; gap: 16px; } .tut:not(.cover, .read) .tut-open { display: none; } .tut-head h2 { font-size: 13.5vw; } .tut-intro { font-size: 17px; margin-top: 12px; }
   .cover :is(.tut-caption, .tut-controls) { display: none; } .cover .tut-stage { flex: 1 0 240px; } .read { padding: 76px 0 130px; } .read .tut-list { margin: 30px var(--side); font-size: 19px; }
 }
-@media (max-width: 960px) and (max-height: 500px) { #ask { left: auto; width: 330px; } .tut-head h2 { font-size: 8vw; } .begin h1 { font-size: 12vw; } }       /* a phone on its side */
+@media (max-width: 420px) { .top nav { gap: 14px; } #more:not([hidden]) + a { display: none; } }
+@media (orientation: portrait) and (max-height: 700px) { .tut-stage { min-height: 130px; } .tut-caption { min-height: 96px; margin-top: 4px; } .tut-say { font-size: 23px; } .tut-controls > button { width: 50px; height: 50px; } .tut-controls > .play { width: 58px; height: 58px; } .tut { min-height: 540px; } }
+@media (orientation: landscape) and (max-height: 500px) {       /* a phone on its side: the form goes to the right */
+  #ask { left: auto; right: var(--side); width: 300px; } #q { padding: 0 6px 0 14px; font-size: 16px; } #send { min-height: 44px; padding: 0 18px; font-size: 16px; } .top { padding-block: 4px; } .begin { padding-top: 64px; } .begin h1 { font-size: 11vw; }
+  .tut { min-height: 320px; } .tut-open { top: 56px; bottom: 12px; gap: 12px; } .tut-head h2 { font-size: 7vw; } .tut-intro { display: none; } .tut-safety { font-size: 14px; padding: 10px 14px; line-height: 1.3; } .tut-safety li { margin-top: 3px; } .start { min-height: 50px; font-size: 18px; }
+  .tut-caption { top: 56px; } .tut-say { font-size: 24px; margin-top: 2px; } .tut-tip { font-size: 15px; margin-top: 6px; } .tut-controls { bottom: 12px; } .tut-controls > button { width: 46px; height: 46px; } .tut-controls > .play { width: 54px; height: 54px; } .tut-dots { margin: 0; } .tut-foot { display: none; } .thinking { padding: 60px var(--side) 24px; } .draft { max-height: none; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
