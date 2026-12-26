@@ -1,10 +1,10 @@
 {
- "answers": 134,
- "steps": 987,
- "steps_drawn": 974,
- "answers_drawn_throughout": 127,
- "things": 450,
- "things_ready_made": 449,
+ "answers": 147,
+ "steps": 1078,
+ "steps_drawn": 1063,
+ "answers_drawn_throughout": 138,
+ "things": 499,
+ "things_ready_made": 498,
  "in_words": {
   "bandage-a-sprained-ankle": [
    "Place the ice pack on the swollen area for fifteen minutes."
@@ -16,6 +16,9 @@
   "how-do-i-use-a-sous-vide-machine": [
    "Attach the clip back onto the sous vide machine"
   ],
+  "how-do-i-water-and-feed-an-orchid": [
+   "Open the fertilizer packet"
+  ],
   "how-to-clean-a-coffee-grinder": [
    "Pour the cleaning tablets into the hopper"
   ],
@@ -24,6 +27,9 @@
   ],
   "how-to-put-up-a-tent": [
    "Lay the tent flat on the surface"
+  ],
+  "make-overnight-oats-in-a-jar": [
+   "Scoop the rolled oats into the glass jar."
   ],
   "replace-the-wick-in-a-paraffin-heater": [
    "Remove the fuel cap from the top of the heater",

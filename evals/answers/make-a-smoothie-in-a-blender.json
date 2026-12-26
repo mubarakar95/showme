@@ -1,0 +1,19 @@
+{
+"question": "make a smoothie in a blender",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to make a fruit smoothie\",\n  \"kind\": \"cooking\",\n  \"intro\": \"A quick way to blend fresh fruit and milk into a refreshing drink in about 3 minutes.\",\n  \"scene\": \"kitchen\",\n  \"safety\": [\n    \"Keep fingers away from the blades.\",\n    \"Ensure the lid is secure before starting the blender.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"blender\",\n      \"shape\": \"custom\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"fruit\",\n      \"shape\": \"round\",\n      \"color\": \"#ff4d4d\"\n    },\n    {\n      \"name\": \"milk\",\n      \"shape\": \"bottle\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"yogurt\",\n      \"shape\": \"jar\",\n      \"color\": \"#f0f0f0\"\n    },\n    {\n      \"name\": \"ice\",\n      \"shape\": \"custom\",\n      \"color\": \"#e0f7fa\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Remove the lid from the jug\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"blender\",\n      \"part\": \"lid\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Place the fruit into the jug\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"fruit\"\n      ],\n      \"target\": \"blender\",\n      \"part\": \"jug\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Pour the milk into the jug\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"milk\"\n      ],\n      \"target\": \"blender\",\n      \"part\": \"jug\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Scoop the yogurt into the jug\",\n      \"action\": \"scoop\",\n      \"uses\": [\n        \"yogurt\"\n      ],\n      \"target\": \"blender\",\n      \"part\": \"jug\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Add the ice into the jug\",\n      \"action\": \"place\",\n      \"uses\": [\n        \"ice\"\n      ],\n      \"target\": \"blender\",\n      \"part\": \"jug\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Put the lid back on the jug\",\n      \"action\": \"change\",\n      \"uses\": [],\n      \"target\": \"blender\",\n      \"part\": \"lid\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Twist the dial clockwise to start blending\",\n      \"action\": \"twist\",\n      \"uses\": [],\n      \"target\": \"blender\",\n      \"part\": \"dial\",\n      \"direction\": \"clockwise\",\n      \"wait_s\": 30\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "yogurt",
+"text": "{\"same_as\": \"none\", \"body\": \"liquid\", \"size\": [10, 10, 10], \"color\": \"#f0f0f0\", \"finish\": \"food\", \"on\": \"table\", \"parts\": [{\"name\": \"yogurt surface\", \"type\": \"liquid\", \"side\": \"top\", \"at\": [50, 50], \"size\": [90, 5]}]}"
+},
+{
+"ask": "describe",
+"name": "ice",
+"text": "{\"same_as\": \"none\", \"body\": \"heap\", \"size\": [10, 10, 10], \"color\": \"#e0f7fa\", \"finish\": \"food\", \"on\": \"table\", \"parts\": [{\"name\": \"ice cubes\", \"type\": \"stuff\", \"side\": \"top\", \"at\": [50, 50], \"size\": [100, 100]}]}"
+}
+]
+}

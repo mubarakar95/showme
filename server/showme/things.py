@@ -1756,6 +1756,10 @@ IN_HAND = {
 }
 # "AC unit", when the request is about the one outside
 VARIANTS = {                                                          # None: a thing we don't have, for all its name
+    "bin": [(r"\b(bin|rubbish|trash|garbage|waste|full|new) ?(bag|liner)s?\b", "lined_bin")],
+    "cable": [(r"\bpencil\b", "pencil_lead")],
+    "phone": [(r"\b(screen|glass|phone) (protector|guard)", "covered_phone")],
+    "noodles": [(r"\binstant\b|\bpacket\b.*\b(noodles|ramen)", "noodle_block")],
     "car": [(r"\bhead ?(light|lamp)s?\b.*\b(bulb|unit|housing|assembly)|\bbulb\b.*\bhead ?(light|lamp)", "engine_bay")],
     "head": [(r"^(the |my |your |affected )*skin\b.*\b(splinter|cut|burn|graz|wound|sting|stung|tick|blister|thorn|wart|scrape|tattoo|bite)", "hand")],
     "person": [(r"^((\w+ )?chest|trunk)\b.*\b(lids?|drawers?|hinges?|locks?|padlock|wood\w*|toys?|treasure|storage)\b", None)],
@@ -2094,9 +2098,9 @@ def stitches(parts: list[dict], n: int) -> dict:
 
 
 # the rest of the things, by where they are found; each registers its own (they need what is defined above)
-from . import things_home, things_more, things_out, things_people, things_play  # noqa: F401
+from . import things_home, things_more, things_new, things_out, things_people, things_play  # noqa: F401
 from .things_daily import FOOD as DAILY  # noqa: E402
 from .things_daily import PRODUCE, chopped, giftwrap, peel  # noqa: F401
 from .things_food import FOOD as COOKED  # noqa: E402
 
-FOOD = COOKED | DAILY
+FOOD = COOKED | DAILY | {"fruit", "noodle_block", "ice_cubes", "glass_jar"}

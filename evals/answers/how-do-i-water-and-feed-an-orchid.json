@@ -1,0 +1,24 @@
+{
+"question": "how do I water and feed an orchid",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to water and feed an orchid\",\n  \"kind\": \"other\",\n  \"intro\": \"Learn how to properly soak and fertilize an orchid to ensure healthy roots and blooms in about 5 minutes.\",\n  \"scene\": \"table\",\n  \"safety\": [\n    \"Avoid getting water in the center crown of the plant to prevent rot.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"orchid\",\n      \"shape\": \"plant\",\n      \"color\": \"#2ecc71\"\n    },\n    {\n      \"name\": \"planter\",\n      \"shape\": \"planter\",\n      \"color\": \"#ecf0f1\"\n    },\n    {\n      \"name\": \"saucer\",\n      \"shape\": \"plate\",\n      \"color\": \"#bdc3c7\"\n    },\n    {\n      \"name\": \"water\",\n      \"shape\": \"custom\",\n      \"color\": \"#3498db\"\n    },\n    {\n      \"name\": \"fertilizer\",\n      \"shape\": \"packet\",\n      \"color\": \"#f1c40f\"\n    },\n    {\n      \"name\": \"mixing bowl\",\n      \"shape\": \"bowl\",\n      \"color\": \"#ffffff\"\n    },\n    {\n      \"name\": \"stirrer\",\n      \"shape\": \"spoon\",\n      \"color\": \"#95a5a6\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Remove the planter from the saucer\",\n      \"action\": \"remove\",\n      \"uses\": [],\n      \"target\": \"planter\",\n      \"part\": \"base\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Open the fertilizer packet\",\n      \"action\": \"open\",\n      \"uses\": [],\n      \"target\": \"fertilizer\",\n      \"part\": \"top\",\n      \"result\": \"open\"\n    },\n    {\n      \"say\": \"Pour the fertilizer into the mixing bowl\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"fertilizer\"\n      ],\n      \"target\": \"mixing bowl\",\n      \"part\": \"interior\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Pour water into the mixing bowl\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"water\"\n      ],\n      \"target\": \"mixing bowl\",\n      \"part\": \"interior\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Stir the mixture with the stirrer\",\n      \"action\": \"stir\",\n      \"uses\": [\n        \"stirrer\"\n      ],\n      \"target\": \"mixing bowl\",\n      \"part\": \"liquid\",\n      \"result\": \"other\",\n      \"becomes\": \"a clear, diluted liquid solution.\"\n    },\n    {\n      \"say\": \"Place the planter into the saucer\",\n      \"action\": \"place\",\n      \"uses\": [],\n      \"target\": \"saucer\",\n      \"part\": \"center\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Pour the solution over the orchid roots\",\n      \"action\": \"pour\",\n      \"uses\": [\n        \"mixing bowl\"\n      ],\n      \"target\": \"orchid\",\n      \"part\": \"roots\",\n      \"result\": \"other\",\n      \"becomes\": \"the potting medium becomes dark and saturated.\"\n    },\n    {\n      \"say\": \"Wait for the excess water to drain\",\n      \"action\": \"wait\",\n      \"uses\": [],\n      \"target\": \"saucer\",\n      \"part\": \"bottom\",\n      \"result\": \"other\",\n      \"wait_s\": 300\n    },\n    {\n      \"say\": \"Check the moisture of the medium\",\n      \"action\": \"check\",\n      \"uses\": [],\n      \"target\": \"orchid\",\n      \"part\": \"medium\",\n      \"result\": \"other\",\n      \"becomes\": \"the medium feels damp and cool.\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "orchid",
+"text": "{\"same_as\": \"none\", \"body\": \"rounded\", \"size\": [20, 30, 20], \"color\": \"#2ecc71\", \"finish\": \"clay\", \"on\": \"table\", \"parts\": [{\"name\": \"roots\", \"type\": \"other\", \"side\": \"bottom\", \"at\": [50, 10], \"size\": [40, 30]}, {\"name\": \"medium\", \"type\": \"stuff\", \"side\": \"top\", \"at\": [50, 90], \"size\": [60, 10]}]}"
+},
+{
+"ask": "describe",
+"name": "fertilizer",
+"text": "{\"same_as\": \"none\", \"body\": \"sack\", \"size\": [15, 20, 5], \"color\": \"#f1c40f\", \"finish\": \"paper\", \"on\": \"table\", \"parts\": [{\"name\": \"top\", \"type\": \"flap\", \"side\": \"top\", \"at\": [50, 100], \"size\": [100, 20]}]}"
+},
+{
+"ask": "describe",
+"name": "stirrer",
+"text": "{\"same_as\": \"none\", \"body\": \"stick\", \"size\": [0.5, 25, 0.5], \"color\": \"#95a5a6\", \"finish\": \"metal\", \"on\": \"table\", \"parts\": [{\"name\": \"stirring end\", \"type\": \"tip\", \"side\": \"bottom\", \"at\": [50, 5], \"size\": [100, 100]}]}"
+}
+]
+}

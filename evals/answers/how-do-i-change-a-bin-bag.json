@@ -1,0 +1,19 @@
+{
+"question": "how do I change a bin bag",
+"asks": [
+{
+"ask": "plan",
+"text": "{\n  \"title\": \"How to change a bin bag\",\n  \"kind\": \"other\",\n  \"intro\": \"A quick guide to replacing a full bin bag with a fresh one in under a minute.\",\n  \"scene\": \"kitchen\",\n  \"safety\": [\n    \"Wash hands after handling waste.\",\n    \"Watch for sharp objects poking through the bag.\"\n  ],\n  \"objects\": [\n    {\n      \"name\": \"bin\",\n      \"shape\": \"tub\",\n      \"color\": \"#333333\"\n    },\n    {\n      \"name\": \"full bag\",\n      \"shape\": \"bag\",\n      \"color\": \"#000000\"\n    },\n    {\n      \"name\": \"new bag\",\n      \"shape\": \"bag\",\n      \"color\": \"#ffffff\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"say\": \"Grasp the edges of the full bag and pull it straight up out of the bin.\",\n      \"action\": \"remove\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"full bag\",\n      \"part\": \"rim\",\n      \"result\": \"off\"\n    },\n    {\n      \"say\": \"Tie the top of the full bag into a knot to seal the contents.\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"full bag\",\n      \"part\": \"top\",\n      \"result\": \"other\",\n      \"becomes\": \"a sealed, knotted bundle of waste.\"\n    },\n    {\n      \"say\": \"Unfold the new bag by shaking it open in the air.\",\n      \"action\": \"shake\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"new bag\",\n      \"part\": \"body\",\n      \"result\": \"other\",\n      \"becomes\": \"an open, hollow plastic cylinder.\"\n    },\n    {\n      \"say\": \"Lower the new bag into the bin until it reaches the bottom.\",\n      \"action\": \"insert\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"new bag\",\n      \"part\": \"body\",\n      \"result\": \"in\"\n    },\n    {\n      \"say\": \"Pull the edges of the new bag up and over the rim of the bin.\",\n      \"action\": \"change\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"new bag\",\n      \"part\": \"rim\",\n      \"result\": \"on\"\n    },\n    {\n      \"say\": \"Press the bag edges firmly against the inside of the bin rim to secure it.\",\n      \"action\": \"press\",\n      \"uses\": [\n        \"bare hands\"\n      ],\n      \"target\": \"new bag\",\n      \"part\": \"rim\",\n      \"result\": \"other\",\n      \"becomes\": \"a tight, smooth lining inside the bin.\"\n    }\n  ]\n}"
+},
+{
+"ask": "describe",
+"name": "full bag",
+"text": "{\"same_as\": \"bag\", \"body\": \"sack\", \"size\": [50, 60, 30], \"color\": \"#000000\", \"finish\": \"plastic\", \"on\": \"floor\", \"parts\": [{\"name\": \"top\", \"type\": \"other\", \"side\": \"top\", \"at\": [50, 100], \"size\": [100, 10]}]}"
+},
+{
+"ask": "describe",
+"name": "new bag",
+"text": "{\"same_as\": \"bag\", \"body\": \"sack\", \"size\": [60, 80, 0.1], \"color\": \"#ffffff\", \"finish\": \"plastic\", \"on\": \"ground\", \"parts\": [{\"name\": \"body\", \"type\": \"bag\", \"side\": \"front\", \"at\": [50, 50], \"size\": [100, 100]}, {\"name\": \"rim\", \"type\": \"other\", \"side\": \"top\", \"at\": [50, 100], \"size\": [100, 5]}]}"
+}
+]
+}

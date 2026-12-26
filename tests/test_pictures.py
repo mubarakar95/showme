@@ -94,3 +94,83 @@ def test_a_thing_only_the_sentence_names_is_in_the_picture():
          "steps": [{"say": "Place the sunglasses in the protective case.", "action": "place", "uses": [], "target": "sunglasses"}]}
     t = planner.tidy(json.loads(json.dumps(p)), "store my sunglasses")
     assert any("case" in o["name"] for o in t["objects"])
+
+
+# ---------------------------------------------------------------- the ten new questions of 26 December 2026
+
+@pytest.mark.parametrize("says, key", [("orchid", "orchid"), ("fruit", "fruit"), ("humidifier", "humidifier"), ("air purifier", "air_purifier"), ("ice", "ice_cubes"), ("ice cream", "ice_cream"), ("ice cube tray", "ice_maker"),
+                                       ("broom handle", "stick"), ("broom", "broom"), ("phone", "phone"), ("trainers", "shoe"), ("noodles", "noodles"), ("glass jar", "glass_jar"), ("charging lead", "cable")])
+def test_what_was_missing_has_its_own_picture(says, key):
+    assert things.find(says) == key
+
+
+def test_the_vacuum_stays_on_its_wheels_while_its_hose_is_held_upright():
+    n = "fix-a-clogged-vacuum-cleaner-hose"
+    s = step(n, "vertically")
+    assert s["at"] == "hose" and not s.get("after") and not s.get("words")
+    assert step(n, "insert the broom handle")["uses"] == ["broom_handle"] and step(n, "insert the broom handle")["at"] == "hose"
+
+
+def test_a_bin_bag_comes_out_of_the_bin_and_the_new_one_goes_in():
+    n = "how-do-i-change-a-bin-bag"
+    assert [o["id"] for o in drawn(n)["objects"]] == ["bin"] and not [s for s in drawn(n)["steps"] if s.get("words")]
+    assert step(n, "pull it straight up")["at"] == "bag" and step(n, "lower the new bag")["at"] == "new_bag"
+    out = thing(n, "bin")["looks"][step(n, "pull it straight up")["after"]["bin.look"]]
+    assert all(m["lift"] > 34 for m in out["move"])                # over the rim, not through the side
+    assert any(i.startswith("rubbish") for m in out["move"] for i in m["ids"])
+
+
+def test_a_screen_protector_lies_on_the_phone():
+    n = "how-do-i-replace-a-phone-screen-protector"
+    assert {"screen", "protector"} <= kinds_of(thing(n, "phone")) and not [o for o in drawn(n)["objects"] if "protector" in o["id"]]
+    assert step(n, "lift the corner")["at"] == "protector" and step(n, "align the new protector")["at"] == "new_protector" and step(n, "press firmly")["at"] == "new_protector"
+    look = thing(n, "phone")["looks"][step(n, "dab")["after"]["phone.look"]]
+    assert look["gone"] and all(i.startswith("dust") for i in look["gone"])                 # picked up, not strewn on
+
+
+def test_an_orchid_stands_in_its_pot_and_its_food_is_poured():
+    n = "how-do-i-water-and-feed-an-orchid"
+    o = thing(n, "orchid")
+    assert {"leaves", "flowers", "roots"} <= kinds_of(o) and "pot" not in kinds_of(o) and o["on"].startswith("planter")
+    assert not step(n, "pour the fertilizer").get("words")
+
+
+def test_noodles_go_into_a_bowl_that_the_plan_forgot():
+    n = "make-instant-noodles"
+    assert step(n, "place the noodles")["target"] == step(n, "boiling water")["target"] == "bowl" and kinds_of(thing(n, "noodles")) == {"noodles"}
+
+
+def test_new_laces_go_in_row_by_row_and_end_in_a_bow():
+    n = "put-new-laces-in-my-trainers"
+    assert [s.get("at") for s in drawn(n)["steps"]][:5] == ["laces", "first_lace", "new_laces", "new_laces", "bow"]
+    assert all(step(n, w)["after"] for w in ("pull the old", "insert one end", "criss-cross", "bow"))
+
+
+def test_shoes_that_are_only_cleaned_keep_their_laces():
+    assert "bow" not in kinds_of(next(o for o in drawn("clean-white-sneakers")["objects"] if "sneaker" in o["id"]))
+
+
+def test_fruit_is_fruit_and_not_a_tomato():
+    assert "fruit" in kinds_of(thing("make-a-smoothie-in-a-blender", "fruit"))
+
+
+def test_the_tank_comes_off_the_humidifier():
+    n = "how-do-i-clean-a-humidifier"
+    assert step(n, "remove the water tank")["at"] == step(n, "place the water tank")["at"] == "water_tank" and step(n, "wipe the base")["at"] == "base"
+
+
+def test_what_is_put_in_a_glass_jar_is_seen_in_it():
+    n = "make-overnight-oats-in-a-jar"
+    assert {"jar", "lid"} <= kinds_of(thing(n, "glass_jar")) and not [o for o in drawn(n)["objects"] if "lid" in o["id"]]
+    assert step(n, "twist the lid anticlockwise")["at"] == "lid" and step(n, "pour the milk")["target"] == "glass_jar"
+
+
+def test_pencil_lead_is_no_charging_lead():
+    n = "how-do-i-put-a-new-lead-in-a-mechanical-pencil"
+    assert kinds_of(thing(n, "new_lead")) == {"tube", "leads"} and not step(n, "shake a few").get("words")
+
+
+def test_an_orchid_leaves_its_old_pot_and_goes_into_a_plant_pot():
+    n = "how-do-i-repot-an-orchid"
+    assert thing(n, "new_pot")["shape"] == "planter" and step(n, "pull the orchid")["at"] == "pot" and step(n, "pick away")["at"] == "medium"
+    assert step(n, "place the orchid")["target"] == step(n, "pour the new medium")["target"] == "new_pot" and not step(n, "pour the new medium").get("words")

@@ -362,7 +362,7 @@ class Body:
                 return None
             strewn = self._gathered(name)
             r, t = self._beside(name, strewn)
-            move = self._to(name, r, t, strewn=strewn, lift=6 + 0.2 * math.dist(middle(self.now(name)), add(app(r, middle(self.of(name))), t)))
+            move = self._to(name, r, t, strewn=strewn, lift=self.joints.get(name, {}).get("lift") or 6 + 0.2 * math.dist(middle(self.now(name)), add(app(r, middle(self.of(name))), t)))
         elif "shut" in self.joints.get(name, {}) and was in ("on", "shut") and result in SHUT:      # made open
             to = SHUT[result]
             if to == was:
@@ -374,7 +374,7 @@ class Body:
         elif result in ("on", "in", "closed"):
             if home != "off" and was in ("on", "closed", "in"):
                 return None
-            move = self._to(name, wr, wt, about=self._pivot(name) if was == "open" else None, lift=6 if was == "off" else 0)
+            move = self._to(name, wr, wt, about=self._pivot(name) if was == "open" else None, lift=(self.joints.get(name, {}).get("lift") or 6) if was == "off" else 0)
             if name.startswith("new_"):                       # what was on the old one belongs on the new one
                 self._hand_over(name[4:], name)
             result = "on"

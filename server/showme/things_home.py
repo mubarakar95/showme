@@ -104,7 +104,7 @@ def window_ac(m, c):
     F.wheels(m, "wheels", 20, 14, 1.8, 1.4)
 
 
-@thing("air_purifier", r"(air )?(purifier|humidifier|ioni[sz]er|diffuser)( filter)?|hepa filter", "#f1f2f1", "table")
+@thing("air_purifier", r"(air )?(purifier|ioni[sz]er|diffuser|humidifier(?= filter))( filter)?|hepa filter", "#f1f2f1", "table")
 def air_purifier(m, c):
     m.cyl("body", 24, 34, (0, 18, 0), c, "plastic", face=[0, 0, 1])
     m.row("body", arc(40, 12.1, 14), (0.7, 18, 0.3), shade(c, 0.72), "plastic", closed=True, gap=1.9)

@@ -13,7 +13,7 @@ decisions, what the measurements changed, and where it stands.
 **1. The model writes, code draws.** A language model is good at knowing which screw comes out first and poor at knowing where it is. So it
 fills in a fixed form: the step, the thing, the part, and what happens to it in one word. It never writes code, coordinates or pictures.
 
-**2. Things with working parts.** 356 ready-made things have named parts that open, turn and come off. "Remove the battery cover" moves that
+**2. Things with working parts.** 367 ready-made things have named parts that open, turn and come off. "Remove the battery cover" moves that
 cover, on its own hinge or screws. What isn't among them is put together from the model's description, out of 29 body shapes and 69 kinds of part.
 
 **3. Any moment can be drawn by itself.** A pure function gives the scene for any step at any time. So a step can be repeated, jumped to or
@@ -30,7 +30,7 @@ became a rule with a test.
 
 **Everyday jobs were harder than repairs.** 24 more questions, such as cutting an onion or changing a duvet cover, came out worse: 166 of 181
 steps, and about half with a wrong picture. An onion never got cut, a bowl stood on the microwave instead of in it. That added 21 things and the rules in
-`tests/test_pictures.py`. All 134 saved answers are drawn again after every change, so a fix for one can't quietly break another.
+`tests/test_pictures.py`. All 147 saved answers are drawn again after every change, so a fix for one can't quietly break another.
 
 **A simulator that was too kind.** The cooking tracker recognised every step of 100 simulated cooks. On real head-camera video
 from CaptainCook4D it recognised **1 of 40**. The logic was sound; what reached it wasn't. Each cause was measured, then
@@ -67,7 +67,7 @@ that tells a reef knot from the granny that comes undone.
 
 ## What is not proven
 
-- The 98.7% on saved answers is a guard against making things worse: the code was improved on them. New questions will show mistakes of their own.
+- The 98.6% on saved answers is a guard against making things worse: the code was improved on them. New questions will show mistakes of their own: 13 asked on 26 December 2026, about things it had never drawn, had 85 of 91 steps acted out and a mistake in a picture in 11 of the 13.
 - The steps are only as right as the language model that wrote them.
 - The phone app has been checked in a browser at phone size, not yet on a real phone.
 - Nobody has tested whether drawn guidance helps people more than spoken guidance. That is the study worth doing next: 10 to 15
