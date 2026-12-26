@@ -1,5 +1,6 @@
-"""ShowMe server: the chat that shows how to do something, and a WebSocket
-for the cooking coach, which takes camera frames and returns what to do next.
+"""ShowMe server: a WebSocket that takes camera frames and returns page
+tracking (every frame) plus visual instructions (when the slow loop has
+something new).
 
 Run:  uvicorn showme.app:app --port 8000
 """
@@ -17,8 +18,34 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from .homework import KINDS, HomeworkSession
+from .recognize.base import OracleRecognizer, Recognizer
+
 WEB = Path(__file__).resolve().parents[2] / "web"
 MAX_FRAME_BYTES = 2_000_000
+
+
+def make_recognizer() -> Recognizer:
+    """local (default when the model file exists): our model, with Gemini as a
+    fallback for unsure reads if GEMINI_API_KEY is set. gemini: Gemini only.
+    oracle: fixed script, for tests."""
+    from .recognize.local import DEFAULT_MODEL
+    default = "local" if DEFAULT_MODEL.exists() else ("gemini" if os.environ.get("GEMINI_API_KEY") else "oracle")
+    kind = os.environ.get("SHOWME_RECOGNIZER", default)
+    if kind == "local":
+        from .recognize.local import LocalRecognizer, RoutedRecognizer
+        teacher = None
+        if os.environ.get("GEMINI_API_KEY"):
+            from .recognize.gemini import GeminiRecognizer
+            teacher = GeminiRecognizer()
+        return RoutedRecognizer(LocalRecognizer(), teacher)
+    if kind == "gemini":
+        from .recognize.gemini import GeminiRecognizer
+        return GeminiRecognizer()
+    if kind == "oracle":
+        script = os.environ.get("SHOWME_ORACLE", "2x + 3 = 11|2x = 14|x = 7").split("|")
+        return OracleRecognizer([s.strip() for s in script])
+    raise RuntimeError(f"unknown SHOWME_RECOGNIZER={kind!r}")
 
 
 app = FastAPI(title="ShowMe")
@@ -26,7 +53,52 @@ app = FastAPI(title="ShowMe")
 
 @app.get("/api/health")
 def health() -> JSONResponse:
-    return JSONResponse({"ok": True})
+    return JSONResponse({"ok": True, "recognizer": make_recognizer().name})
+
+
+@app.websocket("/ws")
+async def ws(sock: WebSocket) -> None:
+    await sock.accept()
+    session = HomeworkSession(recognizer=make_recognizer())
+    await sock.send_text(json.dumps({"hello": True, "recognizer": session.recognizer.name, "hint": session.hint}))
+    sent_version = -1
+    try:
+        while True:
+            msg = await sock.receive()
+            if msg.get("type") == "websocket.disconnect":
+                break
+            if msg.get("text"):
+                ctl = json.loads(msg["text"])
+                if "hint" in ctl:
+                    session.set_hint(ctl["hint"])
+                    if session.version != sent_version and session.overlay is not None:      # no frame may follow to carry it
+                        await sock.send_text(json.dumps({"hint": session.hint, "version": session.version, "overlay": session.overlay}))
+                        sent_version = session.version
+                continue
+            data = msg.get("bytes")
+            if not data or len(data) > MAX_FRAME_BYTES:
+                continue
+            frame = cv2.imdecode(np.frombuffer(data[1:], np.uint8), cv2.IMREAD_COLOR)
+            if frame is None:
+                continue
+            # First byte: 0 = small tracking frame, 1 = full-resolution keyframe, 2 = a page written on the screen, 3 = a photo.
+            kind = data[0] if data[0] < len(KINDS) else 0
+            reply = await asyncio.to_thread(session.on_frame, frame, kind == 1) if kind < 2 else \
+                await asyncio.to_thread(session.on_still, frame, KINDS[kind])
+            if session.version != sent_version and session.overlay is not None:
+                reply["overlay"] = session.overlay
+                sent_version = session.version
+            reply["timings"] = session.timings
+            if session.error:
+                reply["error"] = session.error
+            await sock.send_text(json.dumps(reply))
+    except WebSocketDisconnect:
+        pass
+
+
+@app.get("/checker")
+def checker_page() -> FileResponse:
+    return FileResponse(WEB / "index.html")
 
 
 # ---------------------------------------------------------------- cooking

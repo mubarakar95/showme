@@ -162,9 +162,19 @@ if (matchMedia("(hover: hover)").matches && !still) {
   scene($(".jobs"), (dt) => { const m = now; if (!m?.st) return; m.p += dt / 4.5; if (m.p > 1) { m.p = 0; m.s = (m.s + 1) % m.n; } m.st.draw(m.s, m.p); put(m.c, (w, h, dpr) => m.st.render(w, h, dpr)); m.c.classList.add("on"); });
 }
 
+// ------------------------------------------------------------ maths: written by hand, stroke by stroke
+{
+  const svg = $("#maths svg"), r = (() => { let s = 5; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), PEN = "#1d3a5f", RED = "#c9432c"; let w = 0.3;
+  const d = (q) => "M" + q.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L"), write = (strokes, color, wide, speed = 900) => { for (const q of strokes) { let L = 0; for (let i = 1; i < q.length; i++) L += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); const p = el("path", { d: d(q), pathLength: 1, stroke: color, "stroke-width": wide }, svg); const t = Math.max(0.05, L / speed); p.style.setProperty("--w", `${w.toFixed(2)}s`); p.style.setProperty("--d", `${t.toFixed(2)}s`); w += t + 0.05; } };
+  ["3x + 5 = 20", "3x = 25", "x = 5"].forEach((t, i) => { write(handwrite(t, 40, 30 + i * 190, 120, r), PEN, 8); w += 0.2; }); w += 0.5;
+  write([Array.from({ length: 50 }, (_, i) => { const a = -2.2 + (i / 49) * 6.7, k = 1 + 0.035 * Math.sin(a * 1.4); return [272 + 282 * k * Math.cos(a), 280 + 92 * k * Math.sin(a)]; })], RED, 7, 1300); w += 0.35;
+  write(handwrite("3x = 15", 600, 226, 106, r), RED, 8);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); svg.classList.add("on"); } }, { threshold: 0.35 }).observe(svg);
+}
+
 // ------------------------------------------------------------ results as they are: a dot for each
 for (const box of $$(".dots")) {
-  const n = Number(box.dataset.of), hit = Number(box.dataset.hit); box.style.setProperty("--n", { 216: 27, 40: 14 }[n]);
+  const n = Number(box.dataset.of), hit = Number(box.dataset.hit); box.style.setProperty("--n", { 216: 27, 200: 25, 21: 11, 40: 14 }[n]);
   for (let i = 0; i < n; i++) { const d = document.createElement("i"); if (i >= hit) d.className = "miss"; d.style.setProperty("--i", Math.round((i * 1100) / n)); box.append(d); }
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); box.classList.add("on"); } }, { threshold: 0.3 }).observe(box);
 }

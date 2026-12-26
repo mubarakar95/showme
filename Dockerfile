@@ -1,4 +1,4 @@
-# ShowMe's server: the tutorials and, with a language model connected, any request.
+# ShowMe's server: the maths checker, the tutorials and, with a language model connected, any request.
 #   docker build -t showme . && docker run -p 8000:8000 showme        then http://localhost:8000/chat
 # The live cooking coach isn't in it: that needs PyTorch and the large detector (docs/GUIDE.md).
 FROM python:3.13-slim
@@ -14,6 +14,7 @@ COPY web web
 COPY recipes recipes
 COPY tutorials tutorials
 COPY evals evals
+COPY models/ocr.onnx models/ocr.onnx
 
 RUN useradd --create-home showme
 USER showme

@@ -1,0 +1,149 @@
+[
+ {
+  "photo": "02.jpg",
+  "page_found": false,
+  "local": {
+   "read": [
+    "5x-7=18",
+    "5x=25",
+    "x=5"
+   ],
+   "conf": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "ms": 59,
+   "verdict_ok": true
+  },
+  "truth": [
+   "5x-7=18",
+   "5x=25",
+   "x=5"
+  ]
+ },
+ {
+  "photo": "06.jpg",
+  "page_found": false,
+  "local": {
+   "read": [
+    "2(x+4)=a+13",
+    "2x+4=7x+15",
+    "x=9"
+   ],
+   "conf": [
+    0.64,
+    0.34,
+    1.0
+   ],
+   "ms": 52,
+   "verdict_ok": false
+  },
+  "truth": [
+   "2(x+4)=x+13",
+   "2x+4=x+13",
+   "x=9"
+  ]
+ },
+ {
+  "photo": "09.jpg",
+  "page_found": false,
+  "local": {
+   "read": [
+    "x^2+5x+6=0",
+    "(x-2)(x-3)=0",
+    "x=2",
+    "x=3x"
+   ],
+   "conf": [
+    0.82,
+    0.49,
+    1.0,
+    0.57
+   ],
+   "ms": 54,
+   "verdict_ok": false
+  },
+  "truth": [
+   "x^2+5x+6=0",
+   "(x-2)(x-3)=0",
+   "x=2",
+   "x=3"
+  ]
+ },
+ {
+  "photo": "10.jpg",
+  "page_found": false,
+  "local": {
+   "read": [
+    "x^2-9=0",
+    "(x-3)(x+5)=0",
+    "x=36",
+    "x=-3"
+   ],
+   "conf": [
+    1.0,
+    0.68,
+    0.49,
+    0.99
+   ],
+   "ms": 51,
+   "verdict_ok": false
+  },
+  "truth": [
+   "x^2-9=0",
+   "(x-3)(x+3)=0",
+   "x=3",
+   "x=-3"
+  ]
+ },
+ {
+  "photo": "13.jpg",
+  "page_found": false,
+  "local": {
+   "read": [
+    "Y(x-x)+a",
+    "6a-2+a",
+    "5a-2"
+   ],
+   "conf": [
+    0.66,
+    0.44,
+    1.0
+   ],
+   "ms": 52,
+   "verdict_ok": false
+  },
+  "truth": [
+   "4(a-2)+a",
+   "4a-2+a",
+   "5a-2"
+  ]
+ },
+ {
+  "photo": "b1.jpg",
+  "page_found": false,
+  "local": {
+   "read": [
+    "y^2-q=0",
+    "(x-+)(x+2)=0",
+    "x=3",
+    "x=-3"
+   ],
+   "conf": [
+    0.41,
+    0.23,
+    1.0,
+    1.0
+   ],
+   "ms": 55,
+   "verdict_ok": false
+  },
+  "truth": [
+   "y^2-9=0",
+   "(x-3)(x+3)=0",
+   "x=3",
+   "x=-3"
+  ]
+ }
+]

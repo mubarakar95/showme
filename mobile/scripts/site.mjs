@@ -27,7 +27,7 @@ const frame = `<style>
   @media (max-width: 900px) { main { flex-direction: column; gap: 28px; } }
 </style>
 <main><div class="words"><h1>ShowMe on a phone</h1><p>This is the app for iPhone and Android, running in your browser. Tap through it with the mouse, or open this address on a phone.</p>
-<p><a href="${home}">Back to the website</a></p></div><iframe title="The ShowMe app" allow="autoplay"></iframe></main>`;
+<p><a href="${home}">Back to the website</a></p></div><iframe title="The ShowMe app" allow="camera; autoplay"></iframe></main>`;
 
 const file = path.join(out, "index.html"), html = fs.readFileSync(file, "utf8"), start = html.match(/<script src="([^"]+)" defer><\/script>/);
 if (!start) throw new Error("index.html: the app's script is gone");
@@ -41,7 +41,7 @@ fs.writeFileSync(path.join(out, "manifest.webmanifest"), JSON.stringify({
 }));
 const used = /\/(ShowMe-\w+|Caveat_700Bold|Ionicons)\.\w+\.ttf$|\/_expo\/.*\.js$|\/pages\/stage\.\w+\.html$|\/jobs\/.*\.webp$/;
 const files = fs.readdirSync(out, { recursive: true }).map((f) => `/${f.replaceAll(path.sep, "/")}`).filter((f) => used.test(f)).sort();
-if (!["stage.", "Ionicons", "entry-", "ShowMe-Display", "jobs/"].every((n) => files.some((f) => f.includes(n)))) throw new Error("sw.js: a file the app needs isn't among those kept");
+if (!["stage.", "Ionicons", "entry-", "Caveat", "ShowMe-Display", "jobs/"].every((n) => files.some((f) => f.includes(n)))) throw new Error("sw.js: a file the app needs isn't among those kept");
 
 const page = html.replace("</head>", () => `<link rel="manifest" href="${base}/manifest.webmanifest"><link rel="apple-touch-icon" href="${base}/icon-192.png"><meta name="theme-color" content="#e9f3ef"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="Ask how, and watch it done: the ShowMe app for iPhone and Android, in your browser."></head>`).replace(start[0], () => `<script>

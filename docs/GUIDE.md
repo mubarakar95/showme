@@ -3,9 +3,9 @@
 Everything there is to run, and how each part works. For what the project is and how well it does, start with the
 [README](../README.md); for the story and the decisions, the [case study](CASE_STUDY.md).
 
-- [Run it](#run-it) · [Cooking](#cooking) · [Ask how: the 3D tutorials](#ask-how-chat-tutorials) · [Any request](#any-request)
+- [Run it](#run-it) · [The maths checker](#the-maths-checker) · [Cooking](#cooking) · [Ask how: the 3D tutorials](#ask-how-chat-tutorials) · [Any request](#any-request)
 - [The website, without a server](#the-website-no-server) · [The phone app](#the-phone-app) · [The demo film](#the-demo-film)
-- [What is verified](#status)
+- [Training the reader](#train-and-benchmark-the-reader) · [What is verified](#status)
 
 ## Run it
 
@@ -17,6 +17,62 @@ cd server && uvicorn showme.app:app --port 8000
 ```
 
 Open http://localhost:8000 and ask how to do something. For questions that aren't in the library, [connect a language model](#any-request).
+
+## The maths checker
+
+Open http://localhost:8000/checker and write an equation on the screen, open a photo of your working, or allow the camera and hold
+a page under it. On a phone the camera needs HTTPS: run uvicorn with `--ssl-keyfile/--ssl-certfile`, or use a tunnel. Handwriting is read by the bundled
+model (`models/ocr.onnx`).
+
+```bash
+export GEMINI_API_KEY=...            # optional: fallback for lines the local model is unsure about
+export SHOWME_RECOGNIZER=gemini      # optional: Gemini only
+export SHOWME_GEMINI_MODEL=...       # optional; defaults to the gemini-flash-latest alias
+```
+
+`SHOWME_RECOGNIZER=oracle` switches to a test stand-in that returns a fixed script (`SHOWME_ORACLE="2x + 3 = 11|2x = 14|x = 7"`).
+It never reads the pixels.
+
+**Where it is weak.** It knows algebra: linear and quadratic equations and expressions. On real photos by a new writer expect misread lines, and a misread
+that looks like maths is reported as a mistake the student didn't make ([the figures](REAL_HANDWRITING.md)).
+
+### How it works: two speeds
+
+```
+camera ──frames──► FAST LOOP (every frame, ~3-5 ms)
+                   find the page → page↔camera homography → keeps drawings glued to the paper
+                   SLOW LOOP (only when the page is still AND new ink appeared)
+                   flatten page → read lines → check steps (SymPy) → plan visual instructions
+                                                                   │
+browser ◄──────── corners every frame + visual instructions ───────┘
+                   SVG in page coordinates, pinned with a CSS matrix3d perspective transform
+```
+
+Reading the page with a vision model takes about a second. Tracking the page takes milliseconds.
+Splitting the two means the guidance never lags the paper, even though the reasoning behind it is slow.
+
+**Visual instructions** are a small format (`server/showme/instructions.py`): `circle`, `check`, `ghost_ink`, `note`,
+`arrow`, `highlight`, each anchored in a coordinate space. Homework uses the flattened page. The cooking coach
+anchors to tracked objects.
+
+| Part | Where | Notes |
+|---|---|---|
+| Page detection and tracking | `server/showme/vision/page.py` | OpenCV: brightness and edge contours, a paper-likeness check, smoothing, hold through dropouts, a "steady" signal |
+| Handwriting lines, new-ink detection | `server/showme/vision/lines.py` | Ruling removal, projection profiles, max-pooled ink fingerprint |
+| Safe maths parsing | `server/showme/reasoning/mathparse.py` | Character whitelist, explicit implicit multiplication, no `eval` of arbitrary text |
+| Step checking and next step | `server/showme/reasoning/steps.py` | Linear (expand, collect, isolate, divide), quadratics (rearrange, factor, roots), expressions |
+| **Our handwriting reader** | `server/showme/ocr/`, `models/ocr.onnx` | 1.2M-parameter CRNN + CTC trained on CPU, about 1.5 ms per line. See the [model card](MODEL_CARD.md). |
+| Recognisers | `server/showme/recognize/` | Local model first. Gemini only when a line is unsure or doesn't parse (routing). An oracle stand-in for tests. |
+| Guidance planner | `server/showme/homework.py` | Hint levels, placement that never covers the student's later lines |
+| Web client | `web/` | Camera, frame streaming with backpressure, perspective pinning, write-on animation, optional voice |
+| Synthetic scenes | `server/showme/synth.py`, `tools/make_demo_video.py` | Handwriting-style pages photographed on a desk, with ground truth |
+
+### Demo without a camera
+
+```bash
+python tools/make_demo_video.py demo.mjpeg
+chromium --use-fake-device-for-media-stream --use-file-for-fake-video-capture=demo.mjpeg http://localhost:8000/checker
+```
 
 ## Cooking track
 
@@ -210,8 +266,19 @@ python -m http.server -d site 8080
 (cd mobile && npm install && SHOWME_BASE=/app npm run site) && python tools/build_site.py site --app mobile/dist
 ```
 
-The same app as plain files for any static host: the 59 ready tutorials and
+The same app as plain files for any static host: the 59 ready tutorials, the maths checker and
 [the phone app](https://showme-writer.mubarakar95.workers.dev/app/) to try out. Open requests need [the writer](#any-request), and the cooking coach needs the server.
+
+The maths checker is the server's own Python (Pyodide), with the handwriting reader in ONNX Runtime Web, so what people write and what their camera sees
+stays on their device. The first visit downloads about 25 MB from a public CDN and took about 11 seconds to be ready here, with a fast connection.
+On the 200 benchmark pages, sent as photos ([docs/SITE_BENCHMARK.json](SITE_BENCHMARK.json), `tools/bench_site.py`):
+
+| | Correct verdict | Lines exact | Median time per photo |
+|---|---|---|---|
+| Server | 99.0% | 99.2% | 62 ms |
+| **In the browser** | **99.0%** | 99.2% | 193 ms |
+
+All 200 pages were read the same. Two wrong verdicts here against one in [the benchmark](BENCHMARK.md), because these photos are compressed.
 
 At the top of the front page three whole jobs play one after another, as films: the tutorial player draws them once, at 1440 by 1440 and 30 pictures a
 second, with a camera that glides from step to step (`node tools/film/hero.cjs`, jobs and speed in `hero.json`). A test says when a changed job needs a new film.
@@ -226,12 +293,13 @@ repository can be private. `CODE_IS_PUBLIC` in `tools/build_site.py` says whethe
 
 ### Checks, container and the live site
 
-- **On every push** ([checks.yml](../.github/workflows/checks.yml)): the Python tests in four parts side by side, the linter, the phone app's types and
+- **On every push** ([checks.yml](../.github/workflows/checks.yml)): the Python tests in five parts side by side, the linter, the phone app's types and
   tests and its build into the website, every 3D scene drawn in Chromium (`tools/check_tutorials.js`, 242,134 moments), and the server's container.
-- **The container** (`Dockerfile`): the tutorials, as a user without rights, with a health check. `tools/check_container.sh` starts it and asks it
+- **The container** (`Dockerfile`): the maths checker and the tutorials, as a user without rights, with a health check. `tools/check_container.sh` starts it and asks it
   something. The live cooking coach isn't in it: it needs PyTorch and a large detector.
 - **The Android app** ([android.yml](../.github/workflows/android.yml)) is built when the app or the 3D stage changes. The `.apk` is signed with a debug key: for trying out, not for a store.
-- **The live site** ([live.yml](../.github/workflows/live.yml)) is opened once a day by `tools/check_live.js`: a question from the front page to its tutorial, the phone app, the writer's status.
+- **The live site** ([live.yml](../.github/workflows/live.yml)) is opened once a day by `tools/check_live.js`: a question from the front page to its tutorial, the maths example
+  checked in the browser, the phone app, the writer's status.
 
 ### The phone app
 
@@ -240,13 +308,14 @@ cd mobile && npm install && npx expo start
 ```
 
 A React Native app (Expo, TypeScript) for iPhone and Android: the tutorials with native controls, timers and speech, any other question
-written by [the same planner and writer](#any-request) as on the website. It works without a server of your own. See [mobile/README.md](../mobile/README.md); it
+written by [the same planner and writer](#any-request) as on the website, and the
+maths checker with a writing pad, camera and photos. It works without a server of your own. See [mobile/README.md](../mobile/README.md); it
 has been checked in a browser at phone size, not yet on a real phone.
 
 The copy on the website can be put on a home screen and opens without the internet: a service worker (`mobile/scripts/sw.js`) keeps the app and its
-59 ready tutorials.
+59 ready tutorials. The maths checker works offline too once it has been opened.
 
-![The phone app: the library, a question being written, its tutorial, the job at night, and a knot](img/mobile-app.jpg)
+![The phone app: the library, a question being written, its tutorial, the writing pad, and a knot at night](img/mobile-app.jpg)
 
 It shares the website's look: the jobs' colours (`web/tut/papers.js`), their pictures, and the things that turn round during the wait
 (`web/tut/table.js`). `python3 tools/build_site.py --things mobile/src/shared/things.json` renews the app's copy of the ready-made things, and a test says when
@@ -256,13 +325,27 @@ that is due.
 
 `docs/demo.mp4` and the moving picture in the README are put together from the front page's films: `node tools/film/demo.cjs`.
 
+## Train and benchmark the reader
+
+```bash
+curl -O https://storage.googleapis.com/mathwriting_data/mathwriting-2024.tgz && tar xzf mathwriting-2024.tgz
+python tools/build_ocr_cache.py mathwriting-2024 data/ocr_cache.pkl     # about 1 minute, 4 cores
+python tools/train_ocr.py data/ocr_cache.pkl data/wide --wide --minutes 100                  # every human line; a CPU is enough
+python tools/train_ocr.py data/ocr_cache.pkl models --init data/wide/wide.pt --minutes 40 --lr 8e-4 --p-human 0.6 \
+       --p-style 0.22 --style samples/real-handwriting --resume                               # the reader's own format
+python tools/benchmark.py data/ocr_cache.pkl --pages 200                # writes docs/BENCHMARK.md
+```
+
 ## Status
 
 Built and verified:
+- The handwriting reader and the maths benchmark numbers above. Page tracking within 8 px on synthetic scenes at several angles.
+- Step checking and hints for linear equations, quadratics and expressions.
 - Every tutorial and every ready-made thing, drawn in Chromium moment by moment, on every push.
 - The website and the phone app's web version, used by a script after a deploy and once a day.
 
 Not yet verified:
 - **Gemini.** The code and response parsing are tested, but it hasn't been run against the live API.
+- **The maths checker on live phone footage** with shadows, curled pages and hands in the way. Still photos from one student are tested so far.
 - **The phone app on a real phone.**
 - **Cooking on real footage.** Scored on CaptainCook4D head-camera videos: 12 of 40 steps recognised at best, with 37 false alarms ([docs/REAL_VIDEO.md](REAL_VIDEO.md), [docs/EGO_DETECTOR.md](EGO_DETECTOR.md)). Not yet tried with a fixed phone in a real kitchen, the setup the app is designed for.

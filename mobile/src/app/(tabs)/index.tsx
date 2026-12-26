@@ -10,10 +10,11 @@ import { called, progress, useWriter, type Job } from "@/lib/writer";
 import { before, useWritten } from "@/lib/written";
 import { Brand, Mark } from "@/ui/Logo";
 import { Button, Headline, Icon, IconButton, Notice, T, tap } from "@/ui/kit";
+import { useBarRoom } from "@/ui/TabBar";
 import { TutorialCard } from "@/ui/TutorialCard";
 
 export default function Library() {
-  const c = useTheme(), { top, bottom } = useSafeAreaInsets(), { width } = useWindowDimensions(), columns = Math.max(2, Math.floor(width / 210));
+  const c = useTheme(), top = useSafeAreaInsets().top, room = useBarRoom(), { width } = useWindowDimensions(), columns = Math.max(2, Math.floor(width / 210));
   const [typed, setTyped] = useState(""), [picked, setGroup] = useState<Group | "mine">("all"), [no, setNo] = useState<{ title: string; text: string } | null>(null);
   const mine = useWritten((s) => s.items), { job, write, stop } = useWriter(), group = picked === "mine" && !mine.length ? "all" : picked;
   const last = useStore((s) => s.last), step = useStore((s) => (s.last ? s.progress[s.last] : undefined)), going = last ? (mine.find((t) => t.slug === last) ?? find(last)) : undefined;
@@ -83,7 +84,7 @@ export default function Library() {
     <FlatList
       key={columns} data={list} numColumns={columns} keyExtractor={addressOf} ListHeaderComponent={header} keyboardShouldPersistTaps="handled"
       renderItem={({ item }) => <View style={{ width: width / columns }}><TutorialCard tutorial={item} /></View>}
-      contentContainerStyle={{ paddingBottom: bottom }} showsVerticalScrollIndicator={false} initialNumToRender={8}
+      contentContainerStyle={{ paddingBottom: room }} showsVerticalScrollIndicator={false} initialNumToRender={8}
     />
   );
 }

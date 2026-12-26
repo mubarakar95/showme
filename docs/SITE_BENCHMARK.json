@@ -1,0 +1,14 @@
+{
+ "pages": 200,
+ "browser": {
+  "verdict_correct": 0.99,
+  "line_exact": 0.9922,
+  "ms_median": 193.0
+ },
+ "server": {
+  "verdict_correct": 0.99,
+  "line_exact": 0.9922,
+  "ms_median": 62.2
+ },
+ "pages_read_the_same": 200
+}

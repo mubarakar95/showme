@@ -37,7 +37,10 @@ export function useSheet(title: string) {
   return useMemo(() => { const p = paper(title), on = onPaper(p); return { paper: p.bg, on, words: night ? dark : on }; }, [title, night]);
 }
 
-export const FONT = { text: "ShowMe Text", strong: "ShowMe Strong", say: "ShowMe Say", display: "ShowMe Display" };
+/** What is drawn on a page stays the same in both, because paper is always white. */
+export const INK = { pen: "#1d3a5f", paper: "#f6faf7", rule: "#cfe1ea", margin: "#eab3ac", error: "#c9432c", ok: "#26805a", hint: "#2a62ad" };
+
+export const FONT = { text: "ShowMe Text", strong: "ShowMe Strong", say: "ShowMe Say", display: "ShowMe Display", hand: "Caveat_700Bold" };
 export const FONTS = {
   [FONT.text]: require("../../assets/fonts/ShowMe-Text.ttf"), [FONT.strong]: require("../../assets/fonts/ShowMe-Strong.ttf"),
   [FONT.say]: require("../../assets/fonts/ShowMe-Say.ttf"), [FONT.display]: require("../../assets/fonts/ShowMe-Display.ttf"),

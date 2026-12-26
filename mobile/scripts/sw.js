@@ -21,6 +21,6 @@ self.addEventListener("fetch", (e) => {
   if (request.method !== "GET") return;                                             // a question to the language model
   if (request.mode === "navigate") {
     if (url.pathname.startsWith(base)) e.respondWith(fetch(request).then((r) => (r.ok ? r : caches.match(home).then((h) => h ?? r)), () => caches.match(home)));
-  } else if (url.host === "cdn.jsdelivr.net") e.respondWith(kept(request, CDN));    // Python, by version
+  } else if (url.host === "cdn.jsdelivr.net") e.respondWith(kept(request, CDN));    // Python and ONNX Runtime, by version
   else if (url.origin === self.location.origin && /\/(_expo|assets)\//.test(url.pathname) && url.pathname.startsWith(base)) e.respondWith(kept(request, KEPT));
 });

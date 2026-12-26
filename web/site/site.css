@@ -107,6 +107,12 @@ input[type="range"]::-moz-range-thumb { width: 34px; height: 34px; border-radius
 .device { width: min(340px, 74vw); padding: 11px; border-radius: 56px; background: var(--ink); transform: rotateX(var(--rx, 8deg)) rotateY(var(--ry, -24deg)) rotateZ(var(--rz, 7deg)); transition: transform 0.6s var(--out); box-shadow: -1px 1px 0 #2a4a45, -3px 2px 0 #2a4a45, -5px 3px 0 #20403b, -7px 4px 0 #20403b, -9px 5px 0 #193631, -46px 60px 90px rgba(18, 58, 85, 0.4); }
 .device video { width: 100%; height: auto; border-radius: 45px; background: var(--sand); }
 
+/* ---------- the maths: a sheet from an exercise book */
+.maths { --bg: #f6faf7; display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 24px 5vw; align-items: center; padding: clamp(64px, 9vw, 140px) var(--side); background-image: linear-gradient(90deg, transparent calc(var(--side) - 14px), #eab3ac 0 calc(var(--side) - 12px), transparent 0), repeating-linear-gradient(transparent 0 46px, #cfe1ea 0 48px); overflow: hidden; }
+.maths h2 { font-size: clamp(50px, 6.6vw, 116px); } .maths p { margin-top: 20px; max-width: 46ch; background: #f6faf7; box-shadow: 0 0 0 6px #f6faf7; } .maths .button { margin-top: 32px; }
+.maths svg { width: 100%; overflow: visible; }
+.maths path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; } .maths svg.on path { animation: write var(--d) linear var(--w) forwards; } @keyframes write { to { stroke-dashoffset: 0; } }
+
 /* ---------- results */
 .results { --bg: var(--ink); color: var(--white); padding: clamp(64px, 9vw, 140px) var(--side); }
 .results ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(56px, 7vw, 110px) 6vw; margin-top: clamp(40px, 6vw, 90px); }
@@ -125,7 +131,7 @@ footer h2 { font-size: min(18.4vw, 44svh); } footer .button { margin: 36px 0 64p
 
 /* headings come up from under their line as they are scrolled to, where the browser can do that by itself */
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
-  :is(.over, .how, .phone, .results, .built) h2 { animation: up linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; } @keyframes up { from { transform: translateY(0.45em) rotate(1.6deg); transform-origin: 0 100%; } }
+  :is(.over, .maths, .how, .phone, .results, .built) h2 { animation: up linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; } @keyframes up { from { transform: translateY(0.45em) rotate(1.6deg); transform-origin: 0 100%; } }
   .jobs li { animation: tile linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; } @keyframes tile { from { transform: translateY(22%); } }
 } }
 
@@ -136,7 +142,7 @@ footer h2 { font-size: min(18.4vw, 44svh); } footer .button { margin: 36px 0 64p
   .pin h2 { font-size: 17vw; top: 84px; } .count { font-size: 60svh; top: 4svh; } .steps { width: auto; right: var(--side); }
   .words { right: var(--side); max-width: none; } .words p { font-size: 16px; margin-top: 10px; }
   .find { flex-wrap: wrap; gap: 10px; } .find input:not([type]) { flex: 1; width: auto; } .apart { width: 100%; margin: 0; order: -1; } .apart input { flex: 1; } .find p { width: 100%; font-size: 15px; } .find p:empty { display: none; }
-  .over, .phone { grid-template-columns: minmax(0, 1fr); } .jobs ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .jobs a { aspect-ratio: 8 / 7.6; font-size: 16px; } .jobs span { left: 12px; top: 11px; right: 12px; } .jobs small { display: none; }
+  .over, .maths, .phone { grid-template-columns: minmax(0, 1fr); } .jobs ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .jobs a { aspect-ratio: 8 / 7.6; font-size: 16px; } .jobs span { left: 12px; top: 11px; right: 12px; } .jobs small { display: none; }
   .hold { padding-top: 24px; }
 }
 @media (max-width: 640px) { .how ol, .built ul, .results ul { grid-template-columns: minmax(0, 1fr); } .say q { font-size: 16vw; } .built ul { gap: 32px; } }
