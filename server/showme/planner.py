@@ -873,7 +873,23 @@ def _potless(plan: dict, message: str) -> dict:
     for pot in ("bowl", "pot", "mug"):
         if any(isinstance(s, dict) and slug(s.get("target")) == pot for s in plan.get("steps") or []) and not any(pot in n.split() for n in named):
             plan = {**plan, "objects": [*(o if not (isinstance(o, dict) and o.get("shape") == pot) else {**o, "shape": "custom"} for o in plan["objects"]), {"name": pot, "shape": pot, "color": ""}]}
-    return plan
+    listed = {slug(o.get("name")): o for o in plan["objects"] if isinstance(o, dict)}
+    pots, dry = [k for k, o in listed.items() if o.get("shape") in ("bowl", "pot", "pan", "fryingpan")], [k for k in listed if k.endswith(("packet", "pack", "sachet"))]
+    objects, steps = list(plan["objects"]), []
+    covers = [s for s in plan.get("steps") or [] if isinstance(s, dict) and "lid" in listed and re.search(rf"\blid\b.*\b(on|onto|over|from|off)\b.*\b({'|'.join(p.split('_')[-1] for p in pots) or 'bowl'})\b", str(s.get("say")).lower())]
+    if covers:                                                                            # that of the bowl, and not the one the kettle has
+        objects = [{**o, "name": "bowl lid", "shape": "custom"} if o is listed["lid"] else o for o in objects]
+    for s in plan.get("steps") or []:
+        say = str(s.get("say") or "").lower() if isinstance(s, dict) else ""
+        if any(s is x for x in covers):
+            s = {**s, "part": None, "result": None, **({"action": "remove", "uses": [], "target": "bowl lid"} if s.get("action") == "remove" or re.search(r"\b(remove|lift|take)\b", say) else {"action": "place", "uses": ["bowl lid"]})}
+            s["target"] = pots[0] if s["action"] == "place" and pots else s["target"]
+        elif s and s.get("action") in ("pour", "place") and re.search(r"\bnoodles\b.*\b(from|out of|in|into)\b", say) and re.search(r"\binstant\b|\bramen\b", message.lower()) \
+                and set(map(slug, s.get("uses") or [])) & set(dry) and not any("noodle" in k for k in listed):
+            objects.append({"name": "noodles", "shape": "custom", "color": ""})           # the block comes out in one piece
+            listed["noodles"], s = objects[-1], {**s, "action": "place", "uses": ["noodles"], "part": None, "result": None}
+        steps.append(s)
+    return {**plan, "objects": objects, "steps": steps}
 
 
 def _laced(plan: dict, message: str) -> dict:

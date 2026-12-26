@@ -13,7 +13,7 @@ out in 3D, one step at a time.
 
 - **Shows how to do a job.** Ask "my tap is dripping" and hands do it in 3D, one step at a time. 59 jobs play at once, from
   an AC that isn't cooling to a bow tie. For [anything else](docs/GUIDE.md#any-request) a language model writes the steps, in about a minute,
-  and names what each one does; 367 ready-made things with parts that move act it out, and what is not among them is put together from the model's description.
+  and names what each one does; 368 ready-made things with parts that move act it out, and what is not among them is put together from the model's description.
 - **Follows a cook** through a recipe and says when a step is skipped or early. This part works on simulated cooks and
   **not yet on real video**, see below.
 
@@ -43,7 +43,7 @@ question ──► library: 59 jobs, played at once
 - **The 3D scenes are code**, not video, and the model never draws a pixel. Laces, ties and ropes are followed as lines of fixed length, and the finished knot is
   identified by its Jones polynomial.
 - **The language model is checked, not trusted.** It names the step, the thing and the part; Python works out the movement and says in
-  words what it can't draw. Its [147 saved answers](docs/GUIDE.md#how-the-written-tutorials-are-measured) are drawn again to see what a change does to them.
+  words what it can't draw. Its [148 saved answers](docs/GUIDE.md#how-the-written-tutorials-are-measured) are drawn again to see what a change does to them.
 - **It looks after itself.** [Every push](.github/workflows/checks.yml) runs the tests, draws every 3D scene in a browser and starts the server's container; the live
   site is opened once a day, and [says itself](https://showme-writer.mubarakar95.workers.dev/status.html) how the last two weeks went.
 
@@ -63,7 +63,7 @@ The phone app: `cd mobile && npm install && npx expo start`. It has been checked
 phone. Cooking, training and everything else: [the guide](docs/GUIDE.md).
 
 ```bash
-pytest -q                                            # 1,507 tests
+pytest -q                                            # 1,510 tests
 ```
 
 ## Where things are

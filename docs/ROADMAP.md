@@ -62,7 +62,7 @@ history of this repository up to 25 December 2026.
   language model
 - [x] Put the writer online and set its address
 - [x] The same in the phone app, where what was written is kept and plays again without the internet
-- [x] Better drawings for written tutorials: 367 ready-made things with named parts, a kit of shapes for anything else, and movements that are worked out exactly
+- [x] Better drawings for written tutorials: 368 ready-made things with named parts, a kit of shapes for anything else, and movements that are worked out exactly
 - [x] 32 of the model's own answers, checked step by step, play at once; all 134 kept answers are a regression test (`evals/`, `tools/bench_writer.py`)
 - [x] Automatic checks on every push, a container for the server, an Android build, a daily look at the live site, a status page
 - [x] The app on the website can be put on a home screen and plays without the internet

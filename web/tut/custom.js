@@ -17,6 +17,7 @@
 //
 // Other models change by parts with fixed states; this one has a single part, "look", whose states are the looks.
 import * as T from "../vendor/three.bundle.js";
+export const WATER = /\b(kettle|watering can)\b/i;                     // what comes out is water, whatever colour the thing has
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), D = T.MathUtils.degToRad, lerp = T.MathUtils.lerp, CM = 0.1;
 const POINTS = 28;
@@ -265,6 +266,7 @@ export function custom(o, { mat, grips }) {
   else m.grip = { ...grips.OVER(0.16), p: V(b0.max.x - 0.12, m.h * 0.72, c.z + d * 0.12) };
   m.big = m.r > 1.15; m.tip = V(c.x, 0, c.z); m.size = V(w, m.h, d);
   if (looks.start.some((p) => p.form === "cup")) { const cups = looks.start.filter((q) => q.form === "cup"), p = cups.filter((q) => Math.hypot(q.at[0] - cups[0].at[0], q.at[2] - cups[0].at[2]) < 1 && q.size[0] <= cups[0].size[0]).pop(), R = (p.size[0] * CM) / 2, y = p.at[1] * CM; m.area = { y: y + p.size[1] * CM * 0.36, low: y - p.size[1] * CM * 0.42, rx: R * 0.86, rz: ((p.size[2] * CM) / 2) * 0.86, deep: true }; m.basin = p; m.mouth = V(p.at[0] * CM - R, y + (p.size[1] * CM) / 2, p.at[2] * CM); m.liquid = null; }
+  if (WATER.test(o.name || "")) m.liquid = "#cfe6ee";
   if (o.tool) {                                      // a tool is drawn standing on its tip; it lies on the table until it is picked up
     const t = o.tool, at = (q) => V(...(q || [0, 0, 0])).multiplyScalar(CM), R = ((t.thick || 2.4) * CM) / 2, hold = { power: () => grips.HANDLE(at(t.grip), V(...(t.along || [0, 1, 0])), R), upright: () => grips.UPRIGHT(at(t.grip), R), pinch: () => ({ ...grips.PINCH, p: at(t.grip), local: true }), wide: () => ({ ...grips.ROUND, r: R, p: at(t.grip) }), flat: () => ({ ...grips.FLAT, p: at(t.grip) }) }[t.hold || "upright"];
     Object.assign(m, { tool: true, big: false, tip: at(t.tip), grip: hold(), r: Math.min(m.r, 0.55), ...(t.tilt && { tilt: t.tilt }), ...(t.yaw !== undefined && { useYaw: t.yaw }) });

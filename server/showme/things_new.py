@@ -98,6 +98,16 @@ def glass_jar(m, c):
     m.joint("lid", out=[0, 6, 0])                                  # no hinge: it comes off
 
 
+@thing("pot_lid", r"((glass|metal|steel|silicone) )*(pot|pan|saucepan|casserole|bowl) lid", "#b9c0c6", "kitchen")
+def pot_lid(m, c):
+    """Lies on a bowl or a pan, with a knob to lift it by."""
+    m.add("lid", "dome", c, "metal", size=[27, 3, 27], at=[0, 1.9, 0], face=[0, 1, 0])
+    m.cyl("lid", 27.6, 0.7, (0, 0.4, 0), c, "metal")
+    m.cyl("knob", 1.6, 1.8, (0, 4, 0), DARK, "plastic")
+    m.ball("knob", (3.8, 2, 3.8), (0, 5.4, 0), DARK, "plastic", face=[0, 1, 0])
+    m.joint("knob", **{"with": "lid"})
+
+
 @thing("pencil_lead", r"((new|spare|refill|graphite|mechanical) )*pencil leads?|(graphite|refill) leads?", "#2b2f35", "table")
 def pencil_lead(m, c):
     """Thin leads in the clear tube they come in, open at the top."""

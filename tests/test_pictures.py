@@ -174,3 +174,11 @@ def test_an_orchid_leaves_its_old_pot_and_goes_into_a_plant_pot():
     n = "how-do-i-repot-an-orchid"
     assert thing(n, "new_pot")["shape"] == "planter" and step(n, "pull the orchid")["at"] == "pot" and step(n, "pick away")["at"] == "medium"
     assert step(n, "place the orchid")["target"] == step(n, "pour the new medium")["target"] == "new_pot" and not step(n, "pour the new medium").get("words")
+
+
+def test_the_lid_of_the_bowl_is_not_the_lid_of_the_kettle():
+    """The same question, planned another way: no noodles on the list, and a lid."""
+    n = "make-instant-noodles-2"
+    assert step(n, "out of the packet")["uses"] == ["noodles"] and kinds_of(thing(n, "noodles")) == {"noodles"}
+    on, off = step(n, "place the lid"), step(n, "remove the lid")
+    assert (on["uses"], on["target"]) == (["bowl_lid"], "bowl") and off["target"] == "bowl_lid" and "knob" in kinds_of(thing(n, "bowl_lid"))

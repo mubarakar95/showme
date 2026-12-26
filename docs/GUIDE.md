@@ -130,7 +130,7 @@ export GEMINI_API_KEY=...
 The model is good at knowing which screw comes out first and poor at knowing where it is. So it is asked only for the first:
 1. **Plan.** The model writes the steps. For each it names the thing, the part ("hinge pin") and what happens to it in one word:
    `off`, `on`, `open`, `turned`, `over`...
-2. **Cast.** `server/showme/things.py` (with the `things_*.py` next to it) has 367 ready-made things, from an air conditioner to a guitar, with named parts that come off, open and turn:
+2. **Cast.** `server/showme/things.py` (with the `things_*.py` next to it) has 368 ready-made things, from an air conditioner to a guitar, with named parts that come off, open and turn:
    a watch has a back cover with a battery behind it. The library's own models are used where they fit. For anything else the model describes
    what it looks like, by picking from 29 body shapes and 69 kinds of part (`server/showme/kinds.py`): "a box on a wall, with a grille on the
    front and a dial at the top right". A name we have no drawing for is never given to something that merely sounds like it.
@@ -171,9 +171,10 @@ The 13 of 26 December were picked for things ShowMe had never drawn, and did wor
 of the 85 steps that were acted out. An orchid was a green lump, fruit was a tomato, a screen protector never touched its phone, a bin bag stood beside
 the bin, and a vacuum cleaner was turned on its head to hold its hose upright. Ten were asked first and fixed; the other three were then asked as a fair
 check, and 14 of their 19 acted steps were wrong as well: a glass jar was a steel flask, a pencil lead a charging lead, a plant pot a saucepan. **So a fix
-helps the things it is about, and an answer about something new is still likely to have a wrong picture.** That round added 11 things (`things_new.py`);
+helps the things it is about, and an answer about something new is still likely to have a wrong picture.** That round added 12 things (`things_new.py`);
 drawn again, 89 of the 91 steps are acted out and about 8 still don't show what they say (a bag that is tied without a knot, a hand that hides a
-pencil). The next questions will have slips of their own. Known gaps:
+pencil). The same question can also be planned another way: asked again on the finished site, the noodles came with a lid nobody had seen, and the whole
+packet stood in the bowl. That is fixed as well. The next questions will have slips of their own. Known gaps:
 - paper folded into something hollow: a paper boat was 2 of 8 steps drawn, the rest in words;
 - knots and anything threaded over and under, apart from the five in the library;
 - an arm can cover the work for a moment, and a thing the model has to describe itself looks plain and can be wrong in size or shape;
@@ -193,8 +194,8 @@ until midnight UTC.
 
 ### How the written tutorials are measured
 
-`evals/answers/` has 147 answers the website's model gave, word for word. `python tools/bench_writer.py` plans and casts them again with
-today's code and compares with [WRITER_BENCHMARK.json](WRITER_BENCHMARK.json): 1,063 of 1,078 steps acted out (98.6%). The code was improved on these answers, so
+`evals/answers/` has 148 answers the website's model gave, word for word. `python tools/bench_writer.py` plans and casts them again with
+today's code and compares with [WRITER_BENCHMARK.json](WRITER_BENCHMARK.json): 1,070 of 1,085 steps acted out (98.6%). The code was improved on these answers, so
 that number is a guard against making things worse, not a measure of new questions. For those, see the table above.
 
 32 of the answers (`evals/ready.json`) were looked at step by step and are in the library, so common questions need no model at all: with the
@@ -215,7 +216,7 @@ The same app as plain files for any static host: the 59 ready tutorials and
 At the top of the front page three whole jobs play one after another, as films: the tutorial player draws them once, at 1440 by 1440 and 30 pictures a
 second, with a camera that glides from step to step (`node tools/film/hero.cjs`, jobs and speed in `hero.json`). A test says when a changed job needs a new film.
 Everything else that moves there and in the chat is drawn live: scrolling folds a paper
-plane, any of the 367 things can be typed and taken apart, and a job plays when it is pointed at. Each job has its own colour (`web/tut/papers.js`).
+plane, any of the 368 things can be typed and taken apart, and a job plays when it is pointed at. Each job has its own colour (`web/tut/papers.js`).
 The logo is `web/logo.svg`; `node tools/logo.cjs` makes the icons from it.
 A slow computer gets fewer pixels, a visitor who asked for less motion gets still pictures, and nothing is drawn that isn't on the screen. The small
 pictures are made by the same player: `node tools/film/pictures.cjs`, with the server running.

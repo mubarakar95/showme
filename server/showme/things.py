@@ -2103,4 +2103,4 @@ from .things_daily import FOOD as DAILY  # noqa: E402
 from .things_daily import PRODUCE, chopped, giftwrap, peel  # noqa: F401
 from .things_food import FOOD as COOKED  # noqa: E402
 
-FOOD = COOKED | DAILY | {"fruit", "noodle_block", "ice_cubes", "glass_jar"}
+FOOD = COOKED | DAILY | {"fruit", "noodle_block", "ice_cubes", "glass_jar", "pot_lid"}

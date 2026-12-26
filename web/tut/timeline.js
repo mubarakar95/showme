@@ -2,6 +2,7 @@
 // parts are in (parts: a tap's cap on or off) and what is on it (marks: slices, cheese, tea in a pan), so any step can
 // be shown on its own. A tutorial can say so itself with `on`, `parts` and `after`; otherwise the actions imply it.
 import { build } from "./models.js";
+import { WATER } from "./custom.js";
 
 const FOODS = new Set(["round", "tomato", "bread", "ginger", "egg"]), HOLDS = new Set(["plate", "board", "pan", "fryingpan", "pot", "bowl", "cup", "jug", "press", "colander"]);
 const mix = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
@@ -119,7 +120,7 @@ export function timeline(tut) {
       case "pour": if (h && T?.shape === "sink") { marks[h] = marks[h].filter((m) => m.type !== "pool"); break; }
         if (h && T?.shape === "colander") { marks[t].push(...marks[h].filter((m) => m.type !== "pool")); marks[h] = []; break; }
         if (h && into) {
-        const from = pool(h), egg = marks[h].some((m) => m.type === "egg"), c = from ? from.color : egg ? "#f2cb62" : { jug: "#cfe6ee", kettle: "#cfe6ee" }[H.shape] || col(H), oil = /oil/i.test(H.name || "");
+        const from = pool(h), egg = marks[h].some((m) => m.type === "egg"), c = from ? from.color : egg ? "#f2cb62" : { jug: "#cfe6ee", kettle: "#cfe6ee" }[H.shape] || (H.shape === "custom" && WATER.test(H.name || "") ? "#cfe6ee" : col(H)), oil = /oil/i.test(H.name || "");
         if (["plate", "board"].includes(T.shape)) { marks[t].push({ type: "drizzle", color: c }); break; }
         const p = pool(t); if (from) from.level = Math.max(0.15, from.level * 0.35);
         if (p) { p.was = p.color; p.from = p.level; p.color = mix(p.color, c, 0.4); p.level = Math.min(1, p.level + 0.25); } else marks[t].unshift({ type: "pool", color: c, level: oil ? 0.06 : 0.72, ...(oil && { oil: 1 }), ...(Object.values(place).includes(`${t}.bed`) && { level: 1.5, clear: 1 }) });
