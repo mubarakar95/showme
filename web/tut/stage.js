@@ -53,7 +53,7 @@ export class Stage {
   }
 
   constructor(tut, e, hands, studio) {
-    this.studio = studio; this.look = { yaw: 0, tilt: 0, zoom: 1, x: 0, y: 0 };      // how a page moves the camera and where it puts the picture
+    this.studio = studio; this.look = { yaw: 0, tilt: 0, zoom: 1, x: 0, y: 0 };      // how a page moves the camera and where it puts the picture; `one`: { c, r, az, el }, one camera for all steps, in place of one that moves in on each
     this.t = tut; const s = (this.scene = new T.Scene());
     s.environment = e; s.environmentIntensity = 0.72; if (!studio) s.background = new T.Color("#d8d2c6");
     this.camera = new T.PerspectiveCamera(28, 16 / 9, 0.1, 120);
@@ -354,9 +354,9 @@ export class Stage {
   // ------------------------------------------------------------ the camera
   shot(i, p, f) {
     const h = f.focus, m = this.m[f.hostId] || {}, [a0, el] = this.tl.steps[i].view || m.view || [-15, m.hole ? 44 : m.custom && m.h > 1.2 ? 24 : 38], az = f.az ?? a0;
-    const far = f.wide, k = seg(p, 0.2, 0.42) * (1 - 0.35 * seg(p, 0.9, 1));
+    const one = this.look.one, far = one ? { c: V(...one.c), r: one.r } : f.wide, k = one ? 0 : seg(p, 0.2, 0.42) * (1 - 0.35 * seg(p, 0.9, 1));
     const c = far.c.clone().lerp(h.c, k), r = lerp(far.r, h.r, k), asp = this.camera.aspect;
-    const d = (r / this.look.zoom * (asp < 1.5 ? 1.5 / asp : 1)) / Math.tan(D(this.camera.fov / 2)), L = this.look, a = D(az + 5 * (p - 0.5) + L.yaw), e = D(clamp((f.el ?? el) + L.tilt, 3, 88));
+    const d = (r / this.look.zoom * (asp < 1.5 ? 1.5 / asp : 1)) / Math.tan(D(this.camera.fov / 2)), L = this.look, a = D((one ? one.az : az + 5 * (p - 0.5)) + L.yaw), e = D(clamp((one ? one.el : f.el ?? el) + L.tilt, 3, 88));
     this.camera.position.set(c.x + d * Math.sin(a) * Math.cos(e), c.y + d * Math.sin(e), c.z + d * Math.cos(a) * Math.cos(e)); this.camera.lookAt(c);
     const s = this.sun, R = Math.max(5, r * 1.9); s.target.position.copy(c); s.position.copy(c).add(V(-5, 10, 6)); const sc = s.shadow.camera;
     sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.near = 0.5; sc.far = 30; sc.updateProjectionMatrix(); s.target.updateMatrixWorld();

@@ -11,6 +11,10 @@ const checks = {
     await page.locator(".tut-stage canvas").waitFor({ timeout: 60000 });
     await page.locator(".tut-head", { hasText: "AC" }).first().waitFor({ timeout: 60000 });
   },
+  "the film on the front page, playing": async (page) => {
+    await page.goto(base + "/"); await page.waitForFunction(() => document.querySelector(".scene video.on")?.currentTime > 0.5, null, { timeout: 60000 });
+    await page.locator("[data-play]").click(); fine(await page.evaluate(() => document.querySelector(".scene video.on").paused), "it can't be paused");
+  },
   "the maths page, with the example checked by the reader in the browser": async (page) => {
     await page.goto(base + "/checker"); await page.locator("#write-btn:enabled").click({ timeout: 120000 }); await page.locator('[data-pad="example"]').click();
     await page.locator("#items > *").first().waitFor({ state: "attached", timeout: 60000 }); fine((await page.locator("#say").textContent()).trim(), "it says nothing");

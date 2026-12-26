@@ -23,7 +23,7 @@ async function start() {
 }
 
 async function handle(m) {
-  if (typeof m === "string") { const c = JSON.parse(m); return "hint" in c ? session.hint(c.hint) : null; }
+  if (typeof m === "string") { const c = JSON.parse(m); return "answer" in c ? session.answer(c.answer, c.text ?? undefined) : "hint" in c ? session.hint(c.hint) : null; }
   const got = session.begin(m), [reply, lines] = [got.get(0), got.get(1)];
   got.destroy();
   if (!lines) return reply;

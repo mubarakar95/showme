@@ -1,0 +1,25 @@
+{
+ "what": "tools/bench_doubt.py, 3 x 100 generated pages (seeds 800000, 820000, 840000) in an unsteady hand, not used to choose the limits",
+ "pages": 300,
+ "lines read exactly": 0.885,
+ "told outright": {
+  "right working": 142,
+  "called wrong": 23,
+  "asked, right working": 0,
+  "with a mistake": 158,
+  "mistake found": 135,
+  "asked, with a mistake": 0,
+  "wrong line blamed": 10,
+  "mistake missed": 1
+ },
+ "asked first": {
+  "right working": 142,
+  "called wrong": 2,
+  "asked, right working": 22,
+  "with a mistake": 158,
+  "mistake found": 141,
+  "asked, with a mistake": 50,
+  "wrong line blamed": 2,
+  "mistake missed": 2
+ }
+}

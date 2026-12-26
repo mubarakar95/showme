@@ -69,8 +69,11 @@ async def ws(sock: WebSocket) -> None:
                 break
             if msg.get("text"):
                 ctl = json.loads(msg["text"])
-                if "hint" in ctl:
-                    session.set_hint(ctl["hint"])
+                if "hint" in ctl or "answer" in ctl:
+                    if "hint" in ctl:
+                        session.set_hint(ctl["hint"])
+                    else:
+                        await asyncio.to_thread(session.answer, ctl["answer"], ctl.get("text"))
                     if session.version != sent_version and session.overlay is not None:      # no frame may follow to carry it
                         await sock.send_text(json.dumps({"hint": session.hint, "version": session.version, "overlay": session.overlay}))
                         sent_version = session.version

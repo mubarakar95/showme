@@ -64,14 +64,15 @@ class LocalRecognizer:
         found = line_ink(page_bgr, ink=ink)
         return [b.as_list() for b, _ in found], [prepare_crop(m[b.y0:b.y1, b.x0:b.x1]) for b, m in found]
 
-    @staticmethod
-    def lines(boxes: list[list[int]], reads: list[tuple[str, float]]) -> list[ReadLine]:
-        return [ReadLine(to_maths(raw), b, conf) for b, (raw, conf) in zip(boxes, reads)]
+    @classmethod
+    def lines(cls, boxes: list[list[int]], logp: np.ndarray | None) -> list[ReadLine]:
+        """The network's output (lines x time x characters) as lines of maths."""
+        return [] if logp is None else [ReadLine(to_maths(raw), b, conf, lp) for b, (raw, conf), lp in zip(boxes, cls.decode(logp), logp)]
 
     def read(self, page_bgr: np.ndarray) -> list[ReadLine]:
         t0 = time.perf_counter()
         boxes, crops = self.crops(page_bgr)
-        lines = self.lines(boxes, self.read_crops(crops))
+        lines = self.lines(boxes, self.session.run(None, {"image": self.batch(crops)})[0] if crops else None)
         self.last_ms = (time.perf_counter() - t0) * 1000
         return lines
 

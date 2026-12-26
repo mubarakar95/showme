@@ -72,6 +72,16 @@ def equivalent(a: Line, b: Line) -> bool:
     return False
 
 
+def one_of(whole: Line, part: Line) -> frozenset | None:
+    """The solutions of ``part`` when it gives some of those ``whole`` has, but not all: x = 2 after (x - 2)(x - 3) = 0.
+    People write the solutions under each other, one to a line."""
+    if "expression" in (whole.kind, part.kind) or len(_free(whole) | _free(part)) != 1:
+        return None
+    (var,) = _free(whole) | _free(part)
+    every, some = solution_set(whole, var), solution_set(part, var)
+    return some if isinstance(every, frozenset) and isinstance(some, frozenset) and some and some < every else None
+
+
 def is_solved(line: Line) -> bool:
     if line.kind == "solutions":
         return True
@@ -230,6 +240,7 @@ def review(texts: list[str]) -> Review:
             parsed.append(None)
 
     last_good: Line | None = None
+    parts: list[tuple[Line, frozenset]] = []      # since last_good: lines that each give some of its solutions
     for i, (text, line) in enumerate(zip(texts, parsed)):
         if line is None:
             out.lines.append(LineResult(i, text, "unreadable", "I could not read this line"))
@@ -242,9 +253,18 @@ def review(texts: list[str]) -> Review:
             ok = equivalent(last_good, line)
         except Exception:
             ok = False
+        some = None
+        if not ok:
+            try:
+                some = one_of(last_good, line)
+            except Exception:
+                some = None
         if ok:
             out.lines.append(LineResult(i, text, "ok"))
-            last_good = line
+            last_good, parts = line, []
+        elif some:
+            out.lines.append(LineResult(i, text, "ok"))
+            parts.append((line, some))
         else:
             out.lines.append(LineResult(i, text, "error", "This line does not follow from the one before"))
             if out.first_error is None:
@@ -255,7 +275,19 @@ def review(texts: list[str]) -> Review:
                 out.lines.append(LineResult(j, texts[j], "unchecked"))
             break
 
-    if out.first_error is None and last_good is not None:
+    if out.first_error is None and parts:
+        (var,), every = _free(parts[0][0]), frozenset().union(solution_set(last_good, *_free(parts[0][0])))
+        done = frozenset().union(*(s for line, s in parts if is_solved(line)))
+        open_ = next((line for line, s in parts if not s <= done), None)
+        out.solved = done == every
+        if out.solved:
+            out.next = Step("Solved. Substitute back to check.", fmt_solutions(var, every), done=True)
+        elif open_ is not None:
+            out.next = next_step(open_)
+        else:
+            left = every - done
+            out.next = Step("Find the other solution" if len(left) == 1 else "Find the other solutions", fmt_solutions(var, left))
+    elif out.first_error is None and last_good is not None:
         out.solved = is_solved(last_good) or (
             last_good.kind == "expression" and (s := next_step(last_good)) is not None and s.done
         )

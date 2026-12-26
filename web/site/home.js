@@ -36,18 +36,25 @@ const mouse = { x: 0, y: 0, X: 0, Y: 0 }; if (!still) addEventListener("pointerm
 
 // ------------------------------------------------------------ the top: one whole job after another, each on its own colour
 {
-  const hero = $(".hero"), box = $("#q"), host = $(".scene"), views = $$("video", host), canvas = $("canvas", host), step = $(".now b"), says = $(".now span"), reel = $(".reel"), at = (f) => `static/media/hero/${f}`;
-  let films = [], i = -1, v = null, seen = false, own = null, asked = null, wait = 0, line = "";
-  const file = (f) => at(host.clientWidth * (devicePixelRatio || 1) > 640 && !navigator.connection?.saveData ? `${f.name}.mp4` : `${f.name}-small.mp4`);
-  const other = () => views.find((x) => x !== v), get = (x, f) => { if (x.dataset.film === f.name) return; x.dataset.film = f.name; x.poster = at(`${f.name}.webp`); if (still) return; x.preload = "auto"; x.src = file(f); };
+  const hero = $(".hero"), box = $("#q"), host = $(".scene"), views = $$("video", host), canvas = $("canvas", host), step = $(".now b"), says = $(".now span"), reel = $(".reel"), key = $("[data-play]", host), at = (f) => `static/media/hero/${f}`;
+  let films = [], i = -1, v = null, seen = false, own = null, asked = null, wait = 0, line = "", held = still;               // held: the visitor paused it, or asked their computer for less motion. The button starts it
+  try { if (localStorage.getItem("film") === "on") held = false; } catch { /* it is only not remembered */ }
+  let webm = !views[0].canPlayType('video/mp4; codecs="avc1.640032"');                    // a browser without H.264, such as Chromium on some Linux, gets VP9
+  const file = (f) => at(webm ? `${f.name}.webm` : host.clientWidth * (devicePixelRatio || 1) > 640 && !navigator.connection?.saveData ? `${f.name}.mp4` : `${f.name}-small.mp4`);
+  const other = () => views.find((x) => x !== v), get = (x, f) => { if (x.dataset.film === f.name) return; x.dataset.film = f.name; x.poster = at(`${f.name}.webp`); if (held) { x.removeAttribute("src"); return; } x.preload = "auto"; x.src = file(f); };
   const said = (title, text) => { if (says.textContent !== text) says.textContent = text; if (step.textContent !== title) step.textContent = title; };
-  const roll = () => { if (v && seen && !document.hidden && !asked && !still) v.play().catch(() => { /* a phone that saves power: its picture stays, and a touch starts it */ }); else v?.pause(); };
+  const button = () => { const off = !v || v.paused; host.classList.toggle("paused", off && !asked); key.ariaLabel = off ? "Play the film" : "Pause the film"; };
+  const roll = () => { if (v && seen && !document.hidden && !asked && !held) v.play().catch(() => { /* the browser won't start films by itself, or saves power: the button does */ }).finally(button); else v?.pause(); button(); };
+  const hold = (x) => { held = x; try { if (x) localStorage.removeItem("film"); else localStorage.setItem("film", "on"); } catch { /* private browsing */ } if (!x && v && !v.src) { v.dataset.film = ""; get(v, films[i]); } roll(); };
+  key.onclick = (e) => { e.stopPropagation(); if (!v) return; const off = v.paused; if (off) hold(false); else hold(true); };
   function show(k) {
     const f = films[k], x = other(); i = k; asked = null; get(x, f); if (x.currentTime) x.currentTime = 0;
     const on = () => { if (i !== k || asked) return; const old = v; v = x; x.classList.add("on"); if (old !== x) old?.classList.remove("on"); canvas.classList.remove("on"); host.classList.add("live"); host.classList.remove("own"); hero.style.setProperty("--bg", f.bg); if (old !== x) old?.pause(); mark(); roll(); };
-    if (still || x.readyState >= 2) on(); else { let done = false; const once = () => { if (!done) { done = true; on(); } }; x.addEventListener("loadeddata", once, { once: true }); setTimeout(once, 1200); }      // until then what is on stays on
+    if (held || x.readyState >= 2) on(); else { let done = false; const once = () => { if (!done) { done = true; on(); } }; x.addEventListener("loadeddata", once, { once: true }); setTimeout(once, 1200); }      // until then what is on stays on
   }
   function mark() { [...reel.children].forEach((b, k) => { b.setAttribute("aria-pressed", k === i && !asked); if (k !== i || asked) b.style.setProperty("--k", 0); }); }
+  views.forEach((x) => x.addEventListener("error", () => { if (webm || !x.src) return; webm = true; x.src = file(films.find((f) => f.name === x.dataset.film)); roll(); }));
+  views.forEach((x) => { for (const e of ["play", "playing", "pause"]) x.addEventListener(e, button); });
   views.forEach((x) => x.addEventListener("ended", () => { if (x !== v || asked) return; if (document.activeElement === box) { x.currentTime = 0; roll(); } else show((i + 1) % films.length); }));      // nothing changes under someone who is typing
   // what is typed appears, if it is one of the ready-made things
   box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(async () => {
@@ -62,12 +69,12 @@ const mouse = { x: 0, y: 0, X: 0, Y: 0 }; if (!still) addEventListener("pointerm
     if (!v || i < 0) return;
     const f = films[i], t = v.currentTime, all = f.steps.at(-1)[0], k = Math.max(0, f.steps.findIndex(([end]) => t < end));
     said(`Step ${k + 1} of ${f.steps.length}`, f.steps[k][1]); reel.children[i].style.setProperty("--k", clamp(t / all));
-    const now = still ? f.ask : f.ask.slice(0, Math.ceil(clamp(t / 1.3) * f.ask.length)) || " "; if (now !== line) box.placeholder = line = now;
-    if (t > all * 0.6 && !still) get(other(), films[(i + 1) % films.length]);            // the next one is there when this one is over
+    const now = held ? f.ask : f.ask.slice(0, Math.ceil(clamp(t / 1.3) * f.ask.length)) || " "; if (now !== line) box.placeholder = line = now;
+    if (t > all * 0.6 && !held) get(other(), films[(i + 1) % films.length]);            // the next one is there when this one is over
   });
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; roll(); }).observe(hero); document.addEventListener("visibilitychange", roll); addEventListener("pointerdown", () => { if (v?.paused) roll(); }, { passive: true });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; roll(); }).observe(hero); document.addEventListener("visibilitychange", roll); addEventListener("pointerdown", (e) => { if (v?.paused && !key.contains(e.target)) roll(); }, { passive: true });
   fetch(at("films.json")).then((r) => r.json()).then((all) => {
-    films = all; films.forEach((f, k) => { const b = document.createElement("button"), s = document.createElement("span"); b.type = "button"; b.title = f.title; s.textContent = f.said; b.append(s); b.onclick = () => { box.value = ""; show(k); }; reel.append(b); });
+    films = all; films.forEach((f, k) => { const b = document.createElement("button"), s = document.createElement("span"); b.type = "button"; b.title = f.title; s.textContent = f.said; b.append(s); b.onclick = () => { box.value = ""; if (held) hold(false); show(k); }; reel.append(b); });
     show(0);
   }).catch((e) => console.error(e));
 }
@@ -95,13 +102,14 @@ const mouse = { x: 0, y: 0, X: 0, Y: 0 }; if (!still) addEventListener("pointerm
     const bank = clamp(v0.x * v.z - v0.z * v.x, -0.5, 0.5) * 2.4; P.fly(a, b, V(0, 1, 0), bank); P.o.rotateZ((1 - ease(u / 0.14)) * -1.35);
   }
   scene(box, (dt) => {
-    if (!plane) return; const r = box.getBoundingClientRect(), goal = clamp(-r.top / (r.height - innerHeight)); k = still ? goal : mix(k, goal, 1 - Math.exp(-dt * 8));
+    if (!plane) return; const r = box.getBoundingClientRect(), goal = clamp(-r.top / (r.height - innerHeight)); k = mix(k, goal, 1 - Math.exp(-dt * (still ? 16 : 8))); if (Math.abs(goal - k) < 1e-5) k = goal;
     const n = t.steps.length, u = clamp((k - IN) / (OUT - IN)) * n, i = Math.min(n - 1, Math.floor(u)), flown = clamp((k - OUT) / (1 - OUT)), begun = k > IN * 0.75;
     h2.style.transform = `translateY(${-190 * ease(k / IN)}%)`; steps.classList.toggle("on", begun && flown <= 0); away.classList.toggle("on", flown > 0.12); count.style.opacity = begun && flown <= 0 ? 1 : 0;
     if (i !== at) { at = i; count.textContent = i + 1; says.textContent = t.steps[i].say.replace(/\.$/, ""); says.classList.remove("new"); void says.offsetWidth; says.classList.add("new"); }
     [...list.children].forEach((li, j) => li.style.setProperty("--k", `${100 * clamp(u - j)}%`));
     Object.assign(st.look, narrow() ? { zoom: 0.92, x: 0, y: mix(-0.5, -0.16, ease(k / IN)) } : { zoom: 0.98, x: 0.24, y: mix(-0.62, -0.14, ease(k / IN)) });
-    if (flown > 0) { const f = ease(flown / 0.3); st.look.zoom = mix(st.look.zoom, narrow() ? 0.4 : 0.5, f); st.look.x = mix(st.look.x, 0.08, f); fly(flown); } else { if (plane.p) plane.p.o.visible = false; st.draw(i, clamp(0.03 + (u - i) * 0.95)); }
+    st.look.one = { c: [2.07, 0.01, 0], r: 2.42 - 0.14 * ease(u / n), az: -15 + 9 * (u / n), el: 58 };                       // one camera for the whole job: each step's own would jump back at the next one
+    if (flown > 0) { const f = ease(flown / 0.3); st.look.zoom = mix(st.look.zoom, narrow() ? 0.4 : 0.5, f); st.look.x = mix(st.look.x, 0.08, f); fly(flown); } else { if (plane.p) plane.p.o.visible = false; st.draw(i, clamp(u - i, 0, 0.9999)); }
     put(canvas, (w, h, dpr) => st.render(w, h, dpr));
   });
 }

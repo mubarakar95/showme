@@ -6,11 +6,11 @@ import { useTheme } from "@/lib/theme";
 import { Button, Choice, Icon, T, type IconName } from "./kit";
 
 const HINTS: { key: Hint; label: string }[] = [{ key: 0, label: "Marks" }, { key: 1, label: "Nudge" }, { key: 2, label: "Show me" }];
-const FACE: Record<string, IconName> = { error: "alert-circle", next: "arrow-forward-circle", solved: "checkmark-circle", unclear: "help-circle", unsupported: "help-circle" };
+const FACE: Record<string, IconName> = { error: "alert-circle", next: "arrow-forward-circle", solved: "checkmark-circle", unclear: "help-circle", unsupported: "help-circle", unsure: "help-circle" };
 
 /** What the checker says about the page: the verdict, the hint, and every line as it was read, so a misreading shows. */
 export function Verdict({ checker, idle }: { checker: ReturnType<typeof useChecker>; idle: string }) {
-  const c = useTheme(), { status, retry, overlay, busy, error, hint, setHint } = checker, state = overlay?.state ?? "waiting";
+  const c = useTheme(), { status, retry, overlay, busy, error, hint, setHint, answer } = checker, state = overlay?.state ?? "waiting";
   const tone = state === "error" ? c.error : state === "solved" || state === "next" ? c.ok : c.soft;
   if (status.kind === "failed") return (
     <View style={styles.box}>
@@ -35,6 +35,12 @@ export function Verdict({ checker, idle }: { checker: ReturnType<typeof useCheck
           ))}
         </ScrollView>
       )}
+      {!waiting && !busy && overlay.ask && (
+        <View style={styles.ask}>
+          {overlay.ask.options.map((o) => <Button key={o} title={overlay.ask!.options.length > 1 ? o : "Yes"} onPress={() => answer(overlay.ask!.line, o)} />)}
+          <Button title={overlay.ask.options.length > 1 ? "Neither" : "No"} look="plain" onPress={() => answer(overlay.ask!.line, null)} />
+        </View>
+      )}
       <Choice label="How much help" options={HINTS} value={hint} onChange={setHint} />
     </View>
   );
@@ -46,6 +52,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 9, minHeight: 26 },
   say: { minHeight: 46 },
   strip: { marginHorizontal: -18, flexGrow: 0 },
+  ask: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   lines: { gap: 7, paddingHorizontal: 18 },
   line: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 17, paddingHorizontal: 13, minHeight: 34 },
 });

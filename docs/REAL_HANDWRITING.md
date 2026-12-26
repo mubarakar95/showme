@@ -57,11 +57,41 @@ The rule set before this comparison was that v5 ships if it is no worse in lines
 
 The shipped v5 has trained on all 16 photos, like v4 before it. On those, which it knows, it reads 98.2% of lines exactly (v4: 98.2%) and gets 16 of 16 verdicts right (v4: 15). A new page by this student will do worse than that, and a new student worse still until they add photos.
 
+## Fewer false alarms: asking first
+
+Two things made ShowMe call right working wrong.
+
+**The rules were wrong.** Solutions written under each other (`x=2`, then `x=3`) counted as a mistake, because the second line isn't equal to the first. Photos 08, 10 and 11 are right, and were marked wrong however well they were read. The generated benchmark didn't show it, since its answer key used the same rule. The verdict rows further up were scored with that key too. They are left as they were measured: the readers behind them no longer exist, so they can't be scored again. Both the old and the new rows are affected.
+
+**The reader's slips were taken for the student's.** Now, before a line is called wrong, ShowMe looks at what else the reader could have seen there and in the line above ([doubt.py](../server/showme/doubt.py)). If another reading would make the working right, or the reader was unsure, it asks: "Did you write `x=7` or `x=4`?". The answer counts, and isn't asked for again until the line changes.
+
+300 generated pages in an unsteady hand, 88% of lines read exactly, with a student who answers truthfully ([figures](doubt_results.json)). The limits were chosen on other pages:
+
+| | Told outright | Asked first |
+|---|---|---|
+| Right working called wrong | 23 of 142 | **2 of 142** |
+| Real mistakes found | 135 of 158 | **141 of 158** |
+| Wrong line blamed | 10 of 158 | **2 of 158** |
+| Pages with a question | 0 | 72 of 300 |
+
+The student's 16 photos, each read by a model that never saw it ([every line](real_doubt_results.json)), with the corrected rules in both columns:
+
+| | Told outright | Asked first |
+|---|---|---|
+| Right working called wrong | 1 of 9 | **0 of 9** |
+| Real mistakes found | 5 of 7 | 5 of 7 |
+| Wrong line blamed | 2 of 7 | **1 of 7** |
+
+These readers follow v4's recipe. v5's, which raises more false alarms, would need its first stage trained again, so the shipped reader is not measured here on a hand it doesn't know.
+
+Reproduce: `tools/bench_doubt.py` and `tools/eval_doubt.py`.
+
 ## Still wrong, and why
 - `a` read as `x` in problem 13: there were no clean `a` samples from this writer in the 10 training photos.
 - `3` read as `9` or `5` inside brackets: `(x-3)` written with the `x` curling into the bracket.
 - A `✗` written after a line is read as part of it (`x=3x`). ShowMe should learn to ignore tick and cross marks.
-- A misread that looks like maths becomes a false alarm (v5 above). Asking "is this a 2 or a 3?" when a line is unsure would help more than a slightly better reader.
+- Most pages by a hand the reader doesn't know end in "I can't read line 2, please rewrite it": 7 of the 9 right ones above. No false alarm, but no help either. Only a better reader changes that.
+- A misread the reader is sure of can still be called a mistake: `(x-3)(x+3)` read as `(x-)(x+2)` in b1.
 - 21 held-out lines is a small sample: more photos would make these numbers firmer and the model better.
 
 Reproduce: `python tools/eval_real.py samples/real-handwriting --only 02.jpg,06.jpg,09.jpg,10.jpg,13.jpg,b1.jpg --model <model.onnx>`.

@@ -1,7 +1,7 @@
 """Recogniser interface: flat page image in, lines of maths out."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 import numpy as np
@@ -12,6 +12,7 @@ class ReadLine:
     text: str
     box: list[int] | None = None  # [x0, y0, x1, y1] in page coordinates, if known
     confidence: float | None = None  # 0-1, if the recogniser gives one
+    logp: np.ndarray | None = field(default=None, repr=False, compare=False)  # what our reader's network said, time x characters
 
 
 class Recognizer(Protocol):

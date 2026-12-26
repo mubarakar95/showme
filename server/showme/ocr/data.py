@@ -93,6 +93,29 @@ def greedy_decode(logp) -> list[tuple[list[int], list[float]]]:
     return out
 
 
+def other_readings(logp: np.ndarray, width: int = 16, keep: float = 9.0) -> list[tuple[str, float]]:
+    """What else a line (time x characters) may say, likeliest first: (text, how much less likely than the likeliest, in nats).
+    CTC prefix beam search; a reading more than ``keep`` nats behind is dropped."""
+    beams = {(): (0.0, -np.inf)}                     # prefix -> log p of ending in a blank, and of ending in its last character
+    for frame in logp:
+        near = [int(k) for k in np.flatnonzero(frame > max(-keep, frame.max() - keep)) if k]
+        new: dict = {}
+
+        def add(prefix, blank, p):
+            b, c = new.get(prefix, (-np.inf, -np.inf))
+            new[prefix] = (np.logaddexp(b, p), c) if blank else (b, np.logaddexp(c, p))
+
+        for prefix, (b, c) in beams.items():
+            add(prefix, True, np.logaddexp(b, c) + frame[0])
+            if prefix:
+                add(prefix, False, c + frame[prefix[-1]])
+            for k in near:
+                add((*prefix, k), False, (b if prefix and prefix[-1] == k else np.logaddexp(b, c)) + frame[k])
+        beams = dict(sorted(new.items(), key=lambda x: -np.logaddexp(*x[1]))[:width])
+    scored = sorted(((decode_ids(p), float(np.logaddexp(*v))) for p, v in beams.items()), key=lambda x: -x[1])
+    return [(t, scored[0][1] - s) for t, s in scored if scored[0][1] - s <= keep]
+
+
 @dataclass
 class InkSample:
     strokes: list[np.ndarray]  # each (n, 2) float32, x/y in ink units (y down)

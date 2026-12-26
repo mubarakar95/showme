@@ -67,3 +67,14 @@ test("a checker that can't start can be tried again", async () => {
   await say({ type: "ready" });
   expect(pads()).toEqual([7]);
 });
+
+test("a line that may be misread is asked about, and the answer goes back to the checker", async () => {
+  const { result } = await renderHook(useChecker, { wrapper });
+  await say({ type: "ready" });
+  await act(async () => result.current.check({ type: "pad", n: 1 }));
+  await say({ type: "reply", overlay: { ...overlay("unsure"), ask: { line: 1, options: ["2x=9", "2x=8"] } } });
+  await act(async () => result.current.answer(1, "2x=8"));
+  expect(mockPosted.at(-1)).toEqual({ type: "answer", line: 1, text: "2x=8" });
+  await say({ type: "reply", hint: 1, overlay: overlay("solved") });
+  expect(result.current).toMatchObject({ busy: false, overlay: { state: "solved" } });
+});

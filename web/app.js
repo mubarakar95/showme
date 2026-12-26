@@ -50,7 +50,7 @@ async function startCamera() {
 // The same page serves three ways in; what differs is the surface the drawings are pinned to.
 function begin(how) {
   mode = how;
-  $("#start").hidden = true; $("#bar").hidden = false; $("#start-err").textContent = ""; $("#say").textContent = "";
+  $("#start").hidden = true; $("#bar").hidden = false; $("#start-err").textContent = ""; $("#say").textContent = ""; $("#ask").hidden = true;
   $("#video").hidden = how !== "camera"; $("#photo").hidden = how !== "photo"; $("#pad").hidden = how !== "pad";
   $("#pad-tools").hidden = how === "camera"; $("#pad-tools").classList.toggle("photo", how === "photo");
   overlay = null; layer.replaceChildren(); target = shown = prev = vel = null; host.style.opacity = 0;
@@ -181,7 +181,7 @@ function show(r) {
 
 function stateLabel(s) {
   return { waiting: "Waiting for working", error: "Found a slip", next: "Looking good", solved: "Solved!",
-           unsupported: "Can't help with this one yet", unclear: "Can't read a line" }[s] || "Ready";
+           unsupported: "Can't help with this one yet", unclear: "Can't read a line", unsure: "Did I read that right?" }[s] || "Ready";
 }
 
 function status(text, kind) {
@@ -259,8 +259,17 @@ function revealWrite(rect, width, ms) {
   requestAnimationFrame(step);
 }
 
+// A line the reader may have got wrong: the student says what it is, and it is never called a slip before that.
+function question(q) {
+  const box = $("#ask"), two = q && q.options.length > 1; box.hidden = !q; box.replaceChildren();
+  for (const o of q ? [...q.options, null] : []) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = o === null ? (two ? "Neither" : "No") : two ? o : "Yes";
+    b.onclick = () => { box.hidden = true; ws.send(JSON.stringify({ answer: q.line, text: o })); }; box.append(b);
+  }
+}
+
 function render(ov) {
-  layer.replaceChildren();
+  layer.replaceChildren(); question(ov.ask);
   svg.querySelectorAll("defs clipPath").forEach((c) => c.remove());
   for (const it of ov.items) {
     const tone = it.tone || "hint";

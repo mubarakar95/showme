@@ -15,7 +15,7 @@ out in 3D, one step at a time. Or solve an equation by hand, and it circles the 
   an AC that isn't cooling to a bow tie. For [anything else](docs/GUIDE.md#any-request) a language model writes the steps, in about a minute,
   and names what each one does; 368 ready-made things with parts that move act it out, and what is not among them is put together from the model's description.
 - **Checks handwritten maths.** Write an equation on the screen, in front of a camera or in a photo. The first wrong line gets a circle, with the right one
-  beside it, and the marks stay on the paper while the paper moves. [Try it](https://showme-writer.mubarakar95.workers.dev/checker): it runs in the browser, so the page never leaves the device.
+  beside it, and the marks stay on the paper while the paper moves. If it may have misread you, it asks first. [Try it](https://showme-writer.mubarakar95.workers.dev/checker): it runs in the browser, so the page never leaves the device.
 - **Follows a cook** through a recipe and says when a step is skipped or early. This part works on simulated cooks and
   **not yet on real video**, see below.
 
@@ -30,6 +30,7 @@ the internet.
 | Steps a language model wrote that could be acted out, 30 new questions | **211 of 216**; 11 of the 29 answers still had a mistake in a picture |
 | The same for 13 more on 26 December 2026, picked for things ShowMe had never drawn | **85 of 91**; 11 of the 13 answers had a mistake in a picture ([what was wrong](docs/GUIDE.md#any-request)) |
 | Right verdict on homework pages, whole camera pipeline | **99.5%** of 200 generated pages, written with real people's letters |
+| Right working called wrong, 300 generated pages in an unsteady hand | 23 → **2 of 142**, now that the checker [asks before it blames](docs/REAL_HANDWRITING.md#fewer-false-alarms-asking-first) |
 | Handwritten lines read exactly on a real student's photos, problems never trained on | 9.5% → **57%** after adapting to their hand from 10 photos (21 lines, so a rough figure). The verdict was right on only 1 of those 6 photos |
 | Handwritten lines read exactly, writers never seen, wider maths (MathWriting test) | **33%**: the reader is a specialist, not a general one |
 | Speed of the maths checker on a CPU | page found in 3 to 5 ms a frame, a line read in about 1.6 ms |
@@ -74,7 +75,7 @@ The phone app: `cd mobile && npm install && npx expo start`. It has been checked
 phone. Cooking, training and everything else: [the guide](docs/GUIDE.md).
 
 ```bash
-pytest -q                                            # 1,628 tests
+pytest -q                                            # 1,649 tests
 ```
 
 ## Where things are

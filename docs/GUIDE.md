@@ -33,8 +33,11 @@ export SHOWME_GEMINI_MODEL=...       # optional; defaults to the gemini-flash-la
 `SHOWME_RECOGNIZER=oracle` switches to a test stand-in that returns a fixed script (`SHOWME_ORACLE="2x + 3 = 11|2x = 14|x = 7"`).
 It never reads the pixels.
 
-**Where it is weak.** It knows algebra: linear and quadratic equations and expressions. On real photos by a new writer expect misread lines, and a misread
-that looks like maths is reported as a mistake the student didn't make ([the figures](REAL_HANDWRITING.md)).
+**Where it is weak.** It knows algebra: linear and quadratic equations and expressions. On real photos by a new writer expect misread lines, often with a request to rewrite them. A misread
+the reader is sure of can still be reported as a mistake the student didn't make ([the figures](REAL_HANDWRITING.md)).
+
+**It asks before it blames.** If a line looks wrong but may have been misread, the checker shows what it could say, such as "Did you write x=7 or x=4?", and
+goes by the answer (`server/showme/doubt.py`).
 
 ### How it works: two speeds
 

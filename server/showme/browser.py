@@ -25,6 +25,13 @@ class BrowserSession:
 
     def hint(self, level: int) -> str | None:
         self.session.set_hint(level)
+        return self._same_page()
+
+    def answer(self, line: int, text: str | None) -> str | None:
+        self.session.answer(line, text)
+        return self._same_page()
+
+    def _same_page(self) -> str | None:
         reply = {"hint": self.session.hint, "version": self.session.version}
         return self._out(reply) if self.session.version != self.sent and self.session.overlay else None
 
@@ -50,9 +57,9 @@ class BrowserSession:
         s = self.session
         if hasattr(logp, "to_py"):               # a JavaScript array
             logp, shape = logp.to_py(), shape.to_py()
-        reads = [] if logp is None else LocalRecognizer.decode(np.asarray(logp, np.float32).reshape(tuple(shape)))
+        logp = None if logp is None else np.asarray(logp, np.float32).reshape(tuple(shape))
         s.timings.update(read_ms=round((time.perf_counter() - t0) * 1000), reader="in your browser")
-        s.take(LocalRecognizer.lines(boxes, reads), flat)
+        s.take(LocalRecognizer.lines(boxes, logp), flat)
         s.busy = False
         return self._out({**reply, "busy": False, "version": s.version})
 

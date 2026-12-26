@@ -70,7 +70,7 @@ Full tables are in [BENCHMARK.md](BENCHMARK.md).
 | Latency, CPU | ~1.5 ms per line · ~30 ms per page | same | same | same | same |
 
 **What got worse in v5:**
-- **Verdicts on the student's unseen photos: 4 of 6 → 1 of 6**, and 11 of 16 → 7 of 16 when every photo is read by a model that never saw it. As many lines are read exactly and fewer characters are wrong, but v5's mistakes look more like maths. With v4's recipe `3(x-2)=2x+5` was read as `5(-2)=2x+5` and the checker let it pass; with v5's it is `2(x-2)=2x+5`, which is a false alarm. Details in [REAL_HANDWRITING.md](REAL_HANDWRITING.md).
+- **Verdicts on the student's unseen photos: 4 of 6 → 1 of 6**, and 11 of 16 → 7 of 16 when every photo is read by a model that never saw it. As many lines are read exactly and fewer characters are wrong, but v5's mistakes look more like maths. With v4's recipe `3(x-2)=2x+5` was read as `5(-2)=2x+5` and the checker let it pass; with v5's it is `2(x-2)=2x+5`, which is a false alarm. The checker now asks about such a line first. The answer key behind these verdicts was also wrong for 3 of the 16 photos, so read them as rough. Details in [REAL_HANDWRITING.md](REAL_HANDWRITING.md#fewer-false-alarms-asking-first).
 - **One of the 200 benchmark pages**: `-2a-1=-27` lost its last minus sign. On the 1,000 further pages v5 makes fewer mistakes than v4, so this is chance rather than a trend.
 
 The held-out rows come from the 10-photo models (v5: `docs/train_log_v5_heldout.json`, `docs/real_heldout_results.json`; v4: `docs/train_log_v4_heldout.json`); the shipped models also trained on those 6 photos, so they can't be scored on them. The v3 real-photo numbers include the new line splitter, so the gain shown is the reader's alone. See [REAL_HANDWRITING.md](REAL_HANDWRITING.md).
@@ -90,7 +90,7 @@ The MathWriting test lines and the 200 pages were each read once by v5, after it
 
 ## Limitations: read before quoting numbers
 - **The homework pages use glyphs from MathWriting's training writers.** That suite measures the pipeline and the homework domain, not generalisation to new writers. The MathWriting *test* row measures that, and it's much lower (33% exact). Those lines are broader maths (functions, words, capitals), but the gap is real.
-- **A misread that still looks like maths is a false alarm.** The checker trusts what it reads, and v5 is more often plausible when it is wrong.
+- **A misread that still looks like maths is a false alarm.** The checker asks about a line it may have misread, but trusts one the reader is sure of, and v5 is more often plausible when it is wrong.
 - **Real handwriting is measured on one student, 16 problems.** v4 and v5 are adapted to that student. Another writer's style will start nearer v3's numbers (or MathWriting test's) until they add photos. The held-out set is 21 lines, so treat its percentages as rough.
 - **Live video** with shadows, curled pages and a hand in the shot hasn't been measured; the real test used still photos.
 - **No 2D layout.** Fractions written stacked, roots and subscripts are out of scope. That needs an encoder-decoder reader.

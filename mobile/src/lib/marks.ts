@@ -13,7 +13,7 @@ export type Mark = { tone?: Tone } & (
   | { type: "note"; text: string; at: Point; target?: Point }
 );
 export type Line = { text: string; status: "ok" | "error" | "unreadable" | "start" | "unchecked" };
-export type Overlay = { state: string; say: string; items: Mark[]; lines: Line[] };
+export type Overlay = { state: string; say: string; items: Mark[]; lines: Line[]; ask?: { line: number; options: string[] } };
 
 export const PAGE: Point = [1000, 1414];
 const CORNERS: Point[] = [[0, 0], [1000, 0], [1000, 1414], [0, 1414]];

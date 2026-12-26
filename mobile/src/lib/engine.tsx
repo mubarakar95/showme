@@ -50,7 +50,7 @@ export function useEngine() {
 }
 
 export const LABEL: Record<string, string> = {
-  waiting: "Waiting for working", error: "Found a slip", next: "Looking good", solved: "Solved", unsupported: "Can't help with this one yet", unclear: "Can't read a line",
+  waiting: "Waiting for working", error: "Found a slip", next: "Looking good", solved: "Solved", unsupported: "Can't help with this one yet", unclear: "Can't read a line", unsure: "Did I read that right?",
 };
 
 /** One page being checked: hands over the newest version of it, one at a time, and keeps the last answer. */
@@ -81,6 +81,7 @@ export function useChecker() {
   }), [listen, send, post]);
 
   const check = useCallback((m: object) => { setBusy(true); send(m); }, [send]);
+  const answer = useCallback((line: number, text: string | null) => post({ type: "answer", line, text }), [post]);
   const reset = useCallback(() => { waiting.current = null; setOverlay(null); setCorners(null); setSize(null); setError(""); setBusy(false); }, []);
-  return { status, retry, overlay, corners, size, busy, error, hint, setHint: (h: Hint) => set({ hint: h }), check, reset };
+  return { status, retry, overlay, corners, size, busy, error, hint, setHint: (h: Hint) => set({ hint: h }), check, answer, reset };
 }

@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import instructions as ins
+from .doubt import Doubt, doubt
 from .reasoning.steps import Review, review
 from .recognize.base import ReadLine, Recognizer
 from .vision.lines import find_lines, ink_changed, ink_fingerprint, ink_mask
@@ -60,14 +61,21 @@ def _clear_of_writing(text: str, at: list[int], boxes: list[list[int]], *below: 
     return next((p for p in (at, [right, at[1]], *below) if free(*p)), below[-1])
 
 
-def plan_overlay(texts: list[str], boxes: list[list[int]], hint: int = NUDGE) -> tuple[dict, Review]:
-    """Turn checked working into visual instructions in page coordinates."""
+def plan_overlay(texts: list[str], boxes: list[list[int]], hint: int = NUDGE, ask: Doubt | None = None) -> tuple[dict, Review]:
+    """Turn checked working into visual instructions in page coordinates. ``ask``: what to ask the student before calling a line wrong."""
     rv = review(texts)
     items: list[dict] = []
     say = ""
     if not texts:
         return ins.overlay([], "page", "Write the problem on the page and I'll follow along.",
                            state="waiting"), rv
+
+    if ask is not None:
+        n, a, b = ask.line + 1, ask.options[0], ask.options[-1]
+        say = f"I'm not sure I read line {n} right. Did you write {a}{f' or {b}' if b != a else ''}?"
+        lines = [vars(l) | ({} if l.index < (rv.first_error or 0) and l.index != ask.line else {"status": "unsure" if l.index == ask.line else "unchecked", "note": ""}) for l in rv.lines]
+        return ins.overlay([ins.highlight(boxes[ask.line], "hint")], "page", say, state="unsure", lines=lines,
+                           ask={"line": ask.line, "options": ask.options}), rv
 
     heights = [b[3] - b[1] for b in boxes] or [50]
     line_h = int(np.median(heights))
@@ -148,6 +156,16 @@ class Reading:
     texts: list[str]
     boxes: list[list[int]]
     at: float
+    lines: list[ReadLine] = field(default_factory=list)      # as they were read
+    sure: set[int] = field(default_factory=set)              # lines the student has told us about
+
+
+@dataclass
+class Told:
+    """An answer of the student: what a line that was read as ``read``, at ``box``, really says."""
+    box: list[int]
+    read: str
+    said: str
 
 
 @dataclass
@@ -160,6 +178,7 @@ class HomeworkSession:
     tracker: PageTracker = field(default_factory=PageTracker)
     reading: Reading | None = None
     overlay: dict | None = None
+    told: list[Told] = field(default_factory=list)
     version: int = 0
     busy: bool = False
     error: str = ""
@@ -173,8 +192,23 @@ class HomeworkSession:
         with self._lock:
             self.hint = max(MARKS, min(SHOW, int(level)))
             if self.reading:
-                self.overlay, _ = plan_overlay(self.reading.texts, self.reading.boxes, self.hint)
-                self.version += 1
+                self._plan()
+
+    def _plan(self) -> None:
+        r = self.reading
+        self.overlay, _ = plan_overlay(r.texts, r.boxes, self.hint, doubt(r.lines, r.texts, review(r.texts), r.sure))
+        self.version += 1
+
+    def answer(self, line: int, text: str | None) -> None:
+        """The student says what a line they were asked about says; None: neither of those, so it has to be written again."""
+        with self._lock:
+            r, ask = self.reading, (self.overlay or {}).get("ask")
+            if not r or not ask or ask["line"] != line or text is not None and text not in ask["options"]:
+                return                                # an answer to a question that is no longer there
+            self.told.append(Told(r.boxes[line], r.texts[line], text or UNCLEAR_TEXT))
+            r.texts[line] = text or UNCLEAR_TEXT
+            r.sure.add(line)
+            self._plan()
 
     def on_frame(self, frame_bgr: np.ndarray, keyframe: bool = False) -> dict:
         """One camera frame. New ink is read in a background thread, so the page stays tracked meanwhile."""
@@ -220,6 +254,7 @@ class HomeworkSession:
                     s = min(PAGE_W / w, PAGE_H / h)
                     corners, flat = np.array([[0, 0], [PAGE_W, 0], [PAGE_W, PAGE_H], [0, PAGE_H]]) / s, fit_page(image_bgr)
                 reply["page"] = {"corners": (corners / [w, h]).round(5).tolist(), "size": [PAGE_W, PAGE_H]}
+                self.told.clear()
                 self._fingerprint = self.reading = None        # a photo starts a new drawing, the same one again too
             if flat is None and corners is not None:
                 flat = rectify(image_bgr, corners)
@@ -242,14 +277,18 @@ class HomeworkSession:
         """What was read becomes the guidance."""
         t0 = time.perf_counter()
         boxes = _attach_boxes(lines, flat)
-        texts = checkable_texts(lines)
+        texts, sure = checkable_texts(lines), set()
         with self._lock:
+            for i, (text, box) in enumerate(zip(texts, boxes)):      # what was asked once isn't asked again, until that line changes
+                said = next((t.said for t in reversed(self.told) if t.read == text and np.abs(np.array(t.box) - np.array(box)).max() < 20), None)
+                if said is not None:
+                    texts[i] = said
+                    sure.add(i)
             old, self.error = self.reading, ""
             if old and self.overlay and old.texts == texts and np.abs(np.array(old.boxes) - np.array(boxes)).max(initial=0) < 20:
                 return                                # read again and nothing new: the drawing stays as it is
-            self.reading = Reading(texts, boxes, time.time())
-            self.overlay, _ = plan_overlay(texts, boxes, self.hint)
-            self.version += 1
+            self.reading = Reading(texts, boxes, time.time(), lines, sure)
+            self._plan()
         self.timings["plan_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
     def _read(self, flat: np.ndarray) -> None:

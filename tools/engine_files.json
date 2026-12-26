@@ -1,6 +1,7 @@
 [
  "__init__.py",
  "browser.py",
+ "doubt.py",
  "homework.py",
  "instructions.py",
  "reasoning/*.py",

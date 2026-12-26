@@ -199,7 +199,7 @@ def test_what_the_front_page_acts_out_is_what_the_chat_answers(site):
         t = items[f["title"]]
         assert [say for _, say in f["steps"]] == [s["say"] for s in t["steps"]], f["title"]                    # a changed job needs a new film
         assert tutor.reply(f["ask"])["tutorial"]["title"] == f["title"] and f["bg"] == colours[f["title"]]["bg"]
-        assert [e for e, _ in f["steps"]] == sorted({e for e, _ in f["steps"]}) and all((at / (f["name"] + end)).exists() for end in (".mp4", "-small.mp4", ".webp"))
+        assert [e for e, _ in f["steps"]] == sorted({e for e, _ in f["steps"]}) and all((at / (f["name"] + end)).exists() for end in (".mp4", "-small.mp4", ".webm", ".webp"))
     front = (site / "index.html").read_text()
     assert f"Step 1 of {len(films[0]['steps'])}</b> <span>{films[0]['steps'][0][1]}<" in front and f"hero/{films[0]['name']}.webp" in front
     assert "Fold a paper aeroplane" in items and "all ten steps" in front and len(items["Fold a paper aeroplane"]["steps"]) == 10
@@ -354,3 +354,10 @@ def test_the_maths_checker_can_be_found(site):
     assert "/homework /checker 301" in (site / "_redirects").read_text()
     from showme.app import app
     assert {"/", "/chat", "/checker", "/ws"} <= {getattr(r, "path", "") for r in app.routes}
+
+
+def test_the_front_page_film_can_always_be_started_and_the_fold_has_one_camera(site):
+    front, js = (site / "index.html").read_text(), (site / "static/home.js").read_text()
+    assert "data-play" in front and "key.onclick" in js                       # films that don't start by themselves: less motion asked for, or autoplay blocked
+    fold = js[js.index("scrolling folds the paper"):js.index("a thing, taken apart")]
+    assert "st.look.one = " in fold and "look.one" in (site / "static/tut/stage.js").read_text()      # not one that jumps back at every step

@@ -15,7 +15,8 @@ measured against baselines, in a real-time product, plus a user study.
 - [x] CRNN + CTC line reader (~1.2M parameters), trained on CPU, exported to ONNX (~3 ms per line)
 - [x] Reader v5: pretrained on 152k human lines (from 8k) in a wider alphabet. Unseen writers 26.9% → 33.0% of lines exact; the 200 pages
       100% → 99.5%; one student's photos level in lines, but fewer right verdicts (11 → 7 of 16) ([model card](MODEL_CARD.md))
-- [ ] Ask about an unsure line before calling it a mistake: v5's misreads look like maths, so they become false alarms
+- [x] Ask about an unsure line before calling it a mistake, and accept solutions written under each other: right working called wrong on
+      23 → 2 of 142 generated pages in an unsteady hand ([figures](REAL_HANDWRITING.md#fewer-false-alarms-asking-first))
 - [x] Confidence-routed reading: local model first, Gemini only when a line is unsure or does not parse
 - [x] Benchmark (`tools/benchmark.py`, `docs/BENCHMARK.md`): MathWriting test lines (unseen writers) and
       full-pipeline homework pages scored on verdict correctness

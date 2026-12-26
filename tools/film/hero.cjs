@@ -1,5 +1,5 @@
 // The films at the top of the front page: whole jobs, from the first step to the last without a cut, drawn by the player of the tutorials at a
-// size and smoothness that no visitor's computer has to manage. web/site/media/hero/<name>.mp4 (and -small.mp4 for phones), and <name>.webp, its first picture.
+// size and smoothness that no visitor's computer has to manage. web/site/media/hero/<name>.mp4 (-small.mp4 for phones, .webm for browsers without H.264), and <name>.webp, its first picture.
 //   node tools/film/hero.cjs [http://localhost:8000] [name]      about 25 minutes for all; KEEP=folder keeps the pictures, and then AGAIN=1 only packs them again
 //       (needs the server running, Playwright with Chromium, and ffmpeg)
 const fs = require("node:fs"), path = require("node:path"), { chromium } = require("playwright"), { spawn, execFileSync } = require("node:child_process");
@@ -43,6 +43,8 @@ const colour = (title) => JSON.parse(execFileSync("python3", ["-c", "import sys,
     // sRGB in, BT.709 out, and said so in the file: the paper in the film has the colour of the page around it
     const code = (w, crf, to) => execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", `${tmp}/list.txt`, "-vf", `scale=${w}:${w}:flags=lanczos:in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv,format=yuv420p`, "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", crf, "-g", FPS * 4, "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", to]);
     code(SIZE, 25, `${out}/${film.name}.mp4`); code(720, 25, `${out}/${film.name}-small.mp4`);
+    // for browsers without H.264
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", `${out}/${film.name}.mp4`, "-vf", "scale=900:900:flags=lanczos", "-c:v", "libvpx-vp9", "-crf", "34", "-b:v", "0", "-row-mt", "1", "-cpu-used", "3", "-g", "120", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-an", `${out}/${film.name}.webm`]);
     execFileSync("ffmpeg", ["-v", "error", "-y", "-i", `${tmp}/0.mkv`, "-frames:v", "1", "-c:v", "libwebp", "-q:v", "90", `${out}/${film.name}.webp`]);
     console.log(film.name, N - a, "pictures", Math.round((Date.now() - t0) / 1000), "s", (fs.statSync(`${out}/${film.name}.mp4`).size / 1e6).toFixed(1), "MB");
   }

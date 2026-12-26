@@ -1,5 +1,5 @@
 // The maths checker behind the native screens: the website's worker (web/site/worker.js), and the pictures it reads.
-//   in   { type: "pad", strokes }, "photo" { data: base64 or data URL }, "hint" { level }
+//   in   { type: "pad", strokes }, "photo" { data: base64 or data URL }, "hint" { level }, "answer" { line, text }
 //   out  { type: "up" }, "progress" { text }, "ready", "failed" { why }, "reply" { ...the engine's reply, size? }
 import { bytes, start } from "./packed.js";
 import { post } from "./post.js";
@@ -30,6 +30,7 @@ const commands = {
     size = [c.width, c.height];
     return send(c, 3);
   },
+  answer({ line, text }) { worker.postMessage(JSON.stringify({ answer: line, text })); },
   hint({ level }) { worker.postMessage(JSON.stringify({ hint: level })); },
 };
 window.receive = (m) => Promise.resolve().then(() => commands[m.type]?.(m)).catch((e) => post({ type: "reply", error: String(e.message || e) }));

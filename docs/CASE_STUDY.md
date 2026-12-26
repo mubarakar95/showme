@@ -98,7 +98,13 @@ works, not a promise about the next student.
 **A better reader that raised more false alarms.** The next reader learned from 19 times as many human lines, and read 33% of lines by
 unknown writers exactly, up from 27%. On the student's photos it got as many lines right as before, but the verdict was right on
 fewer: 7 of 16 instead of 11, each photo read by a model that had never seen it. The old reader's mistakes were often nonsense, which
-the checker skips. The new one's look like maths, and are reported as the student's error.
+the checker skips. The new one's look like maths, and were reported as the student's error.
+
+**Ask before blaming.** So a line that looks wrong is now checked against what else the reader could have seen. If it may be a misreading, the
+student gets a question, "Did you write x=7 or x=4?", and the answer counts. On 300 generated pages in an unsteady hand, right working called wrong fell
+from 23 of 142 to 2, and more real mistakes were found. Working on this also turned up a fault in the rules: two solutions written under
+each other counted as a mistake. Three of the 16 real photos were affected, and the benchmark had never shown it, because its answer key used the same rule. The verdict
+counts in the paragraph above were scored with that key, so they are rough.
 
 ## What is not proven
 
